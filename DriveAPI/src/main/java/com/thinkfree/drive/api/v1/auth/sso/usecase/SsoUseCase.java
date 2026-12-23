@@ -35,7 +35,6 @@ import com.thinkfree.drive.user.enums.SignupType;
 import com.thinkfree.drive.util.LogSafe;
 import io.jsonwebtoken.Claims;
 import io.jsonwebtoken.JwtException;
-import jakarta.servlet.http.HttpServletRequest;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Service;
@@ -127,7 +126,7 @@ public class SsoUseCase {
     }
 
     @AuditLog
-    public SsoSessionResponse resolveSession(String ssoSessionToken, HttpServletRequest httpRequest) {
+    public SsoSessionResponse resolveSession(String ssoSessionToken) {
 
         if (!StringUtils.hasText(ssoSessionToken)) {
             log.info("## Required Sso Session Token ##");
@@ -140,7 +139,7 @@ public class SsoUseCase {
             String protocol = claims.get(JwtProvider.CLAIMS_PROTOCOL, String.class);
             SsoProviderProtocolType protocolType = SsoProviderProtocolType.from(protocol);
             SsoService ssoService = ssoServiceRegistry.get(protocolType);
-            var result = ssoService.resolveSessionToken(claims, httpRequest);
+            var result = ssoService.resolveSessionToken(claims);
             log.info(
                     "[SSO] session 교환 결과 : {}",
                     result.getClass().getSimpleName()); // 결과에 Drive access·refresh 토큰이 있어 타입만
@@ -169,7 +168,7 @@ public class SsoUseCase {
 
     @Deprecated
     @Transactional // 테넌트 총 용량 판정의 테넌트 행 잠금을 가입(사용자 INSERT) 커밋까지 유지
-    public SsoSignupResponse signup(SsoSignupRequest request, HttpServletRequest httpServletRequest) {
+    public SsoSignupResponse signup(SsoSignupRequest request) {
 
         SsoSignupClaims ssoSignupClaims;
 
@@ -184,7 +183,7 @@ public class SsoUseCase {
         OidcSignupDto dto = ssoRequestConverter.toOidcSignupDto(ssoSignupClaims, request);
         // 가입 계정은 기본 할당량(1GB)으로 만들어진다 — 테넌트 총 용량 안에 들어가는지 먼저 본다
         tenantUserQuotaGuard.ensureAssignable(dto.tenantSeq(), DriveConstants.DEFAULT_USER_QUOTA_BYTE);
-        var result = signupService.signup(dto, httpServletRequest);
+        var result = signupService.signup(dto);
         return ssoResponseConverter.toSsoSignupResponse(result);
     }
 
@@ -198,10 +197,10 @@ public class SsoUseCase {
     }
 
     @AuditLog
-    public SsoJwtLoginResponse jwtLogin(String externalToken, String driveAccessToken, HttpServletRequest httpRequest) {
+    public SsoJwtLoginResponse jwtLogin(String externalToken, String driveAccessToken) {
         int tenantSeq = TenantContext.getOrThrow();
         loginConfigService.validateLoginType(tenantSeq, LoginType.JWT);
-        var result = ssoJwtLoginService.login(externalToken, driveAccessToken, tenantSeq, httpRequest);
+        var result = ssoJwtLoginService.login(externalToken, driveAccessToken, tenantSeq);
         return ssoResponseConverter.toSsoJwtLoginResponse(result);
     }
 }

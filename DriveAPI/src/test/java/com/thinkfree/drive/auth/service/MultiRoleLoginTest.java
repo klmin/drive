@@ -21,7 +21,6 @@ import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.jdbc.core.JdbcTemplate;
-import org.springframework.mock.web.MockHttpServletRequest;
 
 /**
  * 다중 role 로그인(ROLE_DESIGN_FINAL §4-1·4-2) — 로그인 화면 역할을 tb_user_role 로 확인, 토큰·응답 역할 = 화면 역할,
@@ -35,6 +34,9 @@ class MultiRoleLoginTest extends ServiceTest {
 
     @Autowired
     private AuthService authService;
+
+    @Autowired
+    private LoginTokenIssuer loginTokenIssuer;
 
     @Autowired
     private JwtProvider jwtProvider;
@@ -63,12 +65,6 @@ class MultiRoleLoginTest extends ServiceTest {
         return user;
     }
 
-    private static MockHttpServletRequest request() {
-        MockHttpServletRequest r = new MockHttpServletRequest();
-        r.setRemoteAddr("121.157.114.75");
-        return r;
-    }
-
     private int failureCount(int userSeq) {
         return jdbc.queryForObject(
                 "SELECT login_failure_count FROM tb_user WHERE user_seq = ?", Integer.class, userSeq);
@@ -79,8 +75,8 @@ class MultiRoleLoginTest extends ServiceTest {
     void bothRolesLoginEachScreen() {
         User user = insert("mr-both@test.com", RoleType.USER, RoleType.ADMIN);
 
-        LoginResult asUser = (LoginResult) authService.login(new LoginDto(user.getUserId(), PW), TENANT, request());
-        LoginResult asAdmin = authService.adminLogin(new LoginDto(user.getUserId(), PW), TENANT, request());
+        LoginResult asUser = (LoginResult) authService.login(new LoginDto(user.getUserId(), PW), TENANT);
+        LoginResult asAdmin = authService.adminLogin(new LoginDto(user.getUserId(), PW), TENANT);
 
         assertThat(asUser.getRoles()).containsExactly(RoleType.ADMIN, RoleType.USER);
         assertThat(jwtProvider.getRole(asUser.getAccessToken())).isEqualTo(RoleType.USER);
@@ -100,15 +96,12 @@ class MultiRoleLoginTest extends ServiceTest {
         userRoleRepository.grant(UserRole.grant(columnUser.getUserSeq(), RoleType.ADMIN, 1));
 
         var e1 = catchThrowableOfType(
-                ApiRuntimeException.class,
-                () -> authService.login(new LoginDto(admin.getUserId(), PW), TENANT, request()));
+                ApiRuntimeException.class, () -> authService.login(new LoginDto(admin.getUserId(), PW), TENANT));
         var e2 = catchThrowableOfType(
-                ApiRuntimeException.class,
-                () -> authService.adminLogin(new LoginDto(user.getUserId(), PW), TENANT, request()));
+                ApiRuntimeException.class, () -> authService.adminLogin(new LoginDto(user.getUserId(), PW), TENANT));
         var e3 = catchThrowableOfType(
-                ApiRuntimeException.class,
-                () -> authService.login(new LoginDto(columnUser.getUserId(), PW), TENANT, request()));
-        LoginResult ok = authService.adminLogin(new LoginDto(columnUser.getUserId(), PW), TENANT, request());
+                ApiRuntimeException.class, () -> authService.login(new LoginDto(columnUser.getUserId(), PW), TENANT));
+        LoginResult ok = authService.adminLogin(new LoginDto(columnUser.getUserId(), PW), TENANT);
 
         assertThat(e1.getCode()).isEqualTo(AuthErrorCode.LOGIN_FAILED);
         assertThat(e2.getCode()).isEqualTo(AuthErrorCode.LOGIN_FAILED);
@@ -126,21 +119,19 @@ class MultiRoleLoginTest extends ServiceTest {
         }
 
         var locked = catchThrowableOfType(
-                ApiRuntimeException.class,
-                () -> authService.login(new LoginDto(user.getUserId(), PW), TENANT, request()));
+                ApiRuntimeException.class, () -> authService.login(new LoginDto(user.getUserId(), PW), TENANT));
         assertThat(locked.getCode()).isEqualTo(AuthErrorCode.ACCOUNT_LOCKED);
 
         var adminWrong = catchThrowableOfType(
                 ApiRuntimeException.class,
-                () -> authService.adminLogin(new LoginDto(user.getUserId(), "wrong"), TENANT, request()));
+                () -> authService.adminLogin(new LoginDto(user.getUserId(), "wrong"), TENANT));
         assertThat(adminWrong.getCode()).as("관리자 화면은 잠금 없이 로그인 실패").isEqualTo(AuthErrorCode.LOGIN_FAILED);
         assertThat(failureCount(user.getUserSeq())).as("관리자 화면 실패는 횟수 미증가").isEqualTo(5);
 
-        authService.adminLogin(new LoginDto(user.getUserId(), PW), TENANT, request());
+        authService.adminLogin(new LoginDto(user.getUserId(), PW), TENANT);
         assertThat(failureCount(user.getUserSeq())).as("어느 화면이든 성공하면 0").isZero();
         assertThat(jwtProvider.getRole(
-                        ((LoginResult) authService.login(new LoginDto(user.getUserId(), PW), TENANT, request()))
-                                .getAccessToken()))
+                        ((LoginResult) authService.login(new LoginDto(user.getUserId(), PW), TENANT)).getAccessToken()))
                 .as("풀린 뒤 사용자 화면도 성공")
                 .isEqualTo(RoleType.USER);
     }
@@ -151,12 +142,10 @@ class MultiRoleLoginTest extends ServiceTest {
         User admin = insert("mr-sso@test.com", RoleType.ADMIN);
         var auth = userQueryRepository.findActiveAuthByUserId(TENANT, admin.getUserId(), RoleType.ADMIN);
 
-        var e = catchThrowableOfType(
-                ApiRuntimeException.class, () -> authService.issueLoginTokensAndLog(auth, RoleType.USER, request()));
+        var e = catchThrowableOfType(ApiRuntimeException.class, () -> loginTokenIssuer.issue(auth, RoleType.USER));
         assertThat(e.getCode()).isEqualTo(AuthErrorCode.LOGIN_FAILED);
-        assertThat(jwtProvider.getRole(authService
-                        .issueLoginTokensAndLog(auth, RoleType.ADMIN, request())
-                        .accessToken()))
+        assertThat(jwtProvider.getRole(
+                        loginTokenIssuer.issue(auth, RoleType.ADMIN).accessToken()))
                 .isEqualTo(RoleType.ADMIN);
     }
 }

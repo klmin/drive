@@ -6,7 +6,6 @@ import com.thinkfree.drive.api.v1.auth.mfa.response.MfaSetupResponse;
 import com.thinkfree.drive.api.v1.auth.response.LoginResponse;
 import com.thinkfree.drive.auditlog.aspect.annotation.AuditLog;
 import com.thinkfree.drive.auth.service.AuthService;
-import jakarta.servlet.http.HttpServletRequest;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 
@@ -21,12 +20,12 @@ public class AuthMfaUseCase {
     }
 
     @AuditLog
-    public LoginResponse confirm(MfaConfirmRequest request, HttpServletRequest httpRequest) {
-        return LoginResponse.from(authService.confirmMfaForLogin(request.t(), request.c(), request.m(), httpRequest));
+    public LoginResponse confirm(MfaConfirmRequest request) {
+        return LoginResponse.from(authService.confirmMfaForLogin(request.t(), request.c(), request.m()));
     }
 
     @AuditLog
-    public LoginResponse verify(String challengeToken, String code, HttpServletRequest httpRequest) {
-        return LoginResponse.from(authService.verifyMfaLogin(challengeToken, code, httpRequest));
+    public LoginResponse verify(String challengeToken, String code) {
+        return LoginResponse.from(authService.verifyMfaLogin(challengeToken, code));
     }
 }

@@ -47,7 +47,7 @@ interface UserJpaRepository extends JpaRepository<User, Integer> {
     String SELECT_AUTH =
             "select new com.thinkfree.drive.user.data.UserAuthData(u.userSeq, u.userId, u.userName, u.status, u.totalQuotaByte, u.useQuotaByte, "
                     + "u.registerUserSeq, u.registerDate, u.updateUserSeq, u.updateDate, u.userLanguage, u.countryCode, u.phoneNumber, u.defaultLandingPage, u.profileImageKey, u.tenantSeq, u.mfaStatus, "
-                    + "u.encPwd, u.loginFailureCount, u.loginFailedAt, u.mfaMethod, u.mfaSecretKey) from User u ";
+                    + "u.encPwd, u.loginFailureCount, u.loginFailedAt, u.mfaMethod, u.mfaSecretKey, u.lastLoginDate, u.passwordChangeDate) from User u ";
 
     @Transactional(readOnly = true)
     @Query(SELECT_DETAIL + "where u.userSeq = :userSeq")
@@ -170,6 +170,15 @@ interface UserJpaRepository extends JpaRepository<User, Integer> {
     @Query(
             "update User u set u.loginFailureCount = 0 where u.userSeq = :userSeq and u.status = :active and u.loginFailureCount > 0")
     int resetLoginFailureCount(@Param("userSeq") Integer userSeq, @Param("active") UserStatus active);
+
+    @Transactional
+    @Modifying
+    @Query("update User u set u.lastLoginDate = :loginDate where u.userSeq = :userSeq"
+            + " and (u.lastLoginDate is null or u.lastLoginDate < :staleBefore)")
+    int updateLastLoginDate(
+            @Param("userSeq") Integer userSeq,
+            @Param("loginDate") Instant loginDate,
+            @Param("staleBefore") Instant staleBefore);
 
     /**
      * SEAT 좌석 소비(등록·활성화) 직렬화용 테넌트 행 잠금(SELECT … FOR UPDATE 계열) — 스칼라 투영이라 엔티티를 컨텍스트에 올리지 않는다.

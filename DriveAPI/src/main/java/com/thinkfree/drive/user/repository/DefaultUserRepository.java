@@ -16,6 +16,7 @@ import com.thinkfree.drive.user.exception.UserErrorCode;
 import com.thinkfree.drive.user.query.*;
 import com.thinkfree.drive.user.util.LoginLockPolicy;
 import java.time.Instant;
+import java.time.temporal.ChronoUnit;
 import java.util.List;
 import java.util.Objects;
 import lombok.RequiredArgsConstructor;
@@ -211,6 +212,11 @@ public class DefaultUserRepository implements UserRepository {
     @Override
     public void resetLoginFailureCount(Integer userSeq) {
         jpaRepository.resetLoginFailureCount(userSeq, UserStatus.ACTIVE);
+    }
+
+    @Override
+    public void updateLastLoginDate(Integer userSeq, Instant loginDate) {
+        jpaRepository.updateLastLoginDate(userSeq, loginDate, loginDate.minus(1, ChronoUnit.MINUTES));
     }
 
     /** 조건부 다건 — requirePendingDelete 면 PENDING_DELETE 만, 아니면 DELETED 가 아닌 전부. 빈 목록은 0(IN () 오류 방지). */

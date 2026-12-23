@@ -43,4 +43,15 @@ public class UserAuthData implements UserIdentity {
 
     private MfaMethod mfaMethod;
     private String mfaSecretKey;
+    private Instant lastLoginDate;
+    private Instant passwordChangeDate;
+
+    public boolean isFirstLogin() {
+        return lastLoginDate == null;
+    }
+
+    /** 처음 받은 비밀번호를 바꾼 적이 있는지 */
+    public boolean hasChangedPassword() {
+        return passwordChangeDate != null;
+    }
 }

@@ -6,6 +6,7 @@ import com.thinkfree.drive.auth.enums.JwtType;
 import com.thinkfree.drive.auth.model.SsoStateClaims;
 import com.thinkfree.drive.auth.result.LoginTokenResult;
 import com.thinkfree.drive.auth.service.AuthService;
+import com.thinkfree.drive.auth.service.LoginTokenIssuer;
 import com.thinkfree.drive.auth.utils.JwtProvider;
 import com.thinkfree.drive.global.exception.ApiRuntimeException;
 import com.thinkfree.drive.global.security.TenantContext;
@@ -49,7 +50,6 @@ import com.thinkfree.drive.util.StringUtil;
 import io.jsonwebtoken.Claims;
 import io.jsonwebtoken.JwtException;
 import io.micrometer.common.util.StringUtils;
-import jakarta.servlet.http.HttpServletRequest;
 import java.time.Instant;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
@@ -72,6 +72,7 @@ public class SsoOidcService implements SsoService {
     private final MfaService mfaService;
     private final SsoProperties ssoProperties;
     private final AuthService authService;
+    private final LoginTokenIssuer loginTokenIssuer;
     private final UserAuditLookupService userAuditLookupService;
     private final LoginAuditService loginAuditService;
     private final SsoOidcLoginGuard ssoOidcLoginGuard;
@@ -254,7 +255,7 @@ public class SsoOidcService implements SsoService {
     }
 
     @Override
-    public SsoSessionTokenResult resolveSessionToken(Claims claims, HttpServletRequest httpRequest) {
+    public SsoSessionTokenResult resolveSessionToken(Claims claims) {
 
         String type;
 
@@ -277,8 +278,7 @@ public class SsoOidcService implements SsoService {
                     recordLoginFailed(ssoSessionContext.userSeq);
                     throw e;
                 }
-                LoginTokenResult loginTokenResult =
-                        authService.issueLoginTokensAndLog(user, RoleType.USER, httpRequest);
+                LoginTokenResult loginTokenResult = loginTokenIssuer.issue(user, RoleType.USER);
                 yield ssoConverter.toSessionTokenLoginResult(
                         user,
                         authService.heldRoles(user.getUserSeq()),

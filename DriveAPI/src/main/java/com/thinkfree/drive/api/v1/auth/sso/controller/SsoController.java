@@ -89,7 +89,7 @@ public class SsoController {
             HttpServletResponse httpResponse,
             HttpServletRequest httpRequest) {
         clearCookie(httpRequest, httpResponse, SsoConstants.SSO_SESSION_TOKEN);
-        var response = ssoUseCase.resolveSession(ssoSessionToken, httpRequest);
+        var response = ssoUseCase.resolveSession(ssoSessionToken);
         if (response instanceof SsoSessionResponse.Login login) {
             authCookieManager.issue(
                     httpRequest, httpResponse, RoleType.USER, login.accessToken(), login.refreshToken());
@@ -101,9 +101,8 @@ public class SsoController {
     @Operation(summary = "Complete SSO sign-up", deprecated = true)
     @PostMapping("/signup")
     @ResponseStatus(HttpStatus.CREATED)
-    public ResponseEntity<ApiResponse<SsoSignupResponse>> signupComplete(
-            @Valid @RequestBody SsoSignupRequest request, HttpServletRequest httpServletRequest) {
-        var result = ssoUseCase.signup(request, httpServletRequest);
+    public ResponseEntity<ApiResponse<SsoSignupResponse>> signupComplete(@Valid @RequestBody SsoSignupRequest request) {
+        var result = ssoUseCase.signup(request);
         return ApiResponse.created(result);
     }
 
@@ -118,7 +117,7 @@ public class SsoController {
         // "이미 로그인" 판단용 — SSO 는 사용자 로그인이라 사용자 쿠키만 본다
         String driveAccessToken =
                 AuthCookieManager.resolveAccessToken(httpRequest, RoleType.USER).orElse(null);
-        SsoJwtLoginResponse response = ssoUseCase.jwtLogin(request.token(), driveAccessToken, httpRequest);
+        SsoJwtLoginResponse response = ssoUseCase.jwtLogin(request.token(), driveAccessToken);
         if (response instanceof SsoJwtLoginResponse.Login login) {
             authCookieManager.issue(
                     httpRequest, httpResponse, RoleType.USER, login.accessToken(), login.refreshToken());

@@ -41,7 +41,7 @@ public class AuthController {
             HttpServletRequest httpRequest,
             HttpServletResponse httpResponse) {
         loginRateLimitGuard.checkLogin(RoleType.USER, request.getUserId(), httpRequest);
-        AuthLoginResponse response = authUseCase.login(request, httpRequest);
+        AuthLoginResponse response = authUseCase.login(request);
         if (response instanceof LoginResponse login) {
             authCookieManager.issue(
                     httpRequest, httpResponse, RoleType.USER, login.getAccessToken(), login.getRefreshToken());
@@ -59,7 +59,7 @@ public class AuthController {
             HttpServletRequest httpRequest,
             HttpServletResponse httpResponse) {
         loginRateLimitGuard.checkLogin(RoleType.ADMIN, request.getUserId(), httpRequest);
-        LoginResponse response = authUseCase.adminLogin(request, httpRequest);
+        LoginResponse response = authUseCase.adminLogin(request);
         authCookieManager.issue(
                 httpRequest, httpResponse, RoleType.ADMIN, response.getAccessToken(), response.getRefreshToken());
         return ApiResponse.success(response);
@@ -75,7 +75,7 @@ public class AuthController {
             HttpServletRequest httpRequest,
             HttpServletResponse httpResponse) {
         loginRateLimitGuard.checkLogin(RoleType.SUPER_ADMIN, request.getUserId(), httpRequest);
-        LoginResponse response = authUseCase.superAdminLogin(request, httpRequest);
+        LoginResponse response = authUseCase.superAdminLogin(request);
         authCookieManager.issue(
                 httpRequest, httpResponse, RoleType.SUPER_ADMIN, response.getAccessToken(), response.getRefreshToken());
         return ApiResponse.success(response);
@@ -132,7 +132,7 @@ public class AuthController {
             @Valid @RequestBody EntryKeyVerifyRequest request,
             HttpServletRequest httpRequest,
             HttpServletResponse httpResponse) {
-        LoginResponse response = authUseCase.loginWithEntryKey(request.getToken(), httpRequest);
+        LoginResponse response = authUseCase.loginWithEntryKey(request.getToken());
         // 슈퍼관리자 토큰을 관리자 화면에서 쓰므로 그 테넌트 경로의 ADMIN 쿠키로 발급
         authCookieManager.issue(
                 httpRequest, httpResponse, RoleType.ADMIN, response.getAccessToken(), response.getRefreshToken());

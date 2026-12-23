@@ -19,7 +19,6 @@ import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.mock.web.MockHttpServletRequest;
 import org.springframework.test.context.TestPropertySource;
 
 /**
@@ -65,12 +64,6 @@ class MfaRateLimitIntegrationTest extends ServiceTest {
                 RoleType.USER);
     }
 
-    private static MockHttpServletRequest request() {
-        MockHttpServletRequest r = new MockHttpServletRequest();
-        r.setRemoteAddr("121.157.114.75");
-        return r;
-    }
-
     @Test
     @DisplayName("같은 사용자 MFA 확인은 분당 2번까지 코드를 비교하고, 그다음은 비교 없이 429 — 챌린지 토큰을 새로 받아도 같은 한도")
     void mfaVerifyLimitedPerUser() {
@@ -78,18 +71,18 @@ class MfaRateLimitIntegrationTest extends ServiceTest {
 
         for (int i = 0; i < 2; i++) {
             String token = jwtProvider.createMfaChallengeToken(user.getUserSeq(), Duration.ofMinutes(5));
-            assertThatThrownBy(() -> authService.verifyMfaLogin(token, "000000", request()))
+            assertThatThrownBy(() -> authService.verifyMfaLogin(token, "000000"))
                     .as("한도 안 — 코드 비교까지 가서 MFA 오류")
                     .isInstanceOf(ApiRuntimeException.class);
         }
 
         String fresh = jwtProvider.createMfaChallengeToken(user.getUserSeq(), Duration.ofMinutes(5));
-        assertThatThrownBy(() -> authService.verifyMfaLogin(fresh, "000000", request()))
+        assertThatThrownBy(() -> authService.verifyMfaLogin(fresh, "000000"))
                 .isInstanceOf(RateLimitExceededException.class);
 
         User other = insert("mfr2@test.com");
         String otherToken = jwtProvider.createMfaChallengeToken(other.getUserSeq(), Duration.ofMinutes(5));
-        assertThatThrownBy(() -> authService.verifyMfaLogin(otherToken, "000000", request()))
+        assertThatThrownBy(() -> authService.verifyMfaLogin(otherToken, "000000"))
                 .as("다른 사용자는 따로")
                 .isInstanceOf(ApiRuntimeException.class);
     }
@@ -99,11 +92,11 @@ class MfaRateLimitIntegrationTest extends ServiceTest {
     void invalidTokenDoesNotConsume() {
         User user = insert("mfr3@test.com");
         for (int i = 0; i < 5; i++) {
-            assertThatThrownBy(() -> authService.verifyMfaLogin("not-a-jwt", "000000", request()))
+            assertThatThrownBy(() -> authService.verifyMfaLogin("not-a-jwt", "000000"))
                     .isInstanceOf(ApiRuntimeException.class);
         }
         String token = jwtProvider.createMfaChallengeToken(user.getUserSeq(), Duration.ofMinutes(5));
-        assertThatThrownBy(() -> authService.verifyMfaLogin(token, "000000", request()))
+        assertThatThrownBy(() -> authService.verifyMfaLogin(token, "000000"))
                 .isInstanceOf(ApiRuntimeException.class); // 아직 한도 안
     }
 }

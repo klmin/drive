@@ -2,6 +2,7 @@ package com.thinkfree.drive.auditlog.sender.impl;
 
 import com.thinkfree.drive.auditlog.payload.AuditLogPayload;
 import com.thinkfree.drive.auditlog.sender.AuditLogSender;
+import com.thinkfree.drive.auditlog.store.AuditLogStore;
 import com.thinkfree.governance.sdk.client.GovernanceClient;
 import com.thinkfree.governance.sdk.client.IngestResult;
 import com.thinkfree.governance.sdk.json.jackson.JacksonJsonCodec;
@@ -27,6 +28,7 @@ public class GovernanceSdkAuditLogSender implements AuditLogSender {
     private final GovernanceClient client;
     private final AuditLogPayloadToEventInMapper mapper;
     private final Executor executor;
+    private final AuditLogStore auditLogStore;
     private final JacksonJsonCodec debugCodec = new JacksonJsonCodec();
 
     @Override
@@ -34,6 +36,13 @@ public class GovernanceSdkAuditLogSender implements AuditLogSender {
         for (AuditLogPayload payload : payloads) {
             executor.execute(() -> sendOne(payload));
         }
+    }
+
+    /** 접속 기록만 우리 DB 에 함께 남긴다. Governance 전송은 그대로 커밋된 뒤에 한다 */
+    @Override
+    public boolean sendInTransaction(List<AuditLogPayload> payloads) {
+        auditLogStore.saveAccountLogs(payloads);
+        return false;
     }
 
     private void sendOne(AuditLogPayload payload) {

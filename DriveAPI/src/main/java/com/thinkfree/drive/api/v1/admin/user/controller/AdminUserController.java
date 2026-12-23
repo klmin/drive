@@ -33,7 +33,6 @@ import com.thinkfree.drive.tenant.policy.TenantFeature;
 import com.thinkfree.drive.tenant.policy.TenantRestriction;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.tags.Tag;
-import jakarta.servlet.http.HttpServletRequest;
 import jakarta.validation.Valid;
 import java.util.List;
 import lombok.RequiredArgsConstructor;
@@ -276,9 +275,8 @@ public class AdminUserController {
                                     "Numeric Drive userSeq returned by the user list. This is not the user's email address.")
                     @PathVariable("userSeq")
                     Integer userSeq,
-            @Valid @RequestBody PasswordUpdateRequest request,
-            HttpServletRequest httpRequest) {
-        adminUserUseCase.updatePasswordByAdmin(userSeq, request.getNewPwd(), httpRequest);
+            @Valid @RequestBody PasswordUpdateRequest request) {
+        adminUserUseCase.updatePasswordByAdmin(userSeq, request.getNewPwd());
         return ApiResponse.success();
     }
 

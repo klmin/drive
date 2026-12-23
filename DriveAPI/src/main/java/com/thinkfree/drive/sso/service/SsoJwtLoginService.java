@@ -5,6 +5,7 @@ import com.thinkfree.drive.auditlog.lookup.user.UserAuditLookupService;
 import com.thinkfree.drive.auditlog.service.LoginAuditService;
 import com.thinkfree.drive.auth.result.LoginTokenResult;
 import com.thinkfree.drive.auth.service.AuthService;
+import com.thinkfree.drive.auth.service.LoginTokenIssuer;
 import com.thinkfree.drive.auth.utils.JwtProvider;
 import com.thinkfree.drive.constants.DriveConstants;
 import com.thinkfree.drive.global.exception.ApiRuntimeException;
@@ -35,7 +36,6 @@ import com.thinkfree.drive.user.enums.MfaStatus;
 import com.thinkfree.drive.user.enums.RoleType;
 import com.thinkfree.drive.user.enums.UserStatus;
 import com.thinkfree.drive.user.service.UserFindService;
-import jakarta.servlet.http.HttpServletRequest;
 import java.security.KeyFactory;
 import java.security.interfaces.RSAPublicKey;
 import java.security.spec.X509EncodedKeySpec;
@@ -61,6 +61,7 @@ public class SsoJwtLoginService {
     private final SsoProviderFindService ssoProviderFindService;
     private final UserFindService userFindService;
     private final AuthService authService;
+    private final LoginTokenIssuer loginTokenIssuer;
     private final JwtProvider jwtProvider;
     private final MfaService mfaService;
     private final SystemConfigFindService systemConfigFindService;
@@ -74,8 +75,7 @@ public class SsoJwtLoginService {
     private final LoginAuditService loginAuditService;
     private final RestClientFactory restClientFactory;
 
-    public SsoJwtLoginResult login(
-            String externalToken, String driveAccessToken, int tenantSeq, HttpServletRequest httpRequest) {
+    public SsoJwtLoginResult login(String externalToken, String driveAccessToken, int tenantSeq) {
 
         String issuer = extractIssuerUnsafe(externalToken);
 
@@ -162,7 +162,7 @@ public class SsoJwtLoginService {
         }
 
         log.info("[JWT SSO] 로그인 완료. ssoProviderSeq: {}, email: {}", config.getSsoProviderSeq(), email);
-        LoginTokenResult tokenResult = authService.issueLoginTokensAndLog(user, RoleType.USER, httpRequest);
+        LoginTokenResult tokenResult = loginTokenIssuer.issue(user, RoleType.USER);
         return ssoConverter.toJwtLoginResult(
                 user, authService.heldRoles(user.getUserSeq()), tokenResult.accessToken(), tokenResult.refreshToken());
     }

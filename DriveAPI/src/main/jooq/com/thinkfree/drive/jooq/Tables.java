@@ -52,7 +52,6 @@ import com.thinkfree.drive.jooq.tables.TbTenantAccessToken;
 import com.thinkfree.drive.jooq.tables.TbTrash;
 import com.thinkfree.drive.jooq.tables.TbUploadSession;
 import com.thinkfree.drive.jooq.tables.TbUser;
-import com.thinkfree.drive.jooq.tables.TbUserLog;
 import com.thinkfree.drive.jooq.tables.TbUserQuotaAlertState;
 import com.thinkfree.drive.jooq.tables.TbUserRole;
 import com.thinkfree.drive.jooq.tables.TbUserSsoIdentity;
@@ -303,11 +302,6 @@ public class Tables {
      * The table <code>tb_user</code>.
      */
     public static final TbUser TB_USER = TbUser.TB_USER;
-
-    /**
-     * The table <code>tb_user_log</code>.
-     */
-    public static final TbUserLog TB_USER_LOG = TbUserLog.TB_USER_LOG;
 
     /**
      * The table <code>tb_user_quota_alert_state</code>.

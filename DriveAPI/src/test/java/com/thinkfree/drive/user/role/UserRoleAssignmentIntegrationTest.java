@@ -24,7 +24,6 @@ import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.jdbc.core.JdbcTemplate;
-import org.springframework.mock.web.MockHttpServletRequest;
 import org.springframework.test.context.bean.override.mockito.MockitoBean;
 
 /**
@@ -128,8 +127,7 @@ class UserRoleAssignmentIntegrationTest extends RepositoryTest {
     @DisplayName("OIDC 가입(OidcSignupService.signup) — USER 1개")
     void oidcSignup() {
         var result = oidcSignupService.signup(
-                new OidcSignupDto("ura-oidc@test.com", "oidc", TENANT, 1, "ura-sub-1", "ura-oidc@test.com", "oidc"),
-                new MockHttpServletRequest());
+                new OidcSignupDto("ura-oidc@test.com", "oidc", TENANT, 1, "ura-sub-1", "ura-oidc@test.com", "oidc"));
 
         assertThat(result.accessToken()).isNotBlank();
         assertThat(userRoleQueryRepository.findRoles(result.userSeq())).containsExactly(RoleType.USER);

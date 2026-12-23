@@ -103,7 +103,7 @@ class AuthCookieIssueTest {
         @Test
         @DisplayName("사용자 로그인 — DRIVE_AT/RT_USER, 테넌트 Path")
         void userLogin() {
-            when(authUseCase.login(any(), any())).thenReturn(loginResponse());
+            when(authUseCase.login(any())).thenReturn(loginResponse());
 
             authController.login(new LoginRequest("user@thinkfree.com", "pw"), request, response);
 
@@ -119,7 +119,7 @@ class AuthCookieIssueTest {
         void userLoginMfaChallenge() {
             AuthLoginResponse challenge = mock(AuthLoginResponse.class);
             when(challenge.httpStatus()).thenReturn(HttpStatus.PRECONDITION_REQUIRED);
-            when(authUseCase.login(any(), any())).thenReturn(challenge);
+            when(authUseCase.login(any())).thenReturn(challenge);
 
             authController.login(new LoginRequest("user@thinkfree.com", "pw"), request, response);
 
@@ -129,7 +129,7 @@ class AuthCookieIssueTest {
         @Test
         @DisplayName("관리자 로그인 — DRIVE_AT/RT_ADMIN")
         void adminLogin() {
-            when(authUseCase.adminLogin(any(), any())).thenReturn(loginResponse());
+            when(authUseCase.adminLogin(any())).thenReturn(loginResponse());
 
             authController.adminLogin(new LoginRequest("admin@thinkfree.com", "pw"), request, response);
 
@@ -140,7 +140,7 @@ class AuthCookieIssueTest {
         @Test
         @DisplayName("슈퍼관리자 로그인 — DRIVE_AT/RT_SUPER, Path 는 테넌트 접두 없음")
         void superAdminLogin() {
-            when(authUseCase.superAdminLogin(any(), any())).thenReturn(loginResponse());
+            when(authUseCase.superAdminLogin(any())).thenReturn(loginResponse());
 
             authController.superAdminLogin(new LoginRequest("super@thinkfree.com", "pw"), request, response);
 
@@ -151,7 +151,7 @@ class AuthCookieIssueTest {
         @Test
         @DisplayName("슈퍼관리자의 테넌트 관리자 진입 — 그 테넌트 경로의 DRIVE_AT/RT_ADMIN")
         void entryKey() {
-            when(authUseCase.loginWithEntryKey(anyString(), any())).thenReturn(loginResponse());
+            when(authUseCase.loginWithEntryKey(anyString())).thenReturn(loginResponse());
             authController.verifyAdminEntryKey(new EntryKeyVerifyRequest("entry-key"), request, response);
 
             assertThat(setCookies().get(0)).startsWith("DRIVE_AT_ADMIN=at;").contains("Path=/t/acme/;");

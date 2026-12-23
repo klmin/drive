@@ -68,12 +68,9 @@ public class AuthServiceTest extends ServiceTest {
         @DisplayName("존재하지 않는 아이디로 로그인하면 실패한다")
         void throwExceptionByUserNotFound() {
             // given
-            MockHttpServletRequest mockRequest = new MockHttpServletRequest();
-            mockRequest.setRemoteAddr("121.157.114.75");
 
             // when - then
-            assertThatThrownBy(
-                            () -> authService.login(new LoginDto("notexist@test.com", "password"), TENANT, mockRequest))
+            assertThatThrownBy(() -> authService.login(new LoginDto("notexist@test.com", "password"), TENANT))
                     .isInstanceOf(ApiRuntimeException.class)
                     .hasMessage(AuthErrorCode.LOGIN_FAILED.getMessage());
         }
@@ -82,11 +79,9 @@ public class AuthServiceTest extends ServiceTest {
         @DisplayName("비밀번호가 일치하지 않으면 로그인에 실패한다")
         void throwExceptionByWrongPassword() {
             // given
-            MockHttpServletRequest mockRequest = new MockHttpServletRequest();
-            mockRequest.setRemoteAddr("121.157.114.75");
 
             // when - then
-            assertThatThrownBy(() -> authService.login(createWrongLoginRequest(), TENANT, mockRequest))
+            assertThatThrownBy(() -> authService.login(createWrongLoginRequest(), TENANT))
                     .isInstanceOf(ApiRuntimeException.class)
                     .hasMessage(AuthErrorCode.LOGIN_FAILED.getMessage());
         }
@@ -96,8 +91,6 @@ public class AuthServiceTest extends ServiceTest {
         @DisplayName("4회 연속 로그인 실패 시 경고 에러가 발생한다")
         void throwExceptionByLoginFailureWarning() {
             // given
-            MockHttpServletRequest mockRequest = new MockHttpServletRequest();
-            mockRequest.setRemoteAddr("121.157.114.75");
 
             // 서비스의 countLoginFailure는 REQUIRES_NEW라 테스트 트랜잭션 내 INSERT를 볼 수 없으므로(그때는 읽어 둔 값으로 판단)
             // repository를 직접 호출해 외부 트랜잭션 안에서 count를 3으로 세팅
@@ -106,7 +99,7 @@ public class AuthServiceTest extends ServiceTest {
             }
 
             // when - then: 4회째 실패 → 경고
-            assertThatThrownBy(() -> authService.login(createWrongLoginRequest(), TENANT, mockRequest))
+            assertThatThrownBy(() -> authService.login(createWrongLoginRequest(), TENANT))
                     .isInstanceOf(ApiRuntimeException.class)
                     .hasMessage(AuthErrorCode.LOGIN_FAILURE_WARNING.getMessage());
         }
@@ -116,15 +109,13 @@ public class AuthServiceTest extends ServiceTest {
         @DisplayName("5회 연속 로그인 실패 시 계정이 잠긴다")
         void throwExceptionByAccountLockedAfterFiveFailures() {
             // given
-            MockHttpServletRequest mockRequest = new MockHttpServletRequest();
-            mockRequest.setRemoteAddr("121.157.114.75");
 
             for (int i = 0; i < 4; i++) {
                 userRepository.countLoginFailure(testUser1.getUserSeq(), Instant.now());
             }
 
             // when - then: 5회째 실패 → 계정 잠김
-            assertThatThrownBy(() -> authService.login(createWrongLoginRequest(), TENANT, mockRequest))
+            assertThatThrownBy(() -> authService.login(createWrongLoginRequest(), TENANT))
                     .isInstanceOf(ApiRuntimeException.class)
                     .hasMessage(AuthErrorCode.ACCOUNT_LOCKED.getMessage());
         }
@@ -133,15 +124,13 @@ public class AuthServiceTest extends ServiceTest {
         @DisplayName("계정이 잠긴 상태에서 올바른 비밀번호로 로그인해도 실패한다")
         void throwExceptionByAccountLockedEvenWithCorrectPassword() {
             // given
-            MockHttpServletRequest mockRequest = new MockHttpServletRequest();
-            mockRequest.setRemoteAddr("121.157.114.75");
 
             for (int i = 0; i < 5; i++) {
                 userRepository.countLoginFailure(testUser1.getUserSeq(), Instant.now());
             }
 
             // when - then: 올바른 비밀번호여도 잠김
-            assertThatThrownBy(() -> authService.login(createLoginRequest(), TENANT, mockRequest))
+            assertThatThrownBy(() -> authService.login(createLoginRequest(), TENANT))
                     .isInstanceOf(ApiRuntimeException.class)
                     .hasMessage(AuthErrorCode.ACCOUNT_LOCKED.getMessage());
         }
@@ -150,15 +139,13 @@ public class AuthServiceTest extends ServiceTest {
         @DisplayName("로그인 성공 시 실패 횟수가 초기화된다")
         void resetLoginFailureCountOnSuccess() {
             // given
-            MockHttpServletRequest mockRequest = new MockHttpServletRequest();
-            mockRequest.setRemoteAddr("121.157.114.75");
 
             for (int i = 0; i < 2; i++) {
                 userRepository.countLoginFailure(testUser1.getUserSeq(), Instant.now());
             }
 
             // when
-            authService.login(createLoginRequest(), TENANT, mockRequest);
+            authService.login(createLoginRequest(), TENANT);
 
             // then
             UserAuthData updatedUser = userQueryRepository.findActiveAuthByUserId(
@@ -170,11 +157,9 @@ public class AuthServiceTest extends ServiceTest {
         @DisplayName("MFA 비활성 사용자 로그인에 성공한다")
         void success() {
             // given
-            MockHttpServletRequest mockRequest = new MockHttpServletRequest();
-            mockRequest.setRemoteAddr("121.157.114.75");
 
             // when
-            AuthLoginResult authLoginResult = authService.login(createLoginRequest(), TENANT, mockRequest);
+            AuthLoginResult authLoginResult = authService.login(createLoginRequest(), TENANT);
 
             // then
             assertThat(authLoginResult).isInstanceOf(LoginResult.class);
@@ -210,7 +195,7 @@ public class AuthServiceTest extends ServiceTest {
             // given
             MockHttpServletRequest mockRequest = new MockHttpServletRequest();
             mockRequest.setRemoteAddr("121.157.114.75");
-            AuthLoginResult authLoginResult = authService.login(createLoginRequest(), TENANT, mockRequest);
+            AuthLoginResult authLoginResult = authService.login(createLoginRequest(), TENANT);
             LoginResult loginResponse = (LoginResult) authLoginResult;
 
             // when
@@ -227,7 +212,7 @@ public class AuthServiceTest extends ServiceTest {
         void twice() {
             MockHttpServletRequest mockRequest = new MockHttpServletRequest();
             mockRequest.setRemoteAddr("121.157.114.75");
-            LoginResult loginResponse = (LoginResult) authService.login(createLoginRequest(), TENANT, mockRequest);
+            LoginResult loginResponse = (LoginResult) authService.login(createLoginRequest(), TENANT);
 
             authService.logout(loginResponse.getAccessToken(), mockRequest);
 
@@ -258,8 +243,6 @@ public class AuthServiceTest extends ServiceTest {
         @DisplayName("ADMIN 계정은 5회 이상 비밀번호 실패해도 ACCOUNT_LOCKED가 아닌 LOGIN_FAILED가 발생한다")
         void admin_doesNotGetLockedAfterMultipleFailures() {
             // given
-            MockHttpServletRequest mockRequest = new MockHttpServletRequest();
-            mockRequest.setRemoteAddr("121.157.114.75");
 
             for (int i = 0; i < 5; i++) {
                 userRepository.countLoginFailure(
@@ -271,7 +254,7 @@ public class AuthServiceTest extends ServiceTest {
             }
 
             // when - then: 실패 횟수와 무관하게 계정 잠김이 아닌 로그인 실패
-            assertThatThrownBy(() -> authService.adminLogin(createWrongAdminLoginRequest(), TENANT, mockRequest))
+            assertThatThrownBy(() -> authService.adminLogin(createWrongAdminLoginRequest(), TENANT))
                     .isInstanceOf(ApiRuntimeException.class)
                     .hasMessage(AuthErrorCode.LOGIN_FAILED.getMessage());
         }
@@ -280,11 +263,9 @@ public class AuthServiceTest extends ServiceTest {
         @DisplayName("ADMIN 계정은 비밀번호 실패 시 실패 횟수가 증가하지 않는다")
         void admin_doesNotIncrementFailureCount() {
             // given
-            MockHttpServletRequest mockRequest = new MockHttpServletRequest();
-            mockRequest.setRemoteAddr("121.157.114.75");
 
             // when
-            assertThatThrownBy(() -> authService.adminLogin(createWrongAdminLoginRequest(), TENANT, mockRequest))
+            assertThatThrownBy(() -> authService.adminLogin(createWrongAdminLoginRequest(), TENANT))
                     .isInstanceOf(ApiRuntimeException.class);
 
             // then
@@ -297,13 +278,11 @@ public class AuthServiceTest extends ServiceTest {
         @DisplayName("관리자 로그인에 성공한다")
         void success() {
             // given
-            MockHttpServletRequest mockRequest = new MockHttpServletRequest();
-            mockRequest.setRemoteAddr("121.157.114.75");
             UserAuthData admin = userQueryRepository.findActiveAuthByUserId(
                     TEST_ADMIN_01.getTenantSeq(), TEST_ADMIN_01.getUserId(), RoleType.ADMIN);
 
             // when
-            LoginResult response = authService.adminLogin(createAdminLoginRequest(), TENANT, mockRequest);
+            LoginResult response = authService.adminLogin(createAdminLoginRequest(), TENANT);
 
             // then
             Assertions.assertAll(
@@ -320,13 +299,11 @@ public class AuthServiceTest extends ServiceTest {
         @DisplayName("관리자가 두 번째 로그인 시 isFirstLogin이 false이다")
         void isFirstLogin_isFalseOnSecondLogin() {
             // given
-            MockHttpServletRequest mockRequest = new MockHttpServletRequest();
-            mockRequest.setRemoteAddr("121.157.114.75");
 
-            authService.adminLogin(createAdminLoginRequest(), TENANT, mockRequest);
+            authService.adminLogin(createAdminLoginRequest(), TENANT);
 
             // when
-            LoginResult response = authService.adminLogin(createAdminLoginRequest(), TENANT, mockRequest);
+            LoginResult response = authService.adminLogin(createAdminLoginRequest(), TENANT);
 
             // then
             assertThat(response.getIsFirstLogin()).isFalse();
@@ -346,13 +323,11 @@ public class AuthServiceTest extends ServiceTest {
         @DisplayName("슈퍼 관리자 로그인에 성공한다")
         void success() {
             // given
-            MockHttpServletRequest mockRequest = new MockHttpServletRequest();
-            mockRequest.setRemoteAddr("121.157.114.75");
             UserAuthData superAdmin =
                     userQueryRepository.findActiveSuperAdminAuthByUserId(TEST_SUPER_ADMIN_01.getUserId());
 
             // when
-            LoginResult response = authService.superAdminLogin(createSuperAdminLoginRequest(), mockRequest);
+            LoginResult response = authService.superAdminLogin(createSuperAdminLoginRequest());
 
             // then
             Assertions.assertAll(
@@ -373,8 +348,7 @@ public class AuthServiceTest extends ServiceTest {
 
             // when - then
             assertThatThrownBy(() -> authService.superAdminLogin(
-                            new LoginDto(TEST_SUPER_ADMIN_01.getUserId(), "wrong" + TEST_SUPER_ADMIN_01.getEncPwd()),
-                            mockRequest))
+                            new LoginDto(TEST_SUPER_ADMIN_01.getUserId(), "wrong" + TEST_SUPER_ADMIN_01.getEncPwd())))
                     .isInstanceOf(ApiRuntimeException.class)
                     .hasMessage(AuthErrorCode.LOGIN_FAILED.getMessage());
         }
@@ -402,7 +376,7 @@ public class AuthServiceTest extends ServiceTest {
             String tempKey = tenantAccessTokenService.issue(superAdmin.getUserSeq(), TENANT);
 
             // when
-            LoginResult response = authService.loginWithEntryKey(tempKey, mockRequest);
+            LoginResult response = authService.loginWithEntryKey(tempKey);
 
             // then
             assertThat(response.getUserSeq()).isEqualTo(superAdmin.getUserSeq());
@@ -418,10 +392,10 @@ public class AuthServiceTest extends ServiceTest {
         void tempKeyIsConsumedAfterLogin() {
             // given
             String tempKey = tenantAccessTokenService.issue(superAdmin.getUserSeq(), TENANT);
-            authService.loginWithEntryKey(tempKey, mockRequest);
+            authService.loginWithEntryKey(tempKey);
 
             // when - then
-            assertThatThrownBy(() -> authService.loginWithEntryKey(tempKey, mockRequest))
+            assertThatThrownBy(() -> authService.loginWithEntryKey(tempKey))
                     .isInstanceOf(ApiRuntimeException.class)
                     .hasMessage(SuperAdminErrorCode.INVALID_TENANT_ACCESS_TOKEN.getMessage());
         }
@@ -429,7 +403,7 @@ public class AuthServiceTest extends ServiceTest {
         @Test
         @DisplayName("존재하지 않는 임시 키로 로그인하면 INVALID_TENANT_ACCESS_TOKEN 예외가 발생한다")
         void throwExceptionByInvalidTempKey() {
-            assertThatThrownBy(() -> authService.loginWithEntryKey("invalidkey", mockRequest))
+            assertThatThrownBy(() -> authService.loginWithEntryKey("invalidkey"))
                     .isInstanceOf(ApiRuntimeException.class)
                     .hasMessage(SuperAdminErrorCode.INVALID_TENANT_ACCESS_TOKEN.getMessage());
         }
@@ -444,7 +418,7 @@ public class AuthServiceTest extends ServiceTest {
                     TenantAccessToken.of(superAdmin.getUserSeq(), TENANT, TokenHasher.hash(rawToken), past, past));
 
             // when - then
-            assertThatThrownBy(() -> authService.loginWithEntryKey(rawToken, mockRequest))
+            assertThatThrownBy(() -> authService.loginWithEntryKey(rawToken))
                     .isInstanceOf(ApiRuntimeException.class)
                     .hasMessage(SuperAdminErrorCode.EXPIRED_TENANT_ACCESS_TOKEN.getMessage());
         }

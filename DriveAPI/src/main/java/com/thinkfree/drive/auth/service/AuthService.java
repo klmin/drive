@@ -19,7 +19,6 @@ import com.thinkfree.drive.auth.token.blacklist.service.BlacklistTokenService;
 import com.thinkfree.drive.auth.token.refresh.service.impl.DefaultRefreshTokenService;
 import com.thinkfree.drive.auth.utils.JwtProvider;
 import com.thinkfree.drive.auth.utils.TokenHasher;
-import com.thinkfree.drive.auth.utils.UuidV7Generator;
 import com.thinkfree.drive.basedomain.data.BaseDomainData;
 import com.thinkfree.drive.basedomain.service.BaseDomainFindService;
 import com.thinkfree.drive.global.exception.ApiRuntimeException;
@@ -38,7 +37,6 @@ import com.thinkfree.drive.tenant.policy.TenantPolicy;
 import com.thinkfree.drive.user.data.LoginAttempt;
 import com.thinkfree.drive.user.data.UserAuthData;
 import com.thinkfree.drive.user.data.UserDetailData;
-import com.thinkfree.drive.user.data.UserIdentity;
 import com.thinkfree.drive.user.enums.MfaMethod;
 import com.thinkfree.drive.user.enums.MfaStatus;
 import com.thinkfree.drive.user.enums.RoleType;
@@ -46,7 +44,6 @@ import com.thinkfree.drive.user.role.service.UserRoleFindService;
 import com.thinkfree.drive.user.service.UserFindService;
 import com.thinkfree.drive.user.service.UserService;
 import com.thinkfree.drive.user.util.LoginLockPolicy;
-import com.thinkfree.drive.userlog.service.UserLogService;
 import com.thinkfree.drive.valid.DriveAssert;
 import io.jsonwebtoken.ExpiredJwtException;
 import io.jsonwebtoken.JwtException;
@@ -65,9 +62,9 @@ import org.springframework.transaction.support.TransactionOperations;
 @RequiredArgsConstructor
 public class AuthService {
     private final JwtProvider jwtProvider;
+    private final LoginTokenIssuer loginTokenIssuer;
     private final DefaultRefreshTokenService refreshTokenService;
     private final UserFindService userFindService;
-    private final UserLogService userLogService;
     private final LoginAuditService loginAuditService;
     private final UserService userService;
     private final BlacklistTokenService blacklistTokenService;
@@ -92,7 +89,7 @@ public class AuthService {
      * bcrypt 비교도 연결을 쥐지 않은 채 한다.
      */
 
-    public AuthLoginResult login(LoginDto loginDto, int tenantSeq, HttpServletRequest httpRequest) {
+    public AuthLoginResult login(LoginDto loginDto, int tenantSeq) {
         log.info("{ AuthService } : 로그인");
         loginConfigService.validateLoginType(tenantSeq, LoginType.LOCAL);
         UserAuthData findUser =
@@ -108,12 +105,11 @@ public class AuthService {
                 return decideMfaResult(findUser);
             }
 
-            boolean hasChangedPassword = userLogService.hasChangedPassword(findUser.getUserSeq());
-            return completeLoginSuccess(findUser, RoleType.USER, httpRequest, hasChangedPassword);
+            return completeLoginSuccess(findUser, RoleType.USER);
         });
     }
 
-    public LoginResult adminLogin(LoginDto loginDto, int tenantSeq, HttpServletRequest httpRequest) {
+    public LoginResult adminLogin(LoginDto loginDto, int tenantSeq) {
         log.info("{ AuthService } : 관리자 로그인");
         UserAuthData findAdmin = findUserOrThrowLoginFailed(
                 () -> userFindService.findActiveAdminAuthInTenant(loginDto.userId(), tenantSeq));
@@ -122,15 +118,13 @@ public class AuthService {
         log.info("{ AuthService } : 비밀번호 일치");
 
         LoginResult response = transactionOperations.execute(status -> {
-            boolean hasChangedPassword = userLogService.hasChangedPassword(findAdmin.getUserSeq());
-            boolean isFirstLogin = userLogService.isFirstLogin(findAdmin.getUserSeq());
-            return completeLoginSuccess(findAdmin, RoleType.ADMIN, httpRequest, hasChangedPassword, isFirstLogin);
+            return completeLoginSuccess(findAdmin, RoleType.ADMIN, findAdmin.isFirstLogin());
         });
         log.info("{ AuthService } : 관리자 로그인 완료 {}", response.getIsFirstLogin());
         return response;
     }
 
-    public LoginResult superAdminLogin(LoginDto loginDto, HttpServletRequest httpRequest) {
+    public LoginResult superAdminLogin(LoginDto loginDto) {
         log.info("{ AuthService } : 슈퍼 관리자 로그인");
         UserAuthData findSuperAdmin =
                 findUserOrThrowLoginFailed(() -> userFindService.findSuperAdminAuthByUserId(loginDto.userId()));
@@ -139,8 +133,7 @@ public class AuthService {
         log.info("{ AuthService } : 비밀번호 일치");
 
         LoginResult response = transactionOperations.execute(status -> {
-            boolean hasChangedPassword = userLogService.hasChangedPassword(findSuperAdmin.getUserSeq());
-            return completeLoginSuccess(findSuperAdmin, RoleType.SUPER_ADMIN, httpRequest, hasChangedPassword);
+            return completeLoginSuccess(findSuperAdmin, RoleType.SUPER_ADMIN);
         });
         log.info("{ AuthService } : 슈퍼 관리자 로그인 완료");
         return response;
@@ -159,7 +152,7 @@ public class AuthService {
         TenantGuard.verifyOwnership(data.getTenantSeq(), AuthErrorCode.INVALID_TOKEN);
 
         UserDetailData user = userFindService.findAnonymousUser();
-        LoginTokenResult tokens = issueTokens(user.getUserSeq(), RoleType.ANONYMOUS);
+        LoginTokenResult tokens = loginTokenIssuer.issueTokens(user.getUserSeq(), RoleType.ANONYMOUS);
         BaseDomainData baseDomain = baseDomainFindService.findCurrent();
         String domain = (baseDomain != null) ? baseDomain.getBaseDomain() : null;
         return AnonymousLoginResult.of(user, tokens.accessToken(), tokens.refreshToken(), domain);
@@ -167,7 +160,7 @@ public class AuthService {
 
     /**
      * 로그아웃은 인증 없이 받는다 — access 토큰이 만료돼도 쿠키는 지워야 하므로(쿠키 삭제는 컨트롤러).
-     * 쿠키의 access 토큰이 유효할 때만 블랙리스트 등록·refresh 삭제·로그아웃 이력·감사 로그를 남긴다.
+     * 쿠키의 access 토큰이 유효할 때만 블랙리스트 등록·refresh 삭제·감사 로그를 남긴다.
      * 만료·위조된 토큰이면 누구의 로그아웃인지 확정할 수 없어 기록하지 않는다. 인증 정보가 없어 감사 로그 actor 는 토큰의 사용자로 둔다.
      */
     @AuditLog
@@ -179,7 +172,6 @@ public class AuthService {
                 blacklistTokenService.save(accessToken);
             }
             refreshTokenService.deleteRefreshTokenBySessionId(claims.sessionId());
-            userLogService.registerLogoutLog(claims.userSeq(), httpRequest);
             loginAuditService.recordLogout(userFindService.findAuthByUserSeq(claims.userSeq()));
         });
         invalidateOAuth2SessionIfPresent(httpRequest);
@@ -201,7 +193,7 @@ public class AuthService {
     }
 
     @Transactional
-    public LoginResult verifyMfaLogin(String challengeToken, String code, HttpServletRequest httpRequest) {
+    public LoginResult verifyMfaLogin(String challengeToken, String code) {
         log.info("[verifyMfaLogin - start]");
 
         int userSeq = parseUserSeqAndValidate(challengeToken, JwtType.MFA_CHALLENGE);
@@ -219,8 +211,7 @@ public class AuthService {
         log.info("[verifyMfaLogin - mfa verify success] userSeq: {}", userSeq);
 
         // MFA 는 사용자 로그인(웹 /login·SSO)에만 있다
-        boolean hasChangedPassword = userLogService.hasChangedPassword(user.getUserSeq());
-        LoginResult response = completeLoginSuccess(user, RoleType.USER, httpRequest, hasChangedPassword);
+        LoginResult response = completeLoginSuccess(user, RoleType.USER);
         log.info("[verifyMfaLogin - complete] userSeq: {}", userSeq);
         return response;
     }
@@ -331,8 +322,7 @@ public class AuthService {
     }
 
     @Transactional
-    public LoginResult confirmMfaForLogin(
-            String confirmToken, String code, MfaMethod method, HttpServletRequest httpRequest) {
+    public LoginResult confirmMfaForLogin(String confirmToken, String code, MfaMethod method) {
         log.info("[confirmMfaForLogin - start]");
 
         int userSeq = parseUserSeqAndValidate(confirmToken, JwtType.MFA_CONFIRM_CHALLENGE);
@@ -348,27 +338,20 @@ public class AuthService {
         }
         log.info("[confirmMfaForLogin - mfa confirm success] userSeq: {}", userSeq);
 
-        boolean hasChangedPassword = userLogService.hasChangedPassword(user.getUserSeq());
-        LoginResult response = completeLoginSuccess(user, RoleType.USER, httpRequest, hasChangedPassword);
+        LoginResult response = completeLoginSuccess(user, RoleType.USER);
         log.info("[confirmMfaForLogin - complete] userSeq: {}", userSeq);
         return response;
     }
 
     @Transactional
-    public LoginResult completeLoginSuccess(
-            UserAuthData user, RoleType loginRole, HttpServletRequest httpRequest, Boolean hasChangedPassword) {
-        return completeLoginSuccess(user, loginRole, httpRequest, hasChangedPassword, null);
+    public LoginResult completeLoginSuccess(UserAuthData user, RoleType loginRole) {
+        return completeLoginSuccess(user, loginRole, null);
     }
 
     /** 토큰 발급(로그인 역할 보유 확인 포함) + 실패 횟수 초기화(어느 화면이든 성공하면 0) — 응답의 roles 는 보유 역할 전부 */
     @Transactional
-    public LoginResult completeLoginSuccess(
-            UserAuthData user,
-            RoleType loginRole,
-            HttpServletRequest httpRequest,
-            Boolean hasChangedPassword,
-            Boolean isFirstLogin) {
-        LoginTokenResult result = issueLoginTokensAndLog(user, loginRole, httpRequest);
+    public LoginResult completeLoginSuccess(UserAuthData user, RoleType loginRole, Boolean isFirstLogin) {
+        LoginTokenResult result = loginTokenIssuer.issue(user, loginRole);
         userService.resetLoginFailureCount(user.getUserSeq());
 
         BaseDomainData baseDomain = baseDomainFindService.findCurrent();
@@ -378,7 +361,7 @@ public class AuthService {
                 heldRoles(user.getUserSeq()),
                 result.accessToken(),
                 result.refreshToken(),
-                passwordChangeNotPrompted(user, hasChangedPassword),
+                passwordChangeNotPrompted(user),
                 domain,
                 isFirstLogin);
     }
@@ -387,11 +370,8 @@ public class AuthService {
      * 비밀번호를 바꿀 수 없는 계정(SYSTEM_MANAGED 보호 계정)은 초기 비밀번호여도 변경 유도를 하지 않는다 — 화면은 false 일 때만 변경 창을 띄운다.
      * 바꿀 수 없는지는 false 일 때만 본다(이미 바꾼 계정은 조회 없음).
      */
-    private Boolean passwordChangeNotPrompted(UserAuthData user, Boolean hasChangedPassword) {
-        if (Boolean.FALSE.equals(hasChangedPassword) && !tenantPolicy.isSelfPasswordChangeable(user.getUserSeq())) {
-            return Boolean.TRUE;
-        }
-        return hasChangedPassword;
+    private boolean passwordChangeNotPrompted(UserAuthData user) {
+        return user.hasChangedPassword() || !tenantPolicy.isSelfPasswordChangeable(user.getUserSeq());
     }
 
     /** 응답용 보유 역할 전부(enum 순서) — 토큰 role 클레임(로그인 역할)과 별개 */
@@ -399,38 +379,11 @@ public class AuthService {
         return userRoleFindService.findRoles(userSeq).stream().sorted().toList();
     }
 
-    /** access·refresh 발급 — 두 토큰 모두 role 클레임 = 로그인 역할(필터·재발급이 이 역할 보유를 다시 확인한다) */
     @Transactional
-    public LoginTokenResult issueTokens(Integer userSeq, RoleType role) {
-        String sessionId = UuidV7Generator.generate();
-        String accessToken = jwtProvider.createAccessToken(userSeq, sessionId, role);
-        String refreshToken = jwtProvider.createRefreshToken(userSeq, sessionId, role);
-        refreshTokenService.saveRefreshToken(userSeq, sessionId, refreshToken);
-        return new LoginTokenResult(accessToken, refreshToken);
-    }
-
-    @Transactional
-    public LoginResult loginWithEntryKey(String entryKey, HttpServletRequest httpRequest) {
+    public LoginResult loginWithEntryKey(String entryKey) {
         TenantAccessTokenConsumeResult token = tenantAccessTokenService.consumeAndGet(entryKey);
         UserAuthData superAdmin = userFindService.findAuthByUserSeq(token.superAdminUserSeq());
-        boolean hasChangedPassword = userLogService.hasChangedPassword(superAdmin.getUserSeq());
-        return completeLoginSuccess(superAdmin, RoleType.SUPER_ADMIN, httpRequest, hasChangedPassword);
-    }
-
-    /**
-     * 로그인 토큰 발급 + 로그인 로그·감사. 로그인 역할을 계정이 보유하지 않으면 LOGIN_FAILED —
-     * 비밀번호 로그인은 조회가 이미 역할로 거르지만, SSO·MFA·entry-key·API Key 교환까지 한 곳에서 막는다.
-     */
-    @AuditLog
-    @Transactional
-    public LoginTokenResult issueLoginTokensAndLog(
-            UserIdentity user, RoleType loginRole, HttpServletRequest httpRequest) {
-        DriveAssert.throwIfFalse(userRoleFindService.holds(user.getUserSeq(), loginRole), AuthErrorCode.LOGIN_FAILED);
-        var result = issueTokens(user.getUserSeq(), loginRole);
-        userLogService.registerLoginLog(user.getUserSeq(), httpRequest);
-        // 로그인 처리 중이라 SecurityContextHolder에 인증 정보가 없어 actor를 직접 override한다.
-        loginAuditService.recordLoginSuccess(user);
-        return result;
+        return completeLoginSuccess(superAdmin, RoleType.SUPER_ADMIN);
     }
 
     private int parseUserSeqAndValidate(String token, JwtType expectedType) {

@@ -236,7 +236,7 @@ class LoginRateLimitTest {
                 .andExpect(status().isTooManyRequests())
                 .andExpect(header().exists("Retry-After"))
                 .andExpect(jsonPath("$.errorCode").value("REQUEST_013"));
-        verify(useCase, never()).adminLogin(any(), any());
+        verify(useCase, never()).adminLogin(any());
     }
 
     @Test

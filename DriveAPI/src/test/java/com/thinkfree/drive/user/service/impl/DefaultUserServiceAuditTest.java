@@ -34,8 +34,6 @@ import com.thinkfree.drive.user.role.service.UserRoleFindService;
 import com.thinkfree.drive.user.service.UserFindService;
 import com.thinkfree.drive.user.token.entity.PasswordResetToken;
 import com.thinkfree.drive.user.token.repository.PasswordResetTokenRepository;
-import com.thinkfree.drive.userlog.service.UserLogService;
-import jakarta.servlet.http.HttpServletRequest;
 import java.time.Instant;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
@@ -78,9 +76,6 @@ class DefaultUserServiceAuditTest extends AuditMockTest {
 
     @Mock
     private PasswordResetTokenRepository passwordResetTokenRepository;
-
-    @Mock
-    private UserLogService userLogService;
 
     @Mock
     private LicenseService licenseService;
@@ -146,8 +141,7 @@ class DefaultUserServiceAuditTest extends AuditMockTest {
         given(pwd.isSamePassword(eq("NewPass1!"), any())).willReturn(false); // 새 비번은 다름
         given(userFindService.findAuthByUserSeq(20)).willReturn(user);
 
-        userService.updatePassword(
-                20, "user20@thinkfree.com", "curPw", "NewPass1!", Mockito.mock(HttpServletRequest.class));
+        userService.updatePassword(20, "user20@thinkfree.com", "curPw", "NewPass1!");
 
         verify(userAuditService).record(EventName.USER_PASSWORD_CHANGE, user);
 
@@ -158,8 +152,7 @@ class DefaultUserServiceAuditTest extends AuditMockTest {
         given(adminPwd.isSamePassword(eq("NewPass1!"), any())).willReturn(false);
         given(userFindService.findAuthByUserSeq(21)).willReturn(admin);
 
-        userService.updatePassword(
-                21, "user21@thinkfree.com", "curPw", "NewPass1!", Mockito.mock(HttpServletRequest.class));
+        userService.updatePassword(21, "user21@thinkfree.com", "curPw", "NewPass1!");
         verify(userAuditService).record(EventName.ADMIN_PASSWORD_CHANGE, admin);
     }
 
@@ -181,7 +174,7 @@ class DefaultUserServiceAuditTest extends AuditMockTest {
         given(userFindService.findDetailByUserSeq(20)).willReturn(user);
         given(passwordResetTokenRepository.deleteByTokenHash("hash")).willReturn(1);
 
-        userService.resetPasswordByToken("raw-token", "NewPass1!", Mockito.mock(HttpServletRequest.class));
+        userService.resetPasswordByToken("raw-token", "NewPass1!");
 
         verify(userAuditService).recordSelfActed(EventName.USER_PASSWORD_CHANGE, user);
     }
@@ -204,7 +197,7 @@ class DefaultUserServiceAuditTest extends AuditMockTest {
         given(userFindService.findDetailByUserSeq(21)).willReturn(admin);
         given(passwordResetTokenRepository.deleteByTokenHash("hash")).willReturn(1);
 
-        userService.resetPasswordByToken("raw-token", "NewPass1!", Mockito.mock(HttpServletRequest.class));
+        userService.resetPasswordByToken("raw-token", "NewPass1!");
 
         verify(userAuditService).recordSelfActed(EventName.ADMIN_PASSWORD_CHANGE, admin);
     }
@@ -229,8 +222,7 @@ class DefaultUserServiceAuditTest extends AuditMockTest {
         User locked = Mockito.mock(User.class);
         given(userRepository.lockUser(20)).willReturn(locked);
 
-        assertThatThrownBy(() -> userService.resetPasswordByToken(
-                        "raw-token", "NewPass1!", Mockito.mock(HttpServletRequest.class)))
+        assertThatThrownBy(() -> userService.resetPasswordByToken("raw-token", "NewPass1!"))
                 .isInstanceOfSatisfying(
                         ApiRuntimeException.class,
                         e -> assertThat(e.getCode()).isEqualTo(UserErrorCode.INVALID_PASSWORD_RESET_TOKEN));

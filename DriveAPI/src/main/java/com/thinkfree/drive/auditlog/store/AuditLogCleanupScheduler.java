@@ -10,7 +10,7 @@ import net.javacrumbs.shedlock.spring.annotation.SchedulerLock;
 import org.springframework.scheduling.annotation.Scheduled;
 import org.springframework.stereotype.Component;
 
-/** 보관 기간이 지난 감사 로그를 지운다 — Governance 전송으로 바꾼 설치에 남은 행도 */
+/** 보관 기간이 지난 감사 로그를 지운다 — Governance 로 보내는 설치의 접속 기록도 */
 @Slf4j
 @Component
 @ConditionalOnBatchScheduler

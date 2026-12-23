@@ -65,7 +65,9 @@ class AuthLoginResponseMappingTest {
                 0,
                 null,
                 MfaMethod.TOTP,
-                "secret");
+                "secret",
+                null,
+                null);
     }
 
     /** 기존 LoginResponse.of(UserAuthData, …) 와 같은 채움 */

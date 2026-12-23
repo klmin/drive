@@ -483,7 +483,7 @@ class DefaultUserRepositoryTest extends RepositoryTest {
                     insertUser("list-d", "디", UserStatus.ACTIVE),
                     Instant.now(),
                     Instant.now().plus(30, ChronoUnit.DAYS));
-            jdbc.update("INSERT INTO tb_user_log (user_seq, region, activity_type) VALUES (?, 'KR', 'LOGIN')", u1);
+            jdbc.update("UPDATE tb_user SET last_login_date = now() WHERE user_seq = ?", u1);
 
             List<UserListData> all = queryRepository.findDisplayableUsers(listQuery(null, null, null, 10));
             assertThat(all).extracting(UserListData::getUserSeq).containsExactly(u1, u2, u3);
@@ -609,21 +609,13 @@ class DefaultUserRepositoryTest extends RepositoryTest {
                     SUPER_ADMIN);
             insert("pq-none", "무", UserStatus.ACTIVE, RoleType.USER, null); // 테넌트 밖
             jdbc.update(
-                    "INSERT INTO tb_user_log (user_seq, region, activity_type, register_date) VALUES (?, 'KR', 'LOGIN', ?)",
-                    a,
-                    java.sql.Timestamp.from(Instant.parse("2026-01-01T00:00:00Z")));
+                    "UPDATE tb_user SET last_login_date = ? WHERE user_seq = ?",
+                    java.sql.Timestamp.from(Instant.parse("2026-02-01T00:00:00Z")),
+                    a);
             jdbc.update(
-                    "INSERT INTO tb_user_log (user_seq, region, activity_type, register_date) VALUES (?, 'KR', 'LOGIN', ?)",
-                    a,
-                    java.sql.Timestamp.from(Instant.parse("2026-02-01T00:00:00Z")));
-            jdbc.update(
-                    "INSERT INTO tb_user_log (user_seq, region, activity_type, register_date) VALUES (?, 'KR', 'LOGOUT', ?)",
-                    a,
-                    java.sql.Timestamp.from(Instant.parse("2026-03-01T00:00:00Z")));
-            jdbc.update(
-                    "INSERT INTO tb_user_log (user_seq, region, activity_type, register_date) VALUES (?, 'KR', 'LOGIN', ?)",
-                    ADMIN,
-                    java.sql.Timestamp.from(Instant.parse("2026-01-15T00:00:00Z")));
+                    "UPDATE tb_user SET last_login_date = ? WHERE user_seq = ?",
+                    java.sql.Timestamp.from(Instant.parse("2026-01-15T00:00:00Z")),
+                    ADMIN);
 
             int compared = 0;
             for (List<RoleType> roles :
@@ -681,14 +673,8 @@ class DefaultUserRepositoryTest extends RepositoryTest {
             }
             String select = """
                     SELECT u.user_seq, u.user_id, u.status, u.user_name, u.total_quota_byte, u.use_quota_byte,
-                           u.register_user_seq, u.register_date, u.update_user_seq, u.update_date, l.last_login_date, u.is_protected
+                           u.register_user_seq, u.register_date, u.update_user_seq, u.update_date, u.last_login_date, u.is_protected
                     FROM tb_user u
-                    LEFT JOIN (
-                        SELECT user_seq, MAX(register_date) AS last_login_date
-                        FROM tb_user_log
-                        WHERE activity_type = 'LOGIN'
-                        GROUP BY user_seq
-                    ) l ON l.user_seq = u.user_seq
                     """;
             return jdbcClient
                     .sql(select + where + "ORDER BY u.user_seq ASC\nFETCH FIRST :pageSize ROWS ONLY\n")

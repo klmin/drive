@@ -30,7 +30,6 @@ import com.thinkfree.drive.jooq.tables.TbTenant;
 import com.thinkfree.drive.jooq.tables.TbTrash;
 import com.thinkfree.drive.jooq.tables.TbUploadSession;
 import com.thinkfree.drive.jooq.tables.TbUser;
-import com.thinkfree.drive.jooq.tables.TbUserLog;
 import com.thinkfree.drive.jooq.tables.TbUserRole;
 import com.thinkfree.drive.jooq.tables.TbUserSsoIdentity;
 
@@ -57,6 +56,7 @@ public class Indexes {
     public static final Index IDX_API_KEY_STATUS = Internal.createIndex(DSL.name("idx_api_key_status"), TbApiKey.TB_API_KEY, new OrderField[] { TbApiKey.TB_API_KEY.STATUS }, false);
     public static final Index IDX_API_KEY_TENANT = Internal.createIndex(DSL.name("idx_api_key_tenant"), TbApiKey.TB_API_KEY, new OrderField[] { TbApiKey.TB_API_KEY.TENANT_SEQ, TbApiKey.TB_API_KEY.API_KEY_SEQ }, false);
     public static final Index IDX_API_KEY_USER_SEQ = Internal.createIndex(DSL.name("idx_api_key_user_seq"), TbApiKey.TB_API_KEY, new OrderField[] { TbApiKey.TB_API_KEY.USER_SEQ }, false);
+    public static final Index IDX_AUDIT_LOG_ACCOUNT = Internal.createIndex(DSL.name("idx_audit_log_account"), TbAuditLog.TB_AUDIT_LOG, new OrderField[] { TbAuditLog.TB_AUDIT_LOG.ACCOUNT_SEQ, TbAuditLog.TB_AUDIT_LOG.AUDIT_LOG_SEQ.desc() }, false);
     public static final Index IDX_AUDIT_LOG_OCCURRED = Internal.createIndex(DSL.name("idx_audit_log_occurred"), TbAuditLog.TB_AUDIT_LOG, new OrderField[] { TbAuditLog.TB_AUDIT_LOG.OCCURRED_DATE }, false);
     public static final Index IDX_AUDIT_LOG_TENANT_OCCURRED = Internal.createIndex(DSL.name("idx_audit_log_tenant_occurred"), TbAuditLog.TB_AUDIT_LOG, new OrderField[] { TbAuditLog.TB_AUDIT_LOG.TENANT_SEQ, TbAuditLog.TB_AUDIT_LOG.OCCURRED_DATE.desc(), TbAuditLog.TB_AUDIT_LOG.AUDIT_LOG_SEQ.desc() }, false);
     public static final Index IDX_BLACKLIST_TOKEN_EXPIRATION_DATE = Internal.createIndex(DSL.name("idx_blacklist_token_expiration_date"), TbBlacklistToken.TB_BLACKLIST_TOKEN, new OrderField[] { TbBlacklistToken.TB_BLACKLIST_TOKEN.EXPIRATION_DATE }, false);
@@ -133,8 +133,6 @@ public class Indexes {
     public static final Index IDX_UPLOAD_SESSION_CLEANUP = Internal.createIndex(DSL.name("idx_upload_session_cleanup"), TbUploadSession.TB_UPLOAD_SESSION, new OrderField[] { TbUploadSession.TB_UPLOAD_SESSION.STATUS, TbUploadSession.TB_UPLOAD_SESSION.LAST_ACTIVITY }, false);
     public static final Index IDX_UPLOAD_SESSION_USER_ACTIVE = Internal.createIndex(DSL.name("idx_upload_session_user_active"), TbUploadSession.TB_UPLOAD_SESSION, new OrderField[] { TbUploadSession.TB_UPLOAD_SESSION.USER_SEQ, TbUploadSession.TB_UPLOAD_SESSION.STATUS }, false);
     public static final Index IDX_USER_DELETE_SCHEDULE_TIME = Internal.createIndex(DSL.name("idx_user_delete_schedule_time"), TbUser.TB_USER, new OrderField[] { TbUser.TB_USER.DELETE_SCHEDULE_TIME }, false);
-    public static final Index IDX_USER_LOG_REGISTER_DATE = Internal.createIndex(DSL.name("idx_user_log_register_date"), TbUserLog.TB_USER_LOG, new OrderField[] { TbUserLog.TB_USER_LOG.REGISTER_DATE.desc() }, false);
-    public static final Index IDX_USER_LOG_USER_SEQ = Internal.createIndex(DSL.name("idx_user_log_user_seq"), TbUserLog.TB_USER_LOG, new OrderField[] { TbUserLog.TB_USER_LOG.USER_SEQ }, false);
     public static final Index IDX_USER_PENDING_DELETE_SORT = Internal.createIndex(DSL.name("idx_user_pending_delete_sort"), TbUser.TB_USER, new OrderField[] { TbUser.TB_USER.STATUS, TbUser.TB_USER.PENDING_DELETE_DATE.desc(), TbUser.TB_USER.USER_SEQ.desc() }, false);
     public static final Index IDX_USER_ROLE_ROLE = Internal.createIndex(DSL.name("idx_user_role_role"), TbUserRole.TB_USER_ROLE, new OrderField[] { TbUserRole.TB_USER_ROLE.ROLE_TYPE, TbUserRole.TB_USER_ROLE.USER_SEQ }, false);
     public static final Index IDX_USER_SSO_IDENTITY_USER_SEQ = Internal.createIndex(DSL.name("idx_user_sso_identity_user_seq"), TbUserSsoIdentity.TB_USER_SSO_IDENTITY, new OrderField[] { TbUserSsoIdentity.TB_USER_SSO_IDENTITY.USER_SEQ }, false);

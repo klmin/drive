@@ -52,7 +52,6 @@ import com.thinkfree.drive.jooq.tables.TbTenantAccessToken;
 import com.thinkfree.drive.jooq.tables.TbTrash;
 import com.thinkfree.drive.jooq.tables.TbUploadSession;
 import com.thinkfree.drive.jooq.tables.TbUser;
-import com.thinkfree.drive.jooq.tables.TbUserLog;
 import com.thinkfree.drive.jooq.tables.TbUserQuotaAlertState;
 import com.thinkfree.drive.jooq.tables.TbUserRole;
 import com.thinkfree.drive.jooq.tables.TbUserSsoIdentity;
@@ -103,7 +102,6 @@ import com.thinkfree.drive.jooq.tables.records.TbTenantAccessTokenRecord;
 import com.thinkfree.drive.jooq.tables.records.TbTenantRecord;
 import com.thinkfree.drive.jooq.tables.records.TbTrashRecord;
 import com.thinkfree.drive.jooq.tables.records.TbUploadSessionRecord;
-import com.thinkfree.drive.jooq.tables.records.TbUserLogRecord;
 import com.thinkfree.drive.jooq.tables.records.TbUserQuotaAlertStateRecord;
 import com.thinkfree.drive.jooq.tables.records.TbUserRecord;
 import com.thinkfree.drive.jooq.tables.records.TbUserRoleRecord;
@@ -199,7 +197,6 @@ public class Keys {
     public static final UniqueKey<TbTrashRecord> UNIQ_TRASH = Internal.createUniqueKey(TbTrash.TB_TRASH, DSL.name("uniq_trash"), new TableField[] { TbTrash.TB_TRASH.USER_SEQ, TbTrash.TB_TRASH.RESOURCE_SEQ }, true);
     public static final UniqueKey<TbUploadSessionRecord> TB_UPLOAD_SESSION_PKEY = Internal.createUniqueKey(TbUploadSession.TB_UPLOAD_SESSION, DSL.name("tb_upload_session_pkey"), new TableField[] { TbUploadSession.TB_UPLOAD_SESSION.UPLOAD_SESSION_ID }, true);
     public static final UniqueKey<TbUserRecord> TB_USER_PKEY = Internal.createUniqueKey(TbUser.TB_USER, DSL.name("tb_user_pkey"), new TableField[] { TbUser.TB_USER.USER_SEQ }, true);
-    public static final UniqueKey<TbUserLogRecord> TB_USER_LOG_PKEY = Internal.createUniqueKey(TbUserLog.TB_USER_LOG, DSL.name("tb_user_log_pkey"), new TableField[] { TbUserLog.TB_USER_LOG.USER_LOG_SEQ }, true);
     public static final UniqueKey<TbUserQuotaAlertStateRecord> TB_USER_QUOTA_ALERT_STATE_PKEY = Internal.createUniqueKey(TbUserQuotaAlertState.TB_USER_QUOTA_ALERT_STATE, DSL.name("tb_user_quota_alert_state_pkey"), new TableField[] { TbUserQuotaAlertState.TB_USER_QUOTA_ALERT_STATE.USER_SEQ }, true);
     public static final UniqueKey<TbUserRoleRecord> TB_USER_ROLE_PKEY = Internal.createUniqueKey(TbUserRole.TB_USER_ROLE, DSL.name("tb_user_role_pkey"), new TableField[] { TbUserRole.TB_USER_ROLE.USER_SEQ, TbUserRole.TB_USER_ROLE.ROLE_TYPE }, true);
     public static final UniqueKey<TbUserSsoIdentityRecord> TB_USER_SSO_IDENTITY_PKEY = Internal.createUniqueKey(TbUserSsoIdentity.TB_USER_SSO_IDENTITY, DSL.name("tb_user_sso_identity_pkey"), new TableField[] { TbUserSsoIdentity.TB_USER_SSO_IDENTITY.SSO_IDENTITY_SEQ }, true);
@@ -213,5 +210,4 @@ public class Keys {
     public static final ForeignKey<TbAiTurnRecord, TbAiConversationRecord> TB_AI_TURN__TB_AI_TURN_CONVERSATION_SEQ_FKEY = Internal.createForeignKey(TbAiTurn.TB_AI_TURN, DSL.name("tb_ai_turn_conversation_seq_fkey"), new TableField[] { TbAiTurn.TB_AI_TURN.CONVERSATION_SEQ }, Keys.TB_AI_CONVERSATION_PKEY, new TableField[] { TbAiConversation.TB_AI_CONVERSATION.CONVERSATION_SEQ }, true, ForeignKeyRule.CASCADE, ForeignKeyRule.NO_ACTION);
     public static final ForeignKey<TbSystemConfigRecord, TbUserRecord> TB_SYSTEM_CONFIG__FK_TB_SYSCFG_REG_USER = Internal.createForeignKey(TbSystemConfig.TB_SYSTEM_CONFIG, DSL.name("fk_tb_syscfg_reg_user"), new TableField[] { TbSystemConfig.TB_SYSTEM_CONFIG.REGISTER_USER_SEQ }, Keys.TB_USER_PKEY, new TableField[] { TbUser.TB_USER.USER_SEQ }, true, ForeignKeyRule.NO_ACTION, ForeignKeyRule.NO_ACTION);
     public static final ForeignKey<TbSystemConfigRecord, TbUserRecord> TB_SYSTEM_CONFIG__FK_TB_SYSCFG_UPD_USER = Internal.createForeignKey(TbSystemConfig.TB_SYSTEM_CONFIG, DSL.name("fk_tb_syscfg_upd_user"), new TableField[] { TbSystemConfig.TB_SYSTEM_CONFIG.UPDATE_USER_SEQ }, Keys.TB_USER_PKEY, new TableField[] { TbUser.TB_USER.USER_SEQ }, true, ForeignKeyRule.NO_ACTION, ForeignKeyRule.NO_ACTION);
-    public static final ForeignKey<TbUserLogRecord, TbUserRecord> TB_USER_LOG__FK_USER_LOG_USER_SEQ = Internal.createForeignKey(TbUserLog.TB_USER_LOG, DSL.name("fk_user_log_user_seq"), new TableField[] { TbUserLog.TB_USER_LOG.USER_SEQ }, Keys.TB_USER_PKEY, new TableField[] { TbUser.TB_USER.USER_SEQ }, true, ForeignKeyRule.NO_ACTION, ForeignKeyRule.NO_ACTION);
 }

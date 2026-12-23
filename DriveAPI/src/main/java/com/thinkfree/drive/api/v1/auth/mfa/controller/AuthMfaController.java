@@ -47,7 +47,7 @@ public class AuthMfaController {
             @Valid @RequestBody MfaConfirmRequest request,
             HttpServletRequest httpRequest,
             HttpServletResponse httpResponse) {
-        var response = authMfaUseCase.confirm(request, httpRequest);
+        var response = authMfaUseCase.confirm(request);
         authCookieManager.issue(
                 httpRequest, httpResponse, RoleType.USER, response.getAccessToken(), response.getRefreshToken());
         return ApiResponse.success(response);
@@ -61,7 +61,7 @@ public class AuthMfaController {
             @Valid @RequestBody MfaVerifyRequest request,
             HttpServletRequest httpRequest,
             HttpServletResponse httpResponse) {
-        var response = authMfaUseCase.verify(request.t(), request.c(), httpRequest);
+        var response = authMfaUseCase.verify(request.t(), request.c());
         authCookieManager.issue(
                 httpRequest, httpResponse, RoleType.USER, response.getAccessToken(), response.getRefreshToken());
         return ApiResponse.success(response);

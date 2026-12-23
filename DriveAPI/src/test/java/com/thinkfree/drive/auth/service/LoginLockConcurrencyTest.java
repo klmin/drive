@@ -33,7 +33,6 @@ import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.jdbc.core.JdbcTemplate;
-import org.springframework.mock.web.MockHttpServletRequest;
 import org.springframework.test.context.ActiveProfiles;
 import org.springframework.transaction.support.TransactionTemplate;
 
@@ -96,7 +95,7 @@ class LoginLockConcurrencyTest {
     @AfterEach
     void cleanUp() {
         String users = "SELECT user_seq FROM tb_user WHERE user_id = ?";
-        for (String table : List.of("tb_refresh_token", "tb_user_log", "tb_user_role")) {
+        for (String table : List.of("tb_refresh_token", "tb_user_role")) {
             jdbc.update("DELETE FROM " + table + " WHERE user_seq IN (" + users + ")", USER_ID);
         }
         jdbc.update("DELETE FROM tb_user WHERE user_id = ?", USER_ID);
@@ -106,7 +105,7 @@ class LoginLockConcurrencyTest {
     @DisplayName("맞는 비밀번호 20건을 한꺼번에 — 모두 성공하고 실패 횟수는 0")
     void concurrentCorrectLoginsAllSucceed() throws Exception {
         List<CompletableFuture<AuthLoginResult>> results =
-                concurrently(() -> authService.login(new LoginDto(USER_ID, PW), TENANT, request()));
+                concurrently(() -> authService.login(new LoginDto(USER_ID, PW), TENANT));
 
         for (CompletableFuture<AuthLoginResult> result : results) {
             assertThat(result.get(30, TimeUnit.SECONDS)).isInstanceOf(LoginResult.class);
@@ -129,7 +128,7 @@ class LoginLockConcurrencyTest {
                 .isInstanceOf(ApiRuntimeException.class)
                 .hasMessage(AuthErrorCode.ACCOUNT_LOCKED.getMessage());
 
-        assertThatThrownBy(() -> authService.login(new LoginDto(USER_ID, PW), TENANT, request()))
+        assertThatThrownBy(() -> authService.login(new LoginDto(USER_ID, PW), TENANT))
                 .isInstanceOf(ApiRuntimeException.class)
                 .hasMessage(AuthErrorCode.ACCOUNT_LOCKED.getMessage());
         assertThat(failureCount()).isEqualTo(LoginLockPolicy.MAX_FAILURES);
@@ -144,13 +143,13 @@ class LoginLockConcurrencyTest {
             assertThat(result).failsWithin(30, TimeUnit.SECONDS);
         }
         assertThat(failureCount()).isEqualTo(LoginLockPolicy.MAX_FAILURES);
-        assertThatThrownBy(() -> authService.login(new LoginDto(USER_ID, PW), TENANT, request()))
+        assertThatThrownBy(() -> authService.login(new LoginDto(USER_ID, PW), TENANT))
                 .isInstanceOf(ApiRuntimeException.class)
                 .hasMessage(AuthErrorCode.ACCOUNT_LOCKED.getMessage());
     }
 
     private AuthLoginResult wrongLogin() {
-        return authService.login(new LoginDto(USER_ID, "wrong-" + PW), TENANT, request());
+        return authService.login(new LoginDto(USER_ID, "wrong-" + PW), TENANT);
     }
 
     private static List<CompletableFuture<AuthLoginResult>> concurrently(Supplier<AuthLoginResult> login) {
@@ -169,12 +168,6 @@ class LoginLockConcurrencyTest {
 
     private int failureCount() {
         return jdbc.queryForObject("SELECT login_failure_count FROM tb_user WHERE user_id = ?", Integer.class, USER_ID);
-    }
-
-    private static MockHttpServletRequest request() {
-        MockHttpServletRequest r = new MockHttpServletRequest();
-        r.setRemoteAddr("121.157.114.75");
-        return r;
     }
 
     private static void awaitQuietly(CountDownLatch latch) {

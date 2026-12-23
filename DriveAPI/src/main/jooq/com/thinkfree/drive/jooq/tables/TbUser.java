@@ -11,7 +11,6 @@ import com.thinkfree.drive.jooq.DefaultSchema;
 import com.thinkfree.drive.jooq.Indexes;
 import com.thinkfree.drive.jooq.Keys;
 import com.thinkfree.drive.jooq.tables.TbSystemConfig.TbSystemConfigPath;
-import com.thinkfree.drive.jooq.tables.TbUserLog.TbUserLogPath;
 import com.thinkfree.drive.jooq.tables.records.TbUserRecord;
 import com.thinkfree.drive.user.enums.DefaultLandingPage;
 import com.thinkfree.drive.user.enums.MfaMethod;
@@ -232,6 +231,18 @@ public class TbUser extends TableImpl<TbUserRecord> {
      */
     public final TableField<TbUserRecord, Instant> LOGIN_FAILED_AT = createField(DSL.name("login_failed_at"), SQLDataType.INSTANT, this, "마지막 로그인 실패(시도) 시각 — 이 시각 + 15분이 지나면 실패 횟수를 1부터 다시 센다. NULL 이면 오래전으로 본다");
 
+    /**
+     * The column <code>tb_user.last_login_date</code>. 최근 로그인 시각 — NULL 이면 로그인한
+     * 적 없음
+     */
+    public final TableField<TbUserRecord, Instant> LAST_LOGIN_DATE = createField(DSL.name("last_login_date"), SQLDataType.INSTANT, this, "최근 로그인 시각 — NULL 이면 로그인한 적 없음");
+
+    /**
+     * The column <code>tb_user.password_change_date</code>. 최근 비밀번호 변경 시각 —
+     * NULL 이면 처음 받은 비밀번호 그대로(로그인 때 변경을 권한다)
+     */
+    public final TableField<TbUserRecord, Instant> PASSWORD_CHANGE_DATE = createField(DSL.name("password_change_date"), SQLDataType.INSTANT, this, "최근 비밀번호 변경 시각 — NULL 이면 처음 받은 비밀번호 그대로(로그인 때 변경을 권한다)");
+
     private TbUser(Name alias, Table<TbUserRecord> aliased) {
         this(alias, aliased, (Field<?>[]) null, null);
     }
@@ -338,18 +349,6 @@ public class TbUser extends TableImpl<TbUserRecord> {
             _fkTbSyscfgUpdUser = new TbSystemConfigPath(this, null, Keys.TB_SYSTEM_CONFIG__FK_TB_SYSCFG_UPD_USER.getInverseKey());
 
         return _fkTbSyscfgUpdUser;
-    }
-
-    private transient TbUserLogPath _tbUserLog;
-
-    /**
-     * Get the implicit to-many join path to the <code>tb_user_log</code> table
-     */
-    public TbUserLogPath tbUserLog() {
-        if (_tbUserLog == null)
-            _tbUserLog = new TbUserLogPath(this, null, Keys.TB_USER_LOG__FK_USER_LOG_USER_SEQ.getInverseKey());
-
-        return _tbUserLog;
     }
 
     @Override

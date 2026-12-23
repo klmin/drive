@@ -30,7 +30,7 @@ import java.lang.annotation.Target;
  * <p>
  * 예:
  * <ul>
- *   <li>{@code AuthService.issueLoginTokensAndLog} → {@code eventName = LOGIN_SUCCESS}</li>
+ *   <li>{@code LoginTokenIssuer.issue} → ThreadLocal 에 담은 LOGIN_SUCCESS</li>
  *   <li>{@code AuthUseCase.login} → {@code exceptionEventName = LOGIN_FAILED}</li>
  * </ul>
  *

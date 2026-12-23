@@ -168,9 +168,6 @@ class RollbackDbFailureIntegrationTest {
         jdbc.update(
                 "DELETE FROM tb_user_quota_alert_state WHERE user_seq IN (SELECT user_seq FROM tb_user WHERE user_id LIKE ?)",
                 TEST_USER_PREFIX + "%");
-        jdbc.update(
-                "DELETE FROM tb_user_log WHERE user_seq IN (SELECT user_seq FROM tb_user WHERE user_id LIKE ?)",
-                TEST_USER_PREFIX + "%");
         jdbc.update("DELETE FROM tb_user WHERE user_id LIKE ?", TEST_USER_PREFIX + "%");
         for (var q : quotasBefore) {
             jdbc.update(

@@ -3,7 +3,6 @@ package com.thinkfree.drive.user.repository;
 import static com.thinkfree.drive.jooq.Tables.TB_SHARE_TARGET;
 import static com.thinkfree.drive.jooq.Tables.TB_TENANT;
 import static com.thinkfree.drive.jooq.Tables.TB_USER;
-import static com.thinkfree.drive.jooq.Tables.TB_USER_LOG;
 import static com.thinkfree.drive.jooq.Tables.TB_USER_ROLE;
 
 import com.thinkfree.drive.api.page.query.CursorPaginationQuery;
@@ -22,7 +21,6 @@ import com.thinkfree.drive.user.data.UserSearchData;
 import com.thinkfree.drive.user.enums.RoleType;
 import com.thinkfree.drive.user.enums.UserStatus;
 import com.thinkfree.drive.user.query.*;
-import com.thinkfree.drive.userlog.enums.ActivityType;
 import java.time.Instant;
 import java.util.Arrays;
 import java.util.HashSet;
@@ -32,7 +30,6 @@ import lombok.RequiredArgsConstructor;
 import org.jooq.Condition;
 import org.jooq.DSLContext;
 import org.jooq.Field;
-import org.jooq.Table;
 import org.jooq.impl.DSL;
 import org.jooq.impl.SQLDataType;
 import org.springframework.data.domain.Limit;
@@ -44,7 +41,7 @@ import org.springframework.stereotype.Repository;
  *   <li>단건 조회 = {@link UserJpaRepository} JPQL 생성자 식 DTO({@code UserDetailData}·{@code UserAuthData} — 10-12 단계 3, 엔티티를 반환하지 않음). PK 조회는 상태 조건 없음(판정은 FindService), userId 조회는 WHERE.
  *       영속 컨텍스트에 안 올라가므로 어디서 불러도 DB 현재 값이고 detach 가 필요 없다.</li>
  *   <li>스칼라·부분 컬럼 4종(tenant seq·테넌트 소속 count·기존 userId·용량) = JPQL(부분 컬럼은 생성자 식이라 영속 컨텍스트에 안 남음)</li>
- *   <li>계정 목록·테넌트 계정 검색·공유 대상/소유주 후보·물리 삭제 대상·일괄 상태·아이디별 테넌트·표시 가능 계정·삭제 대기 목록 = jOOQ(생성 코드 {@code TB_USER}·{@code TB_USER_LOG}·{@code TB_USER_ROLE}·{@code TB_TENANT}·{@code TB_SHARE_TARGET},
+ *   <li>계정 목록·테넌트 계정 검색·공유 대상/소유주 후보·물리 삭제 대상·일괄 상태·아이디별 테넌트·표시 가능 계정·삭제 대기 목록 = jOOQ(생성 코드 {@code TB_USER}·{@code TB_USER_ROLE}·{@code TB_TENANT}·{@code TB_SHARE_TARGET},
  *       동적 조건 + 커서, 역할 조건은 tb_user_role EXISTS, 보유 역할은 ARRAY 상관 서브쿼리)</li>
  * </ul>
  * enum·시각은 jOOQ 생성 코드의 컨버터(forcedType)·INSTANT 매핑.
@@ -273,16 +270,8 @@ public class DefaultUserQueryRepository implements UserQueryRepository {
         return condition;
     }
 
-    /** 계정 목록 — 최근 로그인(tb_user_log LOGIN 의 MAX) LEFT JOIN, user_seq ASC, pageSize 가 없으면 제한 없음(구 FETCH FIRST NULL). */
+    /** 계정 목록 — user_seq ASC, pageSize 가 없으면 제한 없음(구 FETCH FIRST NULL). */
     private List<UserListData> list(Condition condition, CursorPaginationQuery page) {
-        Field<Instant> maxLoginDate = DSL.max(TB_USER_LOG.REGISTER_DATE).as("last_login_date");
-        Table<?> lastLogin = DSL.select(TB_USER_LOG.USER_SEQ, maxLoginDate)
-                .from(TB_USER_LOG)
-                .where(TB_USER_LOG.ACTIVITY_TYPE.eq(ActivityType.LOGIN))
-                .groupBy(TB_USER_LOG.USER_SEQ)
-                .asTable("l");
-        Field<Integer> lastLoginUserSeq = lastLogin.field(TB_USER_LOG.USER_SEQ);
-        Field<Instant> lastLoginDate = lastLogin.field(maxLoginDate);
         Field<List<RoleType>> roles = rolesOf(TB_USER.USER_SEQ);
 
         var select = dsl.select(
@@ -296,12 +285,10 @@ public class DefaultUserQueryRepository implements UserQueryRepository {
                         TB_USER.REGISTER_DATE,
                         TB_USER.UPDATE_USER_SEQ,
                         TB_USER.UPDATE_DATE,
-                        lastLoginDate,
+                        TB_USER.LAST_LOGIN_DATE,
                         roles,
                         TB_USER.IS_PROTECTED)
                 .from(TB_USER)
-                .leftJoin(lastLogin)
-                .on(lastLoginUserSeq.eq(TB_USER.USER_SEQ))
                 .where(condition)
                 .orderBy(TB_USER.USER_SEQ.asc());
         var rows = page.getPageSize() == null
@@ -319,7 +306,7 @@ public class DefaultUserQueryRepository implements UserQueryRepository {
                 .registerDate(r.get(TB_USER.REGISTER_DATE))
                 .updateUserSeq(r.get(TB_USER.UPDATE_USER_SEQ))
                 .updateDate(r.get(TB_USER.UPDATE_DATE))
-                .lastLoginDate(r.get(lastLoginDate))
+                .lastLoginDate(r.get(TB_USER.LAST_LOGIN_DATE))
                 .roles(r.get(roles))
                 .isProtected(r.get(TB_USER.IS_PROTECTED))
                 .build());

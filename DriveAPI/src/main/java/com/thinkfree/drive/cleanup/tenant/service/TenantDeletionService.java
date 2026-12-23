@@ -24,7 +24,7 @@ public class TenantDeletionService {
         // 행 잠금 — 같은 테넌트의 사용자 등록·총 용량 변경과 직렬화. 없으면 TENANT_NOT_FOUND
         tenantService.lock(tenantSeq);
 
-        // tb_user 는 DELETED 로 남는다(tb_user_log·감사 참조)
+        // tb_user 는 DELETED 로 남는다(감사 로그가 참조)
         userPermanentDeletionService.deleteAllInTenant(tenantSeq, actorUserSeq);
 
         tenantCleanUpService.deleteTenantScopedData(tenantSeq);

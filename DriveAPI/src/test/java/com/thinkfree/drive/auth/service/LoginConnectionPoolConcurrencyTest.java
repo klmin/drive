@@ -29,7 +29,6 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.jdbc.core.JdbcTemplate;
-import org.springframework.mock.web.MockHttpServletRequest;
 import org.springframework.test.context.ActiveProfiles;
 import org.springframework.transaction.support.TransactionTemplate;
 
@@ -101,7 +100,7 @@ class LoginConnectionPoolConcurrencyTest {
     @AfterEach
     void cleanUp() {
         String users = "SELECT user_seq FROM tb_user WHERE user_id LIKE ?";
-        for (String table : List.of("tb_refresh_token", "tb_user_log", "tb_user_role")) {
+        for (String table : List.of("tb_refresh_token", "tb_user_role")) {
             jdbc.update("DELETE FROM " + table + " WHERE user_seq IN (" + users + ")", ID_PREFIX + "%");
         }
         jdbc.update("DELETE FROM tb_user WHERE user_id LIKE ?", ID_PREFIX + "%");
@@ -115,7 +114,7 @@ class LoginConnectionPoolConcurrencyTest {
                 .map(userId -> CompletableFuture.supplyAsync(
                         () -> {
                             awaitQuietly(start);
-                            return authService.login(new LoginDto(userId, PW), TENANT, request());
+                            return authService.login(new LoginDto(userId, PW), TENANT);
                         },
                         THREAD_PER_TASK))
                 .toList();
@@ -129,12 +128,6 @@ class LoginConnectionPoolConcurrencyTest {
                         Integer.class,
                         ID_PREFIX + "%"))
                 .isZero();
-    }
-
-    private static MockHttpServletRequest request() {
-        MockHttpServletRequest r = new MockHttpServletRequest();
-        r.setRemoteAddr("121.157.114.75");
-        return r;
     }
 
     private static void awaitQuietly(CountDownLatch latch) {

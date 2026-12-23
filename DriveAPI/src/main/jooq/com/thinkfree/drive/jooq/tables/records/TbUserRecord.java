@@ -469,6 +469,38 @@ public class TbUserRecord extends UpdatableRecordImpl<TbUserRecord> {
         return (Instant) get(30);
     }
 
+    /**
+     * Setter for <code>tb_user.last_login_date</code>. 최근 로그인 시각 — NULL 이면 로그인한
+     * 적 없음
+     */
+    public void setLastLoginDate(Instant value) {
+        set(31, value);
+    }
+
+    /**
+     * Getter for <code>tb_user.last_login_date</code>. 최근 로그인 시각 — NULL 이면 로그인한
+     * 적 없음
+     */
+    public Instant getLastLoginDate() {
+        return (Instant) get(31);
+    }
+
+    /**
+     * Setter for <code>tb_user.password_change_date</code>. 최근 비밀번호 변경 시각 —
+     * NULL 이면 처음 받은 비밀번호 그대로(로그인 때 변경을 권한다)
+     */
+    public void setPasswordChangeDate(Instant value) {
+        set(32, value);
+    }
+
+    /**
+     * Getter for <code>tb_user.password_change_date</code>. 최근 비밀번호 변경 시각 —
+     * NULL 이면 처음 받은 비밀번호 그대로(로그인 때 변경을 권한다)
+     */
+    public Instant getPasswordChangeDate() {
+        return (Instant) get(32);
+    }
+
     // -------------------------------------------------------------------------
     // Primary key information
     // -------------------------------------------------------------------------
@@ -492,7 +524,7 @@ public class TbUserRecord extends UpdatableRecordImpl<TbUserRecord> {
     /**
      * Create a detached, initialised TbUserRecord
      */
-    public TbUserRecord(Integer userSeq, Integer tenantSeq, String userId, String encPwd, SignupType signupType, String userName, UserStatus status, Boolean isProtected, Long totalQuotaByte, Long useQuotaByte, MfaStatus mfaStatus, MfaMethod mfaMethod, String mfaSecretKey, Instant mfaSetupDate, Instant mfaConfirmDate, Integer registerUserSeq, Instant registerDate, Integer updateUserSeq, Instant updateDate, Integer loginFailureCount, Instant pendingDeleteDate, Instant deleteScheduleTime, Instant deleteDate, Boolean isDelete, String countryCode, String phoneNumber, UserLanguage userLanguage, String profileImageKey, JSONB pinnedFolderList, DefaultLandingPage defaultLandingPage, Instant loginFailedAt) {
+    public TbUserRecord(Integer userSeq, Integer tenantSeq, String userId, String encPwd, SignupType signupType, String userName, UserStatus status, Boolean isProtected, Long totalQuotaByte, Long useQuotaByte, MfaStatus mfaStatus, MfaMethod mfaMethod, String mfaSecretKey, Instant mfaSetupDate, Instant mfaConfirmDate, Integer registerUserSeq, Instant registerDate, Integer updateUserSeq, Instant updateDate, Integer loginFailureCount, Instant pendingDeleteDate, Instant deleteScheduleTime, Instant deleteDate, Boolean isDelete, String countryCode, String phoneNumber, UserLanguage userLanguage, String profileImageKey, JSONB pinnedFolderList, DefaultLandingPage defaultLandingPage, Instant loginFailedAt, Instant lastLoginDate, Instant passwordChangeDate) {
         super(TbUser.TB_USER);
 
         setUserSeq(userSeq);
@@ -526,6 +558,8 @@ public class TbUserRecord extends UpdatableRecordImpl<TbUserRecord> {
         setPinnedFolderList(pinnedFolderList);
         setDefaultLandingPage(defaultLandingPage);
         setLoginFailedAt(loginFailedAt);
+        setLastLoginDate(lastLoginDate);
+        setPasswordChangeDate(passwordChangeDate);
         resetTouchedOnNotNull();
     }
 }

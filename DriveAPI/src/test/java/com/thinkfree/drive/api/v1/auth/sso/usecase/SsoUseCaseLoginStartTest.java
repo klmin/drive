@@ -159,11 +159,11 @@ class SsoUseCaseLoginStartTest {
         when(ssoSessionTokenUseGuard.markUsed(TENANT, "jti-1", JwtProvider.SSO_SESSION_TOKEN_TTL))
                 .thenReturn(false);
 
-        assertThatThrownBy(() -> useCase.resolveSession("token", null))
+        assertThatThrownBy(() -> useCase.resolveSession("token"))
                 .isInstanceOfSatisfying(
                         ApiRuntimeException.class,
                         e -> assertThat(e.getCode()).isEqualTo(SsoErrorCode.INVALID_SSO_SESSION_TOKEN));
-        verify(ssoService, never()).resolveSessionToken(any(), any());
+        verify(ssoService, never()).resolveSessionToken(any());
     }
 
     @Test
@@ -172,7 +172,7 @@ class SsoUseCaseLoginStartTest {
         Claims claims = Jwts.claims().add(JwtProvider.CLAIMS_PROTOCOL, "oidc").build();
         when(jwtProvider.getClaims("token")).thenReturn(claims);
 
-        assertThatThrownBy(() -> useCase.resolveSession("token", null))
+        assertThatThrownBy(() -> useCase.resolveSession("token"))
                 .isInstanceOfSatisfying(
                         ApiRuntimeException.class,
                         e -> assertThat(e.getCode()).isEqualTo(SsoErrorCode.INVALID_SSO_SESSION_TOKEN));
@@ -189,10 +189,10 @@ class SsoUseCaseLoginStartTest {
         when(jwtProvider.getClaims("token")).thenReturn(claims);
         when(ssoSessionTokenUseGuard.markUsed(TENANT, "jti-1", JwtProvider.SSO_SESSION_TOKEN_TTL))
                 .thenReturn(true);
-        when(ssoService.resolveSessionToken(claims, null)).thenReturn(new SsoSessionTokenResult.Error("SSO_001", 401));
+        when(ssoService.resolveSessionToken(claims)).thenReturn(new SsoSessionTokenResult.Error("SSO_001", 401));
 
-        useCase.resolveSession("token", null);
+        useCase.resolveSession("token");
 
-        verify(ssoService).resolveSessionToken(claims, null);
+        verify(ssoService).resolveSessionToken(claims);
     }
 }

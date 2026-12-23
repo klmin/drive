@@ -52,7 +52,6 @@ import com.thinkfree.drive.jooq.tables.TbTenantAccessToken;
 import com.thinkfree.drive.jooq.tables.TbTrash;
 import com.thinkfree.drive.jooq.tables.TbUploadSession;
 import com.thinkfree.drive.jooq.tables.TbUser;
-import com.thinkfree.drive.jooq.tables.TbUserLog;
 import com.thinkfree.drive.jooq.tables.TbUserQuotaAlertState;
 import com.thinkfree.drive.jooq.tables.TbUserRole;
 import com.thinkfree.drive.jooq.tables.TbUserSsoIdentity;
@@ -320,11 +319,6 @@ public class DefaultSchema extends SchemaImpl {
     public final TbUser TB_USER = TbUser.TB_USER;
 
     /**
-     * The table <code>tb_user_log</code>.
-     */
-    public final TbUserLog TB_USER_LOG = TbUserLog.TB_USER_LOG;
-
-    /**
      * The table <code>tb_user_quota_alert_state</code>.
      */
     public final TbUserQuotaAlertState TB_USER_QUOTA_ALERT_STATE = TbUserQuotaAlertState.TB_USER_QUOTA_ALERT_STATE;
@@ -403,7 +397,6 @@ public class DefaultSchema extends SchemaImpl {
             TbTrash.TB_TRASH,
             TbUploadSession.TB_UPLOAD_SESSION,
             TbUser.TB_USER,
-            TbUserLog.TB_USER_LOG,
             TbUserQuotaAlertState.TB_USER_QUOTA_ALERT_STATE,
             TbUserRole.TB_USER_ROLE,
             TbUserSsoIdentity.TB_USER_SSO_IDENTITY

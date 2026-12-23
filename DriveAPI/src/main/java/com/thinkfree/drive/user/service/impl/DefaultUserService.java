@@ -46,8 +46,6 @@ import com.thinkfree.drive.user.service.UserFindService;
 import com.thinkfree.drive.user.service.UserService;
 import com.thinkfree.drive.user.token.entity.PasswordResetToken;
 import com.thinkfree.drive.user.token.repository.PasswordResetTokenRepository;
-import com.thinkfree.drive.userlog.enums.ActorType;
-import com.thinkfree.drive.userlog.service.UserLogService;
 import com.thinkfree.drive.util.Base62TokenGenerator;
 import com.thinkfree.drive.valid.DriveAssert;
 import com.thinkfree.drive.weboffice.support.CursorColors;
@@ -93,7 +91,6 @@ public class DefaultUserService implements UserService {
     private final UserConverter userConverter;
     private final ApplicationEventPublisher publisher;
     private final PasswordResetTokenRepository passwordResetTokenRepository;
-    private final UserLogService userLogService;
     private final LicenseService licenseService;
     private final BrandingMetaService brandingMetaService;
     private final UserAuditService userAuditService;
@@ -443,12 +440,7 @@ public class DefaultUserService implements UserService {
 
     @AuditLog
     @Transactional
-    public void updatePassword(
-            Integer loginUserSeq,
-            String loginUserId,
-            String currentPwd,
-            String newPwd,
-            HttpServletRequest httpRequest) {
+    public void updatePassword(Integer loginUserSeq, String loginUserId, String currentPwd, String newPwd) {
         tenantPolicy.requireSelfPasswordChangeable(loginUserSeq);
         UserAuthData findUser = userFindService.findAuthByUserSeq(loginUserSeq);
 
@@ -464,7 +456,6 @@ public class DefaultUserService implements UserService {
 
         // 판정·감사용 DTO(findUser)와 별도로 고칠 행을 로드 — 비밀번호 + 실패 횟수 초기화(ACTIVE 일 때)를 변경 감지로
         requireUser(loginUserSeq).changePassword(Password.encrypt(newPwd, ENCODER));
-        userLogService.registerChangePasswordLog(findUser.getUserSeq(), httpRequest, ActorType.USER);
 
         // 이벤트는 행위자가 아니라 "대상 계정"의 role로 결정(대상=본인). ADMIN 역할 보유면 ADMIN_PASSWORD_CHANGE, 아니면 USER_PASSWORD_CHANGE(다중 역할 —
         // tb_user_role).
@@ -476,13 +467,12 @@ public class DefaultUserService implements UserService {
     }
 
     @Transactional
-    public UserAuthData updatePasswordByAdmin(Integer userSeq, String encPwd, HttpServletRequest httpRequest) {
+    public UserAuthData updatePasswordByAdmin(Integer userSeq, String encPwd) {
         tenantPolicy.requireManageableUser(userSeq);
         UserAuthData findUser = userFindService.findAuthByUserSeq(userSeq);
 
         // findUser 는 감사용 변경 전 스냅샷(실패 횟수 포함) — 고칠 행은 따로 로드
         requireUser(userSeq).changePassword(Password.encrypt(encPwd, ENCODER));
-        userLogService.registerChangePasswordLog(userSeq, httpRequest, ActorType.ADMIN);
 
         return findUser;
     }
@@ -503,6 +493,12 @@ public class DefaultUserService implements UserService {
     @Transactional
     public void resetLoginFailureCount(Integer userSeq) {
         userRepository.resetLoginFailureCount(userSeq);
+    }
+
+    @Transactional
+    @Override
+    public void recordLogin(Integer userSeq) {
+        userRepository.updateLastLoginDate(userSeq, Instant.now());
     }
 
     @Transactional
@@ -632,7 +628,7 @@ public class DefaultUserService implements UserService {
     @AuditLog
     @Transactional
     @Override
-    public void resetPasswordByToken(String token, String newPwd, HttpServletRequest httpRequest) {
+    public void resetPasswordByToken(String token, String newPwd) {
 
         var resetContext = resolveValidResetToken(token);
         tenantPolicy.requireSelfPasswordChangeable(resetContext.user().getUserSeq());
@@ -647,8 +643,6 @@ public class DefaultUserService implements UserService {
                 UserErrorCode.INVALID_PASSWORD_RESET_TOKEN);
         // 미인증 경로 — Auditing 수정자는 시큐리티 사용자가 없어 이전 값 유지, 수정일만 갱신
         user.changePassword(Password.encrypt(newPwd, ENCODER));
-        userLogService.registerChangePasswordLog(
-                resetContext.passwordResetToken().getUserSeq(), httpRequest, ActorType.USER);
 
         // 이벤트는 "대상 계정"의 role로 결정(대상=본인). ADMIN 역할 보유면 ADMIN_PASSWORD_CHANGE, 아니면 USER_PASSWORD_CHANGE(다중 역할 —
         // tb_user_role).

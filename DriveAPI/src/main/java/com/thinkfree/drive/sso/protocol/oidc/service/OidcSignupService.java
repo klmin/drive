@@ -1,7 +1,7 @@
 package com.thinkfree.drive.sso.protocol.oidc.service;
 
 import com.thinkfree.drive.auth.result.LoginTokenResult;
-import com.thinkfree.drive.auth.service.AuthService;
+import com.thinkfree.drive.auth.service.LoginTokenIssuer;
 import com.thinkfree.drive.common.validation.EmailValidator;
 import com.thinkfree.drive.constants.DriveConstants;
 import com.thinkfree.drive.global.exception.ApiRuntimeException;
@@ -25,7 +25,6 @@ import com.thinkfree.drive.user.role.dto.UserRoleAssignmentDto;
 import com.thinkfree.drive.user.role.service.UserRoleService;
 import com.thinkfree.drive.user.service.UserFindService;
 import com.thinkfree.drive.user.service.UserService;
-import jakarta.servlet.http.HttpServletRequest;
 import java.util.List;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
@@ -42,7 +41,7 @@ public class OidcSignupService implements SignupService {
     private final UserRepository userRepository;
     private final UserService userService;
     private final UserFindService userFindService;
-    private final AuthService authService;
+    private final LoginTokenIssuer loginTokenIssuer;
     private final QuotaService quotaService;
     private final OidcSignupConverter oidcSignupConverter;
     private final UserSsoIdentityService userSsoIdentityService;
@@ -58,11 +57,10 @@ public class OidcSignupService implements SignupService {
     /**
      * 지금 사용안함.
      * @param dto
-     * @param httpServletRequest
      * @return
      */
     @Override
-    public SignupResult signup(SignupDto dto, HttpServletRequest httpServletRequest) {
+    public SignupResult signup(SignupDto dto) {
         OidcSignupDto signupDto = (OidcSignupDto) dto;
         tenantPolicy.require(signupDto.tenantSeq(), TenantFeature.USER_REGISTER);
 
@@ -109,7 +107,7 @@ public class OidcSignupService implements SignupService {
 
         // 로그인 토큰·감사에는 방금 INSERT 한 계정을 DTO 로 다시 읽어 넘긴다(같은 트랜잭션 — PK 조회 1회)
         UserDetailData loginIdentity = userFindService.findDetailByUserSeq(user.getUserSeq());
-        LoginTokenResult result = authService.issueLoginTokensAndLog(loginIdentity, RoleType.USER, httpServletRequest);
+        LoginTokenResult result = loginTokenIssuer.issue(loginIdentity, RoleType.USER);
 
         return new SignupResult(
                 user.getUserSeq(),

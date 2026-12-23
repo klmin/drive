@@ -25,26 +25,26 @@ public class AuthUseCase {
     private final TenantPolicy tenantPolicy;
 
     @AuditLog
-    public AuthLoginResponse login(LoginRequest request, HttpServletRequest httpRequest) {
-        return AuthLoginResponse.from(authService.login(toLoginDto(request), TenantContext.getOrThrow(), httpRequest));
+    public AuthLoginResponse login(LoginRequest request) {
+        return AuthLoginResponse.from(authService.login(toLoginDto(request), TenantContext.getOrThrow()));
     }
 
     @AuditLog
-    public LoginResponse adminLogin(LoginRequest request, HttpServletRequest httpRequest) {
-        return LoginResponse.from(authService.adminLogin(toLoginDto(request), TenantContext.getOrThrow(), httpRequest));
+    public LoginResponse adminLogin(LoginRequest request) {
+        return LoginResponse.from(authService.adminLogin(toLoginDto(request), TenantContext.getOrThrow()));
     }
 
     @AuditLog
-    public LoginResponse superAdminLogin(LoginRequest request, HttpServletRequest httpRequest) {
-        return LoginResponse.from(authService.superAdminLogin(toLoginDto(request), httpRequest));
+    public LoginResponse superAdminLogin(LoginRequest request) {
+        return LoginResponse.from(authService.superAdminLogin(toLoginDto(request)));
     }
 
     public AnonymousLoginResponse anonymousLogin(String linkToken) {
         return AnonymousLoginResponse.from(authService.anonymousLogin(linkToken));
     }
 
-    public LoginResponse loginWithEntryKey(String entryKey, HttpServletRequest httpRequest) {
-        return LoginResponse.from(authService.loginWithEntryKey(entryKey, httpRequest));
+    public LoginResponse loginWithEntryKey(String entryKey) {
+        return LoginResponse.from(authService.loginWithEntryKey(entryKey));
     }
 
     public void logout(String accessToken, HttpServletRequest httpRequest) {

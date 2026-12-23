@@ -43,7 +43,6 @@ import com.thinkfree.drive.user.role.service.UserRoleFindService;
 import com.thinkfree.drive.user.role.service.UserRoleService;
 import com.thinkfree.drive.user.service.UserFindService;
 import com.thinkfree.drive.user.service.UserService;
-import jakarta.servlet.http.HttpServletRequest;
 import java.util.Set;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
@@ -193,9 +192,9 @@ class AdminUseCaseAuditTest extends AuditMockTest {
         UserAuthData user = authMock(20, RoleType.USER);
         given(user.getLoginFailureCount()).willReturn(5);
         given(user.getLoginFailedAt()).willReturn(java.time.Instant.now().minusSeconds(60));
-        given(userService.updatePasswordByAdmin(anyInt(), any(), any())).willReturn(user);
+        given(userService.updatePasswordByAdmin(anyInt(), any())).willReturn(user);
 
-        adminUserUseCase.updatePasswordByAdmin(20, "newpw", Mockito.mock(HttpServletRequest.class));
+        adminUserUseCase.updatePasswordByAdmin(20, "newpw");
 
         verify(loginAuditService).recordAccountUnlocked(user);
         verify(userAuditService).record(EventName.USER_PASSWORD_CHANGE, user);
@@ -207,9 +206,9 @@ class AdminUseCaseAuditTest extends AuditMockTest {
         UserAuthData user = authMock(20, RoleType.USER);
         given(user.getLoginFailureCount()).willReturn(5);
         given(user.getLoginFailedAt()).willReturn(java.time.Instant.now().minus(java.time.Duration.ofMinutes(16)));
-        given(userService.updatePasswordByAdmin(anyInt(), any(), any())).willReturn(user);
+        given(userService.updatePasswordByAdmin(anyInt(), any())).willReturn(user);
 
-        adminUserUseCase.updatePasswordByAdmin(20, "newpw", Mockito.mock(HttpServletRequest.class));
+        adminUserUseCase.updatePasswordByAdmin(20, "newpw");
 
         verify(loginAuditService, Mockito.never()).recordAccountUnlocked(any());
         verify(userAuditService).record(EventName.USER_PASSWORD_CHANGE, user);
@@ -221,9 +220,9 @@ class AdminUseCaseAuditTest extends AuditMockTest {
     void updatePasswordByAdmin_unlockedAccount_recordsPasswordChangeOnly() {
         UserAuthData user = authMock(20, RoleType.USER);
         given(user.getLoginFailureCount()).willReturn(0);
-        given(userService.updatePasswordByAdmin(anyInt(), any(), any())).willReturn(user);
+        given(userService.updatePasswordByAdmin(anyInt(), any())).willReturn(user);
 
-        adminUserUseCase.updatePasswordByAdmin(20, "newpw", Mockito.mock(HttpServletRequest.class));
+        adminUserUseCase.updatePasswordByAdmin(20, "newpw");
 
         verify(loginAuditService, Mockito.never()).recordAccountUnlocked(any());
         verify(userAuditService).record(EventName.USER_PASSWORD_CHANGE, user);

@@ -54,9 +54,9 @@ public interface UserService {
 
     ProfileImageResult downloadAnonymousProfileImage(int animal, int color);
 
-    void updatePassword(Integer userSeq, String userId, String encPwd, String newPwd, HttpServletRequest httpRequest);
+    void updatePassword(Integer userSeq, String userId, String encPwd, String newPwd);
 
-    UserAuthData updatePasswordByAdmin(Integer userSeq, String encPwd, HttpServletRequest httpRequest);
+    UserAuthData updatePasswordByAdmin(Integer userSeq, String encPwd);
 
     /** 틀린 비밀번호를 원자적으로 센다 — 새 트랜잭션(로그인이 실패로 롤백돼도 남는다) */
     LoginAttempt countLoginFailure(Integer userSeq);
@@ -65,6 +65,8 @@ public interface UserService {
     void resetLoginFailureCountOnPasswordMatch(Integer userSeq);
 
     void resetLoginFailureCount(Integer userSeq);
+
+    void recordLogin(Integer userSeq);
 
     void activateUser(Integer loginUserSeq, Integer userSeq, int tenantSeq, boolean isSeat, int constrainValue);
 
@@ -88,5 +90,5 @@ public interface UserService {
 
     void verifyPasswordResetToken(String token);
 
-    void resetPasswordByToken(String token, String newPwd, HttpServletRequest httpRequest);
+    void resetPasswordByToken(String token, String newPwd);
 }
