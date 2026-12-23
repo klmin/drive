@@ -3,9 +3,9 @@ package com.thinkfree.drive.tenant.addressing;
 import com.thinkfree.drive.app.properties.AppFrontProperty;
 import com.thinkfree.drive.basedomain.data.BaseDomainData;
 import com.thinkfree.drive.basedomain.service.BaseDomainFindService;
+import com.thinkfree.drive.global.exception.ApiRuntimeException;
 import com.thinkfree.drive.tenant.data.TenantData;
 import com.thinkfree.drive.tenant.exception.TenantErrorCode;
-import com.thinkfree.drive.global.exception.ApiRuntimeException;
 import com.thinkfree.drive.tenant.resolver.TenantSeqResolver;
 import com.thinkfree.drive.tenant.resolver.TenantSeqResolver.Lookup;
 import com.thinkfree.drive.util.RequestHostUtil;
@@ -35,12 +35,10 @@ public class SubdomainTenantAddressing implements TenantAddressingStrategy {
     @Override
     public TenantMatch resolve(HttpServletRequest request) {
         String host = RequestHostUtil.hostName(request);
-        System.out.println("host : "+host);
         if (host == null) {
             return TenantMatch.none();
         }
         Lookup lookup = tenantSeqResolver.lookupByHost(host);
-        System.out.println("lookup : "+lookup);
         return switch (lookup.status()) {
             case ACTIVE -> TenantMatch.matched(lookup.tenantSeq(), request);
             case INACTIVE -> TenantMatch.inactive();
