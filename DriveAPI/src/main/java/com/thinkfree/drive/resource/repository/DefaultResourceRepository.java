@@ -157,8 +157,8 @@ public class DefaultResourceRepository implements ResourceRepository {
     // ------------------------------------------------------------------ UPDATE — JPQL(@Modifying 유지 예외)
 
     /**
-     * 덮어쓰기 — {@code @Modifying} 유지(같은 크기면 바뀌는 컬럼이 감사뿐이라 변경 감지로는 수정일이 안 바뀜, 되돌리기 {@link #revertOverwrite} 의 "현재 값 그대로일 때만" 조건과 짝 — 계획 Q7).
-     * 실제로 쓴 감사 값(stamp)을 돌려준다 — 되돌리기 조건과 이벤트 시각이 이 값을 쓴다(W10 H7, 구 인자 엔티티 write-back). 없는 행이면 null.
+     * 덮어쓰기 — {@code @Modifying} 유지(같은 크기면 바뀌는 컬럼이 감사뿐이라 변경 감지로는 수정일이 안 바뀜 — 계획 Q7).
+     * 실제로 쓴 감사 값(stamp)을 돌려준다 — 이벤트 시각이 이 값을 쓴다(W10 H7, 구 인자 엔티티 write-back). 없는 행이면 null.
      */
     @Override
     public UpdateStamp overwrite(int userSeq, long resourceSeq, long sizeByte, String newKey, String baseKey) {
@@ -177,20 +177,6 @@ public class DefaultResourceRepository implements ResourceRepository {
                 q.getResourceSeqList(),
                 q.getChangeUserSeq(),
                 UpdateStamp.of(q.getUpdateUserSeq(), q.getUpdateDate()));
-    }
-
-    /** 덮어쓰기 되돌리기 — 감사 값 직접 지정 + 현재 값 조건(변경 감지는 Auditing 이 덮어써 불가) */
-    @Override
-    public int revertOverwrite(ResourceRevertOverWriteQuery q) {
-        return jpaRepository.revertOverwrite(
-                q.userSeq(),
-                q.resourceSeq(),
-                q.restoreSizeByte(),
-                q.restoreUpdateUserSeq(),
-                q.restoreUpdateDate(),
-                q.currentSizeByte(),
-                q.currentUpdateUserSeq(),
-                q.currentUpdateDate());
     }
 
     /** 만료 잠금 일괄 해제(스케줄러) — 조건부 다건 */

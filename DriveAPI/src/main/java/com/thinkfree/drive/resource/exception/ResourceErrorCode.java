@@ -19,7 +19,6 @@ public enum ResourceErrorCode implements ErrorCode {
     DOWNLOAD_FAIL(HttpStatus.BAD_REQUEST, "RESOURCE_010", "다운로드에 실패 했습니다."),
     INVALID_TARGET(HttpStatus.BAD_REQUEST, "RESOURCE_011", "업데이트할 리소스가 지정되지 않았습니다."),
     OVERWRITE_FAIL(HttpStatus.BAD_REQUEST, "RESOURCE_012", "리소스 덮어쓰기에 실패했습니다."),
-    OVERWRITE_REVERT_FAIL(HttpStatus.CONFLICT, "RESOURCE_013", "리소스 덮어쓰기 복원에 실패했습니다. 최신 변경 상태와 일치하지 않습니다."),
     MISSING_RESOURCE_SEQ(HttpStatus.BAD_REQUEST, "RESOURCE_014", "리소스 식별자(resourceSeq)가 누락되었습니다."),
     LOCK_FAIL(HttpStatus.BAD_REQUEST, "RESOURCE_015", "리소스 잠금에 실패했습니다."),
     UNLOCK_FAIL(HttpStatus.BAD_REQUEST, "RESOURCE_016", "리소스 잠금 해제에 실패했습니다."),

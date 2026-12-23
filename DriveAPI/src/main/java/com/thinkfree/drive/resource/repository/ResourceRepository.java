@@ -48,8 +48,6 @@ public interface ResourceRepository {
     /** 덮어쓰기(업로드 세션 커밋) — 저장 key 를 baseKey 일 때만 newKey 로 바꾸고 크기·수정 감사 갱신(낙관적 비교). 쓴 감사 값, 0행(없음·그 사이 내용 바뀜)이면 null */
     UpdateStamp overwrite(int userSeq, long resourceSeq, long sizeByte, String newKey, String baseKey);
 
-    int revertOverwrite(ResourceRevertOverWriteQuery query);
-
     int deleteByUserSeqList(List<Integer> userSeqList);
 
     int updateExpiredLocks(ResourceLockExpireQuery query);

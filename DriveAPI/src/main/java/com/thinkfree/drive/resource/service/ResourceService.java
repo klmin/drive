@@ -9,7 +9,6 @@ import com.thinkfree.drive.resource.dto.folder.FolderUploadDto;
 import com.thinkfree.drive.resource.enums.ResourceType;
 import com.thinkfree.drive.resource.query.ResourceDeleteSeqListQuery;
 import com.thinkfree.drive.resource.query.ResourceDeleteStateQuery;
-import com.thinkfree.drive.resource.query.ResourceRevertOverWriteQuery;
 import com.thinkfree.drive.resource.result.*;
 import java.util.List;
 
@@ -63,8 +62,6 @@ public interface ResourceService {
     void restoreFile(ResourceRestoreDto dto);
 
     void restoreFolder(ResourceRestoreDto dto);
-
-    void revertOverwrite(ResourceRevertOverWriteQuery query);
 
     void deleteByResourceSeqList(ResourceDeleteSeqListQuery query);
 

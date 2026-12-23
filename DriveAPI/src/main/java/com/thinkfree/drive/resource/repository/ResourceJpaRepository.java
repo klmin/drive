@@ -188,23 +188,6 @@ interface ResourceJpaRepository extends JpaRepository<Resource, Long> {
             @Param("baseKey") String baseKey,
             @Param("stamp") UpdateStamp stamp);
 
-    /** 덮어쓰기 되돌리기 — 감사 보정 없이 이전 값 그대로, 현재 값(size·수정자·수정일)이 그대로일 때만(낙관적 조건) */
-    @Transactional
-    @Modifying
-    @Query(
-            "update Resource r set r.sizeByte = :restoreSizeByte, r.updateUserSeq = :restoreUpdateUserSeq, r.updateDate = :restoreUpdateDate "
-                    + "where r.userSeq = :userSeq and r.resourceSeq = :resourceSeq and r.sizeByte = :currentSizeByte "
-                    + "and r.updateUserSeq = :currentUpdateUserSeq and r.updateDate = :currentUpdateDate")
-    int revertOverwrite(
-            @Param("userSeq") Integer userSeq,
-            @Param("resourceSeq") Long resourceSeq,
-            @Param("restoreSizeByte") Long restoreSizeByte,
-            @Param("restoreUpdateUserSeq") Integer restoreUpdateUserSeq,
-            @Param("restoreUpdateDate") Instant restoreUpdateDate,
-            @Param("currentSizeByte") Long currentSizeByte,
-            @Param("currentUpdateUserSeq") Integer currentUpdateUserSeq,
-            @Param("currentUpdateDate") Instant currentUpdateDate);
-
     /** 만료 잠금 일괄 해제(스케줄러) — 수정자·수정일은 호출부 값 그대로 */
     @Transactional
     @Modifying

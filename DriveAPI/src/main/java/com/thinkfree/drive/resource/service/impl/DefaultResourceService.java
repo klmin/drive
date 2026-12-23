@@ -762,12 +762,6 @@ public class DefaultResourceService implements ResourceService {
         outboxAppender.append(OutboxEvent.restored(dto.getUserSeq(), dto.getResourceSeq()));
     }
 
-    @Override
-    public void revertOverwrite(ResourceRevertOverWriteQuery query) {
-        var result = resourcerepository.revertOverwrite(query);
-        DriveAssert.throwIfZero(result, ResourceErrorCode.OVERWRITE_REVERT_FAIL);
-    }
-
     private ResourceMoveContext updateFolderPath(
             Resource resource, Long parentFolderSeq, Integer targetUserSeq, boolean isDelete) {
 

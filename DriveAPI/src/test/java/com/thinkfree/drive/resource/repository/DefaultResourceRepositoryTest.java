@@ -743,7 +743,7 @@ class DefaultResourceRepositoryTest extends RepositoryTest {
         }
 
         @Test
-        @DisplayName("버전 — 버전 갱신·현재 버전(관리 엔티티 변경 감지, W10)·overwrite/revertOverwrite(낙관적 조건)")
+        @DisplayName("버전 — 버전 갱신·현재 버전(관리 엔티티 변경 감지, W10)·overwrite(낙관적 조건)")
         void versions() {
             Resource f = file(ADMIN, "ver.txt", null, 10L, "txt");
             Instant vDate = DriveTime.toInstant(LocalDateTime.of(2026, 2, 2, 2, 2, 2));
@@ -769,9 +769,6 @@ class DefaultResourceRepositoryTest extends RepositoryTest {
                     .as("비면 컨텍스트 ADMIN")
                     .isEqualTo(ADMIN);
 
-            Instant before = queryRepository
-                    .findDetail(find(f.getResourceSeq(), ADMIN, null, null))
-                    .getUpdateDate();
             String baseKey = col(f.getResourceSeq(), "resource_save_name", String.class);
             assertThat(repository.overwrite(ADMIN, f.getResourceSeq(), 50L, "2/ow", "stale-key"))
                     .as("base key 불일치(그 사이 내용 바뀜)는 null")
@@ -789,17 +786,6 @@ class DefaultResourceRepositoryTest extends RepositoryTest {
             assertThat(repository.overwrite(SUPER_ADMIN, f.getResourceSeq(), 60L, "2/ow2", "2/ow"))
                     .as("없는 행(파티션 키 불일치)은 null")
                     .isNull();
-
-            Instant currentDate = stamp.date();
-            Instant restoreDate = before;
-            assertThat(repository.revertOverwrite(new ResourceRevertOverWriteQuery(
-                            ADMIN, f.getResourceSeq(), 5L, SUPER_ADMIN, restoreDate, 999L, ADMIN, currentDate)))
-                    .as("현재 값 불일치")
-                    .isZero();
-            assertThat(repository.revertOverwrite(new ResourceRevertOverWriteQuery(
-                            ADMIN, f.getResourceSeq(), 5L, SUPER_ADMIN, restoreDate, 50L, ADMIN, currentDate)))
-                    .isEqualTo(1);
-            assertThat(col(f.getResourceSeq(), "size_byte", Long.class)).isEqualTo(5L);
         }
 
         @Test
