@@ -106,6 +106,11 @@ count=$((count + 1)); if grep -q SECRET <<< "$log"; then echo 'FAIL 접근 로�
 # ── 큰 본문(청크 파트 20MB) 통과 ──
 count=$((count + 1)); code=$(head -c 20971520 /dev/zero | curl -s -o /dev/null -w '%{http_code}' -X PUT --data-binary @- "$base/api/v1/uploads/1/parts/1")
 [ "$code" = 200 ] || { echo "FAIL 20MB PUT: $code"; fail=$((fail + 1)); }
+# ── 백엔드가 응답하지 못할 때 — 오류 로그에도 토큰이 남지 않고, 원인은 접근 로그에 남는다 ──
+check "백엔드가 끊음 → 502"       '^HTTP/1.1 502'      -H "Referer: $base/s/?t=SECRET5" "$base/api/v1/dropped?dt=SECRET6"
+log=$(docker logs "$tag-web" 2>&1)
+count=$((count + 1)); grep -Eq '/dropped\?\*\*\* HTTP/1.1" 502 .* upstream="[^"]+" upstream_status="(502, )?502" upstream_time="[0-9., ]+/[-, ]+/[0-9., ]+" upstream_bytes="(0, )?0/-"' <<< "$log" || { echo 'FAIL 502 원인이 접근 로그에 없음'; fail=$((fail + 1)); }
+count=$((count + 1)); if grep -q SECRET <<< "$log"; then echo 'FAIL 백엔드가 응답하지 못할 때 토큰이 남음'; grep SECRET <<< "$log"; fail=$((fail + 1)); fi
 
 # ── frame-ancestors 스크립트(백엔드 EmbedProperty·FrameAncestorsFilter 와 같은 결과) ──
 fa() { docker run --rm --entrypoint sh "${@:2}" -e DRIVE_FRAME_ANCESTORS_CONF=/tmp/fa "$tag" -c '/docker-entrypoint.d/15-drive-frame-ancestors.sh >/dev/null && cat /tmp/fa' | sed 's/.*Policy "\(.*\)" always;/\1/'; }
