@@ -8481,7 +8481,7 @@ export interface operations {
                 pfs?: number | null;
                 /** @description Choose FILE or FOLDER to filter the list. Leave unset to include both. */
                 rt?: "FILE" | "FOLDER" | null;
-                /** @description MY lists one user's Stowbase; ALL searches all resources visible to you. Use MY with ss and pfs unset to list your own root. */
+                /** @description MY lists one user's Drive; ALL searches all resources visible to you. Use MY with ss and pfs unset to list your own root. */
                 st: "MY" | "ALL";
                 /** @description Filter by the owner's sign-in account ID (email address). */
                 oi?: string | null;

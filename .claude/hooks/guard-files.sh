@@ -20,7 +20,8 @@ case "$file" in
     root=$(git -C "$(dirname "$file")" rev-parse --show-toplevel 2>/dev/null) || exit 0
     rel=$(repo_rel "$file") || exit 0
     ref=$(main_ref "$root") || block "main 브랜치 기준을 찾지 못해 마이그레이션 수정 여부를 판단할 수 없습니다. 'git fetch origin main' 후 다시 시도하세요."
-    if git -C "$root" cat-file -e "$ref:$rel" 2>/dev/null; then
+    # 백엔드 폴더 이름이 바뀌어도 찾게 파일 이름으로 본다(guard-bash 와 같다)
+    if git -C "$root" ls-tree -r --name-only "$ref" | grep -qF "/src/main/resources/db/migration/${file##*/}"; then
       block "main 에 이미 있는 마이그레이션($rel)입니다. 수정하지 말고 새 V 파일을 만드세요(.claude/skills/add-migration). 사람이 꼭 고쳐야 한다고 하면 STOWBASE_ALLOW_MIGRATION_EDIT=1 로 허용하도록 안내하세요."
     fi ;;
   */StowbaseAPI/src/main/jooq/*)

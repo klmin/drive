@@ -152,7 +152,7 @@ expect 2 guard-files.sh "$(file StowbaseAPI/src/main/jooq/com/stowbase/jooq/Tabl
 expect 2 guard-files.sh "$(file docs/openapi/stowbase-api.json)"
 expect 2 guard-files.sh "$(file StowbaseFront/types/api.gen.ts)"
 expect 0 guard-files.sh "$(file StowbaseFront/types/api.ts)"
-[ -n "$migration" ] && expect 2 guard-files.sh "$(file "$migration")"
+[ -n "$migration" ] && expect 2 guard-files.sh "$(file "StowbaseAPI/src/main/resources/db/migration/${migration##*/}")"
 expect 0 guard-files.sh "$(file StowbaseAPI/src/main/resources/db/migration/V9999__new.sql)"
 expect 0 guard-files.sh "$(file StowbaseAPI/src/main/java/com/stowbase/X.java)"
 

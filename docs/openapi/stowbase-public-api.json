@@ -5454,11 +5454,11 @@
           {
             "name": "st",
             "in": "query",
-            "description": "MY lists one user's Stowbase; ALL searches all resources visible to you. Use MY with ss and pfs unset to list your own root.",
+            "description": "MY lists one user's Drive; ALL searches all resources visible to you. Use MY with ss and pfs unset to list your own root.",
             "required": true,
             "schema": {
               "type": "string",
-              "description": "MY lists one user's Stowbase; ALL searches all resources visible to you. Use MY with ss and pfs unset to list your own root.",
+              "description": "MY lists one user's Drive; ALL searches all resources visible to you. Use MY with ss and pfs unset to list your own root.",
               "enum": [
                 "MY",
                 "ALL"

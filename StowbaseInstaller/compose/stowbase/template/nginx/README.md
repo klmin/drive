@@ -17,7 +17,7 @@ docker compose build nginx && docker compose up -d nginx
 ```
 
 - 화면과 jar 는 **같은 커밋**에서 만든 것을 함께 배포한다.
-- 인텔릭트 번들(`intellect/`)은 소스 없이 빌드된 결과만 커밋돼 있다. `stage-web.sh` 가 `html/intellect` 로 복사한다.
+- 인텔릭트 번들(`intellect/`)은 소스 없이 빌드된 결과만 커밋돼 있다. 역할 헤더 `X-Stowbase-Role` 과 세션 키 `stowbaseApiKeySession` 은 이름 변경 때 번들에서 바로 고쳤다 — 원본에서 다시 빌드해 넣을 때 원본도 이 이름을 쓰는지 확인한다. `stage-web.sh` 가 `html/intellect` 로 복사한다.
 - `html/` 은 빌드 산출물이라 저장소에 넣지 않는다(`.gitkeep` 만 있다). 비어 있으면(`index.html`·`404.html`·`intellect/index.html` 이 없으면) 이미지 빌드가 실패한다.
 - `stowbase` 만 다시 만들어도(jar 교체) nginx 는 재시작하지 않아도 된다.
 

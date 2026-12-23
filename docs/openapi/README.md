@@ -106,8 +106,8 @@ operation 마다 붙는다(public 문서는 값이 없으면 생략).
 
 ## 8. Developers 플레이그라운드
 
-- Developers 는 이 폴더의 `stowbase-public-api.json` 을 **수정 없이 같은 이름으로** 가져다 쓴다: `www/playground/src/stowbase-public-api.json`. 제목·설명·요청 모델·`x-stowbase` 는 모두 Stowbase 어노테이션이 원본이다 — 문구를 고치려면 Stowbase 에서 고치고 다시 추출한다(그쪽 파일을 손으로 고치지 않는다).
+- Developers 는 이 폴더의 `stowbase-public-api.json` 을 **수정 없이 같은 이름으로** 가져다 쓴다: `www/playground/src/stowbase-public-api.json`(예전 이름은 `drive-public-api.json`, 확장 필드는 `x-drive` — Developers 도 새 이름을 읽게 고쳐야 한다). 제목·설명·요청 모델·`x-stowbase` 는 모두 Stowbase 어노테이션이 원본이다 — 문구를 고치려면 Stowbase 에서 고치고 다시 추출한다(그쪽 파일을 손으로 고치지 않는다).
 - 반영: Stowbase 에서 추출한 뒤 Developers 에서 `node scripts/sync-drive-api.mjs <stowbase 리포>/docs/openapi/stowbase-public-api.json` (파일을 그대로 복사하고 추가·삭제된 operation 을 알려 준다).
-- 플레이그라운드 화면(`src/StowbaseApiPlayground.jsx`)은 그 파일로 API 목록·입력 폼을 만들고, `src/stowbaseApiPolicy.js` 가 `x-stowbase.restrictedWhen`(Limited + 실행 막음)·`maskedWhen`(Limited 표시만)을 플레이그라운드 테넌트(SYSTEM_MANAGED + SINGLE + 보호 계정) 조건과 대조한다. 판정 규칙은 문서에 들어 있으므로 Developers 코드는 고치지 않는다.
+- 플레이그라운드 화면(`src/DriveApiPlayground.jsx`)은 그 파일로 API 목록·입력 폼을 만들고, `src/driveApiPolicy.js` 가 `x-stowbase.restrictedWhen`(Limited + 실행 막음)·`maskedWhen`(Limited 표시만)을 플레이그라운드 테넌트(SYSTEM_MANAGED + SINGLE + 보호 계정) 조건과 대조한다. 판정 규칙은 문서에 들어 있으므로 Developers 코드는 고치지 않는다.
 - `servers` 는 화면이 읽지 않는다(프록시 주소 `/api/drive` 는 코드에 고정).
-- 그쪽 테스트 `scripts/stowbase-request-form.test.mjs` 는 public operation 개수를 고정값으로 비교한다(11-13 기준 152) — API 를 추가·삭제하면 숫자를 맞추고, 새 API 는 `stowbaseApiDocs.json` 문서 링크도 확인한다.
+- 그쪽 테스트 `scripts/drive-request-form.test.mjs` 는 public operation 개수를 고정값으로 비교한다(11-13 기준 152) — API 를 추가·삭제하면 숫자를 맞추고, 새 API 는 `driveApiDocs.json` 문서 링크도 확인한다.

@@ -39,7 +39,7 @@ public record ResourceListRequest(
         @Schema(
                 title = "List scope",
                 description =
-                        "MY lists one user's Stowbase; ALL searches all resources visible to you. Use MY with ss and pfs unset to list your own root.")
+                        "MY lists one user's Drive; ALL searches all resources visible to you. Use MY with ss and pfs unset to list your own root.")
         @NotNull
         ResourceSearchType st,
 
