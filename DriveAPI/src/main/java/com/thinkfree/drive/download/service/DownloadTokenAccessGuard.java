@@ -10,16 +10,15 @@ import com.thinkfree.drive.global.security.TenantContext;
 import com.thinkfree.drive.permission.aspect.enums.DeletePermissionMode;
 import com.thinkfree.drive.permission.enums.PermissionErrorCode;
 import com.thinkfree.drive.permission.enums.SharePermissionType;
+import com.thinkfree.drive.permission.service.AnonymousTenantGuard;
 import com.thinkfree.drive.permission.service.ResourcePermissionService;
 import com.thinkfree.drive.permission.support.RequestActor;
-import com.thinkfree.drive.user.data.UserDetailData;
 import com.thinkfree.drive.user.enums.RoleType;
 import com.thinkfree.drive.user.enums.UserStatus;
 import com.thinkfree.drive.user.service.UserFindService;
 import com.thinkfree.drive.util.MapStructUtil;
 import java.util.List;
 import java.util.Objects;
-import java.util.stream.Stream;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Component;
 
@@ -39,6 +38,7 @@ public class DownloadTokenAccessGuard {
     private final ResourcePermissionService resourcePermissionService;
     private final IpAccessControlService ipAccessControlService;
     private final ApiKeyFindService apiKeyFindService;
+    private final AnonymousTenantGuard anonymousTenantGuard;
 
     /**
      * @param issuerKey 링크를 발급한 API Key. 로그인 사용자가 발급했으면 null
@@ -69,11 +69,9 @@ public class DownloadTokenAccessGuard {
                 || !(anonymous || requester.getRoles().contains(RoleType.USER))) {
             throw ApiRuntimeException.type(PermissionErrorCode.ACCESS_DENIED);
         }
-        // 익명 계정은 테넌트가 없어 파일 주인의 테넌트로 본다 — 아니면 다른 테넌트 주소로 열어 그쪽 IP 정책으로 검사받을 수 있다
-        Stream<Integer> tenantSeqs = anonymous
-                ? userFindService.findDetailsByUserSeqs(ownerSeqs).stream().map(UserDetailData::getTenantSeq)
-                : Stream.of(requester.getTenantSeq());
-        if (!tenantSeqs.allMatch(tenantSeq -> Objects.equals(tenantSeq, TenantContext.get()))) {
+        if (anonymous) {
+            anonymousTenantGuard.check(ownerSeqs);
+        } else if (!Objects.equals(requester.getTenantSeq(), TenantContext.get())) {
             throw ApiRuntimeException.type(GlobalErrorCode.INVALID_USER);
         }
         checkIp(issuerKey == null ? clientIp : null);
