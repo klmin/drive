@@ -6,6 +6,7 @@ import dayjs from 'dayjs';
 import { useTranslations } from 'use-intl';
 import api from '@/utils/api';
 import { useRouter } from '@/hooks/useRouter';
+import Image from '@/components/common/Image';
 import ProfileImage from '@/components/common/input/ProfileImage';
 import useClientConfig from '@/hooks/useClientConfig';
 import useThumbnail from '@/hooks/useThumbnail';
@@ -85,7 +86,7 @@ export default function Details({ selectedDrive }: DetailsProps) {
         <Box display={'flex'} flexDirection="column" gap={6}>
             {thumbnailUrl && (
                 <Box
-                    component="img"
+                    component={Image}
                     src={thumbnailUrl}
                     alt={t('dataDetail.thumbnail')}
                     sx={{
