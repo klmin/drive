@@ -20,7 +20,7 @@
 
 ```bash
 cd DriveAPI
-PII_MEASURE=1 ./gradlew test --tests '*PiiDetectionMeasurement' -Pfrontend.skip=true
+PII_MEASURE=1 ./gradlew test --tests '*PiiDetectionMeasurement'
 ```
 
 평소 테스트에서는 작은 표본(시나리오마다 500문장)으로 [`PiiCorpusRegressionTest`](../../DriveAPI/src/test/java/com/thinkfree/drive/pii/measure/PiiCorpusRegressionTest.java)가 돈다. 다음 중 하나라도 어기면 실패한다.

@@ -15,7 +15,7 @@ import jakarta.servlet.http.HttpServletRequestWrapper;
  *     <li>{@link #getRequestURI()} / {@link #getRequestURL()} — 원본 유지
  *         (SAS issuer 해석·Spring {@code RequestPath} 파싱은 requestURI − contextPath 로 계산)</li>
  * </ul>
- * 결과적으로 Spring Security 매처, MVC 핸들러 매핑, 정적 리소스, context-relative 리다이렉트
+ * 결과적으로 Spring Security 매처, MVC 핸들러 매핑, context-relative 리다이렉트
  * ({@code LoginUrlAuthenticationEntryPoint}, {@code redirect:} 뷰), Spring Session 쿠키 Path 가
  * 전부 테넌트 prefix 를 자동 반영한다.
  */

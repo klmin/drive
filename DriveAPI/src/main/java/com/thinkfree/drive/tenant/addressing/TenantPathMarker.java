@@ -9,8 +9,7 @@ import lombok.NoArgsConstructor;
  * <p>
  * 첫 세그먼트가 고정 마커 {@link #SEGMENT} 이면 테넌트 요청, 아니면 루트 요청이라는 결정적 규칙이라
  * 슬러그가 루트 라우트(컨트롤러·프론트 번들)와 경쟁하지 않는다 → 슬러그 예약어가 필요 없다.
- * 남는 규칙 하나: 루트 라우트(프론트 pages/public, 컨트롤러)에 {@code t} 를 만들지 않는다
- * (정적 번들은 기동 시 {@link StaticBundleIndex} 가 warn).
+ * 남는 규칙 하나: 루트 라우트(프론트 pages/public, 컨트롤러)에 {@code t} 를 만들지 않는다.
  * <p>
  * 예외 문법 하나 — RFC 8414 §3.1 / RFC 9728 §3.1 의 <b>경로 삽입형</b> 메타데이터 URL
  * {@code /.well-known/{doc}/t/{slug}[/…]}. OAuth 클라이언트(MCP SDK 포함)는 issuer {@code https://host/t/acme} 의
@@ -36,6 +35,7 @@ public final class TenantPathMarker {
 
     /** 삽입형 {@code /.well-known/{doc}/t/{slug}} 에서 마커·슬러그 위치(0 기준). */
     private static final int WELL_KNOWN_MARKER_INDEX = 2;
+
     private static final int WELL_KNOWN_SLUG_INDEX = 3;
 
     /** 슬러그의 경로 접두({@code /t/acme}). contextPath 에뮬레이션·아웃바운드 URL 조립 공용. */

@@ -1,10 +1,13 @@
 package com.thinkfree.drive.global.filter;
 
-import tools.jackson.databind.ObjectMapper;
+import static org.assertj.core.api.Assertions.assertThat;
+import static org.assertj.core.api.Assertions.assertThatThrownBy;
+import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.Mockito.*;
+
 import com.thinkfree.drive.global.security.TenantContext;
-import com.thinkfree.drive.tenant.addressing.StaticBundleIndex;
-import com.thinkfree.drive.tenant.addressing.TenantMatch;
 import com.thinkfree.drive.tenant.addressing.TenantAddressingStrategy;
+import com.thinkfree.drive.tenant.addressing.TenantMatch;
 import com.thinkfree.drive.tenant.cache.HostTenantCache;
 import com.thinkfree.drive.tenant.properties.TenantProperty;
 import com.thinkfree.drive.tenant.resolver.TenantSeqResolver;
@@ -23,12 +26,7 @@ import org.mockito.ArgumentCaptor;
 import org.springframework.http.HttpStatus;
 import org.springframework.mock.web.MockHttpServletRequest;
 import org.springframework.mock.web.MockHttpServletResponse;
-
-
-import static org.assertj.core.api.Assertions.assertThat;
-import static org.assertj.core.api.Assertions.assertThatThrownBy;
-import static org.mockito.ArgumentMatchers.any;
-import static org.mockito.Mockito.*;
+import tools.jackson.databind.ObjectMapper;
 
 /**
  * 모드 무관 공용 필터 규칙. 모드별 매치 로직은 {@code SubdomainTenantAddressingTest}/{@code PathTenantAddressingTest}.
@@ -43,7 +41,6 @@ class TenantFilterTest {
     private TenantAddressingStrategy strategy;
     private TenantFindService tenantFindService;
     private TenantProperty tenantProperty;
-    private StaticBundleIndex staticBundleIndex;
     private TenantFilter filter;
 
     private MockHttpServletResponse response;
@@ -57,8 +54,6 @@ class TenantFilterTest {
         // Mockito 기본값은 Integer 도 0 → 단일테넌트 fallback 으로 오인되므로 "없음" 을 명시
         when(tenantFindService.findSingleActiveSelfManagedTenantSeq()).thenReturn(null);
         tenantProperty = new TenantProperty(300L, 1000, false, null);
-        // 기본은 빈 인덱스(번들 없는 서버) — 정적 스킵 규칙은 StaticBundleSkip 에서 stub
-        staticBundleIndex = mock(StaticBundleIndex.class);
         filter = newFilter();
 
         response = new MockHttpServletResponse();
@@ -71,11 +66,12 @@ class TenantFilterTest {
     }
 
     private TenantFilter newFilter() {
-        TenantSeqResolver resolver = new TenantSeqResolver(tenantFindService, tenantProperty, new HostTenantCache(tenantProperty));
-        return new TenantFilter(strategy, resolver, new ObjectMapper(), staticBundleIndex);
+        TenantSeqResolver resolver =
+                new TenantSeqResolver(tenantFindService, tenantProperty, new HostTenantCache(tenantProperty));
+        return new TenantFilter(strategy, resolver, new ObjectMapper());
     }
 
-    /** GET 요청(MockHttpServletRequest 기본 method 는 빈 문자열이라 명시). 끝슬래시 리다이렉트는 GET·HEAD 에만 적용된다. */
+    /** GET 요청(MockHttpServletRequest 기본 method 는 빈 문자열이라 명시). */
     private static MockHttpServletRequest request(String uri) {
         MockHttpServletRequest request = new MockHttpServletRequest();
         request.setMethod("GET");
@@ -101,9 +97,11 @@ class TenantFilterTest {
             MockHttpServletRequest forwarded = request("/api/v1/users/me");
             when(strategy.resolve(original)).thenReturn(TenantMatch.matched(MATCHED_SEQ, forwarded));
             doAnswer(inv -> {
-                assertThat(TenantContext.get()).isEqualTo(MATCHED_SEQ);
-                return null;
-            }).when(chain).doFilter(any(), any());
+                        assertThat(TenantContext.get()).isEqualTo(MATCHED_SEQ);
+                        return null;
+                    })
+                    .when(chain)
+                    .doFilter(any(), any());
 
             filter.doFilter(original, response, chain);
 
@@ -125,7 +123,9 @@ class TenantFilterTest {
                 filter.doFilter(original, response, chain);
             }
 
-            verify(span).setAttribute(io.opentelemetry.api.common.AttributeKey.longKey(TenantFilter.TENANT_SPAN_KEY), (long) MATCHED_SEQ);
+            verify(span)
+                    .setAttribute(io.opentelemetry.api.common.AttributeKey.longKey(TenantFilter.TENANT_SPAN_KEY), (long)
+                            MATCHED_SEQ);
         }
 
         @Test
@@ -135,9 +135,11 @@ class TenantFilterTest {
             MockHttpServletRequest forwarded = request("/api/v1/super-admin/tenants");
             when(strategy.resolve(original)).thenReturn(TenantMatch.matched(MATCHED_SEQ, forwarded));
             doAnswer(inv -> {
-                assertThat(TenantContext.get()).isEqualTo(MATCHED_SEQ);
-                return null;
-            }).when(chain).doFilter(any(), any());
+                        assertThat(TenantContext.get()).isEqualTo(MATCHED_SEQ);
+                        return null;
+                    })
+                    .when(chain)
+                    .doFilter(any(), any());
 
             filter.doFilter(original, response, chain);
 
@@ -185,60 +187,6 @@ class TenantFilterTest {
         }
 
         @Test
-        @DisplayName("PATH 모드 접두만 있는 GET /t/acme(끝슬래시 없음)는 /t/acme/ 로 302, 쿼리 유지, 체인 미진행")
-        void bareTenantRootRedirectsToTrailingSlash() throws Exception {
-            MockHttpServletRequest bare = request("/t/acme");
-            bare.setMethod("GET");
-            when(strategy.resolve(bare)).thenReturn(TenantMatch.matched(MATCHED_SEQ, new TenantPathRequestWrapper(bare, "/t/acme")));
-            MockHttpServletRequest withQuery = request("/t/acme");
-            withQuery.setQueryString("pfs=3&x=1");
-            when(strategy.resolve(withQuery)).thenReturn(TenantMatch.matched(MATCHED_SEQ, new TenantPathRequestWrapper(withQuery, "/t/acme")));
-
-            filter.doFilter(bare, response, chain);
-            MockHttpServletResponse second = new MockHttpServletResponse();
-            filter.doFilter(withQuery, second, chain);
-
-            assertThat(response.getStatus()).isEqualTo(HttpStatus.FOUND.value());
-            assertThat(response.getHeader("Location")).isEqualTo("/t/acme/");
-            assertThat(second.getHeader("Location")).isEqualTo("/t/acme/?pfs=3&x=1");
-            verify(chain, never()).doFilter(any(), any());
-            assertThat(TenantContext.get()).isNull();
-        }
-
-        @Test
-        @DisplayName("접두만 있어도 POST 는 리다이렉트하지 않고 그대로 진행, 끝슬래시 있는 /t/acme/ 와 SUBDOMAIN 원본 요청도 진행")
-        void bareTenantRootNonGetAndSlashPassThrough() throws Exception {
-            MockHttpServletRequest post = request("/t/acme");
-            post.setMethod("POST");
-            when(strategy.resolve(post)).thenReturn(TenantMatch.matched(MATCHED_SEQ, new TenantPathRequestWrapper(post, "/t/acme")));
-            MockHttpServletRequest slash = request("/t/acme/");
-            when(strategy.resolve(slash)).thenReturn(TenantMatch.matched(MATCHED_SEQ, new TenantPathRequestWrapper(slash, "/t/acme")));
-            MockHttpServletRequest subdomainRoot = request("/api/v1/x");
-            when(strategy.resolve(subdomainRoot)).thenReturn(TenantMatch.matched(MATCHED_SEQ, subdomainRoot));
-
-            filter.doFilter(post, response, chain);
-            filter.doFilter(slash, new MockHttpServletResponse(), chain);
-            filter.doFilter(subdomainRoot, new MockHttpServletResponse(), chain);
-
-            assertThat(response.getStatus()).isEqualTo(HttpStatus.OK.value());
-            verify(chain, times(3)).doFilter(any(), any());
-        }
-
-        @Test
-        @DisplayName("미등록 슬러그 fallback 도 접두만 있는 GET /t/nope 는 /t/nope/ 로 302")
-        void bareUnknownSlugRedirectsBeforeFallback() throws Exception {
-            when(tenantFindService.findSingleActiveSelfManagedTenantSeq()).thenReturn(SINGLE_SEQ);
-            MockHttpServletRequest bare = request("/t/nope");
-            when(strategy.resolve(bare)).thenReturn(TenantMatch.none(new TenantPathRequestWrapper(bare, "/t/nope")));
-
-            filter.doFilter(bare, response, chain);
-
-            assertThat(response.getStatus()).isEqualTo(HttpStatus.FOUND.value());
-            assertThat(response.getHeader("Location")).isEqualTo("/t/nope/");
-            verify(chain, never()).doFilter(any(), any());
-        }
-
-        @Test
         @DisplayName("체인에서 예외가 나도 TenantContext 는 clear 된다")
         void clearsContextWhenChainThrows() throws Exception {
             MockHttpServletRequest original = request("/api/v1/users/me");
@@ -256,21 +204,22 @@ class TenantFilterTest {
     class SuperAdminApiSkip {
 
         @ParameterizedTest
-        @ValueSource(strings = {
-                "/api/v1/auth/super-admin/login",
-                "/api/v1/super-admin/tenants",
-                "/api/v1/super-admin/tenants/3/users",
-                "/api/public/v1/super-admin/tenants"
-                // 슈퍼어드민 프론트 라우트(/superadmin/**)는 여기 없다 — 정적 번들 최상위 세그먼트라
-                // StaticBundleIndex 스킵이 담당한다 (StaticBundleSkip 에서 검증)
-        })
+        @ValueSource(
+                strings = {
+                    "/api/v1/auth/super-admin/login",
+                    "/api/v1/super-admin/tenants",
+                    "/api/v1/super-admin/tenants/3/users",
+                    "/api/public/v1/super-admin/tenants"
+                })
         @DisplayName("fallback 테넌트가 있어도 조회·전략 없이 TenantContext null 로 원본 요청 통과")
         void skipsWithoutTenant(String uri) throws Exception {
             when(tenantFindService.findSingleActiveSelfManagedTenantSeq()).thenReturn(SINGLE_SEQ);
             doAnswer(inv -> {
-                assertThat(TenantContext.get()).isNull();
-                return null;
-            }).when(chain).doFilter(any(), any());
+                        assertThat(TenantContext.get()).isNull();
+                        return null;
+                    })
+                    .when(chain)
+                    .doFilter(any(), any());
 
             MockHttpServletRequest original = request(uri);
             filter.doFilter(original, response, chain);
@@ -281,11 +230,12 @@ class TenantFilterTest {
         }
 
         @ParameterizedTest
-        @ValueSource(strings = {
-                "/api/v1/super-admins/tenants",          // 유사 접두
-                "/api/v1/auth/super-admin/login/extra",  // 로그인은 정확 매치만
-                "/api/v1/admins/users"                   // 일반 관리자 API
-        })
+        @ValueSource(
+                strings = {
+                    "/api/v1/super-admins/tenants", // 유사 접두
+                    "/api/v1/auth/super-admin/login/extra", // 로그인은 정확 매치만
+                    "/api/v1/admins/users" // 일반 관리자 API
+                })
         @DisplayName("슈퍼어드민 패턴 밖의 경로는 skip 되지 않는다")
         void nonSuperAdminPathsAreNotSkipped(String uri) throws Exception {
             filter.doFilter(request(uri), response, chain);
@@ -301,22 +251,25 @@ class TenantFilterTest {
     class TenantOptional {
 
         @ParameterizedTest
-        @ValueSource(strings = {
-                "/api/v1/branding",
-                "/branding/images/favicon",
-                "/branding/images/logo-icon",
-                "/api/v1/auth/logout",
-                "/api/v1/token/reissue",
-                "/api/v1/users",
-                "/api/v1/users/profile-image",
-                "/api/v1/users/859/profile-image"
-        })
+        @ValueSource(
+                strings = {
+                    "/api/v1/branding",
+                    "/branding/images/favicon",
+                    "/branding/images/logo-icon",
+                    "/api/v1/auth/logout",
+                    "/api/v1/token/reissue",
+                    "/api/v1/users",
+                    "/api/v1/users/profile-image",
+                    "/api/v1/users/859/profile-image"
+                })
         @DisplayName("fallback 테넌트가 없으면 404 대신 TenantContext null 로 원본 요청 통과")
         void passesWithoutTenantWhenNoFallback(String uri) throws Exception {
             doAnswer(inv -> {
-                assertThat(TenantContext.get()).isNull();
-                return null;
-            }).when(chain).doFilter(any(), any());
+                        assertThat(TenantContext.get()).isNull();
+                        return null;
+                    })
+                    .when(chain)
+                    .doFilter(any(), any());
 
             MockHttpServletRequest original = request(uri);
             filter.doFilter(original, response, chain);
@@ -328,14 +281,22 @@ class TenantFilterTest {
         }
 
         @ParameterizedTest
-        @ValueSource(strings = {"/api/v1/branding", "/branding/images/favicon", "/api/v1/auth/logout", "/api/v1/token/reissue"})
+        @ValueSource(
+                strings = {
+                    "/api/v1/branding",
+                    "/branding/images/favicon",
+                    "/api/v1/auth/logout",
+                    "/api/v1/token/reissue"
+                })
         @DisplayName("fallback 테넌트가 있으면 평소처럼 그 테넌트를 달고 통과(SUBDOMAIN 모드 단일 테넌트 브랜딩 유지)")
         void fallsBackNormallyWhenAvailable(String uri) throws Exception {
             when(tenantFindService.findSingleActiveSelfManagedTenantSeq()).thenReturn(SINGLE_SEQ);
             doAnswer(inv -> {
-                assertThat(TenantContext.get()).isEqualTo(SINGLE_SEQ);
-                return null;
-            }).when(chain).doFilter(any(), any());
+                        assertThat(TenantContext.get()).isEqualTo(SINGLE_SEQ);
+                        return null;
+                    })
+                    .when(chain)
+                    .doFilter(any(), any());
 
             MockHttpServletRequest original = request(uri);
             filter.doFilter(original, response, chain);
@@ -349,9 +310,11 @@ class TenantFilterTest {
             MockHttpServletRequest original = request("/api/v1/branding");
             when(strategy.resolve(original)).thenReturn(TenantMatch.matched(MATCHED_SEQ, original));
             doAnswer(inv -> {
-                assertThat(TenantContext.get()).isEqualTo(MATCHED_SEQ);
-                return null;
-            }).when(chain).doFilter(any(), any());
+                        assertThat(TenantContext.get()).isEqualTo(MATCHED_SEQ);
+                        return null;
+                    })
+                    .when(chain)
+                    .doFilter(any(), any());
 
             filter.doFilter(original, response, chain);
 
@@ -366,9 +329,11 @@ class TenantFilterTest {
             HttpServletRequest stripped = new TenantPathRequestWrapper(original, "/t/nope");
             when(strategy.resolve(original)).thenReturn(TenantMatch.none(stripped));
             doAnswer(inv -> {
-                assertThat(TenantContext.get()).isNull();
-                return null;
-            }).when(chain).doFilter(any(), any());
+                        assertThat(TenantContext.get()).isNull();
+                        return null;
+                    })
+                    .when(chain)
+                    .doFilter(any(), any());
 
             filter.doFilter(original, response, chain);
 
@@ -378,14 +343,15 @@ class TenantFilterTest {
         }
 
         @ParameterizedTest
-        @ValueSource(strings = {
-                "/api/v1/brandings",            // 유사 경로
-                "/api/v1/auth/login-config",    // 같은 TENANT_PUBLIC 이지만 목록 밖
-                "/.well-known/oauth-authorization-server/t/nope",
-                "/api/v1/users/quota",          // users 하위 테넌트 종속 경로 — 정확 매치·profile-image 만 허용
-                "/api/v1/users/search",
-                "/api/v1/config"                // 슈퍼어드민 영역은 프론트가 호출 생략
-        })
+        @ValueSource(
+                strings = {
+                    "/api/v1/brandings", // 유사 경로
+                    "/api/v1/auth/login-config", // 같은 TENANT_PUBLIC 이지만 목록 밖
+                    "/.well-known/oauth-authorization-server/t/nope",
+                    "/api/v1/users/quota", // users 하위 테넌트 종속 경로 — 정확 매치·profile-image 만 허용
+                    "/api/v1/users/search",
+                    "/api/v1/config" // 슈퍼어드민 영역은 프론트가 호출 생략
+                })
         @DisplayName("목록 밖 경로는 fallback 없으면 종전대로 404")
         void otherPathsStill404(String uri) throws Exception {
             filter.doFilter(request(uri), response, chain);
@@ -405,9 +371,11 @@ class TenantFilterTest {
         void singleTenant() throws Exception {
             when(tenantFindService.findSingleActiveSelfManagedTenantSeq()).thenReturn(SINGLE_SEQ);
             doAnswer(inv -> {
-                assertThat(TenantContext.get()).isEqualTo(SINGLE_SEQ);
-                return null;
-            }).when(chain).doFilter(any(), any());
+                        assertThat(TenantContext.get()).isEqualTo(SINGLE_SEQ);
+                        return null;
+                    })
+                    .when(chain)
+                    .doFilter(any(), any());
 
             MockHttpServletRequest original = request("/api/v1/users/me");
             filter.doFilter(original, response, chain);
@@ -423,9 +391,11 @@ class TenantFilterTest {
             HttpServletRequest stripped = new TenantPathRequestWrapper(original, "/t/nope");
             when(strategy.resolve(original)).thenReturn(TenantMatch.none(stripped));
             doAnswer(inv -> {
-                assertThat(TenantContext.get()).isEqualTo(SINGLE_SEQ);
-                return null;
-            }).when(chain).doFilter(any(), any());
+                        assertThat(TenantContext.get()).isEqualTo(SINGLE_SEQ);
+                        return null;
+                    })
+                    .when(chain)
+                    .doFilter(any(), any());
 
             filter.doFilter(original, response, chain);
 
@@ -440,7 +410,8 @@ class TenantFilterTest {
         @DisplayName("NONE 에 요청이 실려 있어도 fallback 테넌트가 없으면 404")
         void strategyRequestDoesNotBypass404() throws Exception {
             MockHttpServletRequest original = request("/t/nope/api/v1/users/me");
-            when(strategy.resolve(original)).thenReturn(TenantMatch.none(new TenantPathRequestWrapper(original, "/t/nope")));
+            when(strategy.resolve(original))
+                    .thenReturn(TenantMatch.none(new TenantPathRequestWrapper(original, "/t/nope")));
 
             filter.doFilter(original, response, chain);
 
@@ -467,9 +438,11 @@ class TenantFilterTest {
             tenantProperty = new TenantProperty(300L, 1000, true, DEV_FALLBACK_SEQ);
             filter = newFilter();
             doAnswer(inv -> {
-                assertThat(TenantContext.get()).isEqualTo(DEV_FALLBACK_SEQ);
-                return null;
-            }).when(chain).doFilter(any(), any());
+                        assertThat(TenantContext.get()).isEqualTo(DEV_FALLBACK_SEQ);
+                        return null;
+                    })
+                    .when(chain)
+                    .doFilter(any(), any());
 
             filter.doFilter(request("/api/v1/users/me"), response, chain);
 
@@ -483,9 +456,11 @@ class TenantFilterTest {
             filter = newFilter();
             when(tenantFindService.findSingleActiveSelfManagedTenantSeq()).thenReturn(SINGLE_SEQ);
             doAnswer(inv -> {
-                assertThat(TenantContext.get()).isEqualTo(SINGLE_SEQ);
-                return null;
-            }).when(chain).doFilter(any(), any());
+                        assertThat(TenantContext.get()).isEqualTo(SINGLE_SEQ);
+                        return null;
+                    })
+                    .when(chain)
+                    .doFilter(any(), any());
 
             filter.doFilter(request("/api/v1/users/me"), response, chain);
 
@@ -519,7 +494,8 @@ class TenantFilterTest {
         }
 
         @Test
-        @DisplayName("마커 문법 불량(NOT_FOUND)·비활성(INACTIVE)·fallback 없음 모두 GET + text/html 이면 /error-page?reason=tenant 로 302, JSON 본문 없음")
+        @DisplayName(
+                "마커 문법 불량(NOT_FOUND)·비활성(INACTIVE)·fallback 없음 모두 GET + text/html 이면 /error-page?reason=tenant 로 302, JSON 본문 없음")
         void redirectsPageRequestsToTenantErrorPage() throws Exception {
             when(strategy.resolve(any())).thenReturn(TenantMatch.notFound());
             filter.doFilter(pageRequest("/t/"), response, chain);
@@ -532,12 +508,22 @@ class TenantFilterTest {
             MockHttpServletResponse noFallback = new MockHttpServletResponse();
             filter.doFilter(pageRequest("/t/nope/drive/"), noFallback, chain);
 
-            for (MockHttpServletResponse r : new MockHttpServletResponse[]{response, inactive, noFallback}) {
+            for (MockHttpServletResponse r : new MockHttpServletResponse[] {response, inactive, noFallback}) {
                 assertThat(r.getStatus()).isEqualTo(HttpStatus.FOUND.value());
                 assertThat(r.getRedirectedUrl()).isEqualTo("/error-page?reason=tenant");
                 assertThat(r.getContentAsString()).isEmpty();
             }
             verify(chain, never()).doFilter(any(), any());
+        }
+
+        @Test
+        @DisplayName("에러 페이지 자신은 다시 리다이렉트하지 않고 404 JSON — nginx 없이 직접 접속해도 무한 반복하지 않는다")
+        void doesNotRedirectErrorPageToItself() throws Exception {
+            filter.doFilter(pageRequest("/error-page"), response, chain);
+
+            assertThat(response.getStatus()).isEqualTo(HttpStatus.NOT_FOUND.value());
+            assertThat(response.getRedirectedUrl()).isNull();
+            assertThat(response.getContentAsString()).contains("TENANT_004");
         }
 
         @Test
@@ -564,10 +550,17 @@ class TenantFilterTest {
     class SystemPublicSkip {
 
         @ParameterizedTest
-        @ValueSource(strings = {
-                "/h2-console/login", "/error", "/swagger-ui/index.html", "/api-docs/v1", "/actuator/health",
-                "/api/v1/common/ping", "/api/v1/geoip/country-code", "/api/v1/build/info"
-        })
+        @ValueSource(
+                strings = {
+                    "/h2-console/login",
+                    "/error",
+                    "/swagger-ui/index.html",
+                    "/api-docs/v1",
+                    "/actuator/health",
+                    "/api/v1/common/ping",
+                    "/api/v1/geoip/country-code",
+                    "/api/v1/build/info"
+                })
         @DisplayName("SYSTEM_PUBLIC 은 전략 조회 없이 통과")
         void skips(String uri) throws Exception {
             filter.doFilter(request(uri), response, chain);
@@ -575,78 +568,6 @@ class TenantFilterTest {
             assertThat(response.getStatus()).isEqualTo(HttpStatus.OK.value());
             verify(chain).doFilter(any(), any());
             verifyNoInteractions(strategy, tenantFindService);
-        }
-    }
-
-    @Nested
-    @DisplayName("프론트 정적 자산 — 번들 최상위 세그먼트 스킵")
-    class StaticBundleSkip {
-
-        private static final java.util.Set<String> BUNDLE_ROOTS =
-                java.util.Set.of("_next", "common", "favicon.ico", "drive", "index.html", "superadmin");
-
-        @BeforeEach
-        void stubIndex() {
-            when(staticBundleIndex.isRootSegment(any())).thenAnswer(inv -> {
-                String segment = inv.getArgument(0);
-                return segment != null && BUNDLE_ROOTS.contains(segment);
-            });
-        }
-
-        @ParameterizedTest
-        @ValueSource(strings = {
-                "/_next/static/chunks/main.js", "/common/close.svg", "/favicon.ico", "/drive", "/drive/", "/index.html",
-                // 슈퍼어드민 프론트 라우트 — 번들 스킵이 담당한다
-                "/superadmin", "/superadmin/login/"
-        })
-        @DisplayName("번들에 있는 첫 세그먼트는 전략·fallback 조회 없이 TenantContext null 로 통과")
-        void skipsBundleAssets(String uri) throws Exception {
-            doAnswer(inv -> {
-                assertThat(TenantContext.get()).isNull();
-                return null;
-            }).when(chain).doFilter(any(), any());
-
-            MockHttpServletRequest original = request(uri);
-            filter.doFilter(original, response, chain);
-
-            assertThat(passedRequest()).isSameAs(original);
-            assertThat(response.getStatus()).isEqualTo(HttpStatus.OK.value());
-            verifyNoInteractions(strategy, tenantFindService);
-        }
-
-        @Test
-        @DisplayName("루트(/) 는 인덱스와 무관하게 통과")
-        void rootPathSkipped() throws Exception {
-            filter.doFilter(request("/"), response, chain);
-
-            verify(chain).doFilter(any(), any());
-            verifyNoInteractions(strategy, tenantFindService, staticBundleIndex);
-        }
-
-        @Test
-        @DisplayName("마커 접두가 붙은 /t/acme/_next/… 는 스킵되지 않고 전략 매치로 진행(접두 제거 후 정적 서빙)")
-        void prefixedAssetGoesThroughStrategy() throws Exception {
-            MockHttpServletRequest original = request("/t/acme/_next/static/x.js");
-            MockHttpServletRequest forwarded = request("/_next/static/x.js");
-            when(strategy.resolve(original)).thenReturn(TenantMatch.matched(MATCHED_SEQ, forwarded));
-
-            filter.doFilter(original, response, chain);
-
-            verify(strategy).resolve(original);
-            assertThat(passedRequest()).isSameAs(forwarded);
-        }
-
-        @Test
-        @DisplayName("인덱스가 비어 있으면(번들 없는 서버) 기존대로 전략·fallback 을 탄다")
-        void emptyIndexKeepsLegacyBehaviour() throws Exception {
-            doReturn(false).when(staticBundleIndex).isRootSegment(any());
-
-            filter.doFilter(request("/_next/static/x.js"), response, chain);
-
-            verify(strategy).resolve(any());
-            verify(tenantFindService).findSingleActiveSelfManagedTenantSeq();
-            assertThat(response.getStatus()).isEqualTo(HttpStatus.NOT_FOUND.value());
-            verify(chain, never()).doFilter(any(), any());
         }
     }
 }

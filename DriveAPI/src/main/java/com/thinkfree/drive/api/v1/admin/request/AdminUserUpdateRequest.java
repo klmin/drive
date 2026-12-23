@@ -1,15 +1,15 @@
 package com.thinkfree.drive.api.v1.admin.request;
 
-import com.thinkfree.drive.constants.DriveConstants;
+import com.thinkfree.drive.user.entity.User;
 import com.thinkfree.drive.user.enums.RoleType;
 import io.swagger.v3.oas.annotations.media.ArraySchema;
 import io.swagger.v3.oas.annotations.media.Schema;
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.PositiveOrZero;
+import jakarta.validation.constraints.Size;
 import java.util.List;
 import lombok.AllArgsConstructor;
 import lombok.Getter;
-import org.hibernate.validator.constraints.CodePointLength;
 import org.springframework.web.multipart.MultipartFile;
 
 /**
@@ -19,11 +19,8 @@ import org.springframework.web.multipart.MultipartFile;
 @AllArgsConstructor
 public class AdminUserUpdateRequest {
     @NotBlank
-    @CodePointLength(max = DriveConstants.USER_NAME_MAX_LENGTH, message = "{drive.validation.maxLength.message}")
-    @Schema(
-            title = "Display name",
-            description = "Name that Drive displays for this user.",
-            maxLength = DriveConstants.USER_NAME_MAX_LENGTH)
+    @Size(min = 1, max = User.USER_NAME_MAX_LENGTH)
+    @Schema(title = "Display name", description = "Name that Drive displays for this user.")
     private String un; // userName
 
     @PositiveOrZero

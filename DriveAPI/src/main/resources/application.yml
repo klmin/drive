@@ -142,8 +142,7 @@ spring:
       request-timeout: -1
   web:
     resources:
-      # StaticResourceConfig에서 /** 경로를 직접 처리하므로
-      # 기본 정적 리소스 핸들러와의 중복 매핑을 방지하기 위해 비활성화
+      # 화면(정적 파일)은 nginx 가 서빙한다 — 백엔드는 정적 리소스를 내보내지 않는다
       add-mappings: false
 
 # 서버 로그(콘솔 + info/error 파일). 경로는 LOG_PATH·ERROR_LOG_PATH. 로컬은 .env 에서 log4j2-local.yml(콘솔 전용)로 바꾼다

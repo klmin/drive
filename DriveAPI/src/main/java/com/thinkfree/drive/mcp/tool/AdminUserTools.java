@@ -25,6 +25,7 @@ import com.thinkfree.drive.mcp.tool.request.UserUpsertToolItem;
 import com.thinkfree.drive.mcp.tool.response.*;
 import com.thinkfree.drive.mcp.util.McpToolParams;
 import com.thinkfree.drive.oauth2.enums.OAuth2Scope;
+import com.thinkfree.drive.user.entity.User;
 import com.thinkfree.drive.user.enums.RoleType;
 import com.thinkfree.drive.user.enums.UserStatus;
 import com.thinkfree.drive.user.exception.UserErrorCode;
@@ -327,7 +328,8 @@ public class AdminUserTools {
             @ToolParam(
                             description =
                                     "등록/수정할 사용자 항목 배열 — 1개 이상. 항목: userSeq(생략=신규 등록, 지정=수정)·userId(등록 필수, 이메일)·"
-                                            + "password(등록 필수, 원문)·userName(필수, 최대 20자)·totalQuotaByte(byte — 역할에 USER 있으면 필수·0보다 커야 함, ADMIN만이면 생략 또는 0)·roles(등록 필수, USER/ADMIN 목록, 수정 시 생략=유지)·countryCode·phoneNumber(함께 지정, 수정 시 생략하면 삭제)")
+                                            + "password(등록 필수, 원문)·userName(필수, 최대 " + User.USER_NAME_MAX_LENGTH
+                                            + "자)·totalQuotaByte(byte — 역할에 USER 있으면 필수·0보다 커야 함, ADMIN만이면 생략 또는 0)·roles(등록 필수, USER/ADMIN 목록, 수정 시 생략=유지)·countryCode·phoneNumber(함께 지정, 수정 시 생략하면 삭제)")
                     List<UserUpsertToolItem> users) {
 
         // 비밀번호는 로그에 남기지 않는다 — 항목의 식별 필드만 요약
@@ -352,9 +354,7 @@ public class AdminUserTools {
                 McpToolParams.require(item, "users[" + i + "]");
                 McpToolParams.requireText(item.userName(), prefix + "userName");
                 McpToolParams.requireMaxLength(
-                        item.userName(),
-                        DriveConstants.USER_NAME_MAX_LENGTH,
-                        prefix + "userName"); // varchar(20) 초과 시 SQL 예외라 선검증
+                        item.userName(), User.USER_NAME_MAX_LENGTH, prefix + "userName"); // 컬럼 길이 초과 시 SQL 예외라 선검증
                 if (item.userSeq() == null) {
                     McpToolParams.requireText(item.userId(), prefix + "userId");
                     McpToolParams.requireText(item.password(), prefix + "password");

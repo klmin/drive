@@ -21,7 +21,7 @@ services:
   drive:
     build:
       context: ./template/drive
-    image: drive:1.1.0
+    image: drive:1.2.0
     container_name: thinkfree-drive
     depends_on:
       postgres:
@@ -44,10 +44,10 @@ services:
       - ./template/license:/root/weboffice/license:ro
 
   # 화면(정적 파일)과 백엔드 프록시 — 이미지 빌드 전에 template/nginx/stage-web.sh 로 html/ 을 채운다(같은 폴더 README.md).
-  # 되돌리기: 이 서비스를 지우고 template/httpd 서비스(git 이력)를 다시 넣은 뒤 drive 의 8080 포트 공개를 되살린다 — jar 에 아직 화면이 들어 있다
+  # jar 에는 화면이 없다 — 되돌릴 때는 drive·drive-web 이미지를 함께 이전 버전 태그로 바꾼다
   nginx:
     build: ./template/nginx
-    image: drive-web:1.1.0
+    image: drive-web:1.2.0
     container_name: thinkfree-nginx
     ports:
       - 80:80

@@ -30,7 +30,6 @@ import {
     validateProfileImage,
     validateUserName,
     PROFILE_IMAGE_ACCEPT,
-    USER_NAME_MAX_LENGTH,
 } from '@/utils/userUtils';
 import {
     bytesToGbNumber,
@@ -610,7 +609,6 @@ export default function UpdateUserDialog({ open, onClose, ...props }: UpdateUser
                             name="userName"
                             value={formData.userName}
                             onChange={handleChange}
-                            inputProps={{ maxLength: USER_NAME_MAX_LENGTH }}
                             error={!!errorMessageUsername}
                             errorMessage={errorMessageUsername}
                             variant="outlined"

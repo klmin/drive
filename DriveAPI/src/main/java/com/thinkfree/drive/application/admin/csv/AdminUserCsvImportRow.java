@@ -1,6 +1,5 @@
 package com.thinkfree.drive.application.admin.csv;
 
-import com.thinkfree.drive.constants.DriveConstants;
 import com.thinkfree.drive.csv.annotation.CsvField;
 import com.thinkfree.drive.csv.annotation.CsvHeader;
 import com.thinkfree.drive.csv.annotation.CsvModel;
@@ -10,6 +9,7 @@ import com.thinkfree.drive.csv.validation.constraint.EmailConstraint;
 import com.thinkfree.drive.csv.validation.constraint.PasswordConstraint;
 import com.thinkfree.drive.csv.validation.normalizer.CountryCodeNormalizer;
 import com.thinkfree.drive.csv.validation.normalizer.PhoneNumberNormalizer;
+import com.thinkfree.drive.user.entity.User;
 import lombok.Getter;
 
 @CsvModel
@@ -25,7 +25,7 @@ public class AdminUserCsvImportRow {
     private String pw;
 
     @CsvHeader(key = "Name", index = 2)
-    @CsvField(max = DriveConstants.USER_NAME_MAX_LENGTH)
+    @CsvField(max = User.USER_NAME_MAX_LENGTH)
     private String userName;
 
     @CsvHeader(key = "StorageLimit(GB)", index = 3)

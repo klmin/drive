@@ -2,6 +2,8 @@
 
 ## 0. 왜, 무엇을
 
+> 3단계까지 구현했다 — jar 는 API 만 담고 화면은 nginx 만 서빙한다. 아래 0·1절은 분리하기 전 상태의 기록이다.
+
 지금은 `bootJar` 가 DriveFront 정적 export(`out/`)를 jar 의 `static/` 에 넣고, Spring(Tomcat)이 화면 파일까지 서빙한다. 앞단에는 설치본(TFD)의 Apache httpd 가 프록시로만 서 있다.
 
 | 문제 | 예 |
@@ -217,11 +219,11 @@ client_body_timeout 60s;          # 본문 수신이 멈춘 연결 정리. 읽�
 
 - **산출물 두 개, 버전 하나.** 같은 커밋에서 `drive` 이미지(API jar)와 `drive-web` 이미지(nginx + `out/`)를 같은 버전 태그로 만든다. compose 는 두 이미지를 같은 태그로 쓴다.
 - `drive-web` 이미지는 TFD 의 jar 배치와 같은 방식으로 만든다(2단계 구현). `template/nginx/stage-web.sh` 가 `DriveFront` 를 빌드(`npm ci && npm run build`)해 `out/` 과 인텔릭트 번들을 `template/nginx/html/` 에 놓고, `Dockerfile` 이 그 폴더를 복사한다. 빌드 컨텍스트가 `template/nginx` 라 저장소 전체를 컨텍스트로 쓰는 멀티 스테이지는 두지 않았다. 3단계에서 jar 가 Node 를 쓰지 않게 되면 Node 는 화면 빌드에만 남는다.
-- 인텔릭트(`/intellect/`): 저장소에 소스가 없고, 빌드된 결과가 `DriveAPI/src/main/resources/static/intellect` 에 커밋돼 있다(지금 jar 는 이 폴더를 그대로 `static/` 에 담는다). `stage-web.sh` 가 이 폴더를 `html/intellect` 로 복사한다. 3단계에서 jar 에서 뺄 때 폴더 위치를 옮길지 정한다.
+- 인텔릭트(`/intellect/`): 저장소에 소스가 없고, 빌드된 결과가 `template/nginx/intellect` 에 커밋돼 있다(3단계 전에는 jar 의 `static/intellect`). `stage-web.sh` 가 이 폴더를 `html/intellect` 로 복사한다.
 - **호환 원칙**: 같은 태그로 함께 배포하는 것이 기본이다. 다만 한쪽만 롤백할 수 있게 API 는 하위 호환으로 바꾼다(필드 추가 → 프론트 반영 → 옛 필드 제거 순서).
 - CI:
   - `frontend` 잡이 `out/` 을 만드는 것은 그대로다.
-  - `backend` 잡은 이미 `-Pfrontend.skip=true` 라 바뀌지 않는다.
+  - `backend` 잡은 API 만 담은 jar 를 만든다(`frontend.skip` 속성은 3단계에서 없앴다).
   - 배포 이미지를 만드는 잡을 둘지는 지금 릴리스 절차(누가 어디서 jar 를 만드는지)를 확인한 뒤 정한다(§8).
 
 ## 6. 단계
@@ -232,7 +234,13 @@ client_body_timeout 60s;          # 본문 수신이 멈춘 연결 정리. 읽�
 | 2 | DriveInstaller: `template/nginx`(설정 템플릿·Dockerfile·`stage-web.sh`·설정 검사 `test/run.sh`), compose 의 `httpd` → `nginx`, `drive` 포트 공개 제거, 백엔드 경로 목록 검사 테스트(`NginxBackendPathsTest`). 백엔드 설정 변경은 필요 없었다(§3-3). **jar 는 아직 프론트를 포함한다**(화면이 두 곳에 있지만 nginx 만 쓴다) | E2E 통과(§7) | compose 를 `httpd` 로 되돌린다. jar 에 화면이 있어서 바로 동작한다 |
 | 3 | `bootJar` 에서 프론트 제거, Gradle node 플러그인 제거, Spring 정적 서빙(`StaticResourceConfig`·`StaticBundleIndex`) 제거. `FrameAncestorsFilter` 는 API 응답용으로 남길지 정한다. 문서·`DriveFront/AGENTS.md` 갱신 | jar 에 `static/` 없음, 테스트 통과, E2E 재확인 | 이전 버전 이미지 태그 |
 
-2단계와 3단계를 나누는 이유: 2단계에서 문제가 나면 프록시만 되돌리면 된다. 3단계는 2단계가 운영에서 한동안 돈 뒤에 한다.
+2단계와 3단계를 나누는 이유: 2단계에서 문제가 나면 프록시만 되돌리면 된다. 3단계는 2단계가 운영에서 한동안 돈 뒤에 배포한다.
+
+3단계에서 정한 것
+- `FrameAncestorsFilter` 는 남긴다. 백엔드가 직접 내는 응답(미리보기·다운로드·오류)도 iframe 으로 열릴 수 있고, nginx 는 HTML 에만 헤더를 붙인다.
+- 백엔드에 없는 경로는 `/api` 밖이어도 `/error-page` 로 보내지 않고 JSON 404 로 답한다. 화면이 없는 백엔드에 직접 접속하면 리다이렉트가 되풀이되기 때문이다. 처리 중 난 오류(OAuth2 authorize 등)는 그대로 nginx 의 `/error-page` 로 보낸다.
+- `/t/{slug}` → `/t/{slug}/` 302 와 정적 자산의 테넌트 판별 건너뛰기는 백엔드에서 뺐다. nginx 가 한다.
+- **jar 만 띄우는 배포(쿠버네티스 등)는 화면이 사라진다.** 배포 전에 `drive-web` 이미지와 같은 라우팅을 먼저 준비한다.
 
 ## 7. 확인(2단계 E2E)
 

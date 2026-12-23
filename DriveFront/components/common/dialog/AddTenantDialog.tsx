@@ -23,7 +23,7 @@ import {
     emptyCheck,
     validateEmailPattern,
     validatePassword,
-    USER_NAME_MAX_LENGTH,
+    validateUserNameMaxLength,
 } from '@/utils/userUtils';
 import { convertSizeToBytes } from '@/utils/math';
 import {
@@ -226,6 +226,7 @@ export default function AddTenantDialog({ open, onClose, reload }: AddTenantDial
             }
             if (name === 'adminName') {
                 emptyCheck(value, t);
+                validateUserNameMaxLength(value, t);
                 setErrorAdminName('');
             }
             if (name === 'adminEmail') {
@@ -677,7 +678,6 @@ export default function AddTenantDialog({ open, onClose, reload }: AddTenantDial
                                 name="adminName"
                                 value={formData.adminName}
                                 onChange={handleChange}
-                                inputProps={{ maxLength: USER_NAME_MAX_LENGTH }}
                                 placeholder={t('common.placeholder.name')}
                                 variant="outlined"
                                 height={40}

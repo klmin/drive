@@ -130,16 +130,16 @@ jobs:
 
       # 포맷 검사(main 대비 바뀐 Java 파일만). 실패하면 ./gradlew spotlessApply 로 고친다
       - name: Format check
-        run: ./gradlew spotlessCheck -Pfrontend.skip=true
+        run: ./gradlew spotlessCheck
 
-      # 프론트는 frontend job 이 따로 검증한다(frontend.skip)
+      # jar 는 API 만 담는다 — 화면은 frontend job 이 따로 검증한다
       - name: Test and package
-        run: ./gradlew test bootJar -Pfrontend.skip=true
+        run: ./gradlew test bootJar
 
       # 커밋된 src/main/jooq 가 마이그레이션으로 다시 생성한 결과와 같은지(재생성 누락·손 수정). 실패하면 ./gradlew jooqCodegen
       - name: jOOQ generated code up to date
         if: needs.changes.outputs.jooq == 'true'
-        run: ./gradlew jooqVerify -Pfrontend.skip=true
+        run: ./gradlew jooqVerify
 
       - name: Upload test reports
         if: failure()
@@ -162,7 +162,7 @@ jobs:
     steps:
       - uses: actions/checkout@v5
 
-      # DriveFront/.nvmrc — 배포 빌드(build.gradle.kts 의 node 설정)와 같은 버전. 22.18+ 여야 테스트가 .ts 를 읽는다
+      # DriveFront/.nvmrc — 배포 화면 빌드(stage-web.sh)와 같은 버전. 22.18+ 여야 테스트가 .ts 를 읽는다
       - uses: actions/setup-node@v4
         with:
           node-version-file: DriveFront/.nvmrc

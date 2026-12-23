@@ -4,7 +4,6 @@ import com.thinkfree.drive.application.admin.command.AdminRegisterUserCommand;
 import com.thinkfree.drive.application.admin.command.AdminUpdateUserCommand;
 import com.thinkfree.drive.application.admin.user.AdminUserQueryUseCase;
 import com.thinkfree.drive.application.admin.user.AdminUserUseCase;
-import com.thinkfree.drive.constants.DriveConstants;
 import com.thinkfree.drive.mcp.security.McpToolRole;
 import com.thinkfree.drive.mcp.security.McpToolScope;
 import com.thinkfree.drive.mcp.security.McpToolTenantUser;
@@ -13,6 +12,7 @@ import com.thinkfree.drive.mcp.tool.converter.AdminUserToolConverter;
 import com.thinkfree.drive.mcp.tool.response.*;
 import com.thinkfree.drive.mcp.util.McpToolParams;
 import com.thinkfree.drive.oauth2.enums.OAuth2Scope;
+import com.thinkfree.drive.user.entity.User;
 import com.thinkfree.drive.user.enums.RoleType;
 import jakarta.servlet.http.HttpServletRequest;
 import java.util.HashSet;
@@ -147,7 +147,10 @@ public class AdminTools {
     public McpToolResult<Void> updateUser(
             @McpToolTenantUser @ToolParam(description = "수정할 사용자 식별자(userSeq). drive_admin_list_users 응답의 userSeq")
                     Integer userSeq,
-            @ToolParam(description = "변경할 사용자 이름 — 최대 20자. 생략 시 현재 값 유지", required = false) String userName,
+            @ToolParam(
+                            description = "변경할 사용자 이름 — 최대 " + User.USER_NAME_MAX_LENGTH + "자. 생략 시 현재 값 유지",
+                            required = false)
+                    String userName,
             @ToolParam(description = "변경할 할당 용량(byte). 현재 사용량 미만으로 줄일 수 없음. 생략 시 현재 값 유지", required = false)
                     Long totalQuotaByte,
             @ToolParam(
@@ -187,8 +190,7 @@ public class AdminTools {
 
             String mergedUserName = userName != null ? userName : current.userName();
             McpToolParams.requireText(mergedUserName, "userName");
-            McpToolParams.requireMaxLength(
-                    mergedUserName, DriveConstants.USER_NAME_MAX_LENGTH, "userName"); // TB_USER.USER_NAME varchar(20)
+            McpToolParams.requireMaxLength(mergedUserName, User.USER_NAME_MAX_LENGTH, "userName");
 
             var command = AdminUpdateUserCommand.builder()
                     .userName(mergedUserName)
@@ -234,7 +236,7 @@ public class AdminTools {
                     String userId,
             @ToolParam(description = "초기 비밀번호 — 8~64자, 대문자·소문자·숫자·특수문자 각 1자 이상 포함. " + "임시 비밀번호 권장(대화 기록에 평문으로 남음)")
                     String password,
-            @ToolParam(description = "사용자 이름 — 최대 20자") String userName,
+            @ToolParam(description = "사용자 이름 — 최대 " + User.USER_NAME_MAX_LENGTH + "자") String userName,
             @ToolParam(description = "할당 용량(byte) — roles에 USER가 있으면 필수(0보다 커야 함), ADMIN만이면 생략 또는 0", required = false)
                     Long totalQuotaByte,
             @ToolParam(description = "부여할 역할 목록 — USER(일반 사용자)·ADMIN(관리자) 중 1개 이상. 둘 다 주면 사용자 겸 관리자 계정")
@@ -264,10 +266,7 @@ public class AdminTools {
             McpToolParams.requireText(userId, "userId");
             McpToolParams.requireText(password, "password");
             McpToolParams.requireText(userName, "userName");
-            McpToolParams.requireMaxLength(
-                    userName,
-                    DriveConstants.USER_NAME_MAX_LENGTH,
-                    "userName"); // TB_USER.USER_NAME varchar(20) — 초과 시 SQL 예외라 선검증
+            McpToolParams.requireMaxLength(userName, User.USER_NAME_MAX_LENGTH, "userName");
             McpToolParams.requireNonEmpty(roles, "roles");
             // 허용 역할(USER/ADMIN)·할당 용량 필수 여부는 웹과 같이 usecase 가 판정(SUPER_ADMIN·ANONYMOUS 는 USER_028)
 

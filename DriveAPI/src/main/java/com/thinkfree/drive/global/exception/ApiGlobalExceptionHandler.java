@@ -181,24 +181,11 @@ public class ApiGlobalExceptionHandler {
     }
 
     /**
-     * 존재하지 않는 Endpoint 전용 ExceptionHandler
+     * 매핑 없는 경로 — 화면은 nginx 가 서빙하므로 어느 경로든 JSON 으로 답한다.
      */
-    @ExceptionHandler(NoHandlerFoundException.class)
-    public ResponseEntity<ApiExceptionResponse> noHandlerFoundException(NoHandlerFoundException e) {
-        log.error("# noHandlerFoundException # ", e);
-        return ApiExceptionResponse.error(GlobalErrorCode.NOT_SUPPORTED_URI_ERROR);
-    }
-
-    /**
-     * 매핑 없는 /api/** 요청 전용 ExceptionHandler. 그 외 경로는 다시 던져 /error-page 로 보낸다.
-     */
-    @ExceptionHandler(NoResourceFoundException.class)
-    public ResponseEntity<ApiExceptionResponse> noResourceFoundException(
-            NoResourceFoundException e, HttpServletRequest request) throws NoResourceFoundException {
-        if (!request.getServletPath().startsWith("/api/")) {
-            throw e;
-        }
-        log.warn("# noResourceFoundException # {} {}", e.getHttpMethod(), LogSafe.of(request.getServletPath()));
+    @ExceptionHandler({NoHandlerFoundException.class, NoResourceFoundException.class})
+    public ResponseEntity<ApiExceptionResponse> notFoundException(HttpServletRequest request) {
+        log.warn("# notFoundException # {} {}", request.getMethod(), LogSafe.of(request.getServletPath()));
         return ApiExceptionResponse.error(GlobalErrorCode.NOT_SUPPORTED_URI_ERROR);
     }
 

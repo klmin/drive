@@ -21,7 +21,7 @@ case "$file" in
       echo "[format] origin/main 이 없어 Java 포맷을 건너뜀. 'git fetch origin main' 후 './gradlew spotlessApply'" >&2
       exit 0
     fi
-    (cd "$api" && ./gradlew -q spotlessApply -Pfrontend.skip=true -PspotlessIdeHook="$file") >/dev/null 2>&1 \
+    (cd "$api" && ./gradlew -q spotlessApply -PspotlessIdeHook="$file") >/dev/null 2>&1 \
       || echo "[format] Spotless 실패: ${file##*/}. 'cd DriveAPI && ./gradlew spotlessApply' 로 확인" >&2 ;;
 esac
 exit 0

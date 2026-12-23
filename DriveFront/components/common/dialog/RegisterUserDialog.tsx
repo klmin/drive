@@ -33,7 +33,6 @@ import {
     validateProfileImage,
     validateUserName,
     PROFILE_IMAGE_ACCEPT,
-    USER_NAME_MAX_LENGTH,
 } from '@/utils/userUtils';
 import { FieldErrorMessage } from '@/components/common/input/StyledTextField';
 import { convertSizeToBytes } from '@/utils/math';
@@ -455,7 +454,6 @@ export default function RegisterUserDialog({ open, onClose }: RegisterUserDialog
                             name="userName"
                             value={formData.userName}
                             onChange={handleChange}
-                            inputProps={{ maxLength: USER_NAME_MAX_LENGTH }}
                             error={!!errorMessageUsername}
                             errorMessage={errorMessageUsername}
                             variant="outlined"

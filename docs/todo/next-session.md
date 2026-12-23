@@ -212,7 +212,7 @@
 - JDK 25 동시성 테스트는 `-XX:ActiveProcessorCount=2` 로 CI(2 vCPU) 상황을 재현할 수 있다.
 - 부하 테스트(결과 7·8 의 2026-12-10·11 측정):
   - PG `postgres:18.6-alpine`(15440)·RustFS `rustfs/rustfs:1.0.0`(19010)을 `docker run` 으로 띄우고 버킷은 `curl --aws-sigv4 "aws:amz:us-east-1:s3" --user <key>:<secret> -X PUT http://localhost:19010/<버킷>` 으로 만든다.
-  - 앱은 `bootJar -Pfrontend.skip=true` jar 를 `.run/DriveAPI (loadtest).run.xml` 의 프로그램 인자로 띄운다(트레이스 agent 없이). 필수 키 3개(`DRIVE_JWT_SECRET_KEY`·`DRIVE_SMTP_AES_SECRET_KEY`·`DRIVE_DOWNLOAD_SECRET_KEY`)는 측정용 임시 값을 환경변수로, `--DRIVE_LICENSE_ENFORCEMENT_ENABLED=false`.
+  - 앱은 `bootJar` jar 를 `.run/DriveAPI (loadtest).run.xml` 의 프로그램 인자로 띄운다(트레이스 agent 없이). 필수 키 3개(`DRIVE_JWT_SECRET_KEY`·`DRIVE_SMTP_AES_SECRET_KEY`·`DRIVE_DOWNLOAD_SECRET_KEY`)는 측정용 임시 값을 환경변수로, `--DRIVE_LICENSE_ENFORCEMENT_ENABLED=false`.
   - k6 는 v1.2.0 리눅스 바이너리(GitHub 릴리스). 실행 스크립트는 결과 폴더의 `run-dlc-linux.sh`(동시 다운로드 단계)·`run-k6-linux.sh`(한 번 + 2초 샘플).
   - seed 사용자 할당량은 100MB 라 128MB 다운로드 파일을 못 올린다 → `UPDATE tb_user SET total_quota_byte=2147483648 WHERE user_id LIKE 'lt-user-%'`.
   - 업로드 측정은 배치 스케줄러를 끄고 돌려 지운 객체가 RustFS 에 쌓인다(stress 한 번에 약 30GB). 디스크가 차면 `--DRIVE_SCHEDULER_BATCH_ENABLED=true` 로 잠깐 띄워 삭제 대기열을 비운다.
