@@ -588,6 +588,35 @@ class DocumentAiPipelineIntegrationTest {
     }
 
     @Test
+    void 공유_폴더_안에서_보기가_막힌_파일은_본문으로_찾을_수_없다() {
+        String word = "quartzveto";
+        long folder = commit(f -> f.folder(other, null, "보기 공유"));
+        long blocked = commit(f -> f.file(other, folder, "blocked.txt"));
+        long open = commit(f -> f.file(other, folder, "open.txt"));
+        commit(f -> f.shareWith(other, folder, user, DriveFixtures.Perm.VIEW));
+        commit(f -> f.shareWith(
+                other,
+                blocked,
+                user,
+                new DriveFixtures.Perm(false, false, false, false, false, false))); // 더 가까운 공유가 보기를 막는다
+        for (long file : new long[] {blocked, open}) {
+            attachContent(other, file, "대외비 " + word + " 내용");
+            emit(OutboxEvent.contentChanged(other, file));
+            awaitStatus(other, file, "INDEXED");
+        }
+
+        var page = resourceUseCase.search(
+                ResourceSearchCommand.builder()
+                        .searchType(ResourceSearchType.ALL)
+                        .searchKeyword(word)
+                        .pageSize(50)
+                        .build(),
+                user);
+
+        assertThat(page.list()).extracting(info -> info.resourceSeq()).containsExactly(open);
+    }
+
+    @Test
     void 제공자_없이_색인한_파일은_본문_검색만_되고_제공자를_넣은_뒤_백필하면_벡터가_생긴다() {
         long file = commit(f -> f.file(user, null, "no-provider.txt"));
         attachContent(file, "제공자없음확인 문서입니다.");

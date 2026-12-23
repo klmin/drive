@@ -2180,7 +2180,7 @@
     },
     "adminDocumentAi": {
         "description": "Provides AI summaries, Ask your drive (Q&A) and full-text search based on file contents.\nWhen enabled, relevant file text is sent to the AI service configured on the server when users request a summary or ask a question.",
-        "searchOnly": "No AI service is set up on this server, so only full-text search is available. Summaries and questions become available once the server administrator sets one up.",
+        "searchOnly": "No AI service is set up on this server, so only full-text search is available. Summaries and questions become available once the server administrator sets one up and you run 'Index existing files'.",
         "enableSearchOnlyConfirm": "When enabled, file text is indexed for search. If an AI service is set up on the server later, file text is sent to it for indexing, summaries and questions.",
         "field": "Use Document AI",
         "fieldDesc": "Off by default. Files uploaded or changed after you turn it on are indexed; use 'Index existing files' below for the rest.",

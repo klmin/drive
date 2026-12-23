@@ -26,6 +26,7 @@ import com.thinkfree.drive.permission.service.ResourcePermissionFindService;
 import com.thinkfree.drive.storage.service.StorageService;
 import io.micrometer.core.instrument.MeterRegistry;
 import java.net.http.HttpClient;
+import lombok.extern.slf4j.Slf4j;
 import org.springframework.ai.embedding.EmbeddingModel;
 import org.springframework.beans.factory.ObjectProvider;
 import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty;
@@ -43,6 +44,7 @@ import tools.jackson.databind.json.JsonMapper;
  * LLM 이 필요한 기능(요약·유사 문서·Q&A·어시스턴트)은 {@link DocumentLlmConfig}.
  * 컨슈머(DocumentEventListener)는 워커 토글이 켜진 프로세스에만 — 같은 이미지로 워커 Deployment 를 따로 띄울 때 WAS 는 끈다.
  */
+@Slf4j
 @Configuration(proxyBeanMethods = false)
 public class DocumentAiConfig {
 
@@ -64,6 +66,8 @@ public class DocumentAiConfig {
             return new HashingEmbedder(embedding, metrics);
         }
         if (!embedding.isConfigured()) {
+            log.info("[DocumentAi] no AI provider (DRIVE_DOCUMENT_AI_PROVIDER) — keyword search only. "
+                    + "After setting one, run the backfill to index vectors");
             return new NoEmbedder();
         }
         var model = embedding.isOpenAi() ? embeddingModel.getIfAvailable() : null;
@@ -162,9 +166,11 @@ public class DocumentAiConfig {
     DocumentContentSearchService documentContentSearchService(
             DocumentRepository documentRepository,
             SearchIndex searchIndex,
+            DocumentAccessGuard accessGuard,
             DocumentAiTenantPolicy tenantPolicy,
             DocumentAiProperty property) {
-        return new DocumentContentSearchService(documentRepository, searchIndex, tenantPolicy, property.search());
+        return new DocumentContentSearchService(
+                documentRepository, searchIndex, accessGuard, tenantPolicy, property.search());
     }
 
     @Bean

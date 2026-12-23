@@ -2180,7 +2180,7 @@
     },
     "adminDocumentAi": {
         "description": "Ofrece resúmenes con IA, Pregunta a tu unidad (preguntas y respuestas) y búsqueda en el contenido de los archivos.\nSi se activa, el texto relevante se envía al servicio de IA configurado en el servidor cuando los usuarios piden un resumen o hacen una pregunta.",
-        "searchOnly": "Este servidor no tiene configurado un servicio de IA, así que solo está disponible la búsqueda en el contenido. Los resúmenes y las preguntas estarán disponibles cuando el administrador del servidor lo configure.",
+        "searchOnly": "Este servidor no tiene configurado un servicio de IA, así que solo está disponible la búsqueda en el contenido. Los resúmenes y las preguntas estarán disponibles cuando el administrador del servidor lo configure y ejecutes 'Indexar archivos existentes'.",
         "enableSearchOnlyConfirm": "Si se activa, el texto de los archivos se indexa para la búsqueda. Si más adelante se configura un servicio de IA en el servidor, el texto se enviará a ese servicio para la indexación, los resúmenes y las preguntas.",
         "field": "Usar IA de documentos",
         "fieldDesc": "Desactivada por defecto. Se indexan los archivos subidos o modificados después de activarla; usa 'Indexar archivos existentes' para el resto.",

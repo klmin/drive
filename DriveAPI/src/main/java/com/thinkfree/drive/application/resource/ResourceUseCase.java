@@ -85,7 +85,7 @@ public class ResourceUseCase {
     private final MalwareStatusLookup malwareStatusLookup;
     private final PiiStatusLookup piiStatusLookup;
 
-    @Transactional(readOnly = true)
+    /** 트랜잭션을 열지 않는다 — 전체 검색이 OpenSearch 응답을 기다리는 동안 DB 연결을 쥐고 있지 않게 */
     public CursorPageInfo<ResourceListInfo> search(ResourceSearchCommand command, int requestUserSeq) {
 
         boolean isMyDrive = ResourceSearchType.MY == command.searchType();

@@ -10,14 +10,13 @@ import com.thinkfree.drive.docai.source.DocumentSourceReader;
 import com.thinkfree.drive.outbox.model.OutboxEvent;
 import com.thinkfree.drive.outbox.model.OutboxMessage;
 import com.thinkfree.drive.outbox.service.OutboxAppender;
-import lombok.RequiredArgsConstructor;
-import lombok.extern.slf4j.Slf4j;
-import org.springframework.transaction.support.TransactionTemplate;
-
 import java.time.Duration;
 import java.time.Instant;
 import java.util.ArrayList;
 import java.util.List;
+import lombok.RequiredArgsConstructor;
+import lombok.extern.slf4j.Slf4j;
+import org.springframework.transaction.support.TransactionTemplate;
 
 /**
  * 메타 갱신기(metadata 토픽) — 이름 변경·이동·휴지통·복원·영구 삭제를 색인에 반영한다. 추출 적체와 따로 돌아 삭제가 수 초 안에 반영된다.
@@ -63,9 +62,10 @@ public class DocumentMetadataService {
     }
 
     private void renamed(int userSeq, long seq) {
-        sourceReader.find(userSeq, seq)
-                    .filter(DocumentSource::isLiveFile)
-                    .ifPresent(source -> searchIndex.updateFileMeta(IndexedFile.of(source, null)));
+        sourceReader
+                .find(userSeq, seq)
+                .filter(DocumentSource::isLiveFile)
+                .ifPresent(source -> searchIndex.updateFileMeta(IndexedFile.of(source, null)));
     }
 
     private void moved(int userSeq, long seq, int fromUserSeq) {
@@ -105,7 +105,7 @@ public class DocumentMetadataService {
 
     private void trashed(int userSeq, long seq) {
         var source = sourceReader.find(userSeq, seq);
-        boolean folder = source.map(s -> !s.isFile()).orElse(true);   // 이미 영구 삭제돼 종류를 모르면 둘 다
+        boolean folder = source.map(s -> !s.isFile()).orElse(true); // 이미 영구 삭제돼 종류를 모르면 둘 다
         searchIndex.deleteResources(List.of(seq));
         if (folder) {
             searchIndex.deleteSubtree(seq);
@@ -119,7 +119,10 @@ public class DocumentMetadataService {
         }
         List<Long> fileSeqs = source.isFile()
                 ? List.of(seq)
-                : sourceReader.findFolderPath(userSeq, seq).map(path -> sourceReader.findFileSeqsUnder(userSeq, path, false)).orElse(List.of());
+                : sourceReader
+                        .findFolderPath(userSeq, seq)
+                        .map(path -> sourceReader.findFileSeqsUnder(userSeq, path, false))
+                        .orElse(List.of());
         if (!fileSeqs.isEmpty()) {
             tx.executeWithoutResult(s -> outboxAppender.appendAll(requeue(userSeq, fileSeqs, true)));
         }
@@ -134,7 +137,8 @@ public class DocumentMetadataService {
         Instant now = Instant.now();
         List<OutboxEvent> events = new ArrayList<>();
         for (long fileSeq : fileSeqs) {
-            DocumentIndexState state = documentRepository.findIndex(userSeq, fileSeq).orElse(null);
+            DocumentIndexState state =
+                    documentRepository.findIndex(userSeq, fileSeq).orElse(null);
             if (state == null) {
                 events.add(OutboxEvent.contentChanged(userSeq, fileSeq));
             } else if (state.status().hasChunks() && (includeIndexed || state.embeddingModel() == null)) {
@@ -144,14 +148,15 @@ public class DocumentMetadataService {
         return events;
     }
 
+    /** 원본(PG 본문)을 먼저 지운다 — 색인이 죽어 있어 재시도를 다 써도 본문이 PG 에 남지 않게 */
     private void purged(int userSeq, List<Long> resourceSeqs) {
-        searchIndex.deleteResources(resourceSeqs);
         tx.executeWithoutResult(s -> documentRepository.deleteAll(userSeq, resourceSeqs));
+        searchIndex.deleteResources(resourceSeqs);
     }
 
     private void purgedUser(int userSeq) {
-        searchIndex.deleteByOwner(userSeq);
         tx.executeWithoutResult(s -> documentRepository.deleteAllOfUser(userSeq));
+        searchIndex.deleteByOwner(userSeq);
     }
 
     private static int valueOr(Integer value, int fallback) {

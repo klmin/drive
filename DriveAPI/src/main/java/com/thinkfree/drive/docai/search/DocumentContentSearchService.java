@@ -4,19 +4,20 @@ import com.thinkfree.drive.docai.config.DocumentAiProperty;
 import com.thinkfree.drive.docai.index.FileMatch;
 import com.thinkfree.drive.docai.index.SearchIndex;
 import com.thinkfree.drive.docai.index.SearchScope;
+import com.thinkfree.drive.docai.qa.DocumentAccessGuard;
 import com.thinkfree.drive.docai.repository.DocumentRepository;
 import com.thinkfree.drive.docai.tenant.DocumentAiTenantPolicy;
-import lombok.RequiredArgsConstructor;
-import lombok.extern.slf4j.Slf4j;
-
+import com.thinkfree.drive.partition.PartitionKey;
 import java.util.LinkedHashMap;
 import java.util.Map;
+import lombok.RequiredArgsConstructor;
+import lombok.extern.slf4j.Slf4j;
 
 /**
  * 전체 검색의 본문 매치(설계 Phase 4) — 기존 검색(DB, 이름 LIKE)에 "본문이 맞은 파일" 을 더한다.
  * <p>
- * 여기서는 후보 파일과 하이라이트만 만든다. 목록·필터·정렬·커서·권한은 기존 검색 쿼리가 그대로 맡는다
- * (후보를 {@code 이름 LIKE OR resource_seq IN (후보)} 로 넘기므로 PG 권한을 다시 통과한다).
+ * 여기서는 볼 수 있는 후보 파일과 하이라이트만 만든다. 목록·필터·정렬·커서는 기존 검색 쿼리가 그대로 맡는다
+ * (후보를 {@code 이름 LIKE OR resource_seq IN (후보)} 로 넘긴다. 이 쿼리는 공유 폴더 안에서 보기를 막은 파일을 거르지 않는다).
  * 색인이 죽어도 검색은 살아 있어야 하므로 실패하면 빈 결과(이름 검색만)로 내려간다.
  */
 @Slf4j
@@ -25,6 +26,7 @@ public class DocumentContentSearchService {
 
     private final DocumentRepository documentRepository;
     private final SearchIndex searchIndex;
+    private final DocumentAccessGuard accessGuard;
     private final DocumentAiTenantPolicy tenantPolicy;
     private final DocumentAiProperty.Search property;
 
@@ -39,14 +41,26 @@ public class DocumentContentSearchService {
         }
         try {
             var scope = new SearchScope(tenantSeq, requestUserSeq, documentRepository.findSharedRoots(requestUserSeq));
+            var files = searchIndex.matchFiles(keyword.strip(), scope, property.maxFiles());
+            // 색인 필터는 공유 루트까지만 본다 — 그 아래에서 보기를 막은 파일은 PG 권한으로 다시 거른다(Q&A·유사 문서와 같은 규칙)
+            var viewable = accessGuard.viewable(
+                    requestUserSeq,
+                    files.stream().map(DocumentContentSearchService::key).toList());
             Map<Long, String> matches = new LinkedHashMap<>();
-            for (FileMatch match : searchIndex.matchFiles(keyword.strip(), scope, property.maxFiles())) {
-                matches.put(match.resourceSeq(), match.highlight());
-            }
+            files.stream()
+                    .filter(file -> viewable.contains(key(file)))
+                    .forEach(file -> matches.put(file.resourceSeq(), file.highlight()));
             return matches;
         } catch (RuntimeException e) {
-            log.warn("[DocumentContentSearch] content search failed, falling back to name search userSeq={}", requestUserSeq, e);
+            log.warn(
+                    "[DocumentContentSearch] content search failed, falling back to name search userSeq={}",
+                    requestUserSeq,
+                    e);
             return Map.of();
         }
+    }
+
+    private static PartitionKey key(FileMatch file) {
+        return new PartitionKey(file.driveUserSeq(), file.resourceSeq());
     }
 }

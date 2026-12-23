@@ -272,6 +272,10 @@ docker·k8s 는 같은 내용을 `KEY=value` 형식(따옴표·`export` 없음)�
 ### 5-1. 문서 AI (요약·Q&A·본문 검색 — `docs/design/document-ai.md`)
 
 Kafka·OpenSearch 는 필수 구성요소다(끄는 스위치 없음). 본문 추출·키워드 검색·민감정보 탐지는 항상 준비돼 있고, 요약·의미 검색·Q&A 는 `DRIVE_DOCUMENT_AI_PROVIDER` 를 넣은 서버에만 있다. 둘이 죽어도 업로드·내려받기는 계속된다 — Kafka 가 없으면 이벤트가 DB(`tb_outbox_event`)에 쌓였다가 이어서 처리되고, OpenSearch 가 없으면 이름 검색만 된다.
+
+- 토픽은 앱이 만든다. Kafka 를 앱보다 늦게 띄워도 1분마다 다시 시도한다. Kafka 가 없는 동안에는 기동이 몇 초 늦어지고 미발행 행이 계속 쌓이므로 지표 `drive.outbox.unpublished` 로 적체를 본다.
+- OpenSearch 가 약 30초 넘게 죽어 있으면 그동안의 색인 이벤트는 `.dlq` 토픽으로 빠진다. 복구한 뒤 관리자 화면의 '기존 파일 색인'을 돌려 올리거나 바꾼 파일을 다시 색인한다. 이름 변경·이동·삭제가 색인에 늦게 반영돼도 검색 결과는 DB 권한과 상태로 다시 거른다.
+
 제공자를 나중에 넣으면 관리자 화면의 '기존 파일 색인'을 한 번 돌린다 — 이미 색인된 파일도 벡터까지 다시 색인된다(본문이 그 서비스로 전송된다). 테넌트별 사용 여부는 관리자 API(`PUT /api/v1/admins/document-ai`)로 켠다(기본 off).
 로컬은 `docker compose -f docker-compose.local.yml up -d` 가 함께 띄운다(Dashboards 는 `--profile dashboards`).
 
@@ -323,6 +327,8 @@ Kafka·OpenSearch 는 필수 구성요소다(끄는 스위치 없음). 본문 �
 
 clamd 는 필수 구성요소다(끄는 스위치 없음, 메모리 최대 약 2GB). 테넌트는 기본 켜짐이고 관리자 화면에서 끌 수 있다. clamd 가 죽으면 검사만 실패(`FAILED`)로 남고 업로드·내려받기는 계속된다('검사 전 차단'을 켠 테넌트는 막힌다). 내용 변경 토픽과 파티션 설정(`DRIVE_DOCUMENT_TOPIC_*`)을 문서 AI 와 함께 쓴다.
 로컬은 `docker compose -f docker-compose.local.yml up -d` 가 함께 띄운다.
+
+> **`DRIVE_MALWARE_ENABLED=false`(기본값)로 쓰던 서버를 올릴 때**: 그동안 올린 파일에는 검사 결과가 없다. '검사 전 차단'을 켠 테넌트가 있으면 이 파일들이 바로 막히므로, clamd 를 먼저 준비하고 그 테넌트의 '검사 전 차단'을 끈 상태로 올린 뒤 '기존 파일 검사'가 끝나면 다시 켠다. 확인: `SELECT tenant_seq FROM tb_system_config WHERE setting_key = 'malware_block_unscanned' AND value_text = 'true'`
 
 | 키 | 기본값 | 설명 |
 |---|---|---|
