@@ -77,6 +77,15 @@ class DownloadTokenServiceTest {
     }
 
     @Test
+    @DisplayName("뒤에 점을 붙인 토큰은 거절 — 다른 토큰인 척해 토큰마다 세는 사용 제한을 피하지 못하게")
+    void trailingDots() {
+        String token = service.createSignedUrl(10L, 3, null, 3);
+
+        assertInvalid(() -> service.validateAndParse(token + "."), "format");
+        assertInvalid(() -> service.validateAndParse(token + ".."), "format");
+    }
+
+    @Test
     @DisplayName("서명이 틀린 토큰은 400 INVALID_DOWNLOAD_TOKEN")
     void wrongSignature() {
         String token = newService("other-secret", Duration.ofMinutes(5)).createSignedUrl(10L, 3, null, 3);
