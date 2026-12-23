@@ -26,7 +26,7 @@ AI 코딩 도구(Codex 등)가 이 저장소에서 작업·리뷰할 때 참고�
 - `.env`(와 `.env.local` 등 변형)는 읽지 않는다. 셸(`cat` 등)로도 열지 않는다. 필요한 키는 `.env.example` 로 확인하고, 없으면 `.env.example` 을 복사해 로컬 개발 값만 채운다. 운영·외부 서비스 비밀값은 사람에게 요청한다
 - push 전 검사: `git config core.hooksPath .githooks` 로 켜는 `.githooks/pre-push` 가 바뀐 쪽(DriveAPI·DriveFront)만 검사한다. Claude Code 는 세션 시작 훅이 자동으로 켠다. `--no-verify` 등으로 우회하지 않는다. 실패하면 원인을 고친다
 - Claude Code 훅(`.claude/hooks/`)을 바꾸면 `bash .claude/hooks/test-hooks.sh` 로 판정 사례를 확인하고, 규칙을 바꿨으면 사례도 고친다(CI 가 돌린다)
-- 커밋·push 전 리뷰: Claude Code 는 `reviewer` 서브에이전트(`.claude/agents/reviewer.md`)로 변경분을 리뷰받는다
+- 커밋·push 전 리뷰: Claude Code 는 `reviewer` 서브에이전트(`.claude/agents/reviewer.md`)로 변경분을 리뷰받는다. 컨트롤러·권한 검사·쿼리·캐시·스토리지·인증/토큰·MCP 도구 등 아래 "보안 체크리스트" 항목에 닿는 변경이면 `security-reviewer`(`.claude/agents/security-reviewer.md`)도 함께(병렬로) 부른다
 - 반복 작업 절차는 `.claude/skills/` 에 있다(마이그레이션, API·MCP 도구 추가, 동시성 재현, 부하 테스트, 다국어 메시지, PR 올리기·지켜보기·머지(`steward`))
 
 ## Review guidelines
@@ -79,6 +79,6 @@ AI 코딩 도구(Codex 등)가 이 저장소에서 작업·리뷰할 때 참고�
 
 ### 심각도 기준
 - P0: 테넌트 간 데이터 노출(쿼리 조건·캐시 키·스토리지 경로에 테넌트 식별자 누락), 권한 우회, 데이터 유실·손상
-- P1: 실패 시 정리 누락(멀티파트 abort, 트랜잭션 롤백 등), 경계값 오류(off-by-one, 오버플로), 예외 처리 누락으로 인한 장애
+- P1: 실패 시 정리 누락(멀티파트 abort, 트랜잭션 롤백 등), 경계값 오류(off-by-one, 오버플로), 예외 처리 누락으로 인한 장애, P0 이 아닌 악용 가능한 보안 문제(SSRF, XSS, 아직 유효한 토큰·비밀값의 로그 노출 등). 악용 경로를 확인한 보안 문제는 조건이 좁아도 P2 로 낮추지 않는다
 - P2: 성능 저하, N+1, 테스트 누락
 - P3(사소한 문제)는 코멘트하지 않음
