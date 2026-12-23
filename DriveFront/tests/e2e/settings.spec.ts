@@ -60,21 +60,22 @@ test('접근 제한 — 허용 국가와 IP 를 저장한다', async ({ page }) 
     await expect(main.getByText('0.0.0.0/0')).toBeVisible();
 });
 
-test('브랜딩 — 화이트 라벨 라이선스가 없으면 저장 실패를 알린다', async ({ page }) => {
+test('브랜딩 — 라이선스 없이도 이름을 바꿔 저장한다', async ({ page }) => {
     const { prefix } = await tenantWithUser('set-brand');
     await adminLogin(page, prefix, 'service/branding');
-    const main = page.getByRole('main');
-    await main.getByRole('textbox').nth(0).fill('우리회사 드라이브');
-    await main.getByRole('textbox').nth(1).fill('우리드라이브');
-    const responded = page.waitForResponse(
-        r => r.url().endsWith('/admins/branding') && r.request().method() === 'PUT'
+    const names = page.getByRole('main').getByRole('textbox');
+    await names.nth(0).fill('우리회사 드라이브');
+    await names.nth(1).fill('우리드라이브');
+    // 저장에 성공하면 화면이 스스로 새로고침하고 설정을 다시 읽는다
+    const reloaded = page.waitForResponse(
+        r => r.url().endsWith('/admins/branding') && r.request().method() === 'GET' && r.ok()
     );
-    await main.getByRole('button', { name: '저장', exact: true }).click();
+    await page.getByRole('main').getByRole('button', { name: '저장', exact: true }).click();
     await confirmDialog(page, '저장');
-    expect((await (await responded).json()).errorCode).toBe('BRANDING_003');
-    await expect(
-        page.getByText('변경한 설정이 저장되지 않았습니다. 다시 시도하세요.')
-    ).toBeVisible();
+    await reloaded;
+    await expect(names.nth(0)).toHaveValue('우리회사 드라이브');
+    await expect(names.nth(1)).toHaveValue('우리드라이브');
+    await expect(page).toHaveTitle(/우리회사 드라이브/);
 });
 
 test('스토리지 — 업로드 용량 제한', async ({ page }) => {
@@ -199,7 +200,10 @@ test('슈퍼관리자 — 테넌트를 만들고 고친다', async ({ openAs }) 
     await confirmDialog(page, '추가');
     await expect(row(page, slug)).toBeVisible();
     await rowMenu(page, slug, /수정/);
-    await dialog.getByPlaceholder('테넌트명을 입력하세요').fill(`${slug}-고침`);
+    const name = dialog.getByPlaceholder('테넌트명을 입력하세요');
+    // 창이 열린 뒤 읽어 온 값이 입력을 덮어쓰지 않게 채워지기를 기다린다
+    await expect(name).toHaveValue(slug);
+    await name.fill(`${slug}-고침`);
     await confirmDialog(page, '저장');
     await expect(row(page, `${slug}-고침`)).toBeVisible();
 

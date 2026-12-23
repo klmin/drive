@@ -6,7 +6,8 @@ import type { AccountName } from './accounts';
 export { expect };
 
 /** 설정하지 않은 항목은 백엔드가 404 로 답한다(감사 로그는 연동을 끈 스택이라 URL 자체가 없다) — 화면은 빈 상태를 보인다 */
-const UNSET = /\/api\/v1\/admins\/(license|branding|smtp-config|audit-logs)(\?|$)/;
+const UNSET =
+    /\/api\/v1\/admins\/((license|branding|smtp-config|audit-logs)(\?|$)|branding\/images\/[\w-]+\?source=custom$)/;
 
 /** 화면에서 난 문제 — 처리되지 않은 예외, 콘솔 오류, 5xx·404 응답 */
 function watchProblems(page: Page, problems: string[]): void {
