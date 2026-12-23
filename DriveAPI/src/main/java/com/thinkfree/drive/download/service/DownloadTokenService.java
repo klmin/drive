@@ -62,7 +62,7 @@ public class DownloadTokenService {
 
     /** 여러 항목 zip 링크 */
     public String createSignedUrlForMulti(LinkedHashSet<MultiDownloadPayload.DownloadItem> items, int requestUserSeq) {
-        return createToken(new MultiDownloadPayload(items, requestUserSeq, expiresAfter(expire)));
+        return createToken(new MultiDownloadPayload(items, requestUserSeq, expiresAfter(expire), issuerApiKey()));
     }
 
     /** 파일 버전 링크 — 이어받기 동안 살아 있다 */

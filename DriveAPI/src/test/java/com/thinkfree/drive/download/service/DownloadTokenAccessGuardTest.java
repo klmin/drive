@@ -20,6 +20,7 @@ import com.thinkfree.drive.permission.enums.PermissionErrorCode;
 import com.thinkfree.drive.permission.enums.SharePermissionType;
 import com.thinkfree.drive.permission.service.ResourcePermissionService;
 import com.thinkfree.drive.permission.support.RequestActor;
+import com.thinkfree.drive.user.data.UserDetailData;
 import com.thinkfree.drive.user.data.UserDetailWithRolesData;
 import com.thinkfree.drive.user.enums.RoleType;
 import com.thinkfree.drive.user.enums.UserStatus;
@@ -52,6 +53,7 @@ class DownloadTokenAccessGuardTest {
     @BeforeEach
     void setTenant() {
         TenantContext.set(TENANT);
+        ownerTenant(TENANT);
     }
 
     @AfterEach
@@ -117,6 +119,44 @@ class DownloadTokenAccessGuardTest {
         verifyNoInteractions(permissionService);
     }
 
+    @Test
+    @DisplayName("익명 링크는 파일 주인의 테넌트 주소가 아니면 거절(다른 테넌트의 IP 정책으로 검사받지 못하게)")
+    void anonymousOnOtherTenantAddress() {
+        requester(UserStatus.ACTIVE, RoleType.ANONYMOUS);
+        ownerTenant(TENANT + 1);
+
+        assertThatThrownBy(() -> guard.check(FILE, OWNER, REQUESTER, null, IP))
+                .isInstanceOfSatisfying(
+                        ApiRuntimeException.class,
+                        e -> assertThat(e.getCode()).isEqualTo(GlobalErrorCode.INVALID_USER));
+        verifyNoInteractions(ipAccessControlService, permissionService);
+    }
+
+    @Test
+    @DisplayName("익명 링크의 항목 주인 중 하나라도 다른 테넌트면 거절")
+    void anonymousWithOwnersOfMixedTenants() {
+        requester(UserStatus.ACTIVE, RoleType.ANONYMOUS);
+        var owners = List.of(owner(TENANT), owner(TENANT + 1));
+        given(userFindService.findDetailsByUserSeqs(List.of(OWNER, OWNER + 1))).willReturn(owners);
+
+        assertThatThrownBy(() -> guard.checkRequester(List.of(OWNER, OWNER + 1), REQUESTER, null, IP))
+                .isInstanceOfSatisfying(
+                        ApiRuntimeException.class,
+                        e -> assertThat(e.getCode()).isEqualTo(GlobalErrorCode.INVALID_USER));
+    }
+
+    @Test
+    @DisplayName("USER 역할이 회수된 계정은 활성이어도 거절")
+    void revokedUserRole() {
+        requester(UserStatus.ACTIVE, RoleType.ADMIN);
+
+        assertThatThrownBy(() -> guard.check(FILE, OWNER, REQUESTER, null, IP))
+                .isInstanceOfSatisfying(
+                        ApiRuntimeException.class,
+                        e -> assertThat(e.getCode()).isEqualTo(PermissionErrorCode.ACCESS_DENIED));
+        verifyNoInteractions(permissionService);
+    }
+
     @ParameterizedTest
     @EnumSource(
             value = RoleType.class,
@@ -158,6 +198,17 @@ class DownloadTokenAccessGuardTest {
                         ApiRuntimeException.class,
                         e -> assertThat(e.getCode()).isEqualTo(PermissionErrorCode.ACCESS_DENIED));
         verifyNoInteractions(permissionService);
+    }
+
+    private void ownerTenant(int tenantSeq) {
+        var owners = List.of(owner(tenantSeq));
+        given(userFindService.findDetailsByUserSeqs(List.of(OWNER))).willReturn(owners);
+    }
+
+    private static UserDetailData owner(int tenantSeq) {
+        UserDetailData owner = mock(UserDetailData.class);
+        given(owner.getTenantSeq()).willReturn(tenantSeq);
+        return owner;
     }
 
     private void requester(UserStatus status, RoleType role) {

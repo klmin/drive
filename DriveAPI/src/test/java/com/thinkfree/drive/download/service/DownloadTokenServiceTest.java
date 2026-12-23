@@ -135,14 +135,14 @@ class DownloadTokenServiceTest {
     }
 
     @Test
-    @DisplayName("API Key 로 발급한 파일·버전·폴더 링크에는 그 키를 싣고, 로그인 사용자가 발급한 링크에는 싣지 않는다")
+    @DisplayName("API Key 로 발급한 링크에는 종류와 상관없이 그 키를 싣고, 로그인 사용자가 발급한 링크에는 싣지 않는다")
     void carriesIssuerApiKey() {
         var key = new ApiKeyRef(5, "hash");
         loginAs(AuthSource.EXTERNAL, key);
-        assertThat(issuerKeys()).containsExactly(key, key, key);
+        assertThat(issuerKeys()).containsExactly(key, key, key, key);
 
         loginAs(AuthSource.INTERNAL, null);
-        assertThat(issuerKeys()).containsExactly(null, null, null);
+        assertThat(issuerKeys()).containsExactly(null, null, null, null);
     }
 
     private List<ApiKeyRef> issuerKeys() {
@@ -152,6 +152,8 @@ class DownloadTokenServiceTest {
                 service.validateAndParseVersion(service.createSignedUrlForVersion(10L, 1L, null, 3))
                         .apiKey(),
                 service.validateAndParse(service.createSignedUrlForFolder(10L, 3, null, 3))
+                        .apiKey(),
+                service.validateAndParseMulti(service.createSignedUrlForMulti(new LinkedHashSet<>(), 3))
                         .apiKey());
     }
 
