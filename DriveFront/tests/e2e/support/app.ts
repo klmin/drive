@@ -103,7 +103,8 @@ export async function upload(page: Page, ...files: UploadFile[]): Promise<void> 
     await page.getByRole('button', { name: 'New' }).click();
     const chooser = page.waitForEvent('filechooser');
     await page.getByRole('menuitem', { name: '파일 업로드' }).click();
-    await (await chooser).setFiles(files);
+    // 큰 파일은 브라우저로 넘기는 데만 10초 가까이 걸린다
+    await (await chooser).setFiles(files, { timeout: 30_000 });
     await expect(page.getByText(`${files.length}개 중 ${files.length}개 업로드 완료`)).toBeVisible({
         timeout: 30_000,
     });

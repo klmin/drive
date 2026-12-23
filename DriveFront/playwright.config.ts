@@ -10,6 +10,8 @@ export default defineConfig({
     expect: { timeout: 10_000 },
     fullyParallel: false,
     workers: 3,
+    // CI 러너가 느려 생긴 실패만 거른다 — 두 번째에 통과한 테스트는 flaky 로 표시된다
+    retries: process.env.CI ? 1 : 0,
     reporter: [['list']],
     use: {
         baseURL: BASE_URL,

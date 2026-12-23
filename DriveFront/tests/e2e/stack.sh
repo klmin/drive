@@ -3,6 +3,7 @@
 # 로컬 개발 DB(drive)·버킷은 건드리지 않고 drive_e2e DB·drive-e2e 버킷·전용 Redis 를 따로 쓴다. Docker·Java 25 필요
 # (PATH 의 java 가 25 가 아니면 E2E_JAVA=<java 실행 파일>).
 #   bash tests/e2e/stack.sh up [화면 폴더]   DB 를 새로 만들고 모두 띄운다(기본 화면 폴더: DriveFront/out)
+#                                            E2E_TENANT_MODE=SUBDOMAIN 이면 테넌트를 호스트로 가린다(subdomain.spec.ts 용)
 #   bash tests/e2e/stack.sh web [화면 폴더]  nginx 만 다시 띄운다(화면만 바꿔 볼 때)
 #   bash tests/e2e/stack.sh sso              키클록을 띄운다(keycloak.spec.ts 용, 없으면 그 테스트만 건너뛴다)
 #   bash tests/e2e/stack.sh mail             메일 서버(Mailpit)를 띄운다(mail.spec.ts 용)
@@ -26,7 +27,8 @@ java=${E2E_JAVA:-java}
 compose=(docker compose -f "$api/docker-compose.local.yml")
 mkdir -p "$work"
 
-psql() { "${compose[@]}" exec -T postgres psql -v ON_ERROR_STOP=1 -q -U drive "$@"; }
+# TCP 로 붙는다 — 빈 볼륨에서 처음 뜰 때 잠깐 도는 초기화용 서버는 소켓만 열어, 소켓으로 보면 준비된 것처럼 보인다
+psql() { "${compose[@]}" exec -T postgres psql -h 127.0.0.1 -v ON_ERROR_STOP=1 -q -U drive "$@"; }
 
 wait_for() { # wait_for <설명> <초> <명령...>
     local name=$1 limit=$2
@@ -76,6 +78,7 @@ DRIVE_REDIS_PORT=$redis_port
 DRIVE_RATE_LIMIT_ENABLED=false
 DRIVE_OAUTH2_REGISTRATION_PER_IP_LIMIT=1000
 decorator.datasource.enabled=false
+tenant.resolution-mode=${E2E_TENANT_MODE:-PATH}
 server.port=$api_port
 ENV
     } > "$work/e2e.properties"
@@ -158,5 +161,5 @@ case "${1:-}" in
     mail) start_mail ;;
     office) start_office ;;
     down) stop_api; docker rm -f drive-e2e-web drive-e2e-api drive-e2e-redis drive-e2e-mail drive-e2e-office >/dev/null 2>&1 || true; docker network rm drive-e2e >/dev/null 2>&1 || true ;;
-    *) sed -n '2,12p' "$0"; exit 1 ;;
+    *) sed -n '2,13p' "$0"; exit 1 ;;
 esac

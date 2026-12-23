@@ -8,6 +8,7 @@
 #   frontend : DriveFront·docs/openapi 변경 시 API 생성 타입 drift → lint → typecheck → 단위 테스트(node --test) → 정적 빌드
 #   hooks    : .claude/hooks 변경 시 훅 판정 테스트(test-hooks.sh) — 보안 훅이 조용히 통과시키지 않는지
 #   nginx    : 설치본 nginx(DriveInstaller …/template/nginx) 변경 시 설정 검사(test/run.sh, 가짜 백엔드). 경로 정규식이 바뀌면 backend 도 돈다(NginxBackendPathsTest)
+#   e2e      : 위 backend·frontend·nginx 중 하나라도 바뀌면 실제 백엔드·nginx 로 화면 E2E(DriveFront/tests/e2e). 웹오피스(이미지 6.5GB)만 빼고 돈다
 #   ci-passed: 위 job 중 실패·취소가 없으면 성공 — main Ruleset 의 필수 체크는 이 job 하나다.
 # job 이름(ci-passed)을 바꾸면 Ruleset 의 필수 체크 이름도 같이 바꿔야 한다. 안 바꾸면 모든 PR 머지가 막힌다.
 name: CI
@@ -211,8 +212,60 @@ jobs:
       - name: nginx config tests
         run: bash DriveInstaller/thinkfree/TFD/template/nginx/test/run.sh
 
+  e2e:
+    needs: changes
+    if: needs.changes.outputs.backend == 'true' || needs.changes.outputs.frontend == 'true' || needs.changes.outputs.nginx == 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    defaults:
+      run:
+        working-directory: DriveFront
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-java@v5
+        with:
+          distribution: temurin
+          java-version: '25'
+      - uses: gradle/actions/setup-gradle@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version-file: DriveFront/.nvmrc
+          cache: npm
+          cache-dependency-path: DriveFront/package-lock.json
+      - name: Build jar
+        working-directory: DriveAPI
+        run: ./gradlew bootJar
+      - name: Build screens
+        run: npm ci && npm run build
+      - run: npx playwright install --with-deps chromium
+      - name: Start stack
+        run: |
+          bash tests/e2e/stack.sh up
+          bash tests/e2e/stack.sh mail
+          bash tests/e2e/stack.sh sso
+      - name: E2E
+        run: npm run e2e
+      # 테넌트를 호스트로 가리는 모드는 백엔드 설정이 달라 다시 띄운다
+      - name: E2E (SUBDOMAIN)
+        env:
+          E2E_TENANT_MODE: SUBDOMAIN
+          E2E_OUTPUT_DIR: test-results-subdomain
+        run: |
+          bash tests/e2e/stack.sh up
+          npm run e2e -- --no-deps subdomain.spec.ts
+      # 로그인 쿠키(.auth)는 숨김 폴더라 올라가지 않는다
+      - name: Upload failure screenshots
+        if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: e2e-results
+          path: |
+            DriveFront/test-results*/
+            /tmp/drive-e2e/api.log
+          retention-days: 7
+
   ci-passed:
-    needs: [changes, backend, frontend, hooks, nginx]
+    needs: [changes, backend, frontend, hooks, nginx, e2e]
     if: always() && (github.event_name != 'pull_request' || !github.event.pull_request.draft)
     runs-on: ubuntu-latest
     timeout-minutes: 5

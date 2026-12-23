@@ -4,6 +4,9 @@ import path from 'node:path';
 export const PASSWORD = 'LoadTest!2026';
 export const TENANT = 'acme';
 
+/** 테넌트를 호스트로 가리는 스택인지(stack.sh 와 같은 변수) */
+export const SUBDOMAIN = process.env.E2E_TENANT_MODE === 'SUBDOMAIN';
+
 export const accounts = {
     superAdmin: { id: 'superadmin', role: 'SUPER_ADMIN', login: '/superadmin/login/' },
     admin: { id: 'admin', role: 'ADMIN', login: '/admin/login/' },

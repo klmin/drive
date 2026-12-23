@@ -1,7 +1,7 @@
 import { createHmac } from 'node:crypto';
 import type { APIRequestContext, Page } from '@playwright/test';
-import { copyLink, expect, openWorkspace, textFile, unique, upload } from './app';
-import { apiLogin, apiLoginAs, createTenant } from './api';
+import { copyLink, expect, fillLogin, openWorkspace, textFile, unique, upload } from './app';
+import { apiLogin, apiLoginAs, createTenant, tenantBase } from './api';
 import { PASSWORD } from './accounts';
 
 /** RFC 6238(SHA-1·6자리·30초) */
@@ -30,7 +30,21 @@ export async function tenantWithUser(
         multipart: { ui: user, encPwd: PASSWORD, un: 'User', roles: 'USER', tq: '1048576' },
     });
     expect(created.status(), await created.text()).toBe(201);
-    return { prefix: `/t/${slug}`, admin, user };
+    return { prefix: tenantBase(slug), admin, user };
+}
+
+/** 새 테넌트의 관리자로 화면에서 로그인해 관리자 화면을 연다 */
+export async function adminLogin(
+    page: Page,
+    prefix: string,
+    path: string,
+    id = `admin@${prefix.split('/').pop()}.test`
+): Promise<void> {
+    await page.goto(`${prefix}/admin/login/`);
+    await fillLogin(page, id, PASSWORD);
+    // 처음 로그인한 관리자에게 뜨는 비밀번호 변경 안내
+    await page.getByRole('button', { name: '다음에' }).click();
+    await page.goto(`${prefix}/admin/${path}/`);
 }
 
 export async function enableMfa(admin: APIRequestContext): Promise<void> {
