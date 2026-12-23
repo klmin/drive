@@ -28,7 +28,7 @@ export default function ErrorPage() {
 
     return (
         <>
-            <PageHead section="common" />
+            <PageHead section="linkError" />
             <Box
                 sx={{
                     width: '100%',

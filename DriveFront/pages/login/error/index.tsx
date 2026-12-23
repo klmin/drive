@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react';
 import { useRouter } from '@/hooks/useRouter';
 import { Box, Stack, Typography } from '@mui/material';
+import PageHead from '@/components/common/PageHead';
 import Image from '@/components/common/Image';
 import palette from '@/theme/palette';
 import { useTranslations } from 'use-intl';
@@ -43,106 +44,109 @@ export default function LoginError() {
     }, [count, errorRedirectUrl]);
 
     return (
-        <Box
-            sx={{
-                width: '100%',
-                height: '100vh',
-                display: 'flex',
-                flexDirection: 'column',
-                justifyContent: 'center',
-                alignItems: 'center',
-                pb: '80px',
-                '@media (max-width: 360px)': {
-                    pb: 0,
-                    px: '16px',
-                    py: '211px',
-                },
-                bgcolor: palette.white,
-                overflow: 'hidden',
-            }}
-        >
-            <Stack
-                alignItems="center"
-                gap="16px"
+        <>
+            <PageHead section="loginError" />
+            <Box
                 sx={{
-                    width: 360,
-                    px: '12px',
+                    width: '100%',
+                    height: '100vh',
+                    display: 'flex',
+                    flexDirection: 'column',
+                    justifyContent: 'center',
+                    alignItems: 'center',
+                    pb: '80px',
                     '@media (max-width: 360px)': {
-                        width: '100%',
+                        pb: 0,
+                        px: '16px',
+                        py: '211px',
                     },
+                    bgcolor: palette.white,
+                    overflow: 'hidden',
                 }}
             >
-                {/* 일러스트 */}
-                <Box sx={{ width: 120, height: 120, position: 'relative' }}>
-                    <Image
-                        src="/login/img-login-error.png"
-                        alt="login error"
-                        fill
-                        style={{ objectFit: 'contain' }}
-                        priority
-                    />
-                </Box>
+                <Stack
+                    alignItems="center"
+                    gap="16px"
+                    sx={{
+                        width: 360,
+                        px: '12px',
+                        '@media (max-width: 360px)': {
+                            width: '100%',
+                        },
+                    }}
+                >
+                    {/* 일러스트 */}
+                    <Box sx={{ width: 120, height: 120, position: 'relative' }}>
+                        <Image
+                            src="/login/img-login-error.png"
+                            alt="login error"
+                            fill
+                            style={{ objectFit: 'contain' }}
+                            priority
+                        />
+                    </Box>
 
-                <Stack alignItems="center" gap="52px">
-                    {/* 텍스트 */}
-                    <Stack alignItems="center" gap="16px" sx={{ alignSelf: 'stretch' }}>
-                        <Typography
-                            sx={{
-                                width: 360,
-                                fontSize: 20,
-                                fontWeight: 600,
-                                lineHeight: '30px',
-                                color: palette.text_100,
-                                textAlign: 'center',
-                                '@media (max-width: 360px)': {
-                                    width: '100%',
-                                },
-                            }}
-                        >
-                            {t('user.login.errorPage.title')}
-                        </Typography>
-                        <Typography
-                            sx={{
-                                width: 336,
-                                fontSize: 15,
-                                fontWeight: 400,
-                                lineHeight: '22px',
-                                color: palette.text_80,
-                                textAlign: 'center',
-                                '@media (max-width: 360px)': {
-                                    width: '100%',
-                                },
-                                whiteSpace: 'pre-line',
-                            }}
-                        >
-                            {t('user.login.errorPage.body')}
-                        </Typography>
-                    </Stack>
+                    <Stack alignItems="center" gap="52px">
+                        {/* 텍스트 */}
+                        <Stack alignItems="center" gap="16px" sx={{ alignSelf: 'stretch' }}>
+                            <Typography
+                                sx={{
+                                    width: 360,
+                                    fontSize: 20,
+                                    fontWeight: 600,
+                                    lineHeight: '30px',
+                                    color: palette.text_100,
+                                    textAlign: 'center',
+                                    '@media (max-width: 360px)': {
+                                        width: '100%',
+                                    },
+                                }}
+                            >
+                                {t('user.login.errorPage.title')}
+                            </Typography>
+                            <Typography
+                                sx={{
+                                    width: 336,
+                                    fontSize: 15,
+                                    fontWeight: 400,
+                                    lineHeight: '22px',
+                                    color: palette.text_80,
+                                    textAlign: 'center',
+                                    '@media (max-width: 360px)': {
+                                        width: '100%',
+                                    },
+                                    whiteSpace: 'pre-line',
+                                }}
+                            >
+                                {t('user.login.errorPage.body')}
+                            </Typography>
+                        </Stack>
 
-                    {/* 카운트다운 */}
-                    <Stack direction="row" alignItems="center" gap="8px">
-                        <Box sx={{ width: 20, height: 20, position: 'relative' }}>
-                            <Image
-                                src="/login/icon-ic-login-error-timer.svg"
-                                alt="timer"
-                                fill
-                                style={{ objectFit: 'contain' }}
-                            />
-                        </Box>
-                        <Typography
-                            sx={{
-                                fontSize: 14,
-                                fontWeight: 600,
-                                lineHeight: '20px',
-                                color: palette.text_40,
-                                textAlign: 'center',
-                            }}
-                        >
-                            {t('user.login.errorPage.bodyAfter', { count })}
-                        </Typography>
+                        {/* 카운트다운 */}
+                        <Stack direction="row" alignItems="center" gap="8px">
+                            <Box sx={{ width: 20, height: 20, position: 'relative' }}>
+                                <Image
+                                    src="/login/icon-ic-login-error-timer.svg"
+                                    alt="timer"
+                                    fill
+                                    style={{ objectFit: 'contain' }}
+                                />
+                            </Box>
+                            <Typography
+                                sx={{
+                                    fontSize: 14,
+                                    fontWeight: 600,
+                                    lineHeight: '20px',
+                                    color: palette.text_40,
+                                    textAlign: 'center',
+                                }}
+                            >
+                                {t('user.login.errorPage.bodyAfter', { count })}
+                            </Typography>
+                        </Stack>
                     </Stack>
                 </Stack>
-            </Stack>
-        </Box>
+            </Box>
+        </>
     );
 }

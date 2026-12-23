@@ -473,7 +473,13 @@
         "common": "{tabTitle}",
         "admin": "Admin Portal - {tabTitle}",
         "superAdmin": "Super Admin Portal - {tabTitle}",
-        "assistant": "AI 어시스턴트 - {tabTitle}"
+        "assistant": "AI 어시스턴트 - {tabTitle}",
+        "loginError": "로그인 실패 - {tabTitle}",
+        "resetPassword": "비밀번호 재설정 - {tabTitle}",
+        "linkError": "링크 접근 불가 - {tabTitle}",
+        "notFound": "페이지를 찾을 수 없음 - {tabTitle}",
+        "sharedFolder": "공유 폴더 - {tabTitle}",
+        "preview": "미리보기 - {tabTitle}"
     },
     "version": {
         "delete": {

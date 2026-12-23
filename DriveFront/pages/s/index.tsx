@@ -13,6 +13,7 @@ import { getIntellectUrl } from '@/apis/intellectApi';
 import { body, errorCodeOf, isApiError, isAxiosResponse } from '@/utils/apiResponse';
 import type { Schemas } from '@/types/api';
 import type { OfficeItem } from '@/apis/webOfficeApi';
+import PageHead from '@/components/common/PageHead';
 
 type CurrentUser = Schemas['UserResponse'];
 
@@ -191,15 +192,18 @@ export default function SToken() {
     }, [router.isReady, token]);
 
     return (
-        <div
-            style={{
-                display: 'flex',
-                justifyContent: 'center',
-                alignItems: 'center',
-                height: '100vh',
-            }}
-        >
-            <CircularProgress sx={{ color: palette.text_80 }} />
-        </div>
+        <>
+            <PageHead section="common" />
+            <div
+                style={{
+                    display: 'flex',
+                    justifyContent: 'center',
+                    alignItems: 'center',
+                    height: '100vh',
+                }}
+            >
+                <CircularProgress sx={{ color: palette.text_80 }} />
+            </div>
+        </>
     );
 }

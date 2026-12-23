@@ -473,7 +473,13 @@
         "common": "{tabTitle}",
         "admin": "Admin Portal - {tabTitle}",
         "superAdmin": "Super Admin Portal - {tabTitle}",
-        "assistant": "AI Assistant - {tabTitle}"
+        "assistant": "AI Assistant - {tabTitle}",
+        "loginError": "Login failed - {tabTitle}",
+        "resetPassword": "Reset password - {tabTitle}",
+        "linkError": "Link unavailable - {tabTitle}",
+        "notFound": "Page not found - {tabTitle}",
+        "sharedFolder": "Shared folder - {tabTitle}",
+        "preview": "Preview - {tabTitle}"
     },
     "version": {
         "delete": {

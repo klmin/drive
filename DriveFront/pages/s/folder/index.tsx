@@ -8,6 +8,7 @@ import { getResourceDetail } from '@/apis/resourceApi';
 import { parseShareFolderFiltersFromParams } from '@/utils/queryString';
 import ShareFolderTable from '@/components/views/s/ShareFolderTable';
 import ShareFolderPath from '@/components/views/s/ShareFolderPath';
+import PageHead from '@/components/common/PageHead';
 import Image from '@/components/common/Image';
 import { useVvh } from '@/hooks/useVvh';
 import { isApiError } from '@/utils/apiResponse';
@@ -114,62 +115,65 @@ export default function ShareFolder() {
     useVvh();
 
     return (
-        <Box
-            sx={{
-                width: '100%',
-                height: 'calc(var(--vvh, 1vh) * 100)',
-                display: 'flex',
-                flexDirection: 'column',
-                pt: { xs: 7, md: 8 },
-                pb: 16,
-                px: { xs: 4, md: 12 },
-                overflow: 'hidden',
-            }}
-        >
-            <ShareFolderPath
-                img={<Image src={'/menu/icon-ic-share.svg'} alt="folder" fill />}
-                pathStack={pathStack}
-                onItemClick={handleBreadcrumbClick}
-            />
+        <>
+            <PageHead section="sharedFolder" />
+            <Box
+                sx={{
+                    width: '100%',
+                    height: 'calc(var(--vvh, 1vh) * 100)',
+                    display: 'flex',
+                    flexDirection: 'column',
+                    pt: { xs: 7, md: 8 },
+                    pb: 16,
+                    px: { xs: 4, md: 12 },
+                    overflow: 'hidden',
+                }}
+            >
+                <ShareFolderPath
+                    img={<Image src={'/menu/icon-ic-share.svg'} alt="folder" fill />}
+                    pathStack={pathStack}
+                    onItemClick={handleBreadcrumbClick}
+                />
 
-            <Box sx={{ flex: 1, overflow: 'auto', mt: 4 }}>
-                {loading ? (
-                    <Stack
-                        sx={{ width: '100%', height: '100%' }}
-                        alignItems="center"
-                        justifyContent="center"
-                    >
-                        <Typography variant="body1" color="text_60">
-                            Loading...
-                        </Typography>
-                    </Stack>
-                ) : fileList.length > 0 ? (
-                    <ShareFolderTable
-                        data={fileList}
-                        hasNext={hasNext}
-                        cursorSearchCount={cursorSearchCount}
-                        setCursorSearchCount={setCursorSearchCount}
-                        onFolderClick={handleFolderClick}
-                    />
-                ) : (
-                    <Stack
-                        sx={{ width: '100%', height: '80%' }}
-                        alignItems="center"
-                        justifyContent="center"
-                        flexDirection="column"
-                    >
-                        <Image
-                            src={'/drive/img-img-empty.svg'}
-                            alt={'empty'}
-                            width={120}
-                            height={120}
+                <Box sx={{ flex: 1, overflow: 'auto', mt: 4 }}>
+                    {loading ? (
+                        <Stack
+                            sx={{ width: '100%', height: '100%' }}
+                            alignItems="center"
+                            justifyContent="center"
+                        >
+                            <Typography variant="body1" color="text_60">
+                                Loading...
+                            </Typography>
+                        </Stack>
+                    ) : fileList.length > 0 ? (
+                        <ShareFolderTable
+                            data={fileList}
+                            hasNext={hasNext}
+                            cursorSearchCount={cursorSearchCount}
+                            setCursorSearchCount={setCursorSearchCount}
+                            onFolderClick={handleFolderClick}
                         />
-                        <Typography variant="h3" color="text_80" mt={4}>
-                            {t('Shared.text1')}
-                        </Typography>
-                    </Stack>
-                )}
+                    ) : (
+                        <Stack
+                            sx={{ width: '100%', height: '80%' }}
+                            alignItems="center"
+                            justifyContent="center"
+                            flexDirection="column"
+                        >
+                            <Image
+                                src={'/drive/img-img-empty.svg'}
+                                alt={'empty'}
+                                width={120}
+                                height={120}
+                            />
+                            <Typography variant="h3" color="text_80" mt={4}>
+                                {t('Shared.text1')}
+                            </Typography>
+                        </Stack>
+                    )}
+                </Box>
             </Box>
-        </Box>
+        </>
     );
 }

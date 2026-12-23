@@ -118,6 +118,7 @@ test('전체 공개 링크는 로그인 없이 파일을 본다', async ({ page,
     await guest.goto(link);
     await expect(guest).toHaveURL(/\/s\/preview/);
     await expect(guest.getByText('누구나 보는 문서')).toBeVisible();
+    await expect(guest).toHaveTitle('미리보기 - Drive');
 });
 
 test('전체 공개 폴더를 로그인 없이 연다', async ({ page, openAs }) => {
@@ -134,11 +135,13 @@ test('전체 공개 폴더를 로그인 없이 연다', async ({ page, openAs })
     await guest.goto(link);
     await expect(guest).toHaveURL(/\/s\/folder/);
     await expect(guest.getByText('안쪽.txt')).toBeVisible();
+    await expect(guest).toHaveTitle('공유 폴더 - Drive');
 });
 
 test('없는 링크는 공유 오류 화면', async ({ openAs, problems }) => {
     const guest = await openAs(null);
     await guest.goto('/s/?t=no-such-token');
     await expect(guest.getByText('링크에 접근할 수 없습니다')).toBeVisible();
+    await expect(guest.getByTestId('route-announcer')).toHaveText('링크 접근 불가 - Drive');
     problems.length = 0; // 없는 링크의 404
 });

@@ -14,6 +14,7 @@ import { ROUTES } from '@/constants/routes';
 import { safeRedirectPath } from '@/utils/safeRedirect';
 import { isAxiosResponse } from '@/utils/apiResponse';
 import type { Schemas } from '@/types/api';
+import PageHead from '@/components/common/PageHead';
 
 // 라이선스 상태별 알림 다이얼로그 i18n 키 (관리자 로그인 화면과 동일, 모든 상태에서 진입 허용)
 const LICENSE_DIALOG_CONFIG: Partial<Record<LicenseBlockStatus, ApiKeyEntryFailure>> = {
@@ -102,5 +103,10 @@ export default function AdminApiKeyLogin() {
         enter();
     }, [router.isReady]);
 
-    return <ApiKeyEntryStatus failure={failure} />;
+    return (
+        <>
+            <PageHead section="admin" />
+            <ApiKeyEntryStatus failure={failure} />
+        </>
+    );
 }

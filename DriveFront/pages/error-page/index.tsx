@@ -11,7 +11,7 @@ export default function ErrorPage() {
 
     return (
         <>
-            <PageHead section="common" />
+            <PageHead section="notFound" />
             <Box
                 sx={{
                     width: '100%',

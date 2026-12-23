@@ -10,6 +10,7 @@ import { useUser } from '@/context/UserContext';
 import PreviewDialog from '@/components/common/dialog/PreviewDialog';
 import { ROUTES } from '@/constants/routes';
 import type { Schemas } from '@/types/api';
+import PageHead from '@/components/common/PageHead';
 
 /**
  * 파일 미리보기 딥링크(/preview?rs=&ss=) — MCP 툴의 webViewUrl이 이 주소를 준다.
@@ -78,13 +79,16 @@ export default function PreviewEntry() {
         })();
     }, [router.isReady, router.query?.rs, user?.userSeq, officeFeature.previewReady]);
 
-    if (!previewItem) return null;
-
     return (
-        <PreviewDialog
-            onClose={() => router.replace(ROUTES.HOME)}
-            previewItem={previewItem}
-            user={user}
-        />
+        <>
+            <PageHead section="preview" />
+            {previewItem && (
+                <PreviewDialog
+                    onClose={() => router.replace(ROUTES.HOME)}
+                    previewItem={previewItem}
+                    user={user}
+                />
+            )}
+        </>
     );
 }
