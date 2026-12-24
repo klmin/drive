@@ -1,0 +1,237 @@
+package com.stowbase;
+
+import static java.util.stream.Collectors.toMap;
+import static org.assertj.core.api.Assertions.assertThat;
+
+import com.stowbase.jooq.DefaultSchema;
+import java.io.IOException;
+import java.io.UncheckedIOException;
+import java.nio.file.Files;
+import java.nio.file.Path;
+import java.util.HashMap;
+import java.util.List;
+import java.util.Map;
+import java.util.Optional;
+import java.util.Set;
+import java.util.TreeSet;
+import java.util.regex.Pattern;
+import org.jooq.Named;
+import org.junit.jupiter.api.DisplayName;
+import org.junit.jupiter.api.Test;
+import org.springframework.modulith.ApplicationModule;
+
+/**
+ * 테이블 소유 모듈 검사 — import 만 보는 {@link ModularityTest} 는 SQL 로 다른 모듈의 테이블을 읽고 쓰는 것을 잡지 못한다.
+ *
+ * <ul>
+ *   <li>쓰기는 소유 모듈만 한다
+ *   <li>읽기(조인)는 소유 모듈을 참조할 수 있는 모듈만 한다. 허용 방향은 {@code package-info} 의 {@code @ApplicationModule} 을 따른다
+ * </ul>
+ *
+ * 소스의 글자를 본다(jOOQ 상수·네이티브 SQL·JPQL). 문자열을 이어 붙여 만든 테이블 이름과, 다른 메서드의 인자로 넘긴 테이블에 쓰는 것은 잡지 못한다.
+ */
+@DisplayName("테이블 소유 모듈")
+class TableOwnershipTest {
+
+    private static final Path SOURCE = Path.of("src/main/java/com/stowbase");
+
+    /** 엔티티가 없는 테이블의 소유 모듈. 엔티티가 있으면 엔티티가 있는 모듈이 소유한다 */
+    private static final Map<String, List<String>> TABLES_WITHOUT_ENTITY = Map.of(
+            "common", List.of("tb_outbox_event"),
+            "audit", List.of("tb_audit_log"),
+            "identity", List.of("oauth2_authorization", "oauth2_authorization_consent", "oauth2_registered_client"),
+            "notification", List.of("tb_mail"),
+            "drive", List.of("tb_resource_tag", "tb_storage_deletion", "tb_upload_session"),
+            "content",
+                    List.of(
+                            "tb_ai_conversation",
+                            "tb_ai_turn",
+                            "tb_document_chunk",
+                            "tb_document_index",
+                            "tb_document_summary",
+                            "tb_malware_scan",
+                            "tb_ocr_turn",
+                            "tb_pii_scan",
+                            "tb_thumbnail"));
+
+    private static final Pattern COMMENT = Pattern.compile("(?<=^|\\s)(?:/\\*.*?\\*/|//[^\\n]*)", Pattern.DOTALL);
+    private static final Pattern ENTITY =
+            Pattern.compile("@Table\\(\\s*name = \"(\\w+)\".*?\\bclass (\\w+)", Pattern.DOTALL);
+    private static final Pattern ALIAS = Pattern.compile("\\b(\\w+) =\\s+(?:Tables\\.)?((?:TB|OAUTH2)_\\w+)");
+    private static final Pattern WORD = Pattern.compile("\\w+");
+    private static final Pattern JPQL_ENTITY =
+            Pattern.compile("\\b(?:from|join|update|into|FROM|JOIN|UPDATE|INTO)\\s+([A-Z]\\w+)");
+    private static final Pattern WRITE =
+            Pattern.compile("\\b(?:(?:insertInto|mergeInto|newRecord|deleteFrom|update|delete)\\("
+                    + "|(?:insert\\s+into|merge\\s+into|delete\\s+from|update|INSERT\\s+INTO|MERGE\\s+INTO|DELETE\\s+FROM|UPDATE)\\s)"
+                    + "\\s*(?:Tables\\.)?(\\w+)");
+
+    private final Map<String, String> sources = readSources();
+    private final Map<String, String> tableByEntity = new HashMap<>();
+    private final Map<String, String> ownerByTable = new HashMap<>();
+    /** jOOQ 생성 클래스 이름 → 테이블 */
+    private final Map<String, String> tableByClass = DefaultSchema.DEFAULT_SCHEMA.getTables().stream()
+            .collect(toMap(table -> table.getClass().getSimpleName(), Named::getName));
+
+    TableOwnershipTest() {
+        TABLES_WITHOUT_ENTITY.forEach((module, tables) -> tables.forEach(table -> ownerByTable.put(table, module)));
+        sources.forEach((path, source) -> {
+            var entity = ENTITY.matcher(source);
+            while (entity.find()) {
+                ownerByTable.put(entity.group(1), moduleOf(path));
+                tableByEntity.put(entity.group(2), entity.group(1));
+            }
+        });
+    }
+
+    @Test
+    @DisplayName("모든 테이블은 소유 모듈이 있다 — 엔티티 없이 테이블을 추가하면 TABLES_WITHOUT_ENTITY 에 적는다")
+    void everyTableHasOwner() {
+        assertThat(ownerByTable.keySet()).containsExactlyInAnyOrderElementsOf(tableByClass.values());
+    }
+
+    @Test
+    @DisplayName("다른 모듈의 테이블에 쓰지 않고, 참조할 수 없는 모듈의 테이블을 읽지 않는다")
+    void modulesRespectTableOwners() {
+        var violations = new TreeSet<String>();
+        sources.forEach((path, source) -> violations.addAll(violations(path, source)));
+
+        assertThat(violations).isEmpty();
+    }
+
+    @Test
+    @DisplayName("검사가 jOOQ·네이티브 SQL·JPQL 의 거꾸로 읽기와 남의 테이블 쓰기를 잡는다")
+    void detectsViolations() {
+        assertThat(violations("identity/A.java", "dsl.selectFrom(TB_SHARE)"))
+                .containsExactly("identity/A.java 읽기 tb_share");
+        assertThat(violations("identity/A.java", "TbShare s;")).containsExactly("identity/A.java 읽기 tb_share");
+        assertThat(violations("platform/A.java", "\"select 1 from tb_user\""))
+                .containsExactly("platform/A.java 읽기 tb_user");
+        assertThat(violations("notification/A.java", "\"select n from Notification n join Resource r\""))
+                .containsExactly("notification/A.java 읽기 tb_resource");
+
+        assertThat(violations("drive/A.java", "dsl.update(TB_USER)")).containsExactly("drive/A.java 쓰기 tb_user");
+        assertThat(violations("drive/A.java", "var u = TB_USER.as(\"u\"); dsl.deleteFrom(u)"))
+                .containsExactly("drive/A.java 쓰기 tb_user");
+        assertThat(violations("drive/A.java", "new TbUserRecord()")).containsExactly("drive/A.java 쓰기 tb_user");
+        assertThat(violations("drive/A.java", "var record = dsl.newRecord(TB_USER);"))
+                .containsExactly("drive/A.java 쓰기 tb_user");
+        assertThat(violations("mcp/A.java", "\"delete from tb_user\"")).containsExactly("mcp/A.java 쓰기 tb_user");
+        assertThat(violations("content/A.java", "\"update User u set u.name = ''\""))
+                .containsExactly("content/A.java 쓰기 tb_user");
+
+        assertThat(violations("drive/A.java", "dsl.select().from(TB_RESOURCE).join(TB_USER)"))
+                .isEmpty();
+        assertThat(violations("identity/A.java", "dsl.update(TB_USER)")).isEmpty();
+        assertThat(violations("drive/A.java", "void update(User user);")).isEmpty();
+    }
+
+    private Set<String> violations(String path, String source) {
+        String module = moduleOf(path);
+        var violations = new TreeSet<String>();
+        for (String table : writtenTables(source)) {
+            if (!module.equals(ownerByTable.get(table))) {
+                violations.add(path + " 쓰기 " + table);
+            }
+        }
+        for (String table : usedTables(source)) {
+            if (!canRead(module, ownerByTable.get(table))) {
+                violations.add(path + " 읽기 " + table);
+            }
+        }
+        return violations;
+    }
+
+    private Set<String> usedTables(String source) {
+        var tables = new TreeSet<String>();
+        WORD.matcher(source).results().forEach(word -> addIfTable(tables, word.group()));
+        JPQL_ENTITY
+                .matcher(source)
+                .results()
+                .forEach(entity -> addIfPresent(tables, tableByEntity.get(entity.group(1))));
+        return tables;
+    }
+
+    private Set<String> writtenTables(String source) {
+        var tables = new TreeSet<String>();
+        WRITE.matcher(source).results().forEach(write -> {
+            String target = resolveAlias(source.substring(0, write.start()), write.group(1));
+            addIfTable(tables, target);
+            if (!write.group().contains("(")) { // update(User user) 같은 메서드 선언은 쓰기가 아니다
+                addIfPresent(tables, tableByEntity.get(target));
+            }
+        });
+        WORD.matcher(source)
+                .results()
+                .map(word -> word.group())
+                .filter(word -> word.endsWith("Record"))
+                .forEach(record -> addIfPresent(tables, tableByClass.get(record.substring(0, record.length() - 6))));
+        return tables;
+    }
+
+    /** 쓰는 곳 앞에서 마지막으로 그 이름에 넣은 테이블 상수. 없으면 이름 그대로 */
+    private static String resolveAlias(String before, String name) {
+        return ALIAS.matcher(before)
+                .results()
+                .filter(alias -> alias.group(1).equals(name))
+                .reduce((first, last) -> last)
+                .map(alias -> alias.group(2))
+                .orElse(name);
+    }
+
+    private void addIfTable(Set<String> tables, String word) {
+        String name = word.toLowerCase();
+        if (ownerByTable.containsKey(name) && (word.equals(name) || word.equals(word.toUpperCase()))) {
+            tables.add(name);
+        }
+        addIfPresent(tables, tableByClass.get(word));
+    }
+
+    private static void addIfPresent(Set<String> tables, String table) {
+        if (table != null) {
+            tables.add(table);
+        }
+    }
+
+    /** 허용 방향을 적지 않은 모듈(mcp·openapi 같은 진입점)은 Modulith 와 같이 제한이 없다 */
+    private static boolean canRead(String module, String owner) {
+        return module.equals(owner)
+                || allowedDependencies(module)
+                        .map(allowed -> allowed.contains(owner))
+                        .orElse(true);
+    }
+
+    private static Optional<List<String>> allowedDependencies(String module) {
+        try {
+            var declared =
+                    Class.forName("com.stowbase." + module + ".package-info").getAnnotation(ApplicationModule.class);
+            return Optional.of(List.of(declared.allowedDependencies()));
+        } catch (ClassNotFoundException e) {
+            return Optional.empty();
+        }
+    }
+
+    private static String moduleOf(String path) {
+        return path.substring(0, path.indexOf('/'));
+    }
+
+    private static Map<String, String> readSources() {
+        try (var files = Files.walk(SOURCE, Integer.MAX_VALUE)) {
+            return files.filter(file -> file.toString().endsWith(".java"))
+                    .map(SOURCE::relativize)
+                    .filter(file -> file.getNameCount() > 1)
+                    .collect(
+                            toMap(file -> file.toString().replace('\\', '/'), TableOwnershipTest::readWithoutComments));
+        } catch (IOException e) {
+            throw new UncheckedIOException(e);
+        }
+    }
+
+    private static String readWithoutComments(Path file) {
+        try {
+            return COMMENT.matcher(Files.readString(SOURCE.resolve(file))).replaceAll("");
+        } catch (IOException e) {
+            throw new UncheckedIOException(e);
+        }
+    }
+}

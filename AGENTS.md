@@ -29,6 +29,7 @@ AI 코딩 도구(Codex 등)가 이 저장소에서 작업·리뷰할 때 참고�
 
 - 컨트롤러와 요청·응답은 모듈의 `adapter.in.web` 에 둔다(URL 은 패키지와 무관)
 - 모듈 사이 방향은 `ModularityTest`(Spring Modulith, 허용 방향은 각 모듈의 `package-info.java`), 모듈 안쪽과 `common` 은 `ArchitectureTest`(ArchUnit)가 검사한다. 기존 위반 목록(`src/test/resources/modulith`·`archunit`)은 줄이기만 하고 늘리지 않는다
+- 테이블은 한 모듈이 소유한다. 쓰기는 소유 모듈만 하고, 조인해서 읽는 것은 위 표에서 소유 모듈을 참조할 수 있는 모듈만 한다. `TableOwnershipTest` 가 검사한다(엔티티 없이 테이블을 추가하면 여기에 소유 모듈을 적는다)
 - 아래층이 위층에 일을 시켜야 하면 아래층에 인터페이스를 두고 위층이 구현하거나(예: `UserDataCleaner`), 이벤트를 발행한다(예: `ProfileImagesDeletedEvent`)
 - 클래스를 옮길 때 문자열로 적힌 이름(포인트컷, JPQL `select new`, SpEL, `jooq-codegen.xml`)도 함께 고친다. 포인트컷은 패키지 대신 어노테이션으로 잡는다
 
