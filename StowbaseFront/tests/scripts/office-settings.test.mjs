@@ -1,10 +1,12 @@
-// 오피스 설정 폼(utils/officeSettings.ts) — 저장 본문과 입력 오류
+// 오피스 설정 폼(shared/utils/officeSettings.ts) — 저장 본문과 입력 오류
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { register } from 'node:module';
 
 register('./support/hooks.mjs', import.meta.url);
-const { officeSettingsPayload, officeSettingsErrors } = await import('@/utils/officeSettings');
+const { officeSettingsPayload, officeSettingsErrors } = await import(
+    '@/shared/utils/officeSettings'
+);
 
 const payload = value => officeSettingsPayload(value);
 test('disabled mode sends no address or secrets', () =>

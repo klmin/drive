@@ -1,17 +1,17 @@
-import Image from '@/components/common/Image';
-import StyledTextField from '@/components/common/input/StyledTextField';
+import Image from '@/shared/components/Image';
+import StyledTextField from '@/shared/components/input/StyledTextField';
 import Box from '@mui/material/Box';
 import { Container, Typography, IconButton, InputAdornment, Link } from '@mui/material';
 import { useCallback, useEffect, useState } from 'react';
 import type { KeyboardEvent } from 'react';
 import { isAxiosError } from 'axios';
-import StyledButton from '@/components/common/button/StyledButton';
+import StyledButton from '@/shared/components/button/StyledButton';
 import VisibilityOutlinedIcon from '@mui/icons-material/VisibilityOutlined';
 import VisibilityOffOutlinedIcon from '@mui/icons-material/VisibilityOffOutlined';
-import typography from '@/theme/typography';
-import palette from '@/theme/palette';
-import api, { getBaseURL } from '@/utils/api';
-import { tenantHref } from '@/utils/tenantPrefix';
+import typography from '@/shared/theme/typography';
+import palette from '@/shared/theme/palette';
+import api, { getBaseURL } from '@/shared/utils/api';
+import { tenantHref } from '@/shared/utils/tenantPrefix';
 import {
     saveAuth,
     clearAuth,
@@ -25,21 +25,21 @@ import {
     removeSsoLoginError,
     getShareLinkToast,
     removeShareLinkToast,
-} from '@/utils/authTokens';
-import { useRouter } from '@/hooks/useRouter';
-import { useSnackbarContext } from '@/provider/SnackbarProvider';
+} from '@/shared/utils/authTokens';
+import { useRouter } from '@/shared/hooks/useRouter';
+import { useSnackbarContext } from '@/shared/provider/SnackbarProvider';
 import { useTranslations } from 'use-intl';
-import { useDialog } from '@/provider/DialogProvider';
-import PageHead from '@/components/common/PageHead';
-import { getLicenseBlockStatus } from '@/utils/license';
-import useBrandingConfig from '@/hooks/useBrandingConfig';
-import { ROUTES } from '@/constants/routes';
-import { safeRedirectPath, withRedirect } from '@/utils/safeRedirect';
-import { isEmbedded } from '@/utils/apiKeySession';
-import { body, errorCodeOf, isApiError } from '@/utils/apiResponse';
+import { useDialog } from '@/shared/provider/DialogProvider';
+import PageHead from '@/shared/components/PageHead';
+import { getLicenseBlockStatus } from '@/shared/utils/license';
+import useBrandingConfig from '@/shared/hooks/useBrandingConfig';
+import { ROUTES } from '@/shared/constants/routes';
+import { safeRedirectPath, withRedirect } from '@/shared/utils/safeRedirect';
+import { isEmbedded } from '@/shared/utils/apiKeySession';
+import { body, errorCodeOf, isApiError } from '@/shared/utils/apiResponse';
 import type { Schemas } from '@/types/api';
-import type { LicenseBlockStatus, LicenseStatusResponse } from '@/utils/license';
-import useLoginConfig from '@/hooks/useLoginConfig';
+import type { LicenseBlockStatus, LicenseStatusResponse } from '@/shared/utils/license';
+import useLoginConfig from '@/features/identity/hooks/useLoginConfig';
 
 // 로그인 차단 다이얼로그 i18n 키 — 미등록 외 차단은 원인을 드러내지 않고 만료로 안내
 const LICENSE_BLOCK_DIALOG: Partial<

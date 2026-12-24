@@ -1,4 +1,4 @@
-// utils/authTokens — MFA·SSO 를 거치는 동안 보관하는 로그인 뒤 복귀 경로
+// shared/utils/authTokens — MFA·SSO 를 거치는 동안 보관하는 로그인 뒤 복귀 경로
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { register } from 'node:module';
@@ -21,21 +21,21 @@ const source = code => `data:text/javascript,${encodeURIComponent(code)}`;
 register('./support/hooks.mjs', import.meta.url, {
     data: {
         mocks: {
-            '@/utils/api': source('export const getLanguageCode = () => "ko";'),
-            '@/utils/tenantPrefix': source(`
+            '@/shared/utils/api': source('export const getLanguageCode = () => "ko";'),
+            '@/shared/utils/tenantPrefix': source(`
                 export const getTenantSlug = () => globalThis.slug ?? null;
                 export const tenantCookiePath = () => '/';
                 export const stripTenantPrefix = path => path;
                 export const detectTenantPrefix = path => path.match(/^\\/t\\/[^/]+/)?.[0] ?? '';
             `),
-            '@/utils/apiKeySession': source(
+            '@/shared/utils/apiKeySession': source(
                 'export const hasApiKeySession = () => false; export const clearApiKeySession = () => {};'
             ),
             'js-cookie': source('export default { get() {}, set() {}, remove() {} };'),
         },
     },
 });
-const auth = await import('@/utils/authTokens');
+const auth = await import('@/shared/utils/authTokens');
 
 test.beforeEach(() => {
     sessionStorage.clear();

@@ -1,19 +1,19 @@
 import Box from '@mui/material/Box';
-import StyledButton from '@/components/common/button/StyledButton';
+import StyledButton from '@/shared/components/button/StyledButton';
 import { useCallback, useEffect, useMemo, useRef } from 'react';
 import { Stack, Typography } from '@mui/material';
 import { useState } from 'react';
 import { useTranslations } from 'use-intl';
-import palette from '@/theme/palette';
-import api from '@/utils/api';
-import General from '@/components/views/setting/General';
-import Notifications, { type NotificationRow } from '@/components/views/setting/Notifications';
-import { useRouter } from '@/hooks/useRouter';
-import PageHead from '@/components/common/PageHead';
-import { useVvh } from '@/hooks/useVvh';
-import { ROUTES } from '@/constants/routes';
+import palette from '@/shared/theme/palette';
+import api from '@/shared/utils/api';
+import General from '@/features/identity/components/General';
+import Notifications, { type NotificationRow } from '@/features/drive/components/Notifications';
+import { useRouter } from '@/shared/hooks/useRouter';
+import PageHead from '@/shared/components/PageHead';
+import { useVvh } from '@/shared/hooks/useVvh';
+import { ROUTES } from '@/shared/constants/routes';
 import type { Schemas } from '@/types/api';
-import { isApiError } from '@/utils/apiResponse';
+import { isApiError } from '@/shared/utils/apiResponse';
 
 /**
  * 알림 목록 응답 — 서버는 description 을 원시 JSON(@JsonRawValue, 객체)으로 보내는데 OpenAPI 는 string 으로 적는다.

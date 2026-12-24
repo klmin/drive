@@ -13,16 +13,16 @@ import {
 } from '@mui/material';
 import VisibilityOutlinedIcon from '@mui/icons-material/VisibilityOutlined';
 import VisibilityOffOutlinedIcon from '@mui/icons-material/VisibilityOffOutlined';
-import StyledTextField from '@/components/common/input/StyledTextField';
-import StyledButton from '@/components/common/button/StyledButton';
+import StyledTextField from '@/shared/components/input/StyledTextField';
+import StyledButton from '@/shared/components/button/StyledButton';
 import { useTranslations } from 'use-intl';
-import { useSnackbarContext } from '@/provider/SnackbarProvider';
-import api from '@/utils/api';
-import { body, isApiError } from '@/utils/apiResponse';
-import { useRouter } from '@/hooks/useRouter';
-import { ROUTES } from '@/constants/routes';
+import { useSnackbarContext } from '@/shared/provider/SnackbarProvider';
+import api from '@/shared/utils/api';
+import { body, isApiError } from '@/shared/utils/apiResponse';
+import { useRouter } from '@/shared/hooks/useRouter';
+import { ROUTES } from '@/shared/constants/routes';
 import type { Schemas } from '@/types/api';
-import PageHead from '@/components/common/PageHead';
+import PageHead from '@/shared/components/PageHead';
 
 type PasswordField = 'new' | 'confirm';
 

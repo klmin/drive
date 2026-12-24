@@ -2,11 +2,11 @@ import Box from '@mui/material/Box';
 import { useEffect, useState } from 'react';
 import { useTranslations } from 'use-intl';
 import { Stack, Typography } from '@mui/material';
-import palette from '@/theme/palette';
-import PageHead from '@/components/common/PageHead';
-import Authentication from '@/components/views/admin/security/authentication/Authentication';
-import { useRouter } from '@/hooks/useRouter';
-import LoginSettings from '@/components/views/admin/security/authentication/LoginSettings';
+import palette from '@/shared/theme/palette';
+import PageHead from '@/shared/components/PageHead';
+import Authentication from '@/features/admin/components/security/authentication/Authentication';
+import { useRouter } from '@/shared/hooks/useRouter';
+import LoginSettings from '@/features/admin/components/security/authentication/LoginSettings';
 
 const TABS = [
     { key: '2fa', labelKey: 'adminMfa.title', path: '/admin/security/authentication?menu=2fa' },

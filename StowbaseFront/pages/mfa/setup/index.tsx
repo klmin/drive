@@ -1,13 +1,13 @@
 import { QRCodeSVG } from 'qrcode.react';
-import StyledTextField from '@/components/common/input/StyledTextField';
+import StyledTextField from '@/shared/components/input/StyledTextField';
 import { Container, Box, Typography, InputAdornment } from '@mui/material';
 import { useEffect, useRef, useState } from 'react';
 import type { KeyboardEvent } from 'react';
 import { isAxiosError } from 'axios';
-import StyledButton from '@/components/common/button/StyledButton';
-import palette from '@/theme/palette';
-import typography from '@/theme/typography';
-import PageHead from '@/components/common/PageHead';
+import StyledButton from '@/shared/components/button/StyledButton';
+import palette from '@/shared/theme/palette';
+import typography from '@/shared/theme/typography';
+import PageHead from '@/shared/components/PageHead';
 import { useTranslations } from 'use-intl';
 import {
     getMfaSetup,
@@ -17,12 +17,12 @@ import {
     takeLoginRedirect,
     getOAuth2LoginPending,
     removeOAuth2LoginPending,
-} from '@/utils/authTokens';
-import api from '@/utils/api';
-import { useRouter } from '@/hooks/useRouter';
-import { useSnackbarContext } from '@/provider/SnackbarProvider';
-import { ROUTES } from '@/constants/routes';
-import { body, errorCodeOf, isApiError } from '@/utils/apiResponse';
+} from '@/shared/utils/authTokens';
+import api from '@/shared/utils/api';
+import { useRouter } from '@/shared/hooks/useRouter';
+import { useSnackbarContext } from '@/shared/provider/SnackbarProvider';
+import { ROUTES } from '@/shared/constants/routes';
+import { body, errorCodeOf, isApiError } from '@/shared/utils/apiResponse';
 import type { Schemas } from '@/types/api';
 
 /** MFA 확인 실패 본문 — Spring 기본 오류 본문의 HTTP status 로 분기한다 */

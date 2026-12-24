@@ -3,9 +3,9 @@ import { useEffect, useRef } from 'react';
 import { useState } from 'react';
 import { useTranslations } from 'use-intl';
 import { Stack, Typography } from '@mui/material';
-import palette from '@/theme/palette';
-import PageHead from '@/components/common/PageHead';
-import Pii from '@/components/views/admin/Pii/Pii';
+import palette from '@/shared/theme/palette';
+import PageHead from '@/shared/components/PageHead';
+import Pii from '@/features/admin/components/Pii/Pii';
 
 export default function AdminPii() {
     const t = useTranslations();

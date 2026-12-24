@@ -9,6 +9,6 @@ interface Navigator {
 }
 
 interface Window {
-    /** 조립한 API 주소(`provider/configLoader`) — 디버깅용으로 전역에 둔다 */
-    __APP_CONFIG__?: import('@/provider/configLoader').AppConfig;
+    /** 조립한 API 주소(`shared/provider/configLoader`) — 디버깅용으로 전역에 둔다 */
+    __APP_CONFIG__?: import('@/shared/provider/configLoader').AppConfig;
 }

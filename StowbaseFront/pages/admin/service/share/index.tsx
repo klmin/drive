@@ -1,6 +1,6 @@
-﻿import PageHead from '@/components/common/PageHead';
+﻿import PageHead from '@/shared/components/PageHead';
 import { Box } from '@mui/material';
-import ShareFeature from '@/components/views/admin/service/share/ShareFeature';
+import ShareFeature from '@/features/admin/components/service/share/ShareFeature';
 
 export default function AdminLoginSettings() {
     return (

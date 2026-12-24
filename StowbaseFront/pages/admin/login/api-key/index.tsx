@@ -1,20 +1,24 @@
 import { useEffect, useRef, useState } from 'react';
 import { useTranslations } from 'use-intl';
-import api from '@/utils/api';
-import { useRouter } from '@/hooks/useRouter';
-import { useDialog } from '@/provider/DialogProvider';
-import { applyApiPrefix } from '@/provider/configLoader';
-import { clearAuth, setLanguage, removePasswordChangeRequired } from '@/utils/authTokens';
-import { clearApiKeySession, setApiKeySession, waitForApiKeyMessage } from '@/utils/apiKeySession';
-import { getLicenseBlockStatus, isAuthGracePeriod } from '@/utils/license';
-import type { License, LicenseBlockStatus, LicenseStatusResponse } from '@/utils/license';
-import ApiKeyEntryStatus from '@/components/common/ApiKeyEntryStatus';
-import type { ApiKeyEntryFailure } from '@/components/common/ApiKeyEntryStatus';
-import { ROUTES } from '@/constants/routes';
-import { safeRedirectPath } from '@/utils/safeRedirect';
-import { isAxiosResponse } from '@/utils/apiResponse';
+import api from '@/shared/utils/api';
+import { useRouter } from '@/shared/hooks/useRouter';
+import { useDialog } from '@/shared/provider/DialogProvider';
+import { applyApiPrefix } from '@/shared/provider/configLoader';
+import { clearAuth, setLanguage, removePasswordChangeRequired } from '@/shared/utils/authTokens';
+import {
+    clearApiKeySession,
+    setApiKeySession,
+    waitForApiKeyMessage,
+} from '@/shared/utils/apiKeySession';
+import { getLicenseBlockStatus, isAuthGracePeriod } from '@/shared/utils/license';
+import type { License, LicenseBlockStatus, LicenseStatusResponse } from '@/shared/utils/license';
+import ApiKeyEntryStatus from '@/features/identity/components/ApiKeyEntryStatus';
+import type { ApiKeyEntryFailure } from '@/features/identity/components/ApiKeyEntryStatus';
+import { ROUTES } from '@/shared/constants/routes';
+import { safeRedirectPath } from '@/shared/utils/safeRedirect';
+import { isAxiosResponse } from '@/shared/utils/apiResponse';
 import type { Schemas } from '@/types/api';
-import PageHead from '@/components/common/PageHead';
+import PageHead from '@/shared/components/PageHead';
 
 // 라이선스 상태별 알림 다이얼로그 i18n 키 (관리자 로그인 화면과 동일, 모든 상태에서 진입 허용)
 const LICENSE_DIALOG_CONFIG: Partial<Record<LicenseBlockStatus, ApiKeyEntryFailure>> = {

@@ -1,6 +1,6 @@
 import { useEffect } from 'react';
-import { useRouter } from '@/hooks/useRouter';
-import { ROUTES } from '@/constants/routes';
+import { useRouter } from '@/shared/hooks/useRouter';
+import { ROUTES } from '@/shared/constants/routes';
 
 export default function NotFound() {
     const router = useRouter();

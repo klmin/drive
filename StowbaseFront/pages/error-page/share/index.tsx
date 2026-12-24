@@ -1,13 +1,13 @@
 import Box from '@mui/material/Box';
 import { Typography } from '@mui/material';
-import { useRouter } from '@/hooks/useRouter';
+import { useRouter } from '@/shared/hooks/useRouter';
 import { useTranslations } from 'use-intl';
 import { useEffect } from 'react';
-import PageHead from '@/components/common/PageHead';
-import Image from '@/components/common/Image';
-import { useSnackbarContext } from '@/provider/SnackbarProvider';
-import { isLoggedIn, getShareLinkToast, removeShareLinkToast } from '@/utils/authTokens';
-import { ROUTES } from '@/constants/routes';
+import PageHead from '@/shared/components/PageHead';
+import Image from '@/shared/components/Image';
+import { useSnackbarContext } from '@/shared/provider/SnackbarProvider';
+import { isLoggedIn, getShareLinkToast, removeShareLinkToast } from '@/shared/utils/authTokens';
+import { ROUTES } from '@/shared/constants/routes';
 
 export default function ErrorPage() {
     const router = useRouter();

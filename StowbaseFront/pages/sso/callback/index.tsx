@@ -1,5 +1,5 @@
-import { useSnackbarContext } from '@/provider/SnackbarProvider';
-import api from '@/utils/api';
+import { useSnackbarContext } from '@/shared/provider/SnackbarProvider';
+import api from '@/shared/utils/api';
 import {
     saveAuth,
     saveMfaSetup,
@@ -8,13 +8,13 @@ import {
     takeLoginRedirect,
     getOAuth2LoginPending,
     removeOAuth2LoginPending,
-} from '@/utils/authTokens';
-import { useRouter } from '@/hooks/useRouter';
+} from '@/shared/utils/authTokens';
+import { useRouter } from '@/shared/hooks/useRouter';
 import { useEffect } from 'react';
 import { useTranslations } from 'use-intl';
-import { ROUTES } from '@/constants/routes';
-import { withRedirect } from '@/utils/safeRedirect';
-import { body, isApiError } from '@/utils/apiResponse';
+import { ROUTES } from '@/shared/constants/routes';
+import { withRedirect } from '@/shared/utils/safeRedirect';
+import { body, isApiError } from '@/shared/utils/apiResponse';
 import type { Schemas } from '@/types/api';
 
 export default function SsoCallback() {

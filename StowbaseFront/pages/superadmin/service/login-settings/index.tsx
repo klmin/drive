@@ -1,5 +1,5 @@
-import PageHead from '@/components/common/PageHead';
-import SuperAdminLoginSettings from '@/components/views/super-admin/service/login-settings/SuperAdminLoginSettings';
+import PageHead from '@/shared/components/PageHead';
+import SuperAdminLoginSettings from '@/features/super-admin/components/service/login-settings/SuperAdminLoginSettings';
 import { Box } from '@mui/material';
 
 export default function LoginSettings() {

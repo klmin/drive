@@ -1,16 +1,16 @@
 import { useEffect, useState } from 'react';
-import { useRouter } from '@/hooks/useRouter';
-import { getResourceDetail } from '@/apis/resourceApi';
-import { getOfficeEditUrl, getOfficeViewUrl } from '@/apis/webOfficeApi';
-import type { OfficeItem } from '@/apis/webOfficeApi';
-import { registerRecent } from '@/apis/recentApi';
-import { getItemExt, isOfficeEditable } from '@/constants/FILES';
-import useOfficeFeature from '@/hooks/useOfficeFeature';
-import { useUser } from '@/context/UserContext';
-import PreviewDialog from '@/components/common/dialog/PreviewDialog';
-import { ROUTES } from '@/constants/routes';
+import { useRouter } from '@/shared/hooks/useRouter';
+import { getResourceDetail } from '@/features/drive/apis/resourceApi';
+import { getOfficeEditUrl, getOfficeViewUrl } from '@/features/drive/apis/webOfficeApi';
+import type { OfficeItem } from '@/features/drive/apis/webOfficeApi';
+import { registerRecent } from '@/features/drive/apis/recentApi';
+import { getItemExt, isOfficeEditable } from '@/shared/constants/FILES';
+import useOfficeFeature from '@/features/drive/hooks/useOfficeFeature';
+import { useUser } from '@/shared/context/UserContext';
+import PreviewDialog from '@/features/drive/components/dialog/PreviewDialog';
+import { ROUTES } from '@/shared/constants/routes';
 import type { Schemas } from '@/types/api';
-import PageHead from '@/components/common/PageHead';
+import PageHead from '@/shared/components/PageHead';
 
 /**
  * 파일 미리보기 딥링크(/preview?rs=&ss=) — MCP 툴의 webViewUrl이 이 주소를 준다.

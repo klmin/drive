@@ -1,10 +1,12 @@
-// utils/safeRedirect — 로그인 ?redirect= 와 관리자 설정 오류 URL 로 외부·스크립트 URL 로 이동하지 않는지
+// shared/utils/safeRedirect — 로그인 ?redirect= 와 관리자 설정 오류 URL 로 외부·스크립트 URL 로 이동하지 않는지
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { register } from 'node:module';
 
 register('./support/hooks.mjs', import.meta.url);
-const { safeRedirectPath, safeExternalUrl, withRedirect } = await import('@/utils/safeRedirect');
+const { safeRedirectPath, safeExternalUrl, withRedirect } = await import(
+    '@/shared/utils/safeRedirect'
+);
 
 test('safeRedirectPath keeps same-origin app paths', () => {
     for (const path of ['/home', '/s?k=a%2Fb', '/t/acme/drive', '/drive#top']) {

@@ -1,6 +1,6 @@
 import { useEffect } from 'react';
-import api from '@/utils/api';
-import { useRouter } from '@/hooks/useRouter';
+import api from '@/shared/utils/api';
+import { useRouter } from '@/shared/hooks/useRouter';
 import {
     keepLoginRedirect,
     saveAuth,
@@ -8,12 +8,12 @@ import {
     saveMfaVerify,
     setLoginSuccessSession,
     takeLoginRedirect,
-} from '@/utils/authTokens';
-import { ROUTES } from '@/constants/routes';
-import { safeExternalUrl } from '@/utils/safeRedirect';
+} from '@/shared/utils/authTokens';
+import { ROUTES } from '@/shared/constants/routes';
+import { safeExternalUrl } from '@/shared/utils/safeRedirect';
 import { isAxiosError } from 'axios';
-import { body, isApiError } from '@/utils/apiResponse';
-import type { ApiError } from '@/utils/apiResponse';
+import { body, isApiError } from '@/shared/utils/apiResponse';
+import type { ApiError } from '@/shared/utils/apiResponse';
 import type { Schemas } from '@/types/api';
 
 type LoginConfig = Schemas['LoginConfigResponse'];

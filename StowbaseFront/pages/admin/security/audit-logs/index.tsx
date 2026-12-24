@@ -6,25 +6,25 @@
  * 기간 안의 전체 행이 한 파일에 담기며(거버넌스 :export-range), 기간 필터는 이미 최대 3개월로 묶여 있다.
  */
 import { useState } from 'react';
-import PageHead from '@/components/common/PageHead';
-import Image from '@/components/common/Image';
-import { useRouter } from '@/hooks/useRouter';
+import PageHead from '@/shared/components/PageHead';
+import Image from '@/shared/components/Image';
+import { useRouter } from '@/shared/hooks/useRouter';
 import { Box, Button, CircularProgress, Stack, ThemeProvider, Typography } from '@mui/material';
 import { useTranslations } from 'use-intl';
-import palette from '@/theme/palette';
-import { withAuditLogTheme } from '@/theme';
-import { useVvh } from '@/hooks/useVvh';
-import api from '@/utils/api';
-import { extractFilename } from '@/utils/file';
-import { parseAuditLogFilters } from '@/utils/queryString';
-import { useSnackbarContext } from '@/provider/SnackbarProvider';
-import { isApiError } from '@/utils/apiResponse';
-import AuditLogs from '@/components/views/admin/security/audit-logs/AuditLogs';
-import auditLogTokens from '@/components/views/admin/security/audit-logs/auditLogTokens';
+import palette from '@/shared/theme/palette';
+import { withAuditLogTheme } from '@/shared/theme';
+import { useVvh } from '@/shared/hooks/useVvh';
+import api from '@/shared/utils/api';
+import { extractFilename } from '@/shared/utils/file';
+import { parseAuditLogFilters } from '@/shared/utils/queryString';
+import { useSnackbarContext } from '@/shared/provider/SnackbarProvider';
+import { isApiError } from '@/shared/utils/apiResponse';
+import AuditLogs from '@/features/admin/components/security/audit-logs/AuditLogs';
+import auditLogTokens from '@/features/admin/components/security/audit-logs/auditLogTokens';
 import {
     auditLogQueryOf,
     buildAuditLogApiParams,
-} from '@/components/views/admin/security/audit-logs/auditLogFormat';
+} from '@/features/admin/components/security/audit-logs/auditLogFormat';
 
 const headerButtonSx = {
     height: 32,

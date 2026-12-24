@@ -1,0 +1,623 @@
+import { Table, TableBody, TableContainer } from '@mui/material';
+import { styled } from '@mui/material/styles';
+import palette from '@/shared/theme/palette';
+import { useState, useMemo, useRef, useCallback, useEffect } from 'react';
+import type { Dispatch, KeyboardEvent, MouseEvent, SetStateAction } from 'react';
+import { useTranslations } from 'use-intl';
+import typography from '@/shared/theme/typography';
+import { useDialog } from '@/shared/provider/DialogProvider';
+import { useRouter } from '@/shared/hooks/useRouter';
+import api from '@/shared/utils/api';
+import { useUser } from '@/shared/context/UserContext';
+import { useSnackbarContext } from '@/shared/provider/SnackbarProvider';
+import StyledContextMenu from '@/features/drive/components/ContextMenu';
+import type { ContextMenuState } from '@/features/drive/components/ContextMenu';
+import { useClipboard } from '@/features/drive/provider/ClipboardProvider';
+import { copyTextToClipboard } from '@/shared/utils/clipboard';
+import {
+    getResourceActionDisabled,
+    hasMyDriveResource,
+    hasSharedRootResource,
+} from '@/features/drive/utils/resourceUtils';
+import useDevice from '@/shared/hooks/useDevice';
+import { useDriveDownload } from '@/features/drive/hooks/useDriveDownload';
+import { useDrivePreview } from '@/features/drive/hooks/useDrivePreview';
+import { isApiError, isAxiosResponse } from '@/shared/utils/apiResponse';
+import type { DriveRow } from '@/features/drive/components/drive/DriveRowCells';
+import { HomeRow } from './HomeRow';
+import useStarredToggle from '@/features/drive/hooks/useStarredToggle';
+
+type ResourceSeq = DriveRow['resourceSeq'];
+
+export type HomeTableProps = {
+    data: DriveRow[];
+    checkItems: DriveRow[];
+    setCheckItems: Dispatch<SetStateAction<DriveRow[]>>;
+    drawerOpen?: boolean;
+    setDrawerOpen: (open: boolean) => void;
+    showLike?: boolean;
+    showShare?: boolean;
+    getData: (isNewSearch?: boolean) => unknown;
+};
+
+/** 글자를 입력하는 중인 대상인지(단축키·Shift 선택을 막지 않는다) */
+const isTextEditingTarget = (el: EventTarget | null) => {
+    if (!(el instanceof HTMLElement)) return false;
+    const tag = el.tagName.toLowerCase();
+    if (tag === 'textarea') return true;
+    if (el.isContentEditable) return true;
+    if (!(el instanceof HTMLInputElement)) return false;
+
+    const type = (el.type || '').toLowerCase();
+    // 텍스트 입력형만 true, checkbox, radio 등은 false
+    return [
+        'text',
+        'search',
+        'email',
+        'url',
+        'tel',
+        'password',
+        'number',
+        'date',
+        'datetime-local',
+        'month',
+        'time',
+        'week',
+    ].includes(type);
+};
+
+const Root = styled('div')(({ theme }) => ({
+    overflowX: 'hidden',
+    table: {
+        boxShadow: 'none',
+        width: '100%',
+        height: '100%',
+        overflowX: 'hidden',
+        tableLayout: 'fixed',
+    },
+
+    '.table-section-label': {
+        padding: '19px 8px 9px',
+        ...typography.body6,
+        color: palette.text_60,
+        [theme.breakpoints.down('md')]: {
+            height: 'auto',
+            padding: '19px 8px 9px',
+            borderBottom: 'none',
+        },
+    },
+
+    tHead: {
+        height: 30,
+        boxShadow: `0 1px 6px 0 ${palette.divider_12}`,
+        borderRight: 'none',
+        backgroundColor: 'white',
+    },
+
+    th: {
+        padding: '0px 8px 0px 12px',
+        backgroundColor: 'white',
+        borderBottom: 'none',
+        [theme.breakpoints.down('md')]: {
+            padding: '0px 6px',
+        },
+    },
+
+    td: {
+        height: 44,
+        padding: '0px 12px 0px 8px',
+        ...typography.body5,
+        color: palette.text_80,
+        whiteSpace: 'nowrap',
+        overflow: 'hidden',
+        textOverflow: 'ellipsis',
+        cursor: 'pointer',
+        borderBottom: `1px solid ${palette.table_divider_nomal}`,
+        [theme.breakpoints.down('md')]: {
+            height: 54,
+            padding: '8px 6px',
+        },
+    },
+
+    // hoveredRow state 제거 -> CSS hover로 대체
+    // hover 여부에 따라 액션 아이콘 표시
+    '.home-row .row-actions': {
+        opacity: 0,
+        visibility: 'hidden',
+        pointerEvents: 'none',
+        transition: 'opacity 0.12s ease',
+    },
+
+    // useDevice로 isPc 판단 후 루트에 is-touch-device 클래스 제어
+    // PC: hover 시 표시
+    '&:not(.is-touch-device) .home-row:hover .row-actions': {
+        opacity: 1,
+        visibility: 'visible',
+        pointerEvents: 'auto',
+    },
+    '&:not(.is-touch-device) .home-row:hover .toggle-checkbox': {
+        opacity: 1,
+        visibility: 'visible',
+        pointerEvents: 'auto',
+    },
+    '&:not(.is-touch-device) .home-row:hover .toggle-icon': {
+        opacity: 0,
+        visibility: 'hidden',
+    },
+    '&:not(.is-touch-device) .home-row:not(.is-checked):hover': {
+        background: palette.table_bg_hover,
+    },
+
+    // 태블릿/모바일: 선택된 행에 항상 표시
+    '&.is-touch-device .home-row.is-checked .row-actions': {
+        opacity: 1,
+        visibility: 'visible',
+        pointerEvents: 'auto',
+    },
+
+    // hoveredRow state 제거 -> CSS hover로 대체
+    // hover 여부에 따라 checkbox 표시
+    /* 기본(= not checked & not hover): icon 보이고 checkbox 숨김 */
+    '.home-row .toggle-wrap': {
+        position: 'relative',
+        width: '36px',
+        height: '36px',
+    },
+
+    '.home-row .toggle-layer': {
+        position: 'absolute',
+        inset: 0,
+        display: 'flex',
+        alignItems: 'center',
+        justifyContent: 'center',
+    },
+
+    '.home-row .toggle-checkbox': {
+        opacity: 0,
+        visibility: 'hidden',
+        pointerEvents: 'none',
+    },
+
+    '.home-row .toggle-icon': {
+        opacity: 1,
+        visibility: 'visible',
+    },
+
+    /* hover 또는 checked: checkbox 보이고 icon 숨김 */
+    '.home-row.is-checked .toggle-checkbox': {
+        opacity: 1,
+        visibility: 'visible',
+        pointerEvents: 'auto',
+    },
+
+    '.home-row.is-checked .toggle-icon': {
+        opacity: 0,
+        visibility: 'hidden',
+    },
+
+    '.home-row .toggle-checkbox, .home-row .toggle-icon': {
+        transition: 'opacity 0.12s ease',
+    },
+}));
+
+export default function HomeTable({
+    data,
+    checkItems,
+    setCheckItems,
+    drawerOpen,
+    setDrawerOpen,
+    showLike,
+    showShare,
+    getData,
+}: HomeTableProps) {
+    const t = useTranslations();
+    const user = useUser();
+    const router = useRouter();
+    const { openDialog } = useDialog();
+    const { showSnackbar } = useSnackbarContext();
+
+    const [menuState, setMenuState] = useState<ContextMenuState>({
+        visible: false,
+        top: 0,
+        left: 0,
+        selectedRow: null,
+    });
+
+    // 단축키용
+    const [anchorIndex, setAnchorIndex] = useState<number | null>(null); // 기준점 shift 선택 시 사용
+    const [activeIndex, setActiveIndex] = useState<number | null>(null);
+    const rootRef = useRef<HTMLDivElement>(null);
+
+    // 클립보드
+    const { setClipboard } = useClipboard();
+
+    const isShared = router.asPath.includes('shared');
+    /** 공유 버튼 활성화 여부 */
+    const { isPc } = useDevice();
+    const isSharedRoot = (item: DriveRow) =>
+        (isShared && !router?.query?.pfs) || (!isShared && hasSharedRootResource([item]));
+    const isMyDrive = (item: DriveRow) => hasMyDriveResource([item]);
+
+    // 액션 아이콘 Enabled 처리 조건
+    const disablePreview = (item: DriveRow) => !item?.canView;
+    const disableDownload = (item: DriveRow) => !item?.canDownload;
+    const disableShare = (item: DriveRow) =>
+        !item?.canShare ||
+        !(isMyDrive(item) || isSharedRoot(item) || (!isSharedRoot(item) && item?.shareSeq));
+
+    // checkItems 빠르게 조회하기 위한 Set
+    const checkedSet = useMemo(() => {
+        return new Set((checkItems ?? []).map(it => it.resourceSeq));
+    }, [checkItems]);
+
+    const hasMultipleSelection = (checkItems?.length ?? 0) > 1;
+
+    const handleClose = () => {
+        setMenuState({ ...menuState, visible: false });
+    };
+
+    const handleContextMenu = (e: MouseEvent<HTMLElement>, row: DriveRow) => {
+        e.preventDefault();
+        setMenuState({
+            visible: true,
+            top: e.clientY,
+            left: e.clientX,
+            selectedRow: row,
+        });
+    };
+
+    const handleCheckItemList = (item: DriveRow) => {
+        setCheckItems(prev =>
+            prev.some(i => i.resourceSeq === item.resourceSeq)
+                ? prev.filter(i => i.resourceSeq !== item.resourceSeq)
+                : [...prev, item]
+        );
+    };
+
+    const { singleDownload } = useDriveDownload({ t });
+
+    // 홈은 별 추가 시 아래 '중요문서함' 목록에도 행이 생겨야 하는데(8건 제한/정렬 때문에
+    // 프론트가 계산할 수 없음) 목록 구성 자체가 바뀌므로 전체 재조회를 유지한다.
+    // 낡아진 checkItems는 페이지의 useSyncedSelection이 새 목록 기준으로 다시 맞춘다.
+    const { toggleStarred } = useStarredToggle({ reload: getData });
+    const handleStarred = useCallback((item: DriveRow) => toggleStarred(item), [toggleStarred]);
+
+    const { handlePreview } = useDrivePreview({ t, confirmRestore: false });
+
+    const handleDeleteDrive = async (items: DriveRow[]) => {
+        let successCount = 0;
+        let failCount = 0;
+        let lockedCount = 0;
+
+        openDialog('alert', {
+            title: t('common.action.moveToTrash'),
+            description: t('Trash.text'),
+            onClick: async () => {
+                for (const item of items) {
+                    const res = await (item?.resourceType === 'FOLDER'
+                        ? api.Patch(`folders/${item?.resourceSeq}/delete`, {
+                              ss: item?.sharedByUserSeq || item?.userSeq || undefined,
+                          })
+                        : api.Patch(`files/${item?.resourceSeq}/delete`, {
+                              ss: item?.sharedByUserSeq || item?.userSeq || undefined,
+                          }));
+
+                    if (isAxiosResponse(res) && res.status === 200) {
+                        successCount++;
+                    } else if (isApiError(res) && res.code === 423) {
+                        lockedCount++;
+                        failCount++;
+                    } else {
+                        failCount++;
+                    }
+                }
+
+                if (successCount > 0 && failCount === 0) {
+                    showSnackbar(t('moveToTrash.success'), 'success');
+                } else if (successCount > 0 && failCount > 0) {
+                    showSnackbar(
+                        t('moveToTrash.partial', {
+                            success: successCount,
+                            fail: failCount,
+                            locked: lockedCount,
+                        }),
+                        'warning'
+                    ); // 일부 성공/실패
+                } else {
+                    if (lockedCount > 0) {
+                        showSnackbar(t('lock.locked'), 'error');
+                    } else {
+                        showSnackbar(t('moveToTrash.fail'), 'error');
+                    }
+                }
+
+                setCheckItems([]);
+                await getData(true);
+            },
+        });
+    };
+
+    const handleRename = async (item: DriveRow) => {
+        openDialog('fileName', {
+            item: item,
+            setCheckItems,
+            reload: getData,
+        });
+    };
+
+    const flatData = useMemo(() => (Array.isArray(data) ? data : []), [data]);
+
+    // resourceSeq → index 매핑
+    const idIndexMap = useMemo(() => {
+        const m = new Map<ResourceSeq, number>();
+        flatData.forEach((it, i) => m.set(it.resourceSeq, i));
+        return m;
+    }, [flatData]);
+
+    const updateSelection = useCallback(
+        (nextItems: DriveRow[]) => {
+            setCheckItems(nextItems);
+        },
+        [setCheckItems]
+    );
+
+    const selectSingleByIndex = useCallback(
+        (idx: number) => {
+            const it = flatData[idx];
+            if (it) {
+                updateSelection([it]);
+                setActiveIndex(idx);
+            }
+        },
+        [flatData, updateSelection]
+    );
+
+    const toggleOneByIndex = useCallback(
+        (idx: number) => {
+            const it = flatData[idx];
+            if (!it) return;
+            const exists = checkedSet.has(it.resourceSeq);
+            updateSelection(
+                exists
+                    ? checkItems.filter(x => x.resourceSeq !== it.resourceSeq)
+                    : [...checkItems, it]
+            );
+            setActiveIndex(idx);
+        },
+        [flatData, checkItems, updateSelection]
+    );
+
+    const selectRangeToIndex = useCallback(
+        (idx: number) => {
+            const anchor = anchorIndex ?? idx; // 기준점 없으면 현재 클릭으로
+            const start = Math.min(anchor ?? idx, idx);
+            const end = Math.max(anchor ?? idx, idx);
+
+            // 새로 추가할 범위
+            const rangeItems = flatData.slice(start, end + 1);
+
+            // 기존 선택 + 새로 추가할 범위 (중복 없이)
+            const safeSelected = Array.isArray(checkItems) ? checkItems : [];
+            const existingIds = new Set(safeSelected.map(it => it.resourceSeq));
+            for (const it of rangeItems) existingIds.add(it.resourceSeq);
+
+            // Set → 배열로, flatData 순서 유지
+            const merged = flatData.filter(it => existingIds.has(it.resourceSeq));
+
+            updateSelection(merged);
+            setActiveIndex(idx);
+            setAnchorIndex(idx); // Shift 선택 후 기준점을 "마지막 클릭"으로 변경
+        },
+        [flatData, anchorIndex, checkItems, updateSelection, setActiveIndex, setAnchorIndex]
+    );
+
+    // 행 클릭 공통 핸들러 (Shift/Ctrl/Cmd 지원)
+    const handleRowClickCombined = useCallback(
+        (e: MouseEvent<HTMLElement>, item: DriveRow) => {
+            const idx = idIndexMap.get(item.resourceSeq) ?? 0;
+
+            if (e.metaKey || e.ctrlKey) {
+                // Cmd/Ctrl + 클릭: 개별 토글
+                toggleOneByIndex(idx);
+                setActiveIndex(idx);
+                setAnchorIndex(idx);
+                return;
+            }
+            if (e.shiftKey) {
+                // Shift + 클릭: 구간 선택
+                selectRangeToIndex(idx);
+                return;
+            }
+            // 일반 클릭: 단일 선택
+            selectSingleByIndex(idx);
+            setActiveIndex(idx);
+            setAnchorIndex(idx);
+        },
+        [idIndexMap, toggleOneByIndex, selectRangeToIndex, selectSingleByIndex]
+    );
+
+    // 복사
+    const onCopy = useCallback(async () => {
+        if (!checkItems || checkItems.length === 0) return;
+
+        const names = checkItems.map(it => it.resourceName).join('\n');
+        // 파일명 텍스트를 시스템 클립보드에도 복사
+        // 복사 먼저 수행하도록 처리
+        const success = await copyTextToClipboard(names, t('shareClipboardPrompt.description'));
+
+        if (success) {
+            setClipboard({ mode: 'copy', items: [...checkItems] });
+            showSnackbar(t('clipboard.copySuccess', { count: checkItems.length }), 'success');
+        } else {
+            showSnackbar(t('clipboard.copyFail'), 'error');
+        }
+    }, [checkItems, setClipboard, showSnackbar, t]);
+
+    // Shift 범위 선택 시 텍스트 선택 방지
+    const handleRowMouseDown = useCallback((e: MouseEvent<HTMLElement>) => {
+        if (e.shiftKey && !isTextEditingTarget(e.target)) {
+            e.preventDefault(); // 텍스트 선택 시작 자체 방지
+            window.getSelection()?.removeAllRanges(); // Safari 등에서 이미 잡힌 텍스트 선택 해제
+        }
+    }, []);
+
+    // 빈 공간 클릭 시 Root에 포커스 (= 목록 영역 포커스)
+    const handleRootMouseDown = useCallback((e: MouseEvent<HTMLElement>) => {
+        if (!isTextEditingTarget(e.target)) {
+            rootRef.current?.focus();
+        }
+    }, []);
+
+    // 키보드 단축키
+    const handleKeyDown = useCallback(
+        async (e: KeyboardEvent<HTMLElement>) => {
+            if (isTextEditingTarget(e.target)) return;
+
+            const withCmd = e.metaKey;
+            const withCtrl = e.ctrlKey;
+            const withCtrlOrCmd = withCmd || withCtrl;
+            const key = e.key.length === 1 ? e.key.toLowerCase() : e.key;
+            // 메뉴와 같은 권한 기준
+            const disabled = getResourceActionDisabled(checkItems);
+
+            if (withCtrlOrCmd && key === 'a') {
+                // 전체 선택
+                e.preventDefault();
+                updateSelection(flatData);
+                return;
+            }
+            if (withCtrlOrCmd && key === 'c') {
+                // 복사
+                e.preventDefault();
+                if (disabled.disableCopy) return;
+                await onCopy();
+                return;
+            }
+            if (withCtrlOrCmd && key === 'v') {
+                // 붙여넣기 - 홈화면에서 동작x
+                return;
+            }
+
+            switch (key) {
+                case 'Escape':
+                    updateSelection([]);
+                    setActiveIndex(null);
+                    setAnchorIndex(null);
+                    break;
+                case 'Delete':
+                    if (checkItems.length > 0 && !disabled.disableDelete) {
+                        await handleDeleteDrive(checkItems);
+                    }
+                    break;
+                case 'Enter':
+                    if (checkItems.length > 0 && !disabled.disablePreview) {
+                        handlePreview(checkItems[0], { preferEdit: true });
+                    }
+                    break;
+                case 'F2':
+                    if (checkItems.length === 1 && !disabled.disableRename) {
+                        handleRename(checkItems[0]);
+                    }
+                    break;
+                case 'ArrowUp': {
+                    e.preventDefault();
+                    const next = Math.max(0, (activeIndex ?? 0) - 1);
+                    selectSingleByIndex(next);
+                    break;
+                }
+                case 'ArrowDown': {
+                    e.preventDefault();
+                    // 선택이 없으면 첫 행부터
+                    const next =
+                        activeIndex === null ? 0 : Math.min(flatData.length - 1, activeIndex + 1);
+                    selectSingleByIndex(next);
+                    break;
+                }
+                default:
+                    break;
+            }
+        },
+        [
+            flatData,
+            checkItems,
+            activeIndex,
+            updateSelection,
+            handleDeleteDrive,
+            handlePreview,
+            selectSingleByIndex,
+        ]
+    );
+
+    useEffect(() => {
+        rootRef.current?.focus();
+    }, []);
+
+    // 라우트 이동 시에도 자동 포커스
+    useEffect(() => {
+        rootRef.current?.focus();
+    }, [router.asPath]);
+
+    return (
+        <Root
+            ref={rootRef}
+            tabIndex={0}
+            className={!isPc ? 'is-touch-device' : ''}
+            onKeyDown={e => handleKeyDown(e)}
+            onMouseDown={handleRootMouseDown}
+            style={{ outline: 'none' }}
+        >
+            <TableContainer sx={{ maxHeight: '100%' }}>
+                <Table stickyHeader>
+                    <TableBody>
+                        {data?.map((item, index) => {
+                            const checked = checkedSet.has(item.resourceSeq);
+
+                            return (
+                                <HomeRow
+                                    key={item.resourceSeq ?? index}
+                                    item={item}
+                                    index={index}
+                                    checked={checked}
+                                    drawerOpen={drawerOpen}
+                                    showLike={showLike || false}
+                                    showShare={showShare || false}
+                                    disablePreview={disablePreview}
+                                    disableDownload={disableDownload}
+                                    disableShare={disableShare}
+                                    onRowMouseDown={handleRowMouseDown}
+                                    onRowClickCombined={handleRowClickCombined}
+                                    onPreview={handlePreview}
+                                    onToggleCheck={
+                                        handleCheckItemList /* 홈은 checkItems 배열 토글 함수 */
+                                    }
+                                    onContextMenuOpen={(e, row) => {
+                                        // 기존 로직 유지: 우클릭 시 단일 선택 맞추고 메뉴 열기
+                                        if (!checkItems.includes(row)) {
+                                            setCheckItems([row]);
+                                        }
+                                        handleContextMenu(e, row);
+                                    }}
+                                    onStar={handleStarred}
+                                    onDownload={singleDownload}
+                                    openDialog={openDialog}
+                                    getData={getData}
+                                    hasMultipleSelection={hasMultipleSelection}
+                                    t={t}
+                                />
+                            );
+                        })}
+                    </TableBody>
+                </Table>
+                <StyledContextMenu
+                    menuState={menuState}
+                    onClose={handleClose}
+                    reload={getData}
+                    checkItems={checkItems}
+                    setCheckItems={setCheckItems}
+                    setDrawerOpen={setDrawerOpen}
+                    user={user}
+                />
+            </TableContainer>
+        </Root>
+    );
+}

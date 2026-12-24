@@ -1,11 +1,15 @@
-// 청크 업로더(utils/chunkUpload.ts) — 가짜 서버로 분할·이어 올리기·재시도·409 중단·취소·complete 대기를 확인한다.
+// 청크 업로더(features/drive/utils/chunkUpload.ts) — 가짜 서버로 분할·이어 올리기·재시도·409 중단·취소·complete 대기를 확인한다.
 // 실행: node --test tests/scripts/chunk-upload.test.mjs
 import test, { beforeEach } from 'node:test';
 import assert from 'node:assert/strict';
 import { register } from 'node:module';
 
 register('./support/hooks.mjs', import.meta.url, {
-    data: { mocks: { '@/utils/api': new URL('./chunk-upload/fakeApi.mjs', import.meta.url).href } },
+    data: {
+        mocks: {
+            '@/shared/utils/api': new URL('./chunk-upload/fakeApi.mjs', import.meta.url).href,
+        },
+    },
 });
 
 const store = new Map();
@@ -19,7 +23,7 @@ const {
     isBelowServerChunkThreshold,
     UPLOAD_PAUSED,
     discardPausedUpload,
-} = await import('@/utils/chunkUpload');
+} = await import('@/features/drive/utils/chunkUpload');
 
 const MB = 1024 * 1024;
 const mkFile = (mb, name) => new File([new Uint8Array(mb * MB)], name, { lastModified: 1 });

@@ -1,37 +1,37 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import type { KeyboardEvent } from 'react';
-import PageHead from '@/components/common/PageHead';
+import PageHead from '@/shared/components/PageHead';
 import { Box, Chip, CircularProgress, Stack, TextField, Typography } from '@mui/material';
 import { useTranslations } from 'use-intl';
-import palette from '@/theme/palette';
-import { ROUTES } from '@/constants/routes';
-import { useRouter } from '@/hooks/useRouter';
-import useClientConfig from '@/hooks/useClientConfig';
-import useDevice from '@/hooks/useDevice';
-import { useVvh } from '@/hooks/useVvh';
-import { useDialog } from '@/provider/DialogProvider';
-import { useSnackbarContext } from '@/provider/SnackbarProvider';
-import { useDrivePreview } from '@/hooks/useDrivePreview';
-import { getResourceDetail } from '@/apis/resourceApi';
+import palette from '@/shared/theme/palette';
+import { ROUTES } from '@/shared/constants/routes';
+import { useRouter } from '@/shared/hooks/useRouter';
+import useClientConfig from '@/shared/hooks/useClientConfig';
+import useDevice from '@/shared/hooks/useDevice';
+import { useVvh } from '@/shared/hooks/useVvh';
+import { useDialog } from '@/shared/provider/DialogProvider';
+import { useSnackbarContext } from '@/shared/provider/SnackbarProvider';
+import { useDrivePreview } from '@/features/drive/hooks/useDrivePreview';
+import { getResourceDetail } from '@/features/drive/apis/resourceApi';
 import {
     askInConversation,
     deleteConversation,
     getConversation,
     listConversations,
     startConversation,
-} from '@/apis/assistantApi';
-import { parseScopeParam } from '@/utils/assistantScope';
-import { toCriteriaRequest } from '@/utils/assistantCriteria';
-import type { AssistantCriteria } from '@/utils/assistantCriteria';
-import type { ConversationCursor } from '@/apis/assistantApi';
-import { isApiError } from '@/utils/apiResponse';
+} from '@/features/assistant/apis/assistantApi';
+import { parseScopeParam } from '@/shared/utils/assistantScope';
+import { toCriteriaRequest } from '@/features/assistant/utils/assistantCriteria';
+import type { AssistantCriteria } from '@/features/assistant/utils/assistantCriteria';
+import type { ConversationCursor } from '@/features/assistant/apis/assistantApi';
+import { isApiError } from '@/shared/utils/apiResponse';
 import type { Schemas } from '@/types/api';
-import StyledButton from '@/components/common/button/StyledButton';
-import ConversationList from '@/components/views/assistant/ConversationList';
-import AssistantTurn from '@/components/views/assistant/AssistantTurn';
-import ScopeChips from '@/components/views/assistant/ScopeChips';
-import type { ScopeChipItem } from '@/components/views/assistant/ScopeChips';
-import type { AssistantTurnItem } from '@/components/views/assistant/AssistantTurn';
+import StyledButton from '@/shared/components/button/StyledButton';
+import ConversationList from '@/features/assistant/components/ConversationList';
+import AssistantTurn from '@/features/assistant/components/AssistantTurn';
+import ScopeChips from '@/features/assistant/components/ScopeChips';
+import type { ScopeChipItem } from '@/features/assistant/components/ScopeChips';
+import type { AssistantTurnItem } from '@/features/assistant/components/AssistantTurn';
 
 /** 열린 대화 — 대화 정보와 지금까지의 턴 */
 type OpenedConversation = {

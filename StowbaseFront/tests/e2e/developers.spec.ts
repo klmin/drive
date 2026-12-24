@@ -18,6 +18,8 @@ async function openEmbedded(page: Page, entry: string, apiKey: string) {
         </script>`);
     }).listen(0, 'localhost');
     await once(parent, 'listening');
+    // 로그인된 화면이 남아 있으면 쿠키를 지운 뒤 401 을 받고 창 전체를 로그인 화면으로 옮긴다
+    await page.goto('about:blank');
     await page.context().clearCookies();
     await page.goto(`http://localhost:${(parent.address() as AddressInfo).port}/`);
     return { drive: page.frameLocator('iframe'), close: () => parent.close() };

@@ -1,9 +1,9 @@
 import Box from '@mui/material/Box';
 import { useTranslations } from 'use-intl';
 import { Typography } from '@mui/material';
-import palette from '@/theme/palette';
-import PageHead from '@/components/common/PageHead';
-import SuperAdminAccount from '@/components/views/super-admin/account/SuperAdminAccount';
+import palette from '@/shared/theme/palette';
+import PageHead from '@/shared/components/PageHead';
+import SuperAdminAccount from '@/features/super-admin/components/account/SuperAdminAccount';
 
 export default function AdminGeneral() {
     const t = useTranslations();

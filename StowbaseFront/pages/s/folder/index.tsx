@@ -1,20 +1,20 @@
 import { useEffect, useState, useCallback } from 'react';
-import { useRouter } from '@/hooks/useRouter';
+import { useRouter } from '@/shared/hooks/useRouter';
 import Box from '@mui/material/Box';
 import { Stack, Typography } from '@mui/material';
 import { useTranslations } from 'use-intl';
-import api from '@/utils/api';
-import { getResourceDetail } from '@/apis/resourceApi';
-import { parseShareFolderFiltersFromParams } from '@/utils/queryString';
-import ShareFolderTable from '@/components/views/s/ShareFolderTable';
-import ShareFolderPath from '@/components/views/s/ShareFolderPath';
-import PageHead from '@/components/common/PageHead';
-import Image from '@/components/common/Image';
-import { useVvh } from '@/hooks/useVvh';
-import { isApiError } from '@/utils/apiResponse';
+import api from '@/shared/utils/api';
+import { getResourceDetail } from '@/features/drive/apis/resourceApi';
+import { parseShareFolderFiltersFromParams } from '@/shared/utils/queryString';
+import ShareFolderTable from '@/features/drive/components/s/ShareFolderTable';
+import ShareFolderPath from '@/features/drive/components/s/ShareFolderPath';
+import PageHead from '@/shared/components/PageHead';
+import Image from '@/shared/components/Image';
+import { useVvh } from '@/shared/hooks/useVvh';
+import { isApiError } from '@/shared/utils/apiResponse';
 import type { Schemas } from '@/types/api';
-import type { SharePathItem } from '@/components/views/s/ShareFolderPath';
-import type { ShareRow } from '@/components/views/s/ShareRowCells';
+import type { SharePathItem } from '@/features/drive/components/s/ShareFolderPath';
+import type { ShareRow } from '@/features/drive/components/s/ShareRowCells';
 
 type ResourcePage = Schemas['ApiResponseListResourceListResponse'];
 

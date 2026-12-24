@@ -1,12 +1,14 @@
-// 웹오피스 URL 발급(apis/webOfficeApi.ts) — 앱 모드·티켓 요청 본문·오피스 꺼짐
+// 웹오피스 URL 발급(features/drive/apis/webOfficeApi.ts) — 앱 모드·티켓 요청 본문·오피스 꺼짐
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { register } from 'node:module';
 
 register('./support/hooks.mjs', import.meta.url, {
-    data: { mocks: { '@/utils/api': new URL('./web-office/fakeApi.mjs', import.meta.url).href } },
+    data: {
+        mocks: { '@/shared/utils/api': new URL('./web-office/fakeApi.mjs', import.meta.url).href },
+    },
 });
-const { getOfficeViewUrl, getOfficeEditUrl } = await import('@/apis/webOfficeApi');
+const { getOfficeViewUrl, getOfficeEditUrl } = await import('@/features/drive/apis/webOfficeApi');
 
 function setup(enabled = true) {
     const calls = [];

@@ -1,11 +1,11 @@
-// 관리자 화면의 라이선스 배너 판정(utils/license.ts toLicenseBanner)
+// 관리자 화면의 라이선스 배너 판정(shared/utils/license.ts toLicenseBanner)
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { register } from 'node:module';
 import dayjs from 'dayjs';
 
 register('./support/hooks.mjs', import.meta.url);
-const { toLicenseBanner } = await import('@/utils/license');
+const { toLicenseBanner } = await import('@/shared/utils/license');
 
 const inDays = days => dayjs().add(days, 'day').format('YYYY-MM-DD');
 const valid = (license = {}) => ({

@@ -1,18 +1,22 @@
 import { useEffect, useRef, useState } from 'react';
-import api from '@/utils/api';
-import { useRouter } from '@/hooks/useRouter';
-import { applyApiPrefix } from '@/provider/configLoader';
-import { clearAuth, setLanguage } from '@/utils/authTokens';
-import { clearApiKeySession, setApiKeySession, waitForApiKeyMessage } from '@/utils/apiKeySession';
-import { getLicenseBlockStatus } from '@/utils/license';
-import type { LicenseBlockStatus, LicenseStatusResponse } from '@/utils/license';
-import ApiKeyEntryStatus from '@/components/common/ApiKeyEntryStatus';
-import type { ApiKeyEntryFailure } from '@/components/common/ApiKeyEntryStatus';
-import { ROUTES } from '@/constants/routes';
-import { safeRedirectPath } from '@/utils/safeRedirect';
-import { isAxiosResponse } from '@/utils/apiResponse';
+import api from '@/shared/utils/api';
+import { useRouter } from '@/shared/hooks/useRouter';
+import { applyApiPrefix } from '@/shared/provider/configLoader';
+import { clearAuth, setLanguage } from '@/shared/utils/authTokens';
+import {
+    clearApiKeySession,
+    setApiKeySession,
+    waitForApiKeyMessage,
+} from '@/shared/utils/apiKeySession';
+import { getLicenseBlockStatus } from '@/shared/utils/license';
+import type { LicenseBlockStatus, LicenseStatusResponse } from '@/shared/utils/license';
+import ApiKeyEntryStatus from '@/features/identity/components/ApiKeyEntryStatus';
+import type { ApiKeyEntryFailure } from '@/features/identity/components/ApiKeyEntryStatus';
+import { ROUTES } from '@/shared/constants/routes';
+import { safeRedirectPath } from '@/shared/utils/safeRedirect';
+import { isAxiosResponse } from '@/shared/utils/apiResponse';
 import type { Schemas } from '@/types/api';
-import PageHead from '@/components/common/PageHead';
+import PageHead from '@/shared/components/PageHead';
 
 // 진입 차단 안내 i18n 키 (사용자 로그인 화면과 동일)
 const LICENSE_BLOCK_MESSAGE: Partial<Record<LicenseBlockStatus, ApiKeyEntryFailure>> = {

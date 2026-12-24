@@ -1,17 +1,17 @@
-import Image from '@/components/common/Image';
+import Image from '@/shared/components/Image';
 import Box from '@mui/material/Box';
 import { CircularProgress, Container, Typography } from '@mui/material';
 import { useCallback, useEffect, useMemo, useState } from 'react';
-import StyledButton from '@/components/common/button/StyledButton';
-import typography from '@/theme/typography';
-import palette from '@/theme/palette';
+import StyledButton from '@/shared/components/button/StyledButton';
+import typography from '@/shared/theme/typography';
+import palette from '@/shared/theme/palette';
 import axios from 'axios';
-import { getDomain } from '@/utils/api';
-import { useRouter } from '@/hooks/useRouter';
-import PageHead from '@/components/common/PageHead';
-import useBrandingConfig from '@/hooks/useBrandingConfig';
+import { getDomain } from '@/shared/utils/api';
+import { useRouter } from '@/shared/hooks/useRouter';
+import PageHead from '@/shared/components/PageHead';
+import useBrandingConfig from '@/shared/hooks/useBrandingConfig';
 import { useTranslations } from 'use-intl';
-import { ROUTES } from '@/constants/routes';
+import { ROUTES } from '@/shared/constants/routes';
 
 /** GET /oauth2/consent-info 응답 — OpenAPI 문서 밖(SAS 커스텀 엔드포인트)이라 지역 타입으로 둔다 */
 type ConsentInfo = {

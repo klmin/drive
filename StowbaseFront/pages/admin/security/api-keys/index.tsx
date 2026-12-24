@@ -1,15 +1,15 @@
 /** API Key 관리 페이지 — 헤더(제목 + 생성) + 목록. */
 import { useState } from 'react';
-import PageHead from '@/components/common/PageHead';
+import PageHead from '@/shared/components/PageHead';
 import { Box, Stack, Typography } from '@mui/material';
 import { useTranslations } from 'use-intl';
-import palette from '@/theme/palette';
-import { useVvh } from '@/hooks/useVvh';
-import { useUser } from '@/context/UserContext';
-import { useDialog } from '@/provider/DialogProvider';
-import ApiKeyCreateButton from '@/components/common/button/ApiKeyCreateButton';
-import ApiKeys from '@/components/views/admin/security/api-keys/ApiKeys';
-import useClientConfig from '@/hooks/useClientConfig';
+import palette from '@/shared/theme/palette';
+import { useVvh } from '@/shared/hooks/useVvh';
+import { useUser } from '@/shared/context/UserContext';
+import { useDialog } from '@/shared/provider/DialogProvider';
+import ApiKeyCreateButton from '@/shared/components/api-keys/ApiKeyCreateButton';
+import ApiKeys from '@/shared/components/api-keys/ApiKeys';
+import useClientConfig from '@/shared/hooks/useClientConfig';
 
 export default function AdminApiKeys() {
     const t = useTranslations();

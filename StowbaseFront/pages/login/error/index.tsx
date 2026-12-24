@@ -1,14 +1,14 @@
 import { useEffect, useState } from 'react';
-import { useRouter } from '@/hooks/useRouter';
+import { useRouter } from '@/shared/hooks/useRouter';
 import { Box, Stack, Typography } from '@mui/material';
-import PageHead from '@/components/common/PageHead';
-import Image from '@/components/common/Image';
-import palette from '@/theme/palette';
+import PageHead from '@/shared/components/PageHead';
+import Image from '@/shared/components/Image';
+import palette from '@/shared/theme/palette';
 import { useTranslations } from 'use-intl';
-import useLoginConfig from '@/hooks/useLoginConfig';
-import { ROUTES } from '@/constants/routes';
-import { takeLoginRedirect } from '@/utils/authTokens';
-import { safeExternalUrl, withRedirect } from '@/utils/safeRedirect';
+import useLoginConfig from '@/features/identity/hooks/useLoginConfig';
+import { ROUTES } from '@/shared/constants/routes';
+import { takeLoginRedirect } from '@/shared/utils/authTokens';
+import { safeExternalUrl, withRedirect } from '@/shared/utils/safeRedirect';
 
 export default function LoginError() {
     const t = useTranslations();

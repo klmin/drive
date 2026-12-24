@@ -1,14 +1,14 @@
 import { useEffect, useState } from 'react';
-import { useRouter } from '@/hooks/useRouter';
-import { getResourceDetail } from '@/apis/resourceApi';
-import PreviewDialog from '@/components/common/dialog/PreviewDialog';
-import { getItemExt, isOfficePreviewable, isIntellectFile } from '@/constants/FILES';
-import { getOfficeEditUrl, getOfficeViewUrl } from '@/apis/webOfficeApi';
-import type { OfficeItem } from '@/apis/webOfficeApi';
+import { useRouter } from '@/shared/hooks/useRouter';
+import { getResourceDetail } from '@/features/drive/apis/resourceApi';
+import PreviewDialog from '@/features/drive/components/dialog/PreviewDialog';
+import { getItemExt, isOfficePreviewable, isIntellectFile } from '@/shared/constants/FILES';
+import { getOfficeEditUrl, getOfficeViewUrl } from '@/features/drive/apis/webOfficeApi';
+import type { OfficeItem } from '@/features/drive/apis/webOfficeApi';
 import type { Schemas } from '@/types/api';
-import { getIntellectUrl } from '@/apis/intellectApi';
-import { useUser } from '@/context/UserContext';
-import PageHead from '@/components/common/PageHead';
+import { getIntellectUrl } from '@/features/drive/apis/intellectApi';
+import { useUser } from '@/shared/context/UserContext';
+import PageHead from '@/shared/components/PageHead';
 
 type ResourceDetail = Schemas['ResourceDetailResponse'];
 

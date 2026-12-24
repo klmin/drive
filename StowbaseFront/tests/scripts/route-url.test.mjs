@@ -3,7 +3,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 
 register('./support/hooks.mjs', import.meta.url);
-const { parseQuery, resolveUrl } = await import('@/utils/routeUrl');
+const { parseQuery, resolveUrl } = await import('@/shared/utils/routeUrl');
 
 const current = new URL('https://stowbase.example.com/drive/?pfs=1');
 const to = url => resolveUrl(url, current).href.replace(current.origin, '');
