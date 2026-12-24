@@ -7,15 +7,15 @@ import static org.mockito.ArgumentMatchers.eq;
 import static org.mockito.BDDMockito.given;
 import static org.mockito.Mockito.verify;
 
-import com.stowbase.auditlog.enums.EventName;
-import com.stowbase.auditlog.service.ResourceAuditService;
-import com.stowbase.auditlog.service.UserAuditService;
+import com.stowbase.audit.enums.EventName;
 import com.stowbase.common.ServiceTest;
 import com.stowbase.common.constants.StowbaseConstants;
 import com.stowbase.global.security.CustomUserDetails;
+import com.stowbase.resource.audit.ResourceAuditService;
 import com.stowbase.resource.entity.Resource;
 import com.stowbase.resource.enums.ResourceType;
 import com.stowbase.resource.repository.ResourceRepository;
+import com.stowbase.user.audit.UserAuditService;
 import com.stowbase.user.entity.Password;
 import com.stowbase.user.entity.User;
 import com.stowbase.user.enums.SignupType;

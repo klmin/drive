@@ -5,10 +5,10 @@ import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.mockingDetails;
 import static org.mockito.Mockito.verifyNoInteractions;
 
-import com.stowbase.api.v1.admin.auditlog.usecase.AuditLogQueryUseCase;
 import com.stowbase.application.admin.user.AdminUserImportUseCase;
 import com.stowbase.application.admin.user.AdminUserQueryUseCase;
 import com.stowbase.application.admin.user.AdminUserUseCase;
+import com.stowbase.audit.adapter.in.web.admin.auditlog.usecase.AuditLogQueryUseCase;
 import com.stowbase.global.enums.AuthSource;
 import com.stowbase.global.security.CustomUserDetails;
 import com.stowbase.global.security.UserDetailDto;

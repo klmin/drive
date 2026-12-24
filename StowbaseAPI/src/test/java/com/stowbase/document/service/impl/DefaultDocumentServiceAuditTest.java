@@ -7,8 +7,7 @@ import static org.mockito.ArgumentMatchers.anyString;
 import static org.mockito.BDDMockito.given;
 import static org.mockito.Mockito.verify;
 
-import com.stowbase.auditlog.enums.EventName;
-import com.stowbase.auditlog.service.ResourceAuditService;
+import com.stowbase.audit.enums.EventName;
 import com.stowbase.common.AuditMockTest;
 import com.stowbase.common.file.model.FileData;
 import com.stowbase.common.file.provider.FileProvider;
@@ -18,6 +17,7 @@ import com.stowbase.document.converter.DocumentToResourceConverter;
 import com.stowbase.document.dto.DocumentCreateDto;
 import com.stowbase.document.enums.DocumentTemplateType;
 import com.stowbase.file.write.orchestrator.FileWriteOrchestrator;
+import com.stowbase.resource.audit.ResourceAuditService;
 import com.stowbase.resource.dto.file.FileUploadDto;
 import com.stowbase.resource.result.ResourceSaveResult;
 import java.io.ByteArrayInputStream;

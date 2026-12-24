@@ -2,9 +2,9 @@ package com.stowbase.api.v1.admin.accessrestriction.usecase;
 
 import com.stowbase.accessrestriction.service.AccessAllowedIpService;
 import com.stowbase.api.v1.admin.accessrestriction.request.AllowedIpsUpdateRequest;
-import com.stowbase.auditlog.aspect.annotation.AuditLog;
-import com.stowbase.auditlog.service.SettingAuditService;
+import com.stowbase.audit.aspect.annotation.AuditLog;
 import com.stowbase.common.security.TenantContext;
+import com.stowbase.systemconfig.audit.SettingAuditService;
 import com.stowbase.tenant.policy.TenantFeature;
 import com.stowbase.tenant.policy.TenantFeatureRequired;
 import com.stowbase.user.enums.RoleType;

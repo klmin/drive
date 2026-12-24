@@ -10,7 +10,7 @@ import com.stowbase.api.v1.auth.sso.response.SsoLoginStartResponse;
 import com.stowbase.api.v1.auth.sso.response.SsoSessionResponse;
 import com.stowbase.api.v1.auth.sso.response.SsoSignupResponse;
 import com.stowbase.application.quota.TenantUserQuotaGuard;
-import com.stowbase.auditlog.aspect.annotation.AuditLog;
+import com.stowbase.audit.aspect.annotation.AuditLog;
 import com.stowbase.auth.model.SsoSignupClaims;
 import com.stowbase.auth.service.LoginConfigService;
 import com.stowbase.auth.utils.JwtProvider;

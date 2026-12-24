@@ -9,8 +9,7 @@ import static org.mockito.Mockito.never;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 
-import com.stowbase.auditlog.lookup.user.UserAuditLookupService;
-import com.stowbase.auditlog.service.LoginAuditService;
+import com.stowbase.auth.audit.LoginAuditService;
 import com.stowbase.auth.model.SsoStateClaims;
 import com.stowbase.auth.service.AuthService;
 import com.stowbase.auth.utils.JwtProvider;
@@ -30,6 +29,7 @@ import com.stowbase.sso.provider.enums.SsoProviderProtocolType;
 import com.stowbase.sso.provider.service.SsoProviderFindService;
 import com.stowbase.sso.registry.SsoHandlerRegistry;
 import com.stowbase.systemconfig.service.SystemConfigFindService;
+import com.stowbase.user.audit.UserAuditLookupService;
 import com.stowbase.user.service.UserFindService;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;

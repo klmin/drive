@@ -7,7 +7,7 @@ import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatCode;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
-import com.stowbase.auditlog.context.AuditLogContextHolder;
+import com.stowbase.audit.context.AuditLogContextHolder;
 import com.stowbase.auth.dto.LoginDto;
 import com.stowbase.auth.exception.AuthErrorCode;
 import com.stowbase.auth.result.AuthLoginResult;

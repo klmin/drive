@@ -16,8 +16,6 @@ import com.stowbase.application.admin.user.command.AdminUserBulkUpsertCommand.Us
 import com.stowbase.application.admin.user.converter.AdminUserCommandConverter;
 import com.stowbase.application.admin.user.converter.AdminUserInfoConverter;
 import com.stowbase.application.quota.TenantUserQuotaGuard;
-import com.stowbase.auditlog.lookup.user.UserAuditLookupService;
-import com.stowbase.auditlog.service.UserAuditService;
 import com.stowbase.common.exception.ApiRuntimeException;
 import com.stowbase.common.security.TenantContext;
 import com.stowbase.global.security.tenant.TenantValidator;
@@ -30,6 +28,8 @@ import com.stowbase.tenant.exception.TenantErrorCode;
 import com.stowbase.tenant.policy.TenantFeature;
 import com.stowbase.tenant.policy.TenantPolicy;
 import com.stowbase.user.admin.service.AdminUserService;
+import com.stowbase.user.audit.UserAuditLookupService;
+import com.stowbase.user.audit.UserAuditService;
 import com.stowbase.user.data.UserDetailData;
 import com.stowbase.user.entity.User;
 import com.stowbase.user.enums.RoleType;

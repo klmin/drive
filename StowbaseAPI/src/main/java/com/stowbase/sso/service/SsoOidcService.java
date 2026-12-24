@@ -1,7 +1,6 @@
 package com.stowbase.sso.service;
 
-import com.stowbase.auditlog.lookup.user.UserAuditLookupService;
-import com.stowbase.auditlog.service.LoginAuditService;
+import com.stowbase.auth.audit.LoginAuditService;
 import com.stowbase.auth.enums.JwtType;
 import com.stowbase.auth.model.SsoStateClaims;
 import com.stowbase.auth.result.LoginTokenResult;
@@ -41,6 +40,7 @@ import com.stowbase.sso.result.SsoAuthorizationStart;
 import com.stowbase.sso.result.SsoCallbackResult;
 import com.stowbase.sso.result.SsoSessionTokenResult;
 import com.stowbase.systemconfig.service.SystemConfigFindService;
+import com.stowbase.user.audit.UserAuditLookupService;
 import com.stowbase.user.data.UserAuthData;
 import com.stowbase.user.data.UserDetailData;
 import com.stowbase.user.enums.MfaStatus;

@@ -1,13 +1,13 @@
 package com.stowbase.resource.service.impl;
 
-import com.stowbase.auditlog.enums.EventName;
-import com.stowbase.auditlog.service.ResourceAuditService;
+import com.stowbase.audit.enums.EventName;
 import com.stowbase.common.constants.StowbaseConstants;
 import com.stowbase.common.exception.ApiRuntimeException;
 import com.stowbase.common.outbox.model.OutboxEvent;
 import com.stowbase.common.outbox.service.OutboxAppender;
 import com.stowbase.common.util.StringUtil;
 import com.stowbase.common.valid.StowbaseAssert;
+import com.stowbase.resource.audit.ResourceAuditService;
 import com.stowbase.resource.contract.ResourceBrief;
 import com.stowbase.resource.converter.ResourceConverter;
 import com.stowbase.resource.data.ResourceCopyNumbers;

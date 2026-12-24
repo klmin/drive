@@ -1,8 +1,5 @@
 package com.stowbase.mcp.tool;
 
-import com.stowbase.api.v1.admin.auditlog.enums.AuditEventType;
-import com.stowbase.api.v1.admin.auditlog.request.AuditLogSearchRequest;
-import com.stowbase.api.v1.admin.auditlog.usecase.AuditLogQueryUseCase;
 import com.stowbase.application.admin.user.AdminUserImportUseCase;
 import com.stowbase.application.admin.user.AdminUserQueryUseCase;
 import com.stowbase.application.admin.user.AdminUserUseCase;
@@ -11,8 +8,11 @@ import com.stowbase.application.admin.user.command.AdminUserBulkUpsertCommand;
 import com.stowbase.application.admin.user.command.AdminUserBulkUpsertCommand.UserItemCommand;
 import com.stowbase.application.admin.user.command.AdminUserListCommand;
 import com.stowbase.application.admin.user.command.AdminUserSearchCommand;
-import com.stowbase.auditlog.enums.AccessMethod;
-import com.stowbase.auditlog.enums.EventCategory;
+import com.stowbase.audit.adapter.in.web.admin.auditlog.enums.AuditEventType;
+import com.stowbase.audit.adapter.in.web.admin.auditlog.request.AuditLogSearchRequest;
+import com.stowbase.audit.adapter.in.web.admin.auditlog.usecase.AuditLogQueryUseCase;
+import com.stowbase.audit.enums.AccessMethod;
+import com.stowbase.audit.enums.EventCategory;
 import com.stowbase.common.constants.StowbaseConstants;
 import com.stowbase.common.exception.ApiRuntimeException;
 import com.stowbase.common.page.request.PagingRequest;

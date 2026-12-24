@@ -6,12 +6,12 @@ import com.stowbase.application.admin.user.info.AdminUserListInfo;
 import com.stowbase.application.admin.user.info.AdminUserLogInfo;
 import com.stowbase.application.admin.user.info.AdminUserSearchInfo;
 import com.stowbase.application.admin.user.info.AdminUserStorageUsageInfo;
+import com.stowbase.audit.userlog.data.UserLogData;
 import com.stowbase.metrics.user.result.UserStorageUsageMetricsResult;
 import com.stowbase.user.admin.result.AdminUserInsertResult;
 import com.stowbase.user.data.UserBulkStatusData;
 import com.stowbase.user.data.UserListData;
 import com.stowbase.user.data.UserSearchData;
-import com.stowbase.userlog.data.UserLogData;
 import java.util.List;
 import org.mapstruct.Mapper;
 

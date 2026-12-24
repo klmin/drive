@@ -14,7 +14,7 @@ import com.stowbase.application.resource.info.ResourcePiiInfo;
 import com.stowbase.application.resource.info.ResourceRenameInfo;
 import com.stowbase.application.resource.info.ResourceShareLinkInfo;
 import com.stowbase.application.resource.info.ResourceTreeInfo;
-import com.stowbase.auditlog.aspect.annotation.AuditLog;
+import com.stowbase.audit.aspect.annotation.AuditLog;
 import com.stowbase.common.exception.ApiRuntimeException;
 import com.stowbase.common.page.info.CursorPageInfo;
 import com.stowbase.common.security.TenantContext;

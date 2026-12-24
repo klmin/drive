@@ -4,12 +4,12 @@ import static org.assertj.core.api.Assertions.*;
 import static org.mockito.ArgumentMatchers.argThat;
 import static org.mockito.Mockito.*;
 
-import com.stowbase.auditlog.service.ResourceAuditService;
 import com.stowbase.cleanup.storage.service.StorageDeletionProcessor;
 import com.stowbase.cleanup.storage.service.StorageDeletionService;
 import com.stowbase.common.security.TenantContext;
 import com.stowbase.global.security.CustomUserDetails;
 import com.stowbase.postprocess.orchestrator.PostProcessingOrchestratorRetry;
+import com.stowbase.resource.audit.ResourceAuditService;
 import com.stowbase.resource.dto.folder.FolderUploadDto;
 import com.stowbase.resource.enums.ResourceType;
 import com.stowbase.resource.service.ResourceRetryService;

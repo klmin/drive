@@ -8,13 +8,13 @@ import static org.mockito.Mockito.verify;
 
 import com.stowbase.application.trash.converter.TrashCommandConverter;
 import com.stowbase.application.trash.converter.TrashInfoConverter;
-import com.stowbase.auditlog.enums.EventName;
-import com.stowbase.auditlog.service.ResourceAuditService;
+import com.stowbase.audit.enums.EventName;
 import com.stowbase.cleanup.resource.service.ResourceCleanUpService;
 import com.stowbase.cleanup.trash.service.TrashCleanUpService;
 import com.stowbase.common.AuditMockTest;
 import com.stowbase.common.security.TenantContext;
 import com.stowbase.postprocess.orchestrator.PostProcessingOrchestratorRetry;
+import com.stowbase.resource.audit.ResourceAuditService;
 import com.stowbase.resource.contract.ResourceBrief;
 import com.stowbase.resource.converter.ResourceConverter;
 import com.stowbase.resource.converter.TrashToResourceConverter;

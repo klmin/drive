@@ -3,9 +3,9 @@ package com.stowbase.weboffice.service;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.mockito.BDDMockito.given;
 
-import com.stowbase.auditlog.service.ResourceAuditService;
 import com.stowbase.global.security.CustomUserDetails;
 import com.stowbase.postprocess.orchestrator.PostProcessingOrchestratorRetry;
+import com.stowbase.resource.audit.ResourceAuditService;
 import com.stowbase.resource.entity.Resource;
 import com.stowbase.resource.enums.ResourceType;
 import com.stowbase.resource.repository.ResourceRepository;

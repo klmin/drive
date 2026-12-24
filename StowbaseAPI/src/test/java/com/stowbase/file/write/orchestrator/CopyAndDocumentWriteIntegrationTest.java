@@ -11,12 +11,12 @@ import static org.mockito.Mockito.verify;
 
 import com.stowbase.application.file.FileUseCase;
 import com.stowbase.application.file.command.FileCopyCommand;
-import com.stowbase.auditlog.service.ResourceAuditService;
 import com.stowbase.document.dto.DocumentCreateDto;
 import com.stowbase.document.enums.DocumentTemplateType;
 import com.stowbase.document.service.DocumentService;
 import com.stowbase.global.security.CustomUserDetails;
 import com.stowbase.postprocess.orchestrator.PostProcessingOrchestratorRetry;
+import com.stowbase.resource.audit.ResourceAuditService;
 import com.stowbase.resource.entity.Resource;
 import com.stowbase.resource.enums.ResourceType;
 import com.stowbase.resource.repository.ResourceRepository;

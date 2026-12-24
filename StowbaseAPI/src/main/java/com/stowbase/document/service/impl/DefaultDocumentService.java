@@ -1,7 +1,6 @@
 package com.stowbase.document.service.impl;
 
-import com.stowbase.auditlog.enums.EventName;
-import com.stowbase.auditlog.service.ResourceAuditService;
+import com.stowbase.audit.enums.EventName;
 import com.stowbase.common.file.domain.FileKey;
 import com.stowbase.common.file.model.FileData;
 import com.stowbase.common.file.provider.FileProvider;
@@ -13,6 +12,7 @@ import com.stowbase.document.dto.DocumentCreateResult;
 import com.stowbase.document.enums.DocumentTemplateType;
 import com.stowbase.document.service.DocumentService;
 import com.stowbase.file.write.orchestrator.FileWriteOrchestrator;
+import com.stowbase.resource.audit.ResourceAuditService;
 import com.stowbase.resource.dto.file.FileContentSource;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;

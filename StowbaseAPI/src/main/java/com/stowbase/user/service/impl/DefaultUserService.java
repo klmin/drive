@@ -2,9 +2,8 @@ package com.stowbase.user.service.impl;
 
 import static com.stowbase.global.utils.PasswordEncoderUtils.ENCODER;
 
-import com.stowbase.auditlog.aspect.annotation.AuditLog;
-import com.stowbase.auditlog.enums.EventName;
-import com.stowbase.auditlog.service.UserAuditService;
+import com.stowbase.audit.aspect.annotation.AuditLog;
+import com.stowbase.audit.enums.EventName;
 import com.stowbase.auth.utils.TokenHasher;
 import com.stowbase.branding.service.BrandingMetaService;
 import com.stowbase.common.constants.StowbaseConstants;
@@ -24,6 +23,7 @@ import com.stowbase.tenant.policy.TenantFeature;
 import com.stowbase.tenant.policy.TenantPolicy;
 import com.stowbase.user.admin.dto.AdminUserSaveDto;
 import com.stowbase.user.admin.dto.AdminUserUpdateDto;
+import com.stowbase.user.audit.UserAuditService;
 import com.stowbase.user.converter.UserConverter;
 import com.stowbase.user.data.LoginAttempt;
 import com.stowbase.user.data.UserAuthData;

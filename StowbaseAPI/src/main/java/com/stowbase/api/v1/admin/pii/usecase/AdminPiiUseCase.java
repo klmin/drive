@@ -1,8 +1,7 @@
 package com.stowbase.api.v1.admin.pii.usecase;
 
 import com.stowbase.api.v1.admin.pii.response.PiiStatusResponse;
-import com.stowbase.auditlog.aspect.annotation.AuditLog;
-import com.stowbase.auditlog.service.SettingAuditService;
+import com.stowbase.audit.aspect.annotation.AuditLog;
 import com.stowbase.common.exception.ApiRuntimeException;
 import com.stowbase.common.page.info.CursorPageInfo;
 import com.stowbase.common.security.TenantContext;
@@ -14,6 +13,7 @@ import com.stowbase.pii.policy.PiiTenantPolicy;
 import com.stowbase.pii.query.PiiQueryRepository;
 import com.stowbase.pii.query.PiiQueryRepository.Cursor;
 import com.stowbase.pii.query.PiiQueryRepository.HighFile;
+import com.stowbase.systemconfig.audit.SettingAuditService;
 import com.stowbase.systemconfig.service.SystemConfigFindService;
 import com.stowbase.systemconfig.service.SystemConfigService;
 import lombok.RequiredArgsConstructor;

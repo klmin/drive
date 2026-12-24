@@ -6,7 +6,6 @@ import static org.mockito.Mockito.verify;
 
 import com.stowbase.api.v1.admin.sharesetting.converter.AdminShareSettingRequestConverter;
 import com.stowbase.api.v1.admin.sharesetting.request.AdminShareSettingSaveRequest;
-import com.stowbase.auditlog.service.SettingAuditService;
 import com.stowbase.cleanup.share.global.service.GlobalShareReconcileService;
 import com.stowbase.common.AuditMockTest;
 import com.stowbase.common.security.TenantContext;
@@ -14,6 +13,7 @@ import com.stowbase.share.setting.facade.ShareSettingFacade;
 import com.stowbase.share.setting.result.EffectiveShareSetting;
 import com.stowbase.share.setting.result.ResolvedShareSetting;
 import com.stowbase.share.setting.service.ShareSettingService;
+import com.stowbase.systemconfig.audit.SettingAuditService;
 import com.stowbase.systemconfig.service.SystemConfigService;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;

@@ -9,14 +9,14 @@ import static org.mockito.Mockito.verifyNoInteractions;
 
 import com.stowbase.application.file.command.FileDownloadCommand;
 import com.stowbase.application.file.converter.FileCommandConverter;
-import com.stowbase.auditlog.enums.EventName;
-import com.stowbase.auditlog.service.ResourceAuditService;
+import com.stowbase.audit.enums.EventName;
 import com.stowbase.common.AuditMockTest;
 import com.stowbase.common.file.model.FileData;
 import com.stowbase.common.file.model.FileRange;
 import com.stowbase.download.service.DownloadTokenAccessGuard;
 import com.stowbase.download.service.DownloadTokenService;
 import com.stowbase.malware.guard.MalwareGuard;
+import com.stowbase.resource.audit.ResourceAuditService;
 import com.stowbase.resource.data.ResourceDetailData;
 import com.stowbase.resource.service.ResourceFindService;
 import com.stowbase.storage.service.StorageService;

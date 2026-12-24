@@ -5,14 +5,14 @@ import static org.mockito.ArgumentMatchers.anyInt;
 import static org.mockito.BDDMockito.given;
 import static org.mockito.Mockito.verify;
 
-import com.stowbase.auditlog.enums.EventName;
-import com.stowbase.auditlog.service.UserAuditService;
+import com.stowbase.audit.enums.EventName;
 import com.stowbase.cleanup.user.converter.UserCleanUpConverter;
 import com.stowbase.cleanup.user.service.dto.UserCleanUpDto;
 import com.stowbase.common.AuditMockTest;
 import com.stowbase.resource.service.ResourceFindService;
 import com.stowbase.user.admin.service.AdminUserFindService;
 import com.stowbase.user.admin.service.AdminUserService;
+import com.stowbase.user.audit.UserAuditService;
 import com.stowbase.user.data.UserDetailData;
 import com.stowbase.user.data.UserPendingDeleteData;
 import com.stowbase.user.enums.RoleType;

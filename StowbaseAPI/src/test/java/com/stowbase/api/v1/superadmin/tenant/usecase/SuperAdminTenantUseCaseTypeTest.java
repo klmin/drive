@@ -15,13 +15,13 @@ import com.stowbase.api.v1.superadmin.tenant.converter.SuperAdminTenantRequestCo
 import com.stowbase.api.v1.superadmin.tenant.converter.SuperAdminTenantRequestConverterImpl;
 import com.stowbase.api.v1.superadmin.tenant.request.SuperAdminTenantCreateRequest;
 import com.stowbase.api.v1.superadmin.tenant.request.SuperAdminTenantUpdateRequest;
-import com.stowbase.auditlog.service.SettingAuditService;
 import com.stowbase.basedomain.data.BaseDomainData;
 import com.stowbase.basedomain.service.BaseDomainFindService;
 import com.stowbase.cleanup.tenant.service.TenantDeletionService;
 import com.stowbase.common.exception.ApiRuntimeException;
 import com.stowbase.quota.service.QuotaService;
 import com.stowbase.share.setting.service.ShareSettingService;
+import com.stowbase.systemconfig.audit.SettingAuditService;
 import com.stowbase.systemconfig.service.SystemConfigFindService;
 import com.stowbase.systemconfig.service.SystemConfigService;
 import com.stowbase.tenant.data.TenantData;

@@ -2,8 +2,8 @@ package com.stowbase.auth.service;
 
 import static com.stowbase.global.utils.PasswordEncoderUtils.ENCODER;
 
-import com.stowbase.auditlog.aspect.annotation.AuditLog;
-import com.stowbase.auditlog.service.LoginAuditService;
+import com.stowbase.audit.aspect.annotation.AuditLog;
+import com.stowbase.auth.audit.LoginAuditService;
 import com.stowbase.auth.dto.LoginDto;
 import com.stowbase.auth.enums.JwtType;
 import com.stowbase.auth.exception.AuthErrorCode;

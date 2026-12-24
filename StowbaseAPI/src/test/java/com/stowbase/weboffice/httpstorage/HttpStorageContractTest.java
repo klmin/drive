@@ -8,13 +8,13 @@ import static org.springframework.test.web.servlet.request.MockMvcRequestBuilder
 import com.nimbusds.jose.*;
 import com.nimbusds.jose.crypto.MACSigner;
 import com.nimbusds.jwt.*;
-import com.stowbase.auditlog.service.ResourceAuditService;
 import com.stowbase.common.file.model.FileData;
 import com.stowbase.common.security.TenantContext;
 import com.stowbase.malware.guard.MalwareGuard;
 import com.stowbase.permission.enums.SharePermissionType;
 import com.stowbase.permission.service.ResourcePermissionService;
 import com.stowbase.permission.support.RequestActor;
+import com.stowbase.resource.audit.ResourceAuditService;
 import com.stowbase.resource.data.ResourceDetailData;
 import com.stowbase.resource.service.ResourceFindService;
 import com.stowbase.storage.service.StorageService;
