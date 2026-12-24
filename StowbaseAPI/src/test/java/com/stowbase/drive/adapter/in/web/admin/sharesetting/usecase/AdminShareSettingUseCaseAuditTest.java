@@ -13,7 +13,7 @@ import com.stowbase.drive.share.setting.facade.ShareSettingFacade;
 import com.stowbase.drive.share.setting.result.EffectiveShareSetting;
 import com.stowbase.drive.share.setting.result.ResolvedShareSetting;
 import com.stowbase.drive.share.setting.service.ShareSettingService;
-import com.stowbase.platform.systemconfig.audit.SettingAuditService;
+import com.stowbase.identity.setting.audit.SettingAuditService;
 import com.stowbase.platform.systemconfig.service.SystemConfigService;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;

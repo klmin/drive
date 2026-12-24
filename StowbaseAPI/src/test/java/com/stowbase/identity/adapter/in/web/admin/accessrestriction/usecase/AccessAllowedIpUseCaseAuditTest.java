@@ -9,7 +9,7 @@ import com.stowbase.common.AuditMockTest;
 import com.stowbase.common.security.TenantContext;
 import com.stowbase.identity.accessrestriction.service.AccessAllowedIpService;
 import com.stowbase.identity.adapter.in.web.admin.accessrestriction.request.AllowedIpsUpdateRequest;
-import com.stowbase.platform.systemconfig.audit.SettingAuditService;
+import com.stowbase.identity.setting.audit.SettingAuditService;
 import java.util.List;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;

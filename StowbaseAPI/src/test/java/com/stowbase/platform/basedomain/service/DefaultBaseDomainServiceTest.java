@@ -11,7 +11,7 @@ import static org.mockito.ArgumentMatchers.isNull;
 import static org.mockito.Mockito.*;
 
 import com.stowbase.common.exception.ApiRuntimeException;
-import com.stowbase.identity.tenant.addressing.TenantAddressingStrategy;
+import com.stowbase.platform.basedomain.address.BaseDomainHostPolicy;
 import com.stowbase.platform.basedomain.converter.BaseDomainConverter;
 import com.stowbase.platform.basedomain.entity.BaseDomain;
 import com.stowbase.platform.basedomain.exception.BaseDomainErrorCode;
@@ -31,15 +31,15 @@ class DefaultBaseDomainServiceTest {
 
     private BaseDomainConverter converter;
     private BaseDomainRepository repository;
-    private TenantAddressingStrategy strategy;
+    private BaseDomainHostPolicy hostPolicy;
     private DefaultBaseDomainService service;
 
     @BeforeEach
     void setUp() {
         converter = mock(BaseDomainConverter.class);
         repository = mock(BaseDomainRepository.class);
-        strategy = mock(TenantAddressingStrategy.class);
-        service = new DefaultBaseDomainService(converter, repository, strategy);
+        hostPolicy = mock(BaseDomainHostPolicy.class);
+        service = new DefaultBaseDomainService(converter, repository, hostPolicy);
         when(converter.toUpsertBaseDomain(anyString(), any(), any(), anyInt()))
                 .thenAnswer(inv -> BaseDomain.builder()
                         .baseDomain(inv.getArgument(0))
@@ -52,7 +52,7 @@ class DefaultBaseDomainServiceTest {
     @Test
     @DisplayName("전략이 허용하면 고정 seq 로 upsert 하고 그 seq·호스트를 결과로 돌려준다 (PATH 모드에서 IPv4 가 여기로 온다)")
     void upsertsWhenStrategyAccepts() {
-        when(strategy.isAcceptableBaseDomain("192.168.0.10")).thenReturn(true);
+        when(hostPolicy.isAcceptableBaseDomain("192.168.0.10")).thenReturn(true);
 
         BaseDomainUpsertResult saved = service.upsert("192.168.0.10");
 
@@ -68,7 +68,7 @@ class DefaultBaseDomainServiceTest {
     @Test
     @DisplayName("스킴·포트가 붙은 입력 — 전략에는 호스트만 넘기고, 호스트·스킴·포트로 나눠 저장한다")
     void splitsSchemeHostPort() {
-        when(strategy.isAcceptableBaseDomain("192.168.0.10")).thenReturn(true);
+        when(hostPolicy.isAcceptableBaseDomain("192.168.0.10")).thenReturn(true);
 
         BaseDomainUpsertResult saved = service.upsert("HTTP://192.168.0.10:8080/");
 
@@ -76,13 +76,13 @@ class DefaultBaseDomainServiceTest {
         verify(converter)
                 .toUpsertBaseDomain(
                         eq("192.168.0.10"), eq("http"), eq(8080), eq(DefaultBaseDomainService.SINGLE_BASE_DOMAIN_SEQ));
-        verify(strategy).isAcceptableBaseDomain("192.168.0.10");
+        verify(hostPolicy).isAcceptableBaseDomain("192.168.0.10");
     }
 
     @Test
     @DisplayName("스킴 기본 포트(https:443)는 저장하지 않는다")
     void dropsDefaultPort() {
-        when(strategy.isAcceptableBaseDomain("stowbase.example.com")).thenReturn(true);
+        when(hostPolicy.isAcceptableBaseDomain("stowbase.example.com")).thenReturn(true);
 
         service.upsert("https://stowbase.example.com:443");
 
@@ -92,7 +92,7 @@ class DefaultBaseDomainServiceTest {
     @Test
     @DisplayName("전략이 거부하면 INVALID_BASE_DOMAIN 예외, 저장 없음 (SUBDOMAIN 모드에서 IPv4 가 여기로 온다)")
     void rejectsWhenStrategyDeclines() {
-        when(strategy.isAcceptableBaseDomain("192.168.0.10")).thenReturn(false);
+        when(hostPolicy.isAcceptableBaseDomain("192.168.0.10")).thenReturn(false);
 
         assertThatThrownBy(() -> service.upsert("192.168.0.10:8080"))
                 .isInstanceOf(ApiRuntimeException.class)
@@ -109,7 +109,7 @@ class DefaultBaseDomainServiceTest {
                 .isInstanceOf(ApiRuntimeException.class)
                 .satisfies(e -> assertThat(((ApiRuntimeException) e).getCode())
                         .isEqualTo(BaseDomainErrorCode.INVALID_BASE_DOMAIN));
-        verify(strategy, never()).isAcceptableBaseDomain(anyString());
+        verify(hostPolicy, never()).isAcceptableBaseDomain(anyString());
         verify(repository, never()).upsert(any());
     }
 }

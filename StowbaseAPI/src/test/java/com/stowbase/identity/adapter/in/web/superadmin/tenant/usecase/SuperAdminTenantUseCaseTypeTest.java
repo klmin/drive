@@ -17,6 +17,7 @@ import com.stowbase.identity.adapter.in.web.superadmin.tenant.converter.SuperAdm
 import com.stowbase.identity.adapter.in.web.superadmin.tenant.request.SuperAdminTenantCreateRequest;
 import com.stowbase.identity.adapter.in.web.superadmin.tenant.request.SuperAdminTenantUpdateRequest;
 import com.stowbase.identity.quota.capacity.StorageCapacityGuard;
+import com.stowbase.identity.setting.audit.SettingAuditService;
 import com.stowbase.identity.tenant.cleanup.service.TenantDeletionService;
 import com.stowbase.identity.tenant.data.TenantData;
 import com.stowbase.identity.tenant.dto.TenantSaveDto;
@@ -33,7 +34,6 @@ import com.stowbase.identity.user.service.UserFindService;
 import com.stowbase.identity.user.service.UserService;
 import com.stowbase.platform.basedomain.data.BaseDomainData;
 import com.stowbase.platform.basedomain.service.BaseDomainFindService;
-import com.stowbase.platform.systemconfig.audit.SettingAuditService;
 import com.stowbase.platform.systemconfig.service.SystemConfigFindService;
 import com.stowbase.platform.systemconfig.service.SystemConfigService;
 import java.util.ArrayList;

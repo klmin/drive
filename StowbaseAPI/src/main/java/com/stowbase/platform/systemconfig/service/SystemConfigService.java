@@ -1,6 +1,5 @@
 package com.stowbase.platform.systemconfig.service;
 
-import com.stowbase.content.pii.policy.PiiSharePolicy;
 import com.stowbase.identity.accessrestriction.cache.AccessPolicyCache;
 import com.stowbase.platform.adapter.in.web.admin.systemconfig.request.AccessRestrictionUpdateRequest;
 import com.stowbase.platform.adapter.in.web.admin.systemconfig.request.FileSizeLimitUpdateRequest;
@@ -153,9 +152,9 @@ public class SystemConfigService {
 
     /** 테넌트 민감정보 외부 공유 정책(pii_share_policy) upsert. */
     @Transactional
-    public void upsertPiiSharePolicy(Integer tenantSeq, PiiSharePolicy policy, Integer loginUserSeq) {
+    public void upsertPiiSharePolicy(Integer tenantSeq, String policy, Integer loginUserSeq) {
         systemConfigRepository.upsert(SystemConfig.createSystemConfig(
-                tenantSeq, SystemConfigKey.PII_SHARE_POLICY.getDbKey(), policy.name(), loginUserSeq));
+                tenantSeq, SystemConfigKey.PII_SHARE_POLICY.getDbKey(), policy, loginUserSeq));
     }
 
     private void upsertFlag(Integer tenantSeq, SystemConfigKey key, boolean value, Integer loginUserSeq) {

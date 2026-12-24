@@ -12,10 +12,9 @@ import com.stowbase.drive.share.setting.result.EffectiveShareSetting;
 import com.stowbase.drive.share.setting.service.ShareSettingFindService;
 import com.stowbase.drive.share.setting.service.ShareSettingService;
 import com.stowbase.identity.security.SecurityUtil;
+import com.stowbase.identity.setting.audit.SettingAuditService;
 import com.stowbase.identity.tenant.service.TenantFindService;
 import com.stowbase.platform.adapter.in.web.admin.systemconfig.response.ShareExistsResponse;
-import com.stowbase.platform.systemconfig.audit.SettingAuditLookupService;
-import com.stowbase.platform.systemconfig.audit.SettingAuditService;
 import com.stowbase.platform.systemconfig.service.SystemConfigFindService;
 import com.stowbase.platform.systemconfig.service.SystemConfigService;
 import java.util.LinkedHashMap;
@@ -36,7 +35,6 @@ public class SuperAdminShareSettingUseCase {
     private final TenantFindService tenantFindService;
     private final GlobalShareReconcileService globalShareReconcileService;
     private final SuperAdminShareSettingRequestConverter requestConverter;
-    private final SettingAuditLookupService settingAuditLookupService;
     private final SettingAuditService settingAuditService;
     private final ShareFindService shareFindService;
 
@@ -75,7 +73,7 @@ public class SuperAdminShareSettingUseCase {
     @Transactional
     public void upsert(SuperAdminShareSettingSaveRequest request) {
 
-        boolean oldEnforced = settingAuditLookupService.isGlobalShareEnforced();
+        boolean oldEnforced = isGlobalShareEnforced();
         boolean newEnforced = Boolean.TRUE.equals(request.e());
 
         if (!newEnforced) {
@@ -122,5 +120,10 @@ public class SuperAdminShareSettingUseCase {
             snapshot.put(tenantSeq, shareSettingFacade.resolve(tenantSeq));
         }
         return snapshot;
+    }
+
+    private boolean isGlobalShareEnforced() {
+        ShareSettingData global = shareSettingFindService.findGlobal();
+        return global != null && global.enforced();
     }
 }

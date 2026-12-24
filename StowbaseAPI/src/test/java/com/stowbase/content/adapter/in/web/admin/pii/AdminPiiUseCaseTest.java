@@ -17,7 +17,7 @@ import com.stowbase.content.pii.exception.PiiErrorCode;
 import com.stowbase.content.pii.policy.PiiSharePolicy;
 import com.stowbase.content.pii.policy.PiiTenantPolicy;
 import com.stowbase.content.pii.query.PiiQueryRepository;
-import com.stowbase.platform.systemconfig.audit.SettingAuditService;
+import com.stowbase.identity.setting.audit.SettingAuditService;
 import com.stowbase.platform.systemconfig.service.SystemConfigFindService;
 import com.stowbase.platform.systemconfig.service.SystemConfigService;
 import java.util.Map;
@@ -41,7 +41,7 @@ class AdminPiiUseCaseTest {
     void setUp() {
         TenantContext.set(TENANT);
         when(settings.isPiiScanEnabled(TENANT)).thenReturn(true);
-        when(settings.findPiiSharePolicy(TENANT)).thenReturn(PiiSharePolicy.WARN);
+        when(settings.findPiiSharePolicy(TENANT)).thenReturn("WARN");
     }
 
     @AfterEach
@@ -67,7 +67,7 @@ class AdminPiiUseCaseTest {
 
         var order = inOrder(systemConfigService, tenantPolicy);
         order.verify(systemConfigService).upsertPiiScanStatus(TENANT, false, ADMIN);
-        order.verify(systemConfigService).upsertPiiSharePolicy(TENANT, PiiSharePolicy.BLOCK, ADMIN);
+        order.verify(systemConfigService).upsertPiiSharePolicy(TENANT, "BLOCK", ADMIN);
         order.verify(tenantPolicy).evict(TENANT);
         verify(settingAuditService).recordSwitchChangeIfNeeded("piiScan", true, false);
         verify(settingAuditService)

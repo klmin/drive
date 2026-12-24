@@ -8,6 +8,8 @@ import com.stowbase.identity.adapter.in.web.admin.loginsetting.converter.AdminLo
 import com.stowbase.identity.adapter.in.web.admin.loginsetting.request.LoginSettingRequest;
 import com.stowbase.identity.adapter.in.web.admin.loginsetting.request.LoginSettingSaveRequest;
 import com.stowbase.identity.adapter.in.web.admin.loginsetting.response.LoginSettingResponse;
+import com.stowbase.identity.setting.audit.SettingAuditLookupService;
+import com.stowbase.identity.setting.audit.SettingAuditService;
 import com.stowbase.identity.sso.constants.SsoConstants;
 import com.stowbase.identity.sso.protocol.exception.SsoProtocolErrorCode;
 import com.stowbase.identity.sso.provider.exception.SsoProviderErrorCode;
@@ -21,8 +23,6 @@ import com.stowbase.identity.tenant.policy.TenantFeatureRequired;
 import com.stowbase.identity.tenant.policy.TenantPolicy;
 import com.stowbase.identity.tenant.service.TenantFindService;
 import com.stowbase.identity.tenant.service.TenantService;
-import com.stowbase.platform.systemconfig.audit.SettingAuditLookupService;
-import com.stowbase.platform.systemconfig.audit.SettingAuditService;
 import java.util.List;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;

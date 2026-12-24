@@ -2,7 +2,6 @@ package com.stowbase.platform.systemconfig.service;
 
 import com.stowbase.common.constants.StowbaseConstants;
 import com.stowbase.common.exception.ApiRuntimeException;
-import com.stowbase.content.pii.policy.PiiSharePolicy;
 import com.stowbase.platform.systemconfig.data.AccessRestrictionData;
 import com.stowbase.platform.systemconfig.data.ClientConfigData;
 import com.stowbase.platform.systemconfig.data.FileSizeLimitData;
@@ -126,11 +125,11 @@ public class SystemConfigFindService {
         return findFlag(tenantSeq, SystemConfigKey.PII_SCAN_STATUS, false);
     }
 
-    /** 고위험 민감정보 파일의 외부 공유 정책 — 행이 없거나 알 수 없는 값이면 WARN */
-    public PiiSharePolicy findPiiSharePolicy(Integer tenantSeq) {
+    /** 고위험 민감정보 파일의 외부 공유 정책 — 저장된 값 그대로(행이 없으면 null). 뜻과 기본값은 읽는 쪽이 정한다 */
+    public String findPiiSharePolicy(Integer tenantSeq) {
         SystemConfigValueData config = findConfigMap(tenantSeq, List.of(SystemConfigKey.PII_SHARE_POLICY))
                 .get(SystemConfigKey.PII_SHARE_POLICY);
-        return config == null ? PiiSharePolicy.WARN : PiiSharePolicy.parse(config.getValueText());
+        return config == null ? null : config.getValueText();
     }
 
     private boolean findFlag(Integer tenantSeq, SystemConfigKey key, boolean defaultValue) {
