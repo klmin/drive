@@ -8,4 +8,5 @@
 - [x] notification → drive: 알림 응답·메일의 `ResourceType`, 공유 대상 변경 이벤트 (#271)
 - [x] 다른 모듈의 테이블을 직접 읽는 jOOQ 조회. import 검사로는 잡히지 않아 테이블마다 소유 모듈을 정하고 `TableOwnershipTest` 로 거꾸로 읽기와 남의 테이블 쓰기를 막는다 (#278)
 - [ ] 다른 모듈의 Repository·Entity 직접 참조를 공개 서비스로 바꾼 뒤 모듈을 `CLOSED` 로 전환
-- [ ] `@ApplicationModuleTest` 로 모듈 하나만 띄우는 테스트, Kafka 이벤트 형식 계약 테스트
+- [ ] `@ApplicationModuleTest` 로 모듈 하나만 띄우는 테스트
+- [x] Kafka 이벤트 형식 계약 테스트. 보내는 쪽과 받는 쪽이 같은 계약 파일(`src/test/resources/contracts/outbox`)을 지키는지 `OutboxContractTest` 가 검사한다 (#279)
