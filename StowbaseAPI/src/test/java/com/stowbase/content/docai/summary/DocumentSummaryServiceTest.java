@@ -32,7 +32,18 @@ class DocumentSummaryServiceTest {
         when(finder.require(1, 2)).thenReturn(source);
         when(repository.findIndex(1, 2))
                 .thenReturn(Optional.of(new DocumentIndexState(
-                        1, 2, 1, "key", DocumentIndexStatus.PENDING, 0, 0, false, null, null, 1)));
+                        1,
+                        2,
+                        1,
+                        "key",
+                        DocumentIndexStatus.PENDING,
+                        0,
+                        0,
+                        false,
+                        null,
+                        null,
+                        1,
+                        DocumentIndexState.TEXT_FORMAT)));
         var service = new DocumentSummaryService(
                 mock(DocumentSourceReader.class),
                 finder,

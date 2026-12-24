@@ -4,10 +4,12 @@ import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.anyInt;
+import static org.mockito.ArgumentMatchers.anyLong;
 import static org.mockito.ArgumentMatchers.eq;
 import static org.mockito.Mockito.doThrow;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.never;
+import static org.mockito.Mockito.times;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.verifyNoInteractions;
 import static org.mockito.Mockito.when;
@@ -267,6 +269,79 @@ class DocumentExtractionServiceTest {
         verifyUnavailable(DocumentIndexStatus.FAILED, DocumentIndexState.EMPTY_TEXT);
     }
 
+    @Test
+    void 옛_방식으로_추출한_PDF_는_다시_추출하고_색인도_다시_요청한다() throws Exception {
+        file("pdf", oldText(DocumentIndexStatus.INDEXED));
+        var text = ExtractedText.plain("548 Item", false);
+        when(textExtractor.extract(any(), eq("pdf"))).thenReturn(text);
+
+        assertThat(service.extract(1, 2, AT)).isEqualTo(Outcome.EXTRACTED);
+        verify(documentRepository).saveExtracted(any(), any(), eq(text), anyInt());
+        verify(outbox).append(OutboxEvent.extracted(1, 2, AT, true));
+    }
+
+    @Test
+    void 추출_방식이_바뀌지_않은_형식과_지금_판의_본문은_다시_추출하지_않는다() {
+        file("docx", oldText(DocumentIndexStatus.INDEXED));
+        assertThat(service.extract(1, 2, AT)).isEqualTo(Outcome.REQUEUED);
+        file("pdf", state(DocumentIndexStatus.INDEXED, null));
+        assertThat(service.extract(1, 2, AT)).isEqualTo(Outcome.REQUEUED);
+
+        verifyNoInteractions(textExtractor);
+    }
+
+    @Test
+    void 다시_추출하지_못하면_있던_본문을_지우지_않는다() throws Exception {
+        when(ocr.supports("pdf")).thenReturn(true);
+        file("pdf", oldText(DocumentIndexStatus.INDEXED));
+        when(textExtractor.extract(any(), eq("pdf")))
+                .thenReturn(ExtractedText.plain("", false)) // OCR 로 읽었던 스캔본
+                .thenThrow(new ExtractionException(ExtractionException.Reason.PARSE_ERROR, "broken", null));
+        assertThat(service.extract(1, 2, AT)).isEqualTo(Outcome.REQUEUED);
+        assertThat(service.extract(1, 2, AT)).isEqualTo(Outcome.REQUEUED);
+
+        verify(documentRepository, times(2)).keepText(1, 2);
+        verifyNothingSaved();
+    }
+
+    @Test
+    void 다음에는_될_수도_있는_실패면_본문을_두고_다음_백필이_다시_추출하게_한다() throws Exception {
+        file("pdf", oldText(DocumentIndexStatus.INDEXED));
+        when(textExtractor.extract(any(), eq("pdf")))
+                .thenThrow(new ExtractionException(ExtractionException.Reason.TIMEOUT, "slow", null));
+        assertThat(service.extract(1, 2, AT)).isEqualTo(Outcome.REQUEUED);
+
+        doThrow(StorageException.type(StorageErrorCode.NO_SUCH_KEY))
+                .doThrow(MalwareBlockedException.detected(List.of("key")))
+                .doThrow(StorageException.type(StorageErrorCode.DOWNLOAD_FAILED))
+                .when(storage)
+                .getFileData("key");
+        assertThat(service.extract(1, 2, AT)).isEqualTo(Outcome.REQUEUED);
+        assertThat(service.extract(1, 2, AT)).isEqualTo(Outcome.REQUEUED);
+        assertThatThrownBy(() -> service.extract(1, 2, AT)).isInstanceOf(StorageException.class);
+
+        verify(documentRepository, never()).keepText(anyInt(), anyLong());
+        verifyNothingSaved();
+    }
+
+    @Test
+    void 다시_추출하는_사이_다른_워커가_끝냈으면_버린다() throws Exception {
+        file("pdf", oldText(DocumentIndexStatus.INDEXED));
+        when(textExtractor.extract(any(), eq("pdf"))).thenAnswer(inv -> {
+            when(documentRepository.lockIndex(1, 2))
+                    .thenReturn(Optional.of(state(DocumentIndexStatus.EXTRACTED, null)));
+            return ExtractedText.plain("본문", false);
+        });
+
+        assertThat(service.extract(1, 2, AT)).isEqualTo(Outcome.SKIPPED);
+        verifyNothingSaved();
+    }
+
+    private static DocumentIndexState oldText(DocumentIndexStatus status) {
+        return new DocumentIndexState(
+                1, 2, 1, "key", status, 10, 1, false, "model#2", null, 1, DocumentIndexState.TEXT_FORMAT - 1);
+    }
+
     private void pendingImage() {
         file("png", state(DocumentIndexStatus.PENDING, null));
         when(ocr.supports("png")).thenReturn(true);
@@ -313,7 +388,8 @@ class DocumentExtractionServiceTest {
     }
 
     private static DocumentIndexState state(DocumentIndexStatus status, String failReason) {
-        return new DocumentIndexState(1, 2, 1, "key", status, 0, 0, false, null, failReason, 1);
+        return new DocumentIndexState(
+                1, 2, 1, "key", status, 0, 0, false, null, failReason, 1, DocumentIndexState.TEXT_FORMAT);
     }
 
     private static FileData content() {

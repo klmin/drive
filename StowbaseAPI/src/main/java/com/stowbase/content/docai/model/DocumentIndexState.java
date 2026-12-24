@@ -14,7 +14,17 @@ public record DocumentIndexState(
         boolean truncated,
         String embeddingModel,
         String failReason,
-        int attempt) {
+        int attempt,
+        int textFormat) {
+
+    /**
+     * 본문 추출 형식 판 — 추출 방식이 바뀌면 올리고 {@link #outdatedText} 에 다시 추출할 형식을 적는다.
+     * 2 = PDF 줄 끝 낱말을 다음 줄과 띄운다
+     */
+    public static final int TEXT_FORMAT = 2;
+
+    /** 낮은 판이면 다시 추출할 형식(소문자) */
+    public static final String REFORMATTED_EXT = "pdf";
 
     /** 글자가 그림으로만 있는데 OCR 을 쓸 수 없었다 */
     public static final String EMPTY_TEXT = "EMPTY_TEXT";
@@ -48,6 +58,11 @@ public record DocumentIndexState(
     public boolean worthOcr() {
         return status == DocumentIndexStatus.UNSUPPORTED
                 || status == DocumentIndexStatus.FAILED && failReason != null && WORTH_OCR.contains(failReason);
+    }
+
+    /** 본문은 있지만 옛 방식으로 추출했다 — 백필로 다시 추출한다. 같은 조건의 SQL: PiiQueryRepository */
+    public boolean outdatedText(String ext) {
+        return status.hasChunks() && textFormat < TEXT_FORMAT && REFORMATTED_EXT.equals(ext);
     }
 
     /**

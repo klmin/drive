@@ -11,6 +11,9 @@ import java.util.List;
  */
 public record ExtractedText(String text, List<Integer> pageStarts, boolean truncated) {
 
+    /** PDF 의 줄 끝을 띄운 자리 — 줄이 바뀌며 끊긴 번호를 민감정보 탐지가 이어 볼 수 있게 공백과 구분한다 */
+    public static final char LINE_END = '\u2028';
+
     public ExtractedText {
         pageStarts = List.copyOf(pageStarts);
     }

@@ -2,6 +2,7 @@ package com.stowbase.content.pii.detect;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
+import com.stowbase.content.docai.extract.ExtractedText;
 import com.stowbase.drive.resource.insight.PiiLevel;
 import com.stowbase.drive.resource.insight.PiiType;
 import java.util.List;
@@ -34,6 +35,23 @@ class PiiDetectorTest {
         String rrn = residentNumber("900101", "123456");
         assertThat(counts("담당자 " + rrn + " 입니다")).containsExactly(Map.entry(PiiType.RRN, 1));
         assertThat(counts("붙여 쓴 " + rrn.replace("-", ""))).containsEntry(PiiType.RRN, 1);
+    }
+
+    @Test
+    void 줄이_바뀌며_끊긴_번호는_이어서_위아래로_놓인_번호는_띄워서_찾는다() {
+        String rrn = residentNumber("900101", "123456");
+        char end = ExtractedText.LINE_END;
+        for (int cut = 1; cut < rrn.length(); cut++) {
+            String broken = rrn.substring(0, cut) + end + rrn.substring(cut);
+            assertThat(counts("담당자 " + broken + " 입니다")).as(broken).containsExactly(Map.entry(PiiType.RRN, 1));
+        }
+        assertThat(counts(rrn.replace("-", "").substring(0, 6) + end + rrn.substring(7)))
+                .containsEntry(PiiType.RRN, 1);
+        assertThat(counts("4111-1111-11" + end + "11-1111")).containsExactly(Map.entry(PiiType.CARD, 1));
+        assertThat(counts("hong@exam" + end + "ple.com")).containsExactly(Map.entry(PiiType.EMAIL, 1));
+
+        assertThat(counts("548" + end + rrn + end + residentNumber("850315", "234567") + end + "685"))
+                .containsExactly(Map.entry(PiiType.RRN, 2));
     }
 
     @Test

@@ -277,6 +277,22 @@ public class TbDocumentIndexRecord extends UpdatableRecordImpl<TbDocumentIndexRe
         return (String) get(16);
     }
 
+    /**
+     * Setter for <code>tb_document_index.text_format</code>. 본문을 추출한 형식 판 — 지금
+     * 판보다 낮은 PDF 는 백필로 다시 추출
+     */
+    public void setTextFormat(Integer value) {
+        set(17, value);
+    }
+
+    /**
+     * Getter for <code>tb_document_index.text_format</code>. 본문을 추출한 형식 판 — 지금
+     * 판보다 낮은 PDF 는 백필로 다시 추출
+     */
+    public Integer getTextFormat() {
+        return (Integer) get(17);
+    }
+
     // -------------------------------------------------------------------------
     // Primary key information
     // -------------------------------------------------------------------------
@@ -300,7 +316,7 @@ public class TbDocumentIndexRecord extends UpdatableRecordImpl<TbDocumentIndexRe
     /**
      * Create a detached, initialised TbDocumentIndexRecord
      */
-    public TbDocumentIndexRecord(Integer userSeq, Long resourceSeq, Integer versionNumber, String contentKey, DocumentIndexStatus status, Integer textLength, Integer chunkCount, Boolean truncated, String embeddingModel, String failReason, Integer attempt, Instant updateDate, Instant claimedUntil, String documentType, String[] tags, String labelContentKey, String labelVersion) {
+    public TbDocumentIndexRecord(Integer userSeq, Long resourceSeq, Integer versionNumber, String contentKey, DocumentIndexStatus status, Integer textLength, Integer chunkCount, Boolean truncated, String embeddingModel, String failReason, Integer attempt, Instant updateDate, Instant claimedUntil, String documentType, String[] tags, String labelContentKey, String labelVersion, Integer textFormat) {
         super(TbDocumentIndex.TB_DOCUMENT_INDEX);
 
         setUserSeq(userSeq);
@@ -320,6 +336,7 @@ public class TbDocumentIndexRecord extends UpdatableRecordImpl<TbDocumentIndexRe
         setTags(tags);
         setLabelContentKey(labelContentKey);
         setLabelVersion(labelVersion);
+        setTextFormat(textFormat);
         resetTouchedOnNotNull();
     }
 }

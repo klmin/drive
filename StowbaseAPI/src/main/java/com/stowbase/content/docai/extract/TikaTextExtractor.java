@@ -173,6 +173,10 @@ public class TikaTextExtractor implements TextExtractor, AutoCloseable {
         private final int writeLimit;
         private final boolean keepLines;
         private boolean inParagraph;
+        private boolean lineEnded;
+        /** 넣은 줄 끝 표시 수 — 상한에 세지 않는다. 세면 그만큼 문서 끝이 민감정보 검사에서 빠진다 */
+        private int lineEnds;
+
         private final LimitReached limitReached = new LimitReached();
         private boolean truncated;
 
@@ -195,6 +199,7 @@ public class TikaTextExtractor implements TextExtractor, AutoCloseable {
         public void endElement(String uri, String localName, String qName) throws SAXException {
             if ("p".equals(localName)) {
                 inParagraph = false;
+                lineEnded = false;
             }
             if (BLOCKS.contains(localName)) {
                 newline();
@@ -205,18 +210,58 @@ public class TikaTextExtractor implements TextExtractor, AutoCloseable {
 
         @Override
         public void characters(char[] ch, int start, int length) throws SAXException {
+            if (length == 0) {
+                return;
+            }
+            if (lineEnded) {
+                lineEnded = false;
+                if (separates(Character.codePointAt(ch, start, start + length))) {
+                    text.append(ExtractedText.LINE_END);
+                    lineEnds++;
+                }
+            }
             append(new String(ch, start, length));
         }
 
         /**
          * Tika 가 블록 뒤에 넣는 서식용 줄바꿈 — 줄바꿈은 endElement 에서 직접 넣으므로 버린다.
-         * 문단 안의 것은 PDF 의 줄 끝이다. 본문 저장·색인에서는 한글 낱말이 갈라지지 않게 버리고, 비교할 때만 살린다
+         * 문단 안의 것은 PDF 의 줄 끝이다. 비교할 때는 살리고, 본문 저장·색인에서는 다음 글자를 보고 띄운다
          */
         @Override
         public void ignorableWhitespace(char[] ch, int start, int length) throws SAXException {
-            if (keepLines && inParagraph) {
-                newline();
+            if (!inParagraph) {
+                return;
             }
+            if (keepLines) {
+                newline();
+            } else {
+                lineEnded = true;
+            }
+        }
+
+        /**
+         * PDF 의 줄 끝과 다음 줄 사이를 띄울지. 한글·한자·가나는 낱말 중간에서도 줄이 바뀌어 붙여 두고,
+         * 줄이 바뀌며 끊긴 번호·주소("010-1234-", "name@")도 잇는다
+         */
+        private boolean separates(int next) {
+            if (text.isEmpty()) {
+                return false;
+            }
+            int previous = text.codePointBefore(text.length());
+            return !Character.isWhitespace(previous)
+                    && !Character.isWhitespace(next)
+                    && "-@/_".indexOf(previous) < 0
+                    && !(breaksInsideWord(previous) && breaksInsideWord(next));
+        }
+
+        private static boolean breaksInsideWord(int letter) {
+            if (letter == 'ー' || letter == 'ｰ') { // 가나의 장음 부호는 어느 문자에도 속하지 않는다
+                return true;
+            }
+            return switch (Character.UnicodeScript.of(letter)) {
+                case HANGUL, HAN, HIRAGANA, KATAKANA -> true;
+                default -> false;
+            };
         }
 
         private void newline() throws SAXException {
@@ -226,7 +271,7 @@ public class TikaTextExtractor implements TextExtractor, AutoCloseable {
         }
 
         private void append(String value) throws SAXException {
-            int room = writeLimit - text.length();
+            int room = writeLimit - (text.length() - lineEnds);
             if (value.length() > room) {
                 text.append(value, 0, Math.max(room, 0));
                 truncated = true;

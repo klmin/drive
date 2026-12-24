@@ -37,6 +37,8 @@ class PiiScanServiceTest {
 
     private final DocumentSourceReader sourceReader = mock(DocumentSourceReader.class);
     private final DocumentRepository documentRepository = mock(DocumentRepository.class);
+    private static final int CURRENT = PiiDetector.versionFor(DocumentIndexState.TEXT_FORMAT);
+
     private final PiiScanRepository scanRepository = mock(PiiScanRepository.class);
     private final PiiTenantPolicy tenantPolicy = mock(PiiTenantPolicy.class);
     private final PiiExposureAlerts exposureAlerts = mock(PiiExposureAlerts.class);
@@ -57,7 +59,7 @@ class PiiScanServiceTest {
         when(sourceReader.find(USER, FILE)).thenReturn(Optional.of(source(KEY)));
         when(tenantPolicy.isEnabled(1)).thenReturn(true);
         when(scanRepository.find(KEY)).thenReturn(Optional.empty());
-        when(documentRepository.findChunks(USER, FILE, 2))
+        when(documentRepository.findRawChunks(USER, FILE, 2))
                 .thenReturn(List.of(
                         new DocumentChunk(0, "명단 홍길동 900101-1234568", 0, 20, 1, 10),
                         new DocumentChunk(1, "홍길동 900101-1234568 연락처 010-1234-5678", 10, 40, 2, 10))); // 앞 청크와 겹친다
@@ -75,7 +77,7 @@ class PiiScanServiceTest {
                 .containsExactlyInAnyOrderEntriesOf(Map.of(PiiType.RRN, 1, PiiType.PHONE, 1));
         assertThat(saved.getValue().firstPage()).isEqualTo(1);
         assertThat(saved.getValue().truncated()).isTrue();
-        assertThat(saved.getValue().detectorVersion()).isEqualTo(PiiDetector.VERSION);
+        assertThat(saved.getValue().detectorVersion()).isEqualTo(CURRENT);
     }
 
     @Test
@@ -89,11 +91,28 @@ class PiiScanServiceTest {
     @Test
     void sameContentAndVersion_isSkipped() {
         when(scanRepository.find(KEY))
-                .thenReturn(Optional.of(new PiiScan(
-                        KEY, USER, FILE, PiiLevel.NONE, Map.of(), null, false, PiiDetector.VERSION, Instant.now())));
+                .thenReturn(Optional.of(
+                        new PiiScan(KEY, USER, FILE, PiiLevel.NONE, Map.of(), null, false, CURRENT, Instant.now())));
 
         assertThat(service.scan(USER, FILE)).isEqualTo(PiiScanService.Outcome.ALREADY_SCANNED);
         verify(scanRepository, never()).save(any());
+    }
+
+    @Test
+    void 본문을_새_방식으로_다시_추출하면_다시_검사한다() {
+        when(scanRepository.find(KEY))
+                .thenReturn(Optional.of(new PiiScan(
+                        KEY,
+                        USER,
+                        FILE,
+                        PiiLevel.NONE,
+                        Map.of(),
+                        null,
+                        false,
+                        PiiDetector.versionFor(DocumentIndexState.TEXT_FORMAT - 1),
+                        Instant.now())));
+
+        assertThat(service.scan(USER, FILE)).isEqualTo(PiiScanService.Outcome.HIGH);
     }
 
     @Test
@@ -107,15 +126,7 @@ class PiiScanServiceTest {
     void stillHighAfterDetectorUpgrade_doesNotAlertAgain() {
         when(scanRepository.find(KEY))
                 .thenReturn(Optional.of(new PiiScan(
-                        KEY,
-                        USER,
-                        FILE,
-                        PiiLevel.HIGH,
-                        Map.of(PiiType.RRN, 1),
-                        1,
-                        false,
-                        PiiDetector.VERSION - 1,
-                        Instant.now())));
+                        KEY, USER, FILE, PiiLevel.HIGH, Map.of(PiiType.RRN, 1), 1, false, CURRENT - 1, Instant.now())));
 
         assertThat(service.scan(USER, FILE)).isEqualTo(PiiScanService.Outcome.HIGH);
         verify(scanRepository).save(any());
@@ -124,7 +135,7 @@ class PiiScanServiceTest {
 
     @Test
     void notHigh_doesNotAlert() {
-        when(documentRepository.findChunks(USER, FILE, 2))
+        when(documentRepository.findRawChunks(USER, FILE, 2))
                 .thenReturn(List.of(new DocumentChunk(0, "연락처 010-1234-5678", 0, 20, 1, 10)));
 
         assertThat(service.scan(USER, FILE)).isEqualTo(PiiScanService.Outcome.NONE);
@@ -146,7 +157,8 @@ class PiiScanServiceTest {
     }
 
     private static DocumentIndexState state(DocumentIndexStatus status, boolean truncated) {
-        return new DocumentIndexState(USER, FILE, 2, KEY, status, 100, 2, truncated, null, null, 1);
+        return new DocumentIndexState(
+                USER, FILE, 2, KEY, status, 100, 2, truncated, null, null, 1, DocumentIndexState.TEXT_FORMAT);
     }
 
     private static DocumentSource source(String key) {

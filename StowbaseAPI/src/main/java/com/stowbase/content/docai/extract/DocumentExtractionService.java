@@ -35,6 +35,7 @@ import java.util.List;
 import java.util.Locale;
 import java.util.Objects;
 import java.util.Optional;
+import java.util.Set;
 import java.util.function.Consumer;
 import java.util.function.Predicate;
 import java.util.function.Supplier;
@@ -49,6 +50,7 @@ import org.springframework.transaction.support.TransactionTemplate;
  *   <li>단, 청크가 있는(EXTRACTED·INDEXED) 문서는 다시 추출하지 않고 extracted 이벤트만 다시 쌓는다 —
  *       색인 단계가 DLQ 로 빠진 문서와 색인 형식이 바뀐 문서를 백필 재실행으로 다시 색인하는 경로다
  *       (색인할지는 색인기가 PG 상태로 판단하므로 중복에 멱등)</li>
+ *   <li>옛 방식으로 추출한 본문({@link DocumentIndexState#outdatedText})은 예외로 다시 추출한다. 이번에 실패하면 있던 본문을 그대로 쓴다</li>
  *   <li>파일 자체 문제(형식·크기·손상·암호·시간 초과·빈 본문)는 상태로 남기고 끝낸다 — 재시도해도 같다</li>
  *   <li>스토리지·DB 장애는 예외로 던진다 — 컨슈머 재시도(지수 백오프) → DLQ, OCR 은 대기열에 남아 하루 동안 다시</li>
  *   <li>다운로드·추출 동안 DB 트랜잭션을 잡지 않는다. 반영 트랜잭션에서 내용과 상태를 다시 보고, 내용이 바뀌었거나(새 이벤트가 처리) 다른 워커가 끝냈으면 버린다</li>
@@ -60,6 +62,12 @@ public class DocumentExtractionService {
 
     /** 악성코드 안전망에 막힌 파일의 실패 사유 */
     static final String MALWARE = "MALWARE";
+
+    /** 다음에는 될 수도 있는 실패(원본 없음은 버킷 설정이 틀렸을 때도 난다) — 본문을 다시 추출하던 중이면 다음 백필이 또 해 본다 */
+    private static final Set<String> RETRYABLE = Set.of(
+            "malware",
+            "object_missing",
+            ExtractionException.Reason.TIMEOUT.name().toLowerCase(Locale.ROOT));
 
     /** 읽다 WAS 가 죽는 일을 이만큼 되풀이하면 포기한다 */
     static final int MAX_OCR_ATTEMPTS = 3;
@@ -105,12 +113,16 @@ public class DocumentExtractionService {
                 // 늦게 끝난 중복 추출이 그 사이 저장된 결과나 OCR 대기를 덮지 않게
                 current -> current.filter(s -> s.contentKey().equals(key))
                         .map(DocumentIndexState::worthOcr)
-                        .orElse(true));
+                        .orElse(true),
+                false);
         boolean readable = ocr.supports(job.ext());
         boolean retryOcr =
                 readable && state.filter(DocumentIndexState::worthOcr).isPresent();
         if (state.isPresent() && !retryOcr) {
-            return state.get().hasChunksOf(key) ? requeue(source, sourceAt) : Outcome.SKIPPED;
+            if (!state.get().hasChunksOf(key)) {
+                return Outcome.SKIPPED;
+            }
+            return state.get().outdatedText(job.ext()) && withinLimits(job) ? refresh(job) : requeue(source, sourceAt);
         }
         if (!limits.supports(job.ext()) && !readable) {
             return unavailable(job, DocumentIndexStatus.UNSUPPORTED, null, "unsupported");
@@ -127,6 +139,33 @@ public class DocumentExtractionService {
                 () -> readable // 스캔본 PDF 등 — 글자가 그림으로만 있다
                         ? requestOcr(job)
                         : unavailable(job, DocumentIndexStatus.FAILED, EMPTY_TEXT, "empty"));
+    }
+
+    private boolean withinLimits(Job job) {
+        return limits.supports(job.ext())
+                && job.source().sizeByte() <= limits.maxFileSize().toBytes();
+    }
+
+    /** 옛 방식으로 추출한 본문을 바꾼다. OCR 로 읽은 PDF 처럼 이번에 글자를 얻지 못하면 있던 본문을 둔다 */
+    private Outcome refresh(Job first) {
+        String key = first.source().storageKey();
+        var job = new Job(
+                first.source(),
+                first.ext(),
+                first.sourceAt(),
+                first.attempt(),
+                current -> current.filter(s -> s.contentKey().equals(key))
+                        .filter(s -> s.outdatedText(first.ext()))
+                        .isPresent(),
+                true);
+        try {
+            return read(job, textExtractor, () -> unavailable(job, DocumentIndexStatus.FAILED, EMPTY_TEXT, "empty"));
+        } catch (StorageException e) {
+            if (e.getCode() != StorageErrorCode.NO_SUCH_KEY) {
+                throw e;
+            }
+            return unavailable(job, DocumentIndexStatus.FAILED, OBJECT_MISSING, "object_missing");
+        }
     }
 
     /**
@@ -186,20 +225,23 @@ public class DocumentExtractionService {
                 claim.requestedAt(),
                 claim.attempt(),
                 current ->
-                        current.filter(s -> s.awaitingOcr(claim.contentKey())).isPresent());
+                        current.filter(s -> s.awaitingOcr(claim.contentKey())).isPresent(),
+                false);
     }
 
     /**
      * 파일 하나의 처리.
      *
      * @param writable 결과를 반영해도 되는지 — 반영 직전의 상태로 판단한다
+     * @param hasText  쓸 수 있는 본문이 이미 있다 — 본문을 얻지 못해도 지우지 않는다
      */
     private record Job(
             DocumentSource source,
             String ext,
             Instant sourceAt,
             int attempt,
-            Predicate<Optional<DocumentIndexState>> writable) {}
+            Predicate<Optional<DocumentIndexState>> writable,
+            boolean hasText) {}
 
     /** @return 본문을 꺼낼 파일. 없어졌거나 휴지통·폴더면 null — 색인 정리는 메타 이벤트가 한다 */
     private DocumentSource findTarget(int userSeq, long resourceSeq) {
@@ -248,7 +290,9 @@ public class DocumentExtractionService {
             metrics.extracted(job.ext(), text.truncated() ? "truncated" : "ok", elapsed(started));
             boolean saved = commit(job, s -> {
                 documentRepository.saveExtracted(s, chunks, text, job.attempt());
-                outboxAppender.append(OutboxEvent.extracted(s.userSeq(), s.resourceSeq(), job.sourceAt(), false));
+                // 바꾸는 사이 옛 본문의 색인이 끝나 INDEXED 로 적었을 수 있다 — 그래도 다시 색인하게 한다
+                outboxAppender.append(
+                        OutboxEvent.extracted(s.userSeq(), s.resourceSeq(), job.sourceAt(), job.hasText()));
             });
             return saved ? Outcome.EXTRACTED : Outcome.SKIPPED;
         } catch (ExtractionException e) {
@@ -275,6 +319,15 @@ public class DocumentExtractionService {
 
     private Outcome unavailable(Job job, DocumentIndexStatus status, String reason, String outcome, long started) {
         metrics.extracted(job.ext(), outcome, elapsed(started));
+        if (job.hasText()) {
+            boolean kept = commit(job, s -> {
+                if (!RETRYABLE.contains(outcome)) {
+                    documentRepository.keepText(s.userSeq(), s.resourceSeq());
+                }
+                outboxAppender.append(OutboxEvent.extracted(s.userSeq(), s.resourceSeq(), job.sourceAt(), false));
+            });
+            return kept ? Outcome.REQUEUED : Outcome.SKIPPED;
+        }
         boolean saved = commit(job, s -> documentRepository.saveUnavailable(s, status, reason, job.attempt()));
         return saved ? Outcome.UNAVAILABLE : Outcome.SKIPPED;
     }

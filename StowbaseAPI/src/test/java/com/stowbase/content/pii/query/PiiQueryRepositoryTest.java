@@ -181,6 +181,30 @@ class PiiQueryRepositoryTest extends RepositoryTest {
                 .containsExactly(key(image), key(scannedPdf), key(crashed));
     }
 
+    @Test
+    void 백필은_옛_방식으로_추출한_PDF_와_다시_추출한_뒤_검사하지_않은_파일을_다시_보낸다() {
+        String at = "2026-12-01 00:00:00";
+        long oldPdf = file("old.PDF", "f-1", false);
+        long oldText = file("old.docx", "f-2", false); // 추출 방식이 바뀌지 않은 형식
+        long reextracted = file("new.pdf", "f-3", false);
+        long failedPdf = file("broken.pdf", "f-4", false);
+        index(oldPdf, "f-1", "INDEXED");
+        index(oldText, "f-2", "INDEXED");
+        index(reextracted, "f-3", "INDEXED");
+        index(failedPdf, "f-4", "FAILED", "PARSE_ERROR: x");
+        jdbc.update(
+                "UPDATE tb_document_index SET text_format = 2 WHERE user_seq = ? AND resource_seq = ?",
+                owner,
+                reextracted);
+        scan("f-1", oldPdf, "NONE", "{}", null, false, at);
+        scan("f-2", oldText, "NONE", "{}", null, false, at);
+        scan("f-3", reextracted, "NONE", "{}", null, false, at);
+
+        assertThat(repository.findUnscannedFilesOfTenant(TENANT, null, 10_000).stream()
+                        .filter(k -> k.sharedByUserSeq() == owner))
+                .containsExactly(key(oldPdf), key(reextracted));
+    }
+
     private long file(String name, String storageKey, boolean trashed) {
         return jdbc.queryForObject(
                 """

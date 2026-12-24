@@ -23,10 +23,21 @@ public interface DocumentRepository {
     /** 추출 결과 반영 — 이전 청크를 지우고 새 청크를 넣고 상태를 EXTRACTED 로 */
     void saveExtracted(DocumentSource source, List<DocumentChunk> chunks, ExtractedText text, int attempt);
 
+    /** 다시 추출하지 못해 옛 본문을 그대로 쓴다 — 백필마다 되풀이하지 않게 지금 판으로 표시한다 */
+    void keepText(int userSeq, long resourceSeq);
+
     /** 본문이 없는 상태(FAILED·UNSUPPORTED·TOO_LARGE, OCR 대기 PENDING) 반영 — 이전 청크는 지운다(옛 내용으로 답하지 않게) */
     void saveUnavailable(DocumentSource source, DocumentIndexStatus status, String failReason, int attempt);
 
-    List<DocumentChunk> findChunks(int userSeq, long resourceSeq, int versionNumber);
+    /** 줄 끝 표시({@link ExtractedText#LINE_END})는 공백으로 바꿔 준다 */
+    default List<DocumentChunk> findChunks(int userSeq, long resourceSeq, int versionNumber) {
+        return findRawChunks(userSeq, resourceSeq, versionNumber).stream()
+                .map(DocumentChunk::withoutLineEnds)
+                .toList();
+    }
+
+    /** 저장한 그대로 — 줄 끝 표시가 남아 있다 */
+    List<DocumentChunk> findRawChunks(int userSeq, long resourceSeq, int versionNumber);
 
     /** 색인 완료 — 그 사이 내용이 바뀌지 않았을 때(content_key 같음)만. 반영 행 수 */
     int markIndexed(int userSeq, long resourceSeq, String contentKey, String embeddingModel);

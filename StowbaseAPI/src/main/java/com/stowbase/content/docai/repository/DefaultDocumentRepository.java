@@ -62,7 +62,8 @@ public class DefaultDocumentRepository implements DocumentRepository {
                 r.getTruncated(),
                 r.getEmbeddingModel(),
                 r.getFailReason(),
-                r.getAttempt());
+                r.getAttempt(),
+                r.getTextFormat());
     }
 
     @Override
@@ -92,6 +93,15 @@ public class DefaultDocumentRepository implements DocumentRepository {
     }
 
     @Override
+    public void keepText(int userSeq, long resourceSeq) {
+        var i = TB_DOCUMENT_INDEX;
+        dsl.update(i)
+                .set(i.TEXT_FORMAT, DocumentIndexState.TEXT_FORMAT)
+                .where(i.USER_SEQ.eq(userSeq).and(i.RESOURCE_SEQ.eq(resourceSeq)))
+                .execute();
+    }
+
+    @Override
     public void saveUnavailable(DocumentSource source, DocumentIndexStatus status, String failReason, int attempt) {
         deleteChunks(source.userSeq(), List.of(source.resourceSeq()));
         upsertIndex(source, status, 0, 0, false, failReason, attempt);
@@ -114,6 +124,7 @@ public class DefaultDocumentRepository implements DocumentRepository {
                 .set(i.CONTENT_KEY, source.storageKey())
                 .set(i.STATUS, status)
                 .set(i.TEXT_LENGTH, textLength)
+                .set(i.TEXT_FORMAT, DocumentIndexState.TEXT_FORMAT)
                 .set(i.CHUNK_COUNT, chunkCount)
                 .set(i.TRUNCATED, truncated)
                 .setNull(i.EMBEDDING_MODEL)
@@ -127,6 +138,7 @@ public class DefaultDocumentRepository implements DocumentRepository {
                 .set(i.CONTENT_KEY, source.storageKey())
                 .set(i.STATUS, status)
                 .set(i.TEXT_LENGTH, textLength)
+                .set(i.TEXT_FORMAT, DocumentIndexState.TEXT_FORMAT)
                 .set(i.CHUNK_COUNT, chunkCount)
                 .set(i.TRUNCATED, truncated)
                 .setNull(i.EMBEDDING_MODEL)
@@ -138,7 +150,7 @@ public class DefaultDocumentRepository implements DocumentRepository {
     }
 
     @Override
-    public List<DocumentChunk> findChunks(int userSeq, long resourceSeq, int versionNumber) {
+    public List<DocumentChunk> findRawChunks(int userSeq, long resourceSeq, int versionNumber) {
         var c = TB_DOCUMENT_CHUNK;
         return dsl.selectFrom(c)
                 .where(c.USER_SEQ
