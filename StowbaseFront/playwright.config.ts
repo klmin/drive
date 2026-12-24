@@ -1,7 +1,13 @@
+import dns from 'node:dns';
 import { defineConfig, devices } from '@playwright/test';
 
 /** E2E — 스택은 `bash tests/e2e/stack.sh up` 으로 먼저 띄운다(tests/e2e/README.md) */
 export const BASE_URL = process.env.E2E_BASE_URL ?? 'http://localhost:18080';
+
+/** 테넌트 호스트(`acme.localhost`)를 브라우저는 스스로 루프백으로 풀지만 Node(준비용 API 호출)는 OS 에 따라 못 푼다 */
+const { lookup } = dns.promises;
+dns.promises.lookup = ((host: string, ...rest: []) =>
+    lookup(host.endsWith('.localhost') ? 'localhost' : host, ...rest)) as typeof lookup;
 
 export default defineConfig({
     testDir: 'tests/e2e',

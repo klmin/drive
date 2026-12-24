@@ -17,7 +17,7 @@ import org.springframework.stereotype.Component;
 import org.springframework.util.StringUtils;
 
 /**
- * PATH 모드({@code tenant.resolution-mode: PATH}, 기본 — 미지정 시 이 전략). URL 문법 = {@code /t/{slug}/…} ({@link TenantPathMarker}).
+ * PATH 모드({@code tenant.resolution-mode: PATH} 를 지정한 설치). URL 문법 = {@code /t/{slug}/…} ({@link TenantPathMarker}).
  * <p>
  * 인바운드:
  * <ul>
@@ -37,7 +37,7 @@ import org.springframework.util.StringUtils;
  */
 @Component
 @RequiredArgsConstructor
-@ConditionalOnProperty(prefix = "tenant", name = "resolution-mode", havingValue = "PATH", matchIfMissing = true)
+@ConditionalOnProperty(prefix = "tenant", name = "resolution-mode", havingValue = "PATH")
 public class PathTenantAddressing implements TenantAddressingStrategy {
 
     private final TenantSeqResolver tenantSeqResolver;
@@ -111,6 +111,11 @@ public class PathTenantAddressing implements TenantAddressingStrategy {
         return StringUtils.hasText(tenant.getSubdomain())
                 ? origin + TenantPathMarker.prefixOf(tenant.getSubdomain())
                 : origin;
+    }
+
+    @Override
+    public String displayAddress(BaseDomainData base, String slug) {
+        return base.getAddress() + TenantPathMarker.prefixOf(slug);
     }
 
     /** PATH 모드의 베이스 도메인 호스트는 서브도메인을 붙이지 않는 공개 호스트 그 자체라 도메인·localhost·IPv4(DNS 없는 온프레미스) 모두 받는다. */

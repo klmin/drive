@@ -249,14 +249,14 @@ jobs:
           bash tests/e2e/stack.sh sso
       - name: E2E
         run: npm run e2e
-      # 테넌트를 호스트로 가리는 모드는 백엔드 설정이 달라 다시 띄운다
-      - name: E2E (SUBDOMAIN)
+      # 테넌트를 경로(/t/{slug})로 가리는 모드는 백엔드 설정이 달라 다시 띄운다
+      - name: E2E (PATH)
         env:
-          E2E_TENANT_MODE: SUBDOMAIN
-          E2E_OUTPUT_DIR: test-results-subdomain
+          E2E_TENANT_MODE: PATH
+          E2E_OUTPUT_DIR: test-results-path
         run: |
           bash tests/e2e/stack.sh up
-          npm run e2e -- --no-deps subdomain.spec.ts
+          npm run e2e
       # 로그인 쿠키(.auth)는 숨김 폴더라 올라가지 않는다
       - name: Upload failure screenshots
         if: failure()

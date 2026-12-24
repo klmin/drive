@@ -170,7 +170,7 @@ $appArgs = @(
     '--STOWBASE_STORAGE_TYPE=rustfs', '--STOWBASE_STORAGE_ENDPOINT=http://localhost:19010', '--STOWBASE_STORAGE_REGION=us-east-1',
     '--STOWBASE_STORAGE_ACCESS_KEY=stowbase_load', '--STOWBASE_STORAGE_SECRET_KEY=stowbase_load_secret', '--STOWBASE_STORAGE_BUCKET_NAME=stowbase-load',
     '--STOWBASE_STORAGE_ADMIN_URL=',
-    '--GOVERNANCE_AUDIT_ENABLED=false', '--STOWBASE_SCHEDULER_BATCH_ENABLED=false', '--STOWBASE_RATE_LIMIT_ENABLED=false',
+    '--GOVERNANCE_AUDIT_ENABLED=false', '--STOWBASE_SCHEDULER_BATCH_ENABLED=false', '--STOWBASE_TENANT_RESOLUTION_MODE=PATH', '--STOWBASE_RATE_LIMIT_ENABLED=false',
     '--STOWBASE_REST_CLIENT_TRACE_ENABLED=false', '--STOWBASE_WEB_LOG_ENABLED=false', '--decorator.datasource.enabled=false',
     '--logging.config=classpath:log/log4j2-server.yml'
 )

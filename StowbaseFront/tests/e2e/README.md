@@ -15,17 +15,17 @@ bash tests/e2e/stack.sh web dist  # 화면만 다른 폴더로 바꿔 다시 띄
 bash tests/e2e/stack.sh down
 ```
 
-테넌트를 호스트로 가리는 모드(`tenant.resolution-mode=SUBDOMAIN`)는 백엔드 설정이 달라 따로 띄워 `subdomain.spec.ts` 만 돌린다(그냥 돌리면 건너뛴다).
+테넌트는 기본값대로 호스트로 가린다(`http://acme.localhost:18080` — `*.localhost` 는 브라우저가 스스로 루프백으로 푼다). 경로로 가리는 모드(`tenant.resolution-mode=PATH`)는 백엔드 설정이 달라 따로 띄운다. 테스트는 같고 테넌트 주소만 `tenantBase` 가 바꾼다.
 
 ```bash
-export E2E_TENANT_MODE=SUBDOMAIN
+export E2E_TENANT_MODE=PATH
 bash tests/e2e/stack.sh up
-npm run e2e -- --no-deps subdomain.spec.ts
+npm run e2e -- auth.spec.ts drive.spec.ts pages.spec.ts settings.spec.ts share.spec.ts
 ```
 
 - CI 의 `e2e` job 이 웹오피스를 뺀 모든 테스트를 돌린다. 실패하면 `e2e-results` 에 화면 캡처와 백엔드 로그가 남는다
 - PATH 의 `java` 가 25 가 아니면 `E2E_JAVA` 로 지정한다. 브라우저가 없으면 `npx playwright install chromium`
-- 계정·비밀번호는 `support/accounts.ts`(로컬 E2E DB 전용). `setup.ts` 가 테넌트 `acme`(PATH `/t/acme`)와 사용자를 만들고 화면으로 로그인해 쿠키를 저장한다
+- 계정·비밀번호는 `support/accounts.ts`(로컬 E2E DB 전용). `setup.ts` 가 테넌트 `acme`(`acme.localhost`, PATH 모드는 `/t/acme`)와 사용자를 만들고 화면으로 로그인해 쿠키를 저장한다
 - 운영 빌드는 `console.*` 를 지운다(`vite.config.mts` 의 `dropConsole`) — 콘솔 오류까지 보려면 그 설정을 잠시 끄고 빌드한다
 - 모든 테스트가 끝날 때 처리되지 않은 예외·콘솔 오류·404·5xx 가 없었는지도 본다(`support/app.ts` 의 `problems`)
 - `keycloak.spec.ts` 는 로컬 compose 의 키클록(sso 프로필, 8180)에 realm 을 새로 만들어 쓰고 지운다 — 개발용 realm 은 건드리지 않는다. 내리기: `docker compose -f ../StowbaseAPI/docker-compose.local.yml --profile sso stop keycloak`

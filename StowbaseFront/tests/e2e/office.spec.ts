@@ -1,6 +1,6 @@
 import type { Page } from '@playwright/test';
-import { expect, openWorkspace, row, unique } from './support/app';
-import { stateOf } from './support/accounts';
+import { expect, newButton, openWorkspace, row, unique } from './support/app';
+import { stateOf, tenantBase } from './support/accounts';
 import { openEditor, savedText, test } from './support/office';
 
 test.use({ storageState: stateOf('acmeUser') });
@@ -22,8 +22,8 @@ for (const { menu, edit } of documents)
     }, testInfo) => {
         test.setTimeout(3 * 60_000);
         const text = unique('office');
-        await openWorkspace(page, '/t/acme');
-        await page.getByRole('button', { name: 'New' }).click();
+        await openWorkspace(page, tenantBase('acme'));
+        await newButton(page).click();
         const editor = await openEditor(page, () =>
             page.getByRole('menuitem', { name: menu }).click()
         );
@@ -39,9 +39,13 @@ for (const { menu, edit } of documents)
         await expect(editor.locator('.message.saving')).toBeHidden();
         await editor.close();
         await expect
-            .poll(() => savedText(page, `/t/acme/api/v1/files/${seq}/download`, testInfo), {
-                timeout: 60_000,
-            })
+            .poll(
+                () =>
+                    savedText(page, `${tenantBase('acme')}/api/v1/files/${seq}/download`, testInfo),
+                {
+                    timeout: 60_000,
+                }
+            )
             .toContain(text);
 
         await page.reload();

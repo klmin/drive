@@ -568,7 +568,8 @@ tenant:
   cache-max-size: 1000
   dev-fallback-enabled: ${STOWBASE_TENANT_DEV_FALLBACK_ENABLED:false}   # dev 서버는 true 주입(운영은 반드시 false)
   dev-default-tenant-seq: 1
-  resolution-mode: PATH
+  # 테넌트를 가리는 방식. SUBDOMAIN(기본, acme.example.com)은 와일드카드 DNS·인증서가 필요하다. 준비하기 어려운 내부망은 PATH(example.com/t/acme)
+  resolution-mode: ${STOWBASE_TENANT_RESOLUTION_MODE:SUBDOMAIN}
 
 # 감사 로그 → Governance 서버 전송 (TFDRIVE-1612). 기본 OFF — 우리 DB(tb_audit_log)에 저장하고 관리자 화면도 DB 를 읽는다. 켜려면 GOVERNANCE_AUDIT_ENABLED=true 와 아래 SDK 값 4개(없으면 기동 실패)
 # HMAC 시크릿(base64-secret)을 기본값으로 두면 git 이력에 남는다(ceph/s3 키와 동일 성격).

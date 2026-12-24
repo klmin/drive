@@ -1839,7 +1839,7 @@
             "addTenant": "테넌트 추가",
             "table": {
                 "name": "테넌트명",
-                "domain": "경로",
+                "domain": "주소",
                 "licenseStatus": "라이선스 상태",
                 "createdAt": "생성일",
                 "detail": "상세",
@@ -1899,8 +1899,8 @@
                 "placeholder": "테넌트명을 입력하세요"
             },
             "tenantDomain": {
-                "label": "테넌트 경로",
-                "placeholder": "경로를 입력하세요"
+                "label": "테넌트 주소",
+                "placeholder": "주소를 입력하세요"
             },
             "adminAccount": {
                 "title": "어드민 대표 계정",
@@ -2060,7 +2060,7 @@
         "storageSection": "2. TFO와 Stowbase가 함께 사용할 저장소 설정",
         "adapterInstructions": "TFO 관리자는 관리자 사이트에 로그인한 뒤 ‘외부연동’ → ‘어댑터 추가’에서 ‘HTTP Storage’를 선택하세요. 아래 어댑터 이름과 요청 서명키를 TFO에도 동일하게 설정하세요.",
         "endpointTitle": "TFO의 ‘Provider Base URL’에는 무엇을 입력하나요?",
-        "endpointHelp": "TFO 관리자는 연결할 Stowbase 테넌트의 백엔드 주소에 /api/v1을 붙여 입력하세요. 테넌트 주소가 https://stowbase.example.com/t/acme이면 Provider Base URL은 https://stowbase.example.com/t/acme/api/v1입니다. /t/acme는 요청을 받을 테넌트를 구분하므로 생략하지 마세요. TFO가 /tfo-http-storage/v1과 작업 경로를 자동으로 붙이므로 이 부분은 입력하지 않습니다. 테넌트 경로 없이 사용하는 설치에서는 https://stowbase.example.com/api/v1을 입력하세요. TFO 서버가 입력한 주소에 접근할 수 있어야 합니다.",
+        "endpointHelp": "TFO 관리자는 연결할 Stowbase 테넌트의 주소에 /api/v1을 붙여 입력하세요. 테넌트 주소가 https://acme.stowbase.example.com이면 Provider Base URL은 https://acme.stowbase.example.com/api/v1이고, https://stowbase.example.com/t/acme처럼 경로로 구분하는 설치라면 https://stowbase.example.com/t/acme/api/v1입니다. acme는 요청을 받을 테넌트를 구분하므로 생략하지 마세요. TFO가 /tfo-http-storage/v1과 작업 경로를 자동으로 붙이므로 이 부분은 입력하지 않습니다. TFO 서버가 입력한 주소에 접근할 수 있어야 합니다.",
         "applyTitle": "3. 설정을 저장하고 연결 확인하기",
         "applySave": "Stowbase 관리자는 이 화면의 ‘저장’을 누르세요. Stowbase는 설정을 저장하며, TFO 어댑터를 자동으로 등록하지 않습니다.",
         "applyTest": "TFO 관리자는 어댑터 추가 화면에서 ‘연결 테스트’를 누르세요. Stowbase는 사용자 문서 세션이 없는 초기 테스트에서 파일 목록을 제공하지 않습니다. TFO가 목록 조회 미지원 안내를 표시하면 내용을 확인하고 어댑터 등록을 계속하세요.",

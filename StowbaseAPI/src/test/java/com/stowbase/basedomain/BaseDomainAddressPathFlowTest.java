@@ -29,14 +29,16 @@ import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.mock.web.MockHttpServletRequest;
 import org.springframework.security.authentication.UsernamePasswordAuthenticationToken;
 import org.springframework.security.core.context.SecurityContextHolder;
+import org.springframework.test.context.TestPropertySource;
 import org.springframework.web.context.request.RequestContextHolder;
 import org.springframework.web.context.request.ServletRequestAttributes;
 
 /**
- * PATH 모드(기본) 통합 흐름 — 슈퍼어드민 베이스 도메인 저장(파싱·모드 검증·분해 저장) → 묶인 테넌트 domain 재계산 →
+ * PATH 모드 통합 흐름 — 슈퍼어드민 베이스 도메인 저장(파싱·모드 검증·분해 저장) → 묶인 테넌트 domain 재계산 →
  * 아웃바운드 origin(ClientDomainService) → 인바운드 판별. PostgreSQL Testcontainers, 트랜잭션 롤백.
  * 초기 상태는 V1 시드 그대로(베이스 없음, 기본 테넌트 1 은 domain NULL).
  */
+@TestPropertySource(properties = "tenant.resolution-mode=PATH")
 @DisplayName("베이스 도메인 주소 흐름 — PATH 모드")
 class BaseDomainAddressPathFlowTest extends ServiceTest {
 
@@ -107,6 +109,7 @@ class BaseDomainAddressPathFlowTest extends ServiceTest {
         assertThat(base.scheme()).isEqualTo("http");
         assertThat(base.port()).isEqualTo(8080);
         assertThat(base.address()).isEqualTo("http://192.168.0.10:8080");
+        assertThat(base.tenantAddress()).isEqualTo("http://192.168.0.10:8080/t/{slug}");
         assertThat(tenantRow(1).get("domain")).isNull();
 
         int acme = insertBoundTenant("acme", "192.168.0.10");

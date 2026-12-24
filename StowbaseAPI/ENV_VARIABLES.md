@@ -209,12 +209,13 @@ docker·k8s 는 같은 내용을 `KEY=value` 형식(따옴표·`export` 없음)�
 | `STOWBASE_STORAGE_ADMIN_URL` | (빈 값) | Ceph 대시보드 주소 — 스토리지 용량 조회용 |
 | `STOWBASE_STORAGE_ADMIN_USERNAME` | (빈 값) | Ceph 대시보드 계정 |
 | `STOWBASE_STORAGE_ADMIN_PASSWORD` | (빈 값) | Ceph 대시보드 비밀번호 |
-| `STOWBASE_FRONT_BASE_URL` | (빈 값 → 요청 host 사용) | FE 주소. FE·BE 주소가 다를 때 |
+| `STOWBASE_FRONT_BASE_URL` | (빈 값 → 요청 host, 요청이 없는 메일 발송은 등록한 베이스 도메인) | FE 주소. FE·BE 주소가 다를 때 |
 | `STOWBASE_SHARE_CONTEXT_PATH` | `/s/` | 공유 링크 경로 |
 | `STOWBASE_CORS_ALLOWED_ORIGINS` | (빈 값 → 같은 origin 만) | 쿠키 인증 내부 API 를 부를 수 있는 다른 origin(쉼표 구분) |
 | `STOWBASE_EMBED_ALLOWED_ORIGINS` | `*` | Stowbase 를 iframe 으로 넣을 수 있는 origin(쉼표 구분). 운영은 지정 권장 |
 | `STOWBASE_AUTH_COOKIE_SECURE` | `false` | 로그인 쿠키 Secure. HTTPS 로 서비스하면 `true` |
 | `STOWBASE_AUTH_COOKIE_SAME_SITE` | `Lax` | FE·BE 가 다른 사이트면 `None`(+Secure) |
+| `STOWBASE_TENANT_RESOLUTION_MODE` | `SUBDOMAIN` | 테넌트 주소 방식. `SUBDOMAIN` 은 `https://acme.example.com`(와일드카드 DNS·인증서 필요), `PATH` 는 `https://example.com/t/acme`(준비하기 어려운 내부망용). 쓰는 중에 바꾸면 테넌트 주소가 모두 달라져 예전 공유 링크·SSO redirect URI·연동 주소를 새 주소로 고쳐야 한다 |
 | `STOWBASE_TENANT_DEV_FALLBACK_ENABLED` | `false` | 테넌트 판별 실패 시 기본 테넌트로 대체. 운영은 반드시 `false` |
 | `STOWBASE_SCHEDULER_BATCH_ENABLED` | `true` | 공유 DB 배치 스케줄러(이벤트 발행 포함 — 켠 WAS 가 하나도 없으면 메일·용량 경고·본문 색인(삭제 반영 포함)·민감정보 탐지·악성코드 검사가 멈춘다). k8s 에서 배치 담당이 아닌 파드는 `false` |
 | `STOWBASE_REDIS_HOST` | `localhost` | Redis 주소. Redis 는 필수 구성요소다(끄는 스위치 없음) — 캐시 무효화·로그아웃 토큰·요청 수 제한·SSO 세션 토큰 1회 사용에 쓴다. Redis 장애가 서비스 중단이 되지는 않는다(기능마다 DB 조회·메모리 대체·TTL 반영). 상태는 지표 `stowbase_redis_up`, health 에는 넣지 않는다 |

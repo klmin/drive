@@ -1,5 +1,6 @@
 import { expect, openMenu, test } from './support/app';
-import { stateOf, TENANT } from './support/accounts';
+import { stateOf, TENANT, tenantBase } from './support/accounts';
+import { BASE_URL } from '../../playwright.config';
 import type { AccountName } from './support/accounts';
 
 /** [경로, 본문 맨 앞 제목, 탭 제목(생략하면 영역 공통)] — 다른 화면이 연결되면 제목이 달라 실패한다 */
@@ -47,11 +48,11 @@ const SUPER_ADMIN: Screen[] = [
 
 const areas: { account: AccountName; root: string; title: string; screens: Screen[] }[] = [
     { account: 'alice', root: '', title: '', screens: USER },
-    { account: 'acmeUser', root: `/t/${TENANT}`, title: '', screens: USER },
+    { account: 'acmeUser', root: tenantBase(TENANT), title: '', screens: USER },
     { account: 'admin', root: '/admin', title: 'Admin Portal - Stowbase', screens: ADMIN },
     {
         account: 'acmeAdmin',
-        root: `/t/${TENANT}/admin`,
+        root: `${tenantBase(TENANT)}/admin`,
         title: 'Admin Portal - Stowbase',
         screens: ADMIN,
     },
@@ -81,7 +82,10 @@ for (const { account, root, title: areaTitle, screens } of areas) {
                 ).toBeVisible();
                 await expect(page).toHaveTitle(title);
                 await page.waitForLoadState('networkidle');
-                expect(new URL(page.url()).pathname.replace(/\/$/, '')).toBe(`${root}/${name}`);
+                const { origin, pathname } = new URL(page.url());
+                expect(origin + pathname.replace(/\/$/, '')).toBe(
+                    new URL(`${root}/${name}`, BASE_URL).href
+                );
                 expect(refused).toEqual([]);
             });
         }

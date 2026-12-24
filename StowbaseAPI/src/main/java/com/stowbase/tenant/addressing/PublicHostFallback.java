@@ -19,12 +19,13 @@ import org.springframework.web.context.request.ServletRequestAttributes;
 final class PublicHostFallback {
 
     static String requestHostOrConfigured(AppFrontProperty appFrontProperty) {
+        String requestHost = requestHostOrNull();
+        return requestHost != null ? requestHost : frontBaseUrlHostOrNull(appFrontProperty);
+    }
+
+    static String requestHostOrNull() {
         HttpServletRequest request = currentRequestOrNull();
-        String requestHost = request == null ? null : RequestHostUtil.hostName(request);
-        if (requestHost != null) {
-            return requestHost;
-        }
-        return frontBaseUrlHostOrNull(appFrontProperty);
+        return request == null ? null : RequestHostUtil.hostName(request);
     }
 
     private static String frontBaseUrlHostOrNull(AppFrontProperty appFrontProperty) {

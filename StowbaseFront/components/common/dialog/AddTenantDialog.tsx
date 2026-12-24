@@ -14,11 +14,11 @@ import {
 import StyledButton from '@/components/common/button/StyledButton';
 import StyledTextField from '@/components/common/input/StyledTextField';
 import StyledSelect from '@/components/common/input/StyledSelect';
+import TenantAddressField from '@/components/common/dialog/TenantAddressField';
 import QuotaInput from '@/components/common/input/QuotaInput';
 import palette from '@/theme/palette';
 import typography from '@/theme/typography';
 import api from '@/utils/api';
-import { tenantAddressPrefix } from '@/utils/tenantPrefix';
 import {
     emptyCheck,
     validateEmailPattern,
@@ -93,7 +93,7 @@ export default function AddTenantDialog({ open, onClose, reload }: AddTenantDial
     const router = useRouter();
     const [formData, setFormData] = useState(INITIAL_FORM);
     const [baseDomainSeq, setBaseDomainSeq] = useState<number | null>(null);
-    const [baseDomain, setBaseDomain] = useState('');
+    const [tenantAddress, setTenantAddress] = useState('');
     const [allowedIps, setAllowedIps] = useState<string[]>([]);
     const [isSubmitting, setIsSubmitting] = useState(false);
 
@@ -170,7 +170,7 @@ export default function AddTenantDialog({ open, onClose, reload }: AddTenantDial
                 return;
             }
             setBaseDomainSeq(data?.baseDomainSeq ?? null);
-            setBaseDomain(data?.address ?? data?.baseDomain ?? '');
+            setTenantAddress(data?.tenantAddress ?? '');
         }
     };
 
@@ -452,53 +452,13 @@ export default function AddTenantDialog({ open, onClose, reload }: AddTenantDial
                     </FormControl>
 
                     {/* 테넌트 도메인 */}
-                    <FormControl fullWidth sx={formControlSx}>
-                        <FormLabel required sx={formLabelSx}>
-                            {t('superAdmin.tenantDialog.tenantDomain.label')}
-                        </FormLabel>
-                        <Box
-                            sx={{
-                                display: 'flex',
-                                flexDirection: 'row',
-                            }}
-                        >
-                            <Box
-                                sx={{
-                                    height: 40,
-                                    px: '14px',
-                                    display: 'flex',
-                                    alignItems: 'center',
-                                    bgcolor: palette.btn_white_bg_hover,
-                                    border: `1px solid ${palette.control_border_normal}`,
-                                    borderRight: 'none',
-                                    borderTopLeftRadius: '4px',
-                                    borderBottomLeftRadius: '4px',
-                                    whiteSpace: 'nowrap',
-                                }}
-                            >
-                                <Typography variant="body3" color="text_80">
-                                    {tenantAddressPrefix(baseDomain || 'example.com')}
-                                </Typography>
-                            </Box>
-                            <StyledTextField
-                                name="subDomain"
-                                value={formData.subDomain}
-                                onChange={handleChange}
-                                placeholder={t('superAdmin.tenantDialog.tenantDomain.placeholder')}
-                                variant="outlined"
-                                height={40}
-                                error={!!errorDomain}
-                                errorMessage={errorDomain}
-                                sx={{
-                                    ...fieldSx,
-                                    '& .MuiInputBase-root': {
-                                        borderTopLeftRadius: '0 !important',
-                                        borderBottomLeftRadius: '0 !important',
-                                    },
-                                }}
-                            />
-                        </Box>
-                    </FormControl>
+                    <TenantAddressField
+                        name="subDomain"
+                        value={formData.subDomain}
+                        pattern={tenantAddress}
+                        errorMessage={errorDomain}
+                        onChange={handleChange}
+                    />
 
                     {/* 테넌트 총 용량(GB/MB) — 서버에는 byte 로 보낸다 */}
                     <FormControl fullWidth sx={formControlSx}>

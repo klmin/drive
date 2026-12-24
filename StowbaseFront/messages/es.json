@@ -1839,7 +1839,7 @@
             "addTenant": "Agregar inquilino",
             "table": {
                 "name": "Nombre del inquilino",
-                "domain": "Ruta",
+                "domain": "Dirección",
                 "licenseStatus": "Estado de licencia",
                 "createdAt": "Fecha de creación",
                 "detail": "Detalle",
@@ -1899,8 +1899,8 @@
                 "placeholder": "Ingrese el nombre del inquilino"
             },
             "tenantDomain": {
-                "label": "Ruta del inquilino",
-                "placeholder": "Ingrese la ruta"
+                "label": "Dirección del inquilino",
+                "placeholder": "Ingrese la dirección"
             },
             "adminAccount": {
                 "title": "Cuenta de administrador",
@@ -2060,7 +2060,7 @@
         "storageSection": "2. Configuración de almacenamiento compartida por TFO y Stowbase",
         "adapterInstructions": "Inicie sesión en la administración de TFO. Abra Integración externa → Añadir adaptador y seleccione HTTP Storage. Configure en TFO el mismo nombre de adaptador y la misma clave de firma que se indican a continuación.",
         "endpointTitle": "¿Qué dirección debe introducir en Provider Base URL de TFO?",
-        "endpointHelp": "Introduzca la dirección del backend del tenant de Stowbase seguida de /api/v1. Para un tenant en https://stowbase.example.com/t/acme, Provider Base URL es https://stowbase.example.com/t/acme/api/v1. Mantenga /t/acme: identifica al tenant que recibe la solicitud. TFO añade /tfo-http-storage/v1 y la ruta de la operación automáticamente; no los añada aquí. Si la instalación no utiliza rutas de tenant, introduzca https://stowbase.example.com/api/v1. El servidor TFO debe poder acceder a esta dirección.",
+        "endpointHelp": "El administrador de TFO debe introducir la dirección del inquilino de Stowbase seguida de /api/v1. Si la dirección del inquilino es https://acme.stowbase.example.com, la Provider Base URL es https://acme.stowbase.example.com/api/v1. Si la instalación identifica a los inquilinos por ruta, como https://stowbase.example.com/t/acme, es https://stowbase.example.com/t/acme/api/v1. No omita acme, porque identifica al inquilino que recibe la solicitud. TFO añade automáticamente /tfo-http-storage/v1 y la ruta de la operación, así que no las introduzca. El servidor de TFO debe poder acceder a esta dirección.",
         "applyTitle": "3. Guardar la configuración y comprobar la conexión",
         "applySave": "El administrador de Stowbase pulsa Guardar en esta página. Stowbase guarda los valores, pero no registra el adaptador en TFO automáticamente.",
         "applyTest": "El administrador de TFO ejecuta la prueba de conexión en Añadir adaptador. Stowbase no devuelve archivos en esta prueba inicial sin una sesión de documento. Si TFO indica que no se admite listar archivos, revise y acepte el aviso para registrar el adaptador.",

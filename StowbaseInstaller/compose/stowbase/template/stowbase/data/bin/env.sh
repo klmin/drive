@@ -22,6 +22,10 @@ export STOWBASE_DATABASE_PASSWORD='changeme'
 #   그런 곳을 업그레이드할 때만 스키마가 V1 과 같은지 확인한 뒤 첫 기동에 "true" 로 주고, 이후 "false" 로 되돌린다.
 export STOWBASE_FLYWAY_BASELINE_ON_MIGRATE="false"
 
+# 테넌트 주소 방식. 기본 SUBDOMAIN 은 테넌트마다 호스트가 다르다(https://acme.example.com) — 와일드카드 DNS·인증서가 필요하다(template/nginx/README.md).
+#   준비하기 어려운 내부망은 PATH(https://example.com/t/acme). 쓰는 중에 바꾸면 이미 나간 링크가 열리지 않으므로 설치할 때 정한다.
+#export STOWBASE_TENANT_RESOLUTION_MODE="PATH"
+
 # 설치 직후 초기 설정(application.yml stowbase.initial-setup) — 첫 기동 때 DB 에 없을 때만 넣고, 이미 있으면 유지한다.
 # 대상 테넌트 = 활성 자체관리 테넌트가 하나뿐일 때 그 테넌트(첫 설치면 1).
 # 라이선스: docker-compose 가 template/license 를 /root/weboffice/license 로 마운트한다(thinkfree.public.key 도 같은 폴더).

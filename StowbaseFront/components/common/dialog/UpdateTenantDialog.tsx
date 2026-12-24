@@ -12,11 +12,11 @@ import {
 } from '@mui/material';
 import StyledButton from '@/components/common/button/StyledButton';
 import StyledTextField from '@/components/common/input/StyledTextField';
+import TenantAddressField from '@/components/common/dialog/TenantAddressField';
 import QuotaInput from '@/components/common/input/QuotaInput';
 import palette from '@/theme/palette';
 import typography from '@/theme/typography';
 import api from '@/utils/api';
-import { tenantAddressPrefix } from '@/utils/tenantPrefix';
 import { emptyCheck } from '@/utils/userUtils';
 import {
     bytesToGbNumber,
@@ -95,7 +95,7 @@ export default function UpdateTenantDialog({
         value: '',
         unit: 'GB',
     });
-    const [baseDomain, setBaseDomain] = useState('');
+    const [tenantAddress, setTenantAddress] = useState('');
     const [baseDomainSeq, setBaseDomainSeq] = useState<number | null>(null);
     const [originSubdomain, setOriginSubdomain] = useState('');
     const [allowedIps, setAllowedIps] = useState<string[]>([]);
@@ -133,7 +133,7 @@ export default function UpdateTenantDialog({
             {}
         );
         if (!isApiError(res) && res?.status === 200) {
-            setBaseDomain(res?.data?.data?.address ?? res?.data?.data?.baseDomain ?? '');
+            setTenantAddress(res?.data?.data?.tenantAddress ?? '');
             setBaseDomainSeq(res?.data?.data?.baseDomainSeq ?? null);
         }
     };
@@ -383,48 +383,13 @@ export default function UpdateTenantDialog({
                 </FormControl>
 
                 {/* 테넌트 도메인 */}
-                <FormControl fullWidth sx={formControlSx}>
-                    <FormLabel required sx={formLabelSx}>
-                        {t('superAdmin.tenantDialog.tenantDomain.label')}
-                    </FormLabel>
-                    <Box sx={{ display: 'flex', flexDirection: 'row' }}>
-                        <Box
-                            sx={{
-                                height: 40,
-                                px: '14px',
-                                display: 'flex',
-                                alignItems: 'center',
-                                bgcolor: palette.btn_white_bg_hover,
-                                border: `1px solid ${palette.control_border_normal}`,
-                                borderRight: 'none',
-                                borderTopLeftRadius: '4px',
-                                borderBottomLeftRadius: '4px',
-                                whiteSpace: 'nowrap',
-                            }}
-                        >
-                            <Typography variant="body3" color="text_80">
-                                {tenantAddressPrefix(baseDomain || 'example.com')}
-                            </Typography>
-                        </Box>
-                        <StyledTextField
-                            name="subdomain"
-                            value={formData.subdomain}
-                            onChange={handleChange}
-                            placeholder={t('superAdmin.tenantDialog.tenantDomain.placeholder')}
-                            variant="outlined"
-                            height={40}
-                            error={!!errorDomain}
-                            errorMessage={errorDomain}
-                            sx={{
-                                ...fieldSx,
-                                '& .MuiInputBase-root': {
-                                    borderTopLeftRadius: '0 !important',
-                                    borderBottomLeftRadius: '0 !important',
-                                },
-                            }}
-                        />
-                    </Box>
-                </FormControl>
+                <TenantAddressField
+                    name="subdomain"
+                    value={formData.subdomain}
+                    pattern={tenantAddress}
+                    errorMessage={errorDomain}
+                    onChange={handleChange}
+                />
 
                 {/* 테넌트 총 용량(GB/MB) — 서버에는 byte 로 보낸다 */}
                 <FormControl fullWidth sx={formControlSx}>

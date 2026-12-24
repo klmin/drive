@@ -1,6 +1,6 @@
 import { confirmDialog, expect, row, test, unique } from './support/app';
 import { apiLogin, createTenant } from './support/api';
-import { PASSWORD, stateOf } from './support/accounts';
+import { PASSWORD, stateOf, tenantBase } from './support/accounts';
 
 test.describe('관리자', () => {
     test.use({ storageState: stateOf('admin') });
@@ -46,6 +46,15 @@ test('슈퍼관리자 — 테넌트 목록과 메뉴 이동', async ({ openAs })
     const page = await openAs('superAdmin');
     await page.goto('/superadmin/accounts/tenants/');
     await expect(row(page, slug)).toBeVisible();
+
+    // 목록에서 새 탭으로 테넌트 관리자 화면에 들어간다 — 테넌트 주소에서 로그인된 상태로 열린다
+    const opened = page.context().waitForEvent('page');
+    await row(page, slug).getByAltText('admin link').click();
+    const tenantAdmin = await opened;
+    await expect(tenantAdmin).toHaveURL(new RegExp(`^${tenantBase(slug)}/admin/`));
+    await expect(row(tenantAdmin, `admin@${slug}.test`)).toBeVisible();
+    await tenantAdmin.close();
+
     await page.getByRole('navigation').first().getByText('시스템 정보', { exact: true }).click();
     await expect(page).toHaveURL(/\/superadmin\/settings\/system-info\/?$/);
 });

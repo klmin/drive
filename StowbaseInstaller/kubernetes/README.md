@@ -77,7 +77,8 @@ initContainer에는 이 키가 필요 없습니다. API Key 호출 경로는 /ap
 Developers 가입 준비 작업은 테넌트, 한 계정의 ADMIN/USER 역할, 역할별 API Key,
 서비스가 관리하는 Office 연결, TFO HTTP Storage 어댑터를 단계별로 준비합니다.
 TFO 티켓 발급용 서비스 토큰과 TFO 관리자 로그인은 서로 다른 인증정보입니다.
-Provider Base URL은 TFO가 접근할 수 있는 Stowbase BE 주소 + /t/{slug}/api/v1 입니다.
+Provider Base URL은 TFO가 접근할 수 있는 테넌트 주소 + /api/v1 입니다. 테넌트 주소는 `https://{slug}.<베이스 도메인>`이고, `STOWBASE_TENANT_RESOLUTION_MODE=PATH`로 설치했다면 `https://<베이스 도메인>/t/{slug}`입니다.
+Developers가 화면 요청을 대신 보낼 때(iframe의 `prefix`) 기본 방식은 주소 경로에 테넌트가 없습니다. 프록시가 `Host`(또는 `X-Forwarded-Host`)에 테넌트 호스트를 넣어야 하고, 넣지 않으면 테넌트를 찾지 못합니다. 프록시를 고치기 전이라면 `STOWBASE_TENANT_RESOLUTION_MODE=PATH`로 설치합니다.
 TFO가 /tfo-http-storage/v1을 추가하므로 Base URL에 이 경로를 중복 입력하지 마세요.
 
 ## 변경 사항을 배포에 반영하는 순서

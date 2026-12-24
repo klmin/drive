@@ -19020,6 +19020,12 @@
               "string",
               "null"
             ]
+          },
+          "tenantAddress": {
+            "type": [
+              "string",
+              "null"
+            ]
           }
         },
         "required": [
@@ -19027,7 +19033,8 @@
           "baseDomain",
           "baseDomainSeq",
           "port",
-          "scheme"
+          "scheme",
+          "tenantAddress"
         ]
       },
       "ApiResponseListSuperAdminApiKeyListResponse": {

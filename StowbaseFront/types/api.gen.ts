@@ -6752,6 +6752,7 @@ export interface components {
             /** Format: int32 */
             port: number | null;
             address: string | null;
+            tenantAddress: string | null;
         };
         ApiResponseListSuperAdminApiKeyListResponse: {
             result?: boolean;

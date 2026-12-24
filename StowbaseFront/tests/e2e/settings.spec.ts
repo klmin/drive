@@ -12,7 +12,7 @@ import {
     upload,
 } from './support/app';
 import { adminLogin, tenantWithUser } from './support/signIn';
-import { PASSWORD } from './support/accounts';
+import { PASSWORD, tenantBase } from './support/accounts';
 
 /** 저장하고 새로고침해도 남는지 본다. 설정은 테넌트 단위라 테스트마다 테넌트를 따로 만든다 */
 async function save(page: Page, path: string, confirm = true): Promise<void> {
@@ -173,6 +173,8 @@ test('개인 설정 — 첫 화면과 언어', async ({ page }) => {
     await expect(main.getByRole('button', { name: 'Save', exact: true })).toBeVisible();
     await page.reload();
     await expect(main.getByRole('button', { name: 'Save', exact: true })).toBeVisible();
+    // 열린 화면이 401 을 받아 스스로 로그인으로 가면 아래 이동과 겹친다
+    await page.goto('about:blank');
     await page.context().clearCookies();
     await page.goto(`${prefix}/login/`);
     const inputs = page.locator('input');
@@ -193,7 +195,10 @@ test('슈퍼관리자 — 테넌트를 만들고 고친다', async ({ openAs }) 
     await page.getByRole('button', { name: '테넌트 추가' }).click();
     const dialog = page.getByRole('dialog');
     await dialog.getByPlaceholder('테넌트명을 입력하세요').fill(slug);
-    await dialog.getByPlaceholder('경로를 입력하세요').fill(slug);
+    await dialog.getByPlaceholder('주소를 입력하세요').fill(slug);
+    // 입력란 앞뒤에 붙는 고정 부분 — 실제로 열리는 주소와 같아야 한다
+    for (const fixed of tenantBase('{slug}').split('{slug}').filter(Boolean))
+        await expect(dialog.getByText(fixed, { exact: true })).toBeVisible();
     await dialog.getByPlaceholder('이름을 입력하세요', { exact: true }).fill('담당자');
     await dialog.getByPlaceholder('이메일을 입력하세요').fill(`admin@${slug}.test`);
     await dialog.getByPlaceholder('초기 비밀번호를 입력하세요').fill(PASSWORD);
@@ -208,6 +213,6 @@ test('슈퍼관리자 — 테넌트를 만들고 고친다', async ({ openAs }) 
     await expect(row(page, `${slug}-고침`)).toBeVisible();
 
     const admin = await openAs(null);
-    await adminLogin(admin, `/t/${slug}`, 'accounts/users', `admin@${slug}.test`);
+    await adminLogin(admin, tenantBase(slug), 'accounts/users');
     await expect(row(admin, `admin@${slug}.test`)).toBeVisible();
 });

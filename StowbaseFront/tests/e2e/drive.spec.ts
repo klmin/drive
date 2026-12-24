@@ -12,11 +12,11 @@ import {
     unique,
     upload,
 } from './support/app';
-import { stateOf, TENANT } from './support/accounts';
+import { stateOf, TENANT, tenantBase } from './support/accounts';
 
 for (const [mode, account, prefix] of [
     ['기본 테넌트', 'alice', ''],
-    ['PATH 테넌트', 'acmeUser', `/t/${TENANT}`],
+    ['다른 테넌트', 'acmeUser', tenantBase(TENANT)],
 ] as const) {
     test.describe(`드라이브 — ${mode}`, () => {
         test.use({ storageState: stateOf(account) });
