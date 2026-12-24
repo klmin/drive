@@ -52,6 +52,12 @@ public interface UserService {
 
     ProfileImageResult downloadProfileImage(Integer userSeq);
 
+    /**
+     * 로그인 없이 여는 프로필 이미지 — 요청 주소의 테넌트({@code tenantSeq}, 주소로 정해지지 않으면 null)에 속한 사용자만 연다.
+     * 다른 테넌트의 사용자는 없는 사용자와 같게 답해 번호로 존재를 알아낼 수 없게 한다. 테넌트에 속하지 않는 계정(슈퍼관리자)은 어느 주소에서나 연다.
+     */
+    ProfileImageResult downloadProfileImage(Integer tenantSeq, Integer userSeq);
+
     ProfileImageResult downloadAnonymousProfileImage(int animal, int color);
 
     void updatePassword(Integer userSeq, String userId, String encPwd, String newPwd);

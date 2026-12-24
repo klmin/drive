@@ -129,7 +129,7 @@ public class UserController {
                     @PathVariable("userSeq")
                     Integer userSeq,
             HttpServletResponse response) {
-        return toProfileImageResponse(userService.downloadProfileImage(userSeq), response);
+        return toProfileImageResponse(userService.downloadProfileImage(TenantContext.get(), userSeq), response);
     }
 
     @ExternalApi
