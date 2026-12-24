@@ -26,7 +26,7 @@ import com.stowbase.drive.weboffice.enums.WebOfficeInfoType;
 import com.stowbase.drive.weboffice.enums.WebOfficeMode;
 import com.stowbase.drive.weboffice.enums.WebOfficeType;
 import com.stowbase.drive.weboffice.service.WebOfficeService;
-import com.stowbase.drive.weboffice.support.CursorColors;
+import com.stowbase.identity.user.util.UserColors;
 import java.util.function.Function;
 import java.util.function.Supplier;
 import lombok.RequiredArgsConstructor;
@@ -59,7 +59,7 @@ public class DefaultWebOfficeService implements WebOfficeService {
             resourceAuditService.record(eventName, resource, dto.getUserSeq(), dto.getActor());
         }
 
-        String cursorColor = dto.getCursorColor() != null ? dto.getCursorColor() : CursorColors.random();
+        String cursorColor = dto.getCursorColor() != null ? dto.getCursorColor() : UserColors.random();
         return webOfficeConverter.toInfoResult(
                 resource.getResourceType(),
                 resource.getResourceName(),

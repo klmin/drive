@@ -1,28 +1,29 @@
-package com.stowbase.drive.download;
+package com.stowbase.common.file.download;
 
 import com.stowbase.common.exception.ApiRuntimeException;
+import com.stowbase.common.file.exception.FileDownloadErrorCode;
+import com.stowbase.common.file.model.AbortableContent;
 import com.stowbase.common.file.model.FileData;
 import com.stowbase.common.file.model.FileOpener;
 import com.stowbase.common.file.model.FileRange;
+import com.stowbase.common.file.model.UnsatisfiableRange;
 import com.stowbase.common.response.EntityHeaders;
-import com.stowbase.drive.resource.util.ResourceUtil;
-import com.stowbase.drive.resource.util.exception.ResourceUtilErrorCode;
-import com.stowbase.drive.storage.exception.RangeNotSatisfiableException;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
 import java.io.IOException;
 import java.io.InputStream;
 import java.io.OutputStream;
+import java.nio.charset.StandardCharsets;
 import lombok.AccessLevel;
 import lombok.NoArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
+import org.springframework.http.ContentDisposition;
 import org.springframework.http.HttpHeaders;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.InvalidMediaTypeException;
 import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.servlet.mvc.method.annotation.StreamingResponseBody;
-import software.amazon.awssdk.http.Abortable;
 
 /**
  * 단일 파일 다운로드 응답 — 파일은 본문을 보내는 스레드(다운로드 스트림 풀, {@code StreamingAsyncConfig})에서만 연다.
@@ -60,11 +61,29 @@ public final class StreamingDownloads {
                 .body(out -> send(opener, range, response, out));
     }
 
+    /** 이미 연 파일의 본문. 다 보내거나 실패하면 닫는다 */
+    public static StreamingResponseBody body(FileData file) {
+        return out -> {
+            try (InputStream in = file.content()) {
+                in.transferTo(out);
+            } catch (IOException e) {
+                log.error("[StreamingDownloads] transfer failed", e);
+                throw ApiRuntimeException.type(FileDownloadErrorCode.FILE_STREAM_TRANSFER_FAILED);
+            }
+        };
+    }
+
+    public static ContentDisposition contentDisposition(String fileName) {
+        return ContentDisposition.attachment()
+                .filename(fileName, StandardCharsets.UTF_8)
+                .build();
+    }
+
     private static ResponseEntity.BodyBuilder attachment(String fileName) {
         return ResponseEntity.ok()
                 .header(
                         HttpHeaders.CONTENT_DISPOSITION,
-                        ResourceUtil.createContentDisposition(fileName).toString());
+                        contentDisposition(fileName).toString());
     }
 
     static void send(FileOpener opener, FileRange range, HttpServletResponse response, OutputStream out) {
@@ -85,7 +104,7 @@ public final class StreamingDownloads {
             abort(in);
             EntityHeaders.clear(response); // 버퍼가 아직 안 나갔으면(작은 파일·첫 read 실패) 부분 본문까지 비우고 오류 JSON 으로
             log.error("[StreamingDownloads] transfer failed", e);
-            throw ApiRuntimeException.type(ResourceUtilErrorCode.FILE_STREAM_TRANSFER_FAILED);
+            throw ApiRuntimeException.type(FileDownloadErrorCode.FILE_STREAM_TRANSFER_FAILED);
         } finally {
             closeQuietly(in);
         }
@@ -94,12 +113,11 @@ public final class StreamingDownloads {
     private static FileData open(FileOpener opener, FileRange range, HttpServletResponse response) {
         try {
             return opener.open(range);
-        } catch (RangeNotSatisfiableException e) {
-            EntityHeaders.clear(response);
-            response.setHeader(HttpHeaders.CONTENT_RANGE, "bytes */" + e.getSize());
-            throw e;
         } catch (RuntimeException e) {
             EntityHeaders.clear(response); // 첫 바이트 전 — 예외 처리기가 오류 JSON 을 쓸 수 있게
+            if (e instanceof UnsatisfiableRange unsatisfiable) {
+                response.setHeader(HttpHeaders.CONTENT_RANGE, "bytes */" + unsatisfiable.getSize());
+            }
             throw e;
         }
     }
@@ -115,7 +133,7 @@ public final class StreamingDownloads {
     }
 
     private static void abort(InputStream in) {
-        if (in instanceof Abortable abortable) {
+        if (in instanceof AbortableContent abortable) {
             try {
                 abortable.abort();
             } catch (RuntimeException e) {

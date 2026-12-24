@@ -1,6 +1,5 @@
 package com.stowbase.identity.user.repository;
 
-import static com.stowbase.jooq.Tables.TB_SHARE_TARGET;
 import static com.stowbase.jooq.Tables.TB_TENANT;
 import static com.stowbase.jooq.Tables.TB_USER;
 import static com.stowbase.jooq.Tables.TB_USER_ROLE;
@@ -47,7 +46,7 @@ import org.springframework.stereotype.Repository;
  *   <li>단건 조회 = {@link UserJpaRepository} JPQL 생성자 식 DTO({@code UserDetailData}·{@code UserAuthData} — 10-12 단계 3, 엔티티를 반환하지 않음). PK 조회는 상태 조건 없음(판정은 FindService), userId 조회는 WHERE.
  *       영속 컨텍스트에 안 올라가므로 어디서 불러도 DB 현재 값이고 detach 가 필요 없다.</li>
  *   <li>스칼라·부분 컬럼 4종(tenant seq·테넌트 소속 count·기존 userId·용량) = JPQL(부분 컬럼은 생성자 식이라 영속 컨텍스트에 안 남음)</li>
- *   <li>계정 목록·테넌트 계정 검색·공유 대상/소유주 후보·물리 삭제 대상·일괄 상태·아이디별 테넌트·표시 가능 계정·삭제 대기 목록 = jOOQ(생성 코드 {@code TB_USER}·{@code TB_USER_ROLE}·{@code TB_TENANT}·{@code TB_SHARE_TARGET},
+ *   <li>계정 목록·테넌트 계정 검색·공유 대상/소유주 후보·물리 삭제 대상·일괄 상태·아이디별 테넌트·표시 가능 계정·삭제 대기 목록 = jOOQ(생성 코드 {@code TB_USER}·{@code TB_USER_ROLE}·{@code TB_TENANT}, 공유 관계는 {@link SharePartnerCondition},
  *       동적 조건 + 커서, 역할 조건은 tb_user_role EXISTS, 보유 역할은 ARRAY 상관 서브쿼리)</li>
  * </ul>
  * enum·시각은 jOOQ 생성 코드의 컨버터(forcedType)·INSTANT 매핑.
@@ -61,6 +60,7 @@ public class DefaultUserQueryRepository implements UserQueryRepository {
 
     private final DSLContext dsl;
     private final UserJpaRepository userJpaRepository;
+    private final SharePartnerCondition sharePartnerCondition;
 
     // ------------------------------------------------------------------ DTO 단건(JPQL 생성자 식 — 영속 컨텍스트에 안 올림, detach 불필요)
 
@@ -459,14 +459,7 @@ public class DefaultUserQueryRepository implements UserQueryRepository {
         if (isEmpty(query.getUserStatuses()) || me == null) {
             return List.of(); // 구 SQL 도 요청자가 null 이면 세 조건 모두 거짓 — 0건
         }
-        Condition related = TB_USER.USER_SEQ
-                .eq(me)
-                .or(TB_USER.USER_SEQ.in(DSL.select(TB_SHARE_TARGET.SHARED_BY_USER_SEQ)
-                        .from(TB_SHARE_TARGET)
-                        .where(TB_SHARE_TARGET.USER_SEQ.eq(me))))
-                .or(TB_USER.USER_SEQ.in(DSL.select(TB_SHARE_TARGET.USER_SEQ)
-                        .from(TB_SHARE_TARGET)
-                        .where(TB_SHARE_TARGET.SHARED_BY_USER_SEQ.eq(me))));
+        Condition related = TB_USER.USER_SEQ.eq(me).or(sharePartnerCondition.isPartnerOf(TB_USER.USER_SEQ, me));
         Condition condition = TB_USER.STATUS
                 .in(query.getUserStatuses())
                 .and(holdsRole(query.getRoleType()))

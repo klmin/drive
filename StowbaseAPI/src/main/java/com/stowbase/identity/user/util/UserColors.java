@@ -1,8 +1,8 @@
-package com.stowbase.drive.weboffice.support;
+package com.stowbase.identity.user.util;
 
 import java.util.List;
 
-public final class CursorColors {
+public final class UserColors {
 
     private static final List<String> COLORS = List.of(
             "#3B82F6", "#EC4899", "#9333EA", "#7FC416", "#F97316", "#E11D48", "#15803D", "#7A4030", "#EAB308",
@@ -26,5 +26,5 @@ public final class CursorColors {
         return getByIndex(randomIndex());
     }
 
-    private CursorColors() {}
+    private UserColors() {}
 }

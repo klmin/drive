@@ -9,7 +9,6 @@ import com.stowbase.drive.resource.util.zip.DownloadZipEntry;
 import com.stowbase.drive.storage.exception.StorageException;
 import java.io.IOException;
 import java.io.InputStream;
-import java.nio.charset.StandardCharsets;
 import java.util.List;
 import java.util.function.Function;
 import java.util.regex.Matcher;
@@ -19,7 +18,6 @@ import java.util.zip.ZipOutputStream;
 import lombok.AccessLevel;
 import lombok.NoArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
-import org.springframework.http.ContentDisposition;
 import org.springframework.util.StringUtils;
 import org.springframework.web.multipart.MultipartFile;
 import org.springframework.web.servlet.mvc.method.annotation.StreamingResponseBody;
@@ -86,18 +84,6 @@ public class ResourceUtil {
         return new FileNameParts(filename, 0, false);
     }
 
-    public static StreamingResponseBody createFileStream(FileData fileData) {
-        InputStream content = fileData.content();
-        return outputStream -> {
-            try (InputStream fileStream = content) {
-                fileStream.transferTo(outputStream);
-            } catch (IOException e) {
-                log.error("[createFileStream Exception]", e);
-                throw ApiRuntimeException.type(ResourceUtilErrorCode.FILE_STREAM_TRANSFER_FAILED);
-            }
-        };
-    }
-
     public static StreamingResponseBody createZipStream(
             List<DownloadZipEntry> entries, Function<String, FileData> fileDataProvider) {
         return outputStream -> {
@@ -128,12 +114,6 @@ public class ResourceUtil {
                 throw ApiRuntimeException.type(ResourceUtilErrorCode.ZIP_CREATE_FAILED);
             }
         };
-    }
-
-    public static ContentDisposition createContentDisposition(String fileName) {
-        return ContentDisposition.attachment()
-                .filename(fileName, StandardCharsets.UTF_8)
-                .build();
     }
 
     public static String removeFileExtension(String filename) {

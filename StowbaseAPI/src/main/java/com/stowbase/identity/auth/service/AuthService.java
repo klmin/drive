@@ -4,14 +4,11 @@ import static com.stowbase.identity.security.util.PasswordEncoderUtils.ENCODER;
 
 import com.stowbase.audit.aspect.annotation.AuditLog;
 import com.stowbase.common.exception.ApiRuntimeException;
-import com.stowbase.common.valid.StowbaseAssert;
-import com.stowbase.drive.resource.service.ResourceFindService;
-import com.stowbase.drive.share.enums.ShareType;
-import com.stowbase.drive.share.service.ShareFindService;
 import com.stowbase.identity.auth.audit.LoginAuditService;
 import com.stowbase.identity.auth.dto.LoginDto;
 import com.stowbase.identity.auth.enums.JwtType;
 import com.stowbase.identity.auth.exception.AuthErrorCode;
+import com.stowbase.identity.auth.publiclink.PublicLinkTenantFinder;
 import com.stowbase.identity.auth.ratelimit.LoginRateLimitGuard;
 import com.stowbase.identity.auth.result.AnonymousLoginResult;
 import com.stowbase.identity.auth.result.AuthLoginResult;
@@ -74,8 +71,7 @@ public class AuthService {
     private final LoginConfigService loginConfigService;
     private final TenantAccessTokenService tenantAccessTokenService;
     private final BaseDomainFindService baseDomainFindService;
-    private final ResourceFindService resourceFindService;
-    private final ShareFindService shareFindService;
+    private final PublicLinkTenantFinder publicLinkTenantFinder;
     private final UserRoleFindService userRoleFindService;
     private final TenantPolicy tenantPolicy;
     private final LoginRateLimitGuard loginRateLimitGuard;
@@ -141,15 +137,10 @@ public class AuthService {
 
     @Transactional
     public AnonymousLoginResult anonymousLogin(String linkToken) {
-        var data = resourceFindService.findResourceByShareToken(linkToken, false);
-        StowbaseAssert.throwIfNull(data, AuthErrorCode.INVALID_TOKEN);
-
-        var shareData =
-                shareFindService.findNearestSelfOrShareByResource(data.getResourceSeq(), data.getUserSeq(), false);
-        StowbaseAssert.throwIfFalse(
-                shareData != null && shareData.getShareType() == ShareType.PUBLIC_LINK, AuthErrorCode.INVALID_TOKEN);
-
-        TenantGuard.verifyOwnership(data.getTenantSeq(), AuthErrorCode.INVALID_TOKEN);
+        int linkTenantSeq = publicLinkTenantFinder
+                .findTenantSeq(linkToken)
+                .orElseThrow(() -> ApiRuntimeException.type(AuthErrorCode.INVALID_TOKEN));
+        TenantGuard.verifyOwnership(linkTenantSeq, AuthErrorCode.INVALID_TOKEN);
 
         UserDetailData user = userFindService.findAnonymousUser();
         LoginTokenResult tokens = loginTokenIssuer.issueTokens(user.getUserSeq(), RoleType.ANONYMOUS);

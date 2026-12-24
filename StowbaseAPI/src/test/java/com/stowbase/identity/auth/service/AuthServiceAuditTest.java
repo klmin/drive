@@ -9,11 +9,10 @@ import static org.mockito.Mockito.verify;
 
 import com.stowbase.common.AuditMockTest;
 import com.stowbase.common.exception.ApiRuntimeException;
-import com.stowbase.drive.resource.service.ResourceFindService;
-import com.stowbase.drive.share.service.ShareFindService;
 import com.stowbase.identity.auth.audit.LoginAuditService;
 import com.stowbase.identity.auth.dto.LoginDto;
 import com.stowbase.identity.auth.exception.AuthErrorCode;
+import com.stowbase.identity.auth.publiclink.PublicLinkTenantFinder;
 import com.stowbase.identity.auth.token.blacklist.service.BlacklistTokenService;
 import com.stowbase.identity.auth.token.refresh.service.impl.DefaultRefreshTokenService;
 import com.stowbase.identity.auth.utils.JwtProvider;
@@ -83,10 +82,7 @@ class AuthServiceAuditTest extends AuditMockTest {
     private BaseDomainFindService baseDomainFindService;
 
     @Mock
-    private ResourceFindService resourceFindService;
-
-    @Mock
-    private ShareFindService shareFindService;
+    private PublicLinkTenantFinder publicLinkTenantFinder;
 
     @Mock
     private UserRoleFindService userRoleFindService;

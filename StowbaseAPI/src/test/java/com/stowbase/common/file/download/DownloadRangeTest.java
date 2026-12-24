@@ -1,4 +1,4 @@
-package com.stowbase.drive.download;
+package com.stowbase.common.file.download;
 
 import static org.assertj.core.api.Assertions.assertThat;
 

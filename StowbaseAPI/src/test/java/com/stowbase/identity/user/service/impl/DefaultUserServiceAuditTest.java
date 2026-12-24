@@ -14,7 +14,6 @@ import com.stowbase.audit.enums.EventName;
 import com.stowbase.common.AuditMockTest;
 import com.stowbase.common.exception.ApiRuntimeException;
 import com.stowbase.common.security.TenantContext;
-import com.stowbase.drive.storage.service.StorageService;
 import com.stowbase.identity.tenant.policy.TenantPolicy;
 import com.stowbase.identity.user.audit.UserAuditService;
 import com.stowbase.identity.user.converter.UserConverter;
@@ -26,6 +25,7 @@ import com.stowbase.identity.user.entity.Password;
 import com.stowbase.identity.user.entity.User;
 import com.stowbase.identity.user.enums.RoleType;
 import com.stowbase.identity.user.exception.UserErrorCode;
+import com.stowbase.identity.user.profile.ProfileImageStorage;
 import com.stowbase.identity.user.repository.UserQueryRepository;
 import com.stowbase.identity.user.repository.UserRepository;
 import com.stowbase.identity.user.role.service.UserRoleFindService;
@@ -66,7 +66,7 @@ class DefaultUserServiceAuditTest extends AuditMockTest {
     private tools.jackson.databind.ObjectMapper objectMapper;
 
     @Mock
-    private StorageService storageService;
+    private ProfileImageStorage profileImageStorage;
 
     @Mock
     private UserConverter userConverter;

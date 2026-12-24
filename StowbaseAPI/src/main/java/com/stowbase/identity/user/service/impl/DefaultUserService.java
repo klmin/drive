@@ -11,9 +11,6 @@ import com.stowbase.common.file.model.FileData;
 import com.stowbase.common.security.TenantContext;
 import com.stowbase.common.util.Base62TokenGenerator;
 import com.stowbase.common.valid.StowbaseAssert;
-import com.stowbase.drive.storage.exception.StorageException;
-import com.stowbase.drive.storage.service.StorageService;
-import com.stowbase.drive.weboffice.support.CursorColors;
 import com.stowbase.identity.auth.utils.TokenHasher;
 import com.stowbase.identity.quota.exception.QuotaErrorCode;
 import com.stowbase.identity.security.TenantGuard;
@@ -38,6 +35,7 @@ import com.stowbase.identity.user.enums.SignupType;
 import com.stowbase.identity.user.enums.UserStatus;
 import com.stowbase.identity.user.event.UserPasswordResetRequestedEvent;
 import com.stowbase.identity.user.exception.UserErrorCode;
+import com.stowbase.identity.user.profile.ProfileImageStorage;
 import com.stowbase.identity.user.repository.UserQueryRepository;
 import com.stowbase.identity.user.repository.UserRepository;
 import com.stowbase.identity.user.role.dto.UserRoleAssignmentDto;
@@ -47,6 +45,7 @@ import com.stowbase.identity.user.service.UserFindService;
 import com.stowbase.identity.user.service.UserService;
 import com.stowbase.identity.user.token.entity.PasswordResetToken;
 import com.stowbase.identity.user.token.repository.PasswordResetTokenRepository;
+import com.stowbase.identity.user.util.UserColors;
 import com.stowbase.identity.user.validation.EmailValidator;
 import com.stowbase.identity.user.validation.ProfileImageValidator;
 import com.stowbase.platform.branding.service.BrandingMetaService;
@@ -89,7 +88,7 @@ public class DefaultUserService implements UserService {
     private final UserRepository userRepository;
     private final UserQueryRepository userQueryRepository;
     private final UserFindService userFindService;
-    private final StorageService storageService;
+    private final ProfileImageStorage profileImageStorage;
     private final UserConverter userConverter;
     private final ApplicationEventPublisher publisher;
     private final PasswordResetTokenRepository passwordResetTokenRepository;
@@ -290,22 +289,12 @@ public class DefaultUserService implements UserService {
         ProfileImageValidator.validateOrThrow(profileImage);
         String storageKey =
                 ProfileType.PROFILE.buildStoragePath(LocaleContextHolder.getLocale(), "user-" + userSeq + ".png");
-        try {
-            storageService.upload(profileImage, storageKey);
-        } catch (StorageException e) {
-            log.error("[uploadProfileImage upload fail] : userSeq : {}", userSeq, e);
-            throw ApiRuntimeException.type(UserErrorCode.PROFILE_UPLOAD_FAIL);
-        }
+        profileImageStorage.upload(profileImage, storageKey);
         return storageKey;
     }
 
     public String deleteProfileImage(String storageKey) {
-        try {
-            storageService.delete(storageKey);
-        } catch (StorageException e) {
-            log.error("[deleteProfileImage delete fail] : storageKey : {}", storageKey, e);
-            throw ApiRuntimeException.type(UserErrorCode.PROFILE_DELETE_FAIL);
-        }
+        profileImageStorage.delete(storageKey);
         return storageKey;
     }
 
@@ -350,7 +339,7 @@ public class DefaultUserService implements UserService {
             @Override
             public void afterCommit() {
                 try {
-                    storageService.delete(storageKey);
+                    profileImageStorage.delete(storageKey);
                 } catch (RuntimeException e) {
                     log.warn("[deleteProfileImage after commit fail] : storageKey : {}", storageKey, e);
                 }
@@ -384,7 +373,7 @@ public class DefaultUserService implements UserService {
                     return;
                 }
                 try {
-                    storageService.delete(storageKey);
+                    profileImageStorage.delete(storageKey);
                 } catch (RuntimeException e) {
                     log.warn("[deleteProfileImage on rollback fail] : storageKey : {}", storageKey, e);
                 }
@@ -412,13 +401,13 @@ public class DefaultUserService implements UserService {
 
         String fileName = storageKey.substring(storageKey.lastIndexOf("/") + 1);
 
-        return new ProfileImageResult(fileName, range -> storageService.getFileData(storageKey, range));
+        return new ProfileImageResult(fileName, range -> profileImageStorage.open(storageKey, range));
     }
 
     public ProfileImageResult downloadAnonymousProfileImage(int animal, int color) {
         // 비로그인 경로 — 범위를 벗어나면 배열 인덱스 예외(500) 대신 400
         StowbaseAssert.throwIfTrue(
-                animal < 1 || animal > ANONYMOUS_ANIMAL_FILE_NAMES.length || color < 1 || color > CursorColors.count(),
+                animal < 1 || animal > ANONYMOUS_ANIMAL_FILE_NAMES.length || color < 1 || color > UserColors.count(),
                 GlobalErrorCode.VALIDATION_ERROR);
         String classpath =
                 String.format("anonymous-animals/%d_%s.svg", animal, ANONYMOUS_ANIMAL_FILE_NAMES[animal - 1]);
@@ -430,7 +419,7 @@ public class DefaultUserService implements UserService {
 
         try {
             byte[] bytes = FileCopyUtils.copyToByteArray(resource.getInputStream());
-            String colorHex = CursorColors.getByIndex(color - 1);
+            String colorHex = UserColors.getByIndex(color - 1);
             bytes = applySvgColor(bytes, colorHex);
 
             final byte[] finalBytes = bytes;

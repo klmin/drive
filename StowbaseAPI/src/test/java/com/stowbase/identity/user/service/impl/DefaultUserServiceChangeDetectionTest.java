@@ -13,7 +13,6 @@ import static org.mockito.Mockito.verifyNoInteractions;
 
 import com.stowbase.common.exception.ApiRuntimeException;
 import com.stowbase.common.exception.ErrorCode;
-import com.stowbase.drive.storage.service.StorageService;
 import com.stowbase.identity.user.admin.dto.AdminUserBulkUpdateDto;
 import com.stowbase.identity.user.admin.dto.AdminUserUpdateDto;
 import com.stowbase.identity.user.admin.exception.exception.AdminUserErrorCode;
@@ -23,6 +22,7 @@ import com.stowbase.identity.user.enums.MfaMethod;
 import com.stowbase.identity.user.enums.MfaStatus;
 import com.stowbase.identity.user.enums.UserStatus;
 import com.stowbase.identity.user.exception.UserErrorCode;
+import com.stowbase.identity.user.profile.ProfileImageStorage;
 import com.stowbase.identity.user.query.AdminUserBulkUpdateQuery;
 import com.stowbase.identity.user.repository.UserRepository;
 import com.stowbase.identity.user.service.UserFindService;
@@ -61,7 +61,7 @@ class DefaultUserServiceChangeDetectionTest {
     private UserFindService userFindService;
 
     @Mock
-    private StorageService storageService;
+    private ProfileImageStorage profileImageStorage;
 
     @InjectMocks
     private DefaultUserService userService;

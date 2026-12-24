@@ -60,17 +60,6 @@ drive.resource.global.repository.DefaultResourceGlobalQueryRepository -> content
 drive.resource.query.ResourceListQuery -> content.docai.label.DocumentLabelFilter
 drive.weboffice.httpstorage.HttpStorageService -> content.malware.guard.MalwareGuard
 drive.weboffice.service.impl.DefaultWebOfficeService -> content.malware.guard.MalwareGuard
-identity.adapter.in.web.user.controller.UserController -> drive.download.StreamingDownloads
-identity.application.admin.user.AdminUserImportUseCase -> drive.resource.util.ResourceUtil
-identity.auth.service.AuthService -> drive.resource.data.ResourceTokenAccessData
-identity.auth.service.AuthService -> drive.resource.service.ResourceFindService
-identity.auth.service.AuthService -> drive.share.data.SharedResourceNearestData
-identity.auth.service.AuthService -> drive.share.enums.ShareType
-identity.auth.service.AuthService -> drive.share.service.ShareFindService
-identity.security.filter.GlobalFilterConfig -> drive.upload.filter.UploadConcurrencyLimitFilter
-identity.user.service.impl.DefaultUserService -> drive.storage.exception.StorageException
-identity.user.service.impl.DefaultUserService -> drive.storage.service.StorageService
-identity.user.service.impl.DefaultUserService -> drive.weboffice.support.CursorColors
 platform.adapter.in.web.admin.license.controller.AdminLicenseController -> identity.tenant.policy.TenantFeature
 platform.adapter.in.web.admin.license.controller.AdminLicenseController -> identity.tenant.policy.TenantFeatureRequired
 platform.adapter.in.web.admin.systemconfig.controller.SystemConfigController -> identity.security.CustomUserDetails
