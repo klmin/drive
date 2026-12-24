@@ -4,7 +4,7 @@ import com.stowbase.content.docai.extract.ExtractedText;
 import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.HashSet;
-import java.util.LinkedHashSet;
+import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
@@ -12,6 +12,7 @@ import java.util.TreeMap;
 import java.util.regex.MatchResult;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
+import java.util.stream.IntStream;
 
 /**
  * PDF 의 쪽마다 되풀이되는 줄(머리글·바닥글)을 본문에서 걷어 맨 앞에 한 번만 두고 쪽 번호는 지운다 —
@@ -19,6 +20,9 @@ import java.util.regex.Pattern;
  * <p>
  * 진짜 변경을 숨기지 않게 좁게 본다. 쪽 가장자리에서 빈틈없이 이어지고 모든 쪽(표지와 마지막 쪽은 없어도 된다)에서 같은 자리에 있으며,
  * 두 버전에서 똑같이 되풀이되는 줄만 걷는다. 애매하면 본문으로 둔다 — 쪽 번호가 섞여 보이는 편이 변경을 놓치는 것보다 낫다.
+ * <p>
+ * 글만으로는 가릴 수 없어 놓치는 것: 숫자만 있는 줄의 숫자, 전체 쪽수와 같은 "N/전체"의 전체,
+ * 쪽마다 하나씩 있던 줄이 쪽 수와 함께 늘거나 준 것, 그런 줄을 사이에 두고 본문이 옆 쪽으로 옮겨진 것.
  */
 final class RunningLines {
 
@@ -32,11 +36,15 @@ final class RunningLines {
     private static final int MAX_PAGES = 5_000;
 
     private static final String PAGE = "\0";
+    private static final String PAGE_COUNT = "\1";
     private static final Pattern NUMBER = Pattern.compile("(?<!\\d)\\d{1,6}(?!\\d)");
-    private static final Pattern TOTAL = Pattern.compile("\\s?(?:/|of)\\s?(\\d{1,6})(?!\\d)");
+    private static final Pattern TOTAL = Pattern.compile("\\s?(?:/|of)\\s?(\\d{1,6})(?!\\d|\\s?[/.-]\\s?\\d)");
     private static final Pattern SPACES = Pattern.compile("[\\s\\p{Z}]+");
     /** 쪽 번호와 그 장식뿐인 줄("- 1 -") */
-    private static final Pattern ONLY_PAGE = Pattern.compile("[-–—|/().\\[\\] ]*\0[-–—|/().\\[\\] ]*");
+    private static final Pattern ONLY_PAGE = Pattern.compile("[-–—|/().\\[\\] ]*\0\1?[-–—|/().\\[\\] ]*");
+    /** 쪽 번호라고 밝힌 줄. 이런 표시가 없는 숫자는 조항·부록 번호일 수 있어 본문으로 둔다 */
+    private static final Pattern LABELED = Pattern.compile(
+            "\0\1|(?<!\\p{L})(?:page|pg\\.?|p\\.|페이지|쪽) ?\0|\0 ?(?:페이지|쪽)(?!\\p{L})", Pattern.CASE_INSENSITIVE);
 
     record Pair(String before, String after) {}
 
@@ -44,7 +52,7 @@ final class RunningLines {
      * 되풀이되는지 견주는 줄.
      *
      * @param distance 가장자리에서 몇 번째 줄인지(0부터)
-     * @param text     쪽 번호 자리는 {@link #PAGE}
+     * @param text     쪽 번호 자리는 {@link #PAGE}, 바로 뒤의 전체 쪽수 자리는 {@link #PAGE_COUNT}
      * @param offset   쪽 번호와 실제 쪽의 차이. 쪽 번호가 없으면 null
      */
     private record Key(boolean top, int distance, String text, Integer offset) {}
@@ -92,7 +100,11 @@ final class RunningLines {
         var a = new RunningLines(after);
         Set<Key> fromBefore = b.hoistable(a);
         Set<Key> fromAfter = a.hoistable(b);
-        return new Pair(b.textWithout(fromBefore), a.textWithout(fromAfter));
+        // 같은 쪽이 되풀이되는 문서에서 쪽을 지운 것은 걷고 나면 보이지 않는다
+        if (b.wholePages(fromBefore) != a.wholePages(fromAfter)) {
+            return new Pair(before.text(), after.text());
+        }
+        return new Pair(b.textWithout(fromBefore, a), a.textWithout(fromAfter, b));
     }
 
     private static boolean supports(ExtractedText text) {
@@ -121,11 +133,18 @@ final class RunningLines {
                 String rest = text.substring(number.end());
                 Matcher total = TOTAL.matcher(rest);
                 if (total.lookingAt() && Integer.parseInt(total.group(1)) == pages.size()) {
-                    rest = rest.substring(total.end());
+                    rest = PAGE_COUNT + rest.substring(total.end());
                 }
-                add(new Key(top, distance, text.substring(0, number.start()) + PAGE + rest, value - page), page, index);
+                String numbered = text.substring(0, number.start()) + PAGE + rest;
+                if (onlyPage(numbered) || LABELED.matcher(numbered).find()) {
+                    add(new Key(top, distance, numbered, value - page), page, index);
+                }
             }
         }
+    }
+
+    private static boolean onlyPage(String text) {
+        return ONLY_PAGE.matcher(text).matches();
     }
 
     private void add(Key key, int page, int index) {
@@ -185,15 +204,25 @@ final class RunningLines {
     private Set<Key> hoistable(RunningLines other) {
         var keys = new HashSet<Key>();
         running.forEach((key, found) -> {
-            if (ONLY_PAGE.matcher(key.text()).matches()
+            if (onlyPage(key.text())
                     || coverage(found).equals(other.coverage(other.running.get(key)))
-                    || !other.texts.contains(key.text())) {
+                    || other.lacks(key, linesOf(found))) {
                 keys.add(key);
             }
         });
         // 가장자리와의 사이에 본문이 끼면 되풀이되는 줄이 아니다
         while (keys.removeIf(key -> key.distance() > 0 && !followsEdge(key, keys))) {}
         return keys;
+    }
+
+    private List<String> linesOf(Map<Integer, Integer> found) {
+        return found.entrySet().stream()
+                .map(line -> normalize(pages.get(line.getKey()).get(line.getValue())))
+                .toList();
+    }
+
+    private boolean lacks(Key key, List<String> lines) {
+        return !texts.contains(key.text()) && lines.stream().noneMatch(texts::contains);
     }
 
     private boolean followsEdge(Key key, Set<Key> keys) {
@@ -206,27 +235,38 @@ final class RunningLines {
         return outer.containsAll(running.get(key).keySet());
     }
 
-    private String textWithout(Set<Key> hoisted) {
+    /** 쪽 번호 말고도 글이 있는데 모두 걷히는 쪽의 수 */
+    private long wholePages(Set<Key> hoisted) {
         List<Map<Integer, Key>> owners = owners(hoisted);
-        var head = new LinkedHashSet<Key>();
+        return IntStream.range(0, pages.size())
+                .filter(page -> owners.get(page).size() == pages.get(page).size())
+                .filter(page -> owners.get(page).values().stream().anyMatch(key -> !onlyPage(key.text())))
+                .count();
+    }
+
+    private String textWithout(Set<Key> hoisted, RunningLines other) {
+        List<Map<Integer, Key>> owners = owners(hoisted);
+        var head = new LinkedHashMap<Key, String>();
         var body =
                 new StringBuilder(source.text().substring(0, source.pageStarts().getFirst()));
         for (int page = 0; page < pages.size(); page++) {
-            for (int i = 0; i < pages.get(page).size(); i++) {
+            List<String> lines = pages.get(page);
+            for (int i = 0; i < lines.size(); i++) {
                 Key key = owners.get(page).get(i);
                 if (key == null) {
-                    body.append(pages.get(page).get(i)).append('\n');
-                } else {
-                    head.add(key);
+                    body.append(lines.get(i)).append('\n');
+                } else if (!onlyPage(key.text())) {
+                    head.putIfAbsent(key, shown(key, lines.get(i), other));
                 }
             }
         }
         var result = new StringBuilder();
-        for (Key key : head) {
-            if (!ONLY_PAGE.matcher(key.text()).matches()) {
-                result.append(key.text().replace(PAGE, "")).append('\n');
-            }
-        }
+        head.values().forEach(line -> result.append(line).append('\n'));
         return result.append(body).toString();
+    }
+
+    /** 다른 버전에도 있는 줄만 쪽 번호를 뺀다. 한쪽에만 있으면 번호를 지우거나 붙인 것일 수 있어 그대로 보인다 */
+    private static String shown(Key key, String line, RunningLines other) {
+        return other.running.containsKey(key) ? key.text().replace(PAGE, "").replace(PAGE_COUNT, "") : line;
     }
 }

@@ -117,22 +117,71 @@ class RunningLinesTest {
         assertThat(changed(many, many)).isEmpty();
     }
 
-    /** 되풀이되는 줄과 본문이 섞인 문서에서 아무 줄이나 하나 지우거나 바꾸거나 옮긴다 */
+    @Test
+    void 번호나_전체_쪽수를_지우거나_붙인_것은_보인다() {
+        assertBothChanged(pages("부록 1\nA", "부록 2\nB", "부록 3\nC"), pages("부록\nA", "부록\nB", "부록\nC"));
+        assertBothChanged(pages("부록 1\nA", "부록 2\nB"), pages("부록\nA", "B"));
+        assertBothChanged(pages("Page 1\nA", "Page 2\nB"), pages("Page\nA", "Page\nB"));
+        assertBothChanged(pages("Page 1\nA", "Page 2\nB"), pages("Page 1\nA", "Page 1\nB"));
+        assertBothChanged(pages("A\n1번 금액 1", "B\n1번 금액 2"), pages("A\n1번 금액", "B\n1번 금액"));
+        assertBothChanged(pages("표지", "A 1 2\nx", "A 1 3\ny"), pages("표지", "A 2 1\nx", "A 3 1\ny"));
+        assertBothChanged(pages("부록 1/2", "부록 2/2"), pages("부록 1/2", "부록 2"));
+        assertBothChanged(pages("1/2 회차\nA", "2/2 회차\nB"), pages("1 회차\nA", "2 회차\nB"));
+        assertBothChanged(pages("Page 1 of 2\nA", "Page 2 of 2\nB"), pages("Page 1\nA", "Page 2\nB"));
+    }
+
+    @Test
+    void 날짜가_바뀌거나_머리글이_표지로_옮겨진_것은_보인다() {
+        assertBothChanged(
+                pages("시행 1/2/2026\nA", "시행 2/2/2026\nB\nC"),
+                pages("시행 1/3/2026\nA", "시행 2/3/2026\nB", "시행 3/3/2026\nC"));
+        assertBothChanged(pages("표지", "X p.2\nA", "X p.3\nB"), pages("X p.2\n표지", "A", "B"));
+    }
+
+    @Test
+    void 쪽마다_하나씩인_조항이_합쳐지거나_옮겨진_것은_보인다() {
+        assertBothChanged(pages("제1조\nA", "제2조\nB", "제3조\nC"), pages("제1조\nA", "제2조\nB\nC"));
+        assertBothChanged(pages("제1조\nA\nB", "제2조\nC", "제3조\nD"), pages("제1조\nA", "제2조\nB\nC", "제3조\nD"));
+    }
+
+    @Test
+    void 똑같은_쪽이_되풀이되는_문서에서_한_쪽을_지운_것은_보인다() {
+        String page = "계약 내역\n상품 A\n상품 B\n상품 C\n상품 D\n상품 E\n상품 F\n상품 G\n상품 H\n서명 완료";
+        assertBothChanged(pages(page, page, page), pages(page, page));
+    }
+
+    /** 되풀이되는 줄과 본문이 섞인 문서에서 아무 줄이나 하나 지우거나 바꾸거나 옮기거나, 모든 쪽의 같은 줄을 함께 바꾼다 */
     @Test
     void 어느_줄이_바뀌어도_숨기지_않는다() {
         var random = new Random(5);
-        String[] texts = {"승인", "비밀", "가", "나", "제목"};
+        String[] texts = {"승인", "비밀", "가", "나", "제목", "부록 #", "부록 #/N", "Page # of N", "Page #", "Page", "부록", "C 1 #"};
         for (int round = 0; round < 20_000; round++) {
             var before = new ArrayList<List<String>>();
-            for (int page = 0, count = 2 + random.nextInt(4); page < count; page++) {
+            int count = 2 + random.nextInt(4);
+            for (int page = 0; page < count; page++) {
                 var lines = new ArrayList<String>();
                 for (int i = 0, size = 1 + random.nextInt(5); i < size; i++) {
-                    lines.add(texts[random.nextInt(texts.length)]);
+                    lines.add(numbered(texts[random.nextInt(texts.length)], page, count));
                 }
                 before.add(lines);
             }
             var after = new ArrayList<List<String>>();
             before.forEach(lines -> after.add(new ArrayList<>(lines)));
+            if (random.nextInt(3) == 0) {
+                // 모든 쪽의 첫 줄을 같은 머리글로 두고 함께 바꾼다
+                String from = texts[random.nextInt(texts.length)];
+                String to = texts[random.nextInt(texts.length)];
+                for (int page = 0; page < count; page++) {
+                    before.get(page).set(0, numbered(from, page, count));
+                    after.get(page).set(0, numbered(to, page, count));
+                }
+                if (!from.equals(to)) {
+                    assertThat(changed(joined(before), joined(after)))
+                            .as("%s -> %s", before, after)
+                            .isNotEmpty();
+                }
+                continue;
+            }
             var target = after.get(random.nextInt(after.size()));
             int at = random.nextInt(target.size());
             int other = random.nextInt(target.size());
@@ -148,6 +197,10 @@ class RunningLinesTest {
                     .as("%s -> %s", before, after)
                     .isNotEmpty();
         }
+    }
+
+    private static String numbered(String text, int page, int count) {
+        return text.replace("#", String.valueOf(page + 1)).replace("N", String.valueOf(count));
     }
 
     private static ExtractedText joined(List<List<String>> pages) {
@@ -209,6 +262,11 @@ class RunningLinesTest {
             doc.save(file.toFile());
         }
         return file;
+    }
+
+    private static void assertBothChanged(ExtractedText one, ExtractedText other) {
+        assertChanged(one, other);
+        assertChanged(other, one);
     }
 
     private static void assertChanged(ExtractedText before, ExtractedText after) {
