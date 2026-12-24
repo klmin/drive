@@ -11,7 +11,7 @@ import java.util.List;
  */
 public interface NotificationQueryRepository {
 
-    /** 알림 목록(이벤트·리소스 조인), isRead 선택 필터, notification_seq DESC 커서 */
+    /** 알림 목록(이벤트 조인), isRead 선택 필터, notification_seq DESC 커서 */
     List<NotificationData> findAll(NotificationListQuery query);
 
     /** 사용자의 읽음/안읽음 건수 */

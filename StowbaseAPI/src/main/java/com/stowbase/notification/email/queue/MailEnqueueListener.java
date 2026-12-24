@@ -1,8 +1,8 @@
 package com.stowbase.notification.email.queue;
 
-import com.stowbase.drive.share.event.target.ShareTargetReplacedEvent;
 import com.stowbase.identity.user.event.UserCsvRegisteredEvent;
 import com.stowbase.identity.user.event.UserPasswordResetRequestedEvent;
+import com.stowbase.notification.email.event.ShareTargetReplacedEvent;
 import java.util.List;
 import lombok.RequiredArgsConstructor;
 import org.springframework.context.event.EventListener;

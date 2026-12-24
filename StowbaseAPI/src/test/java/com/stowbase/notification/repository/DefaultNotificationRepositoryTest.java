@@ -20,6 +20,7 @@ import com.stowbase.notification.event.enums.ActionType;
 import com.stowbase.notification.event.repository.NotificationEventRepository;
 import com.stowbase.notification.query.NotificationListQuery;
 import com.stowbase.notification.query.NotificationReadStateFindQuery;
+import com.stowbase.notification.resource.NotificationResource;
 import jakarta.persistence.EntityManager;
 import java.time.Instant;
 import java.util.List;
@@ -35,7 +36,7 @@ import org.springframework.security.core.context.SecurityContextHolder;
 
 /**
  * 2단계 Notification + NotificationEvent 이관 회귀(§1 v2 "JPA 우선") — 쓰기({@link DefaultNotificationRepository}: JPA saveAll·단건 읽음 findByUserSeqAndNotificationSeq 관리 엔티티 변경 감지·전체 읽음 JPQL·IN 삭제·2-phase 배치, {@code DefaultNotificationEventRepository}: saveAndFlush·JPQL 삭제)·
- * 읽기({@link DefaultNotificationQueryRepository}: JdbcClient 3테이블 조인 커서 목록 + JPA count).
+ * 읽기({@link DefaultNotificationQueryRepository}: 이벤트 조인 커서 목록 + JPA count).
  * 시드 = user 1 superadmin·2 admin·3 anonymous(전부 ACTIVE). 공유자 가시성 EXISTS 는 user 3 을 DELETED 로 바꾸거나 없는 user_seq 로 검증. 리소스는 {@link ResourceRepository#save} 로 1건. 트랜잭션 롤백.
  * 검증 포인트 = identity 키·리스너 감사(엔티티 값 우선), jsonb description 왕복, Y/N 컨버터(저장·count·JPQL update 파라미터), 커서·isRead 필터·가시성, 읽음 처리 write-back·파티션 조건(userSeq), 2-phase 키 연결, INSERT_FAIL 변환(유니크 위반 맨 끝).
  */
@@ -152,7 +153,7 @@ class DefaultNotificationRepositoryTest extends RepositoryTest {
 
     @Test
     @DisplayName(
-            "이벤트 save(identity·jsonb·리스너 register_date) → 알림 saveAll(Y/N 저장) → findAll 매핑(리소스 LEFT JOIN·공유자 가시성 EXISTS·isRead 필터·커서 DESC·LIMIT) · count · findByUserSeqAndNotificationSeq → changeReadState(변경 감지·Auditing, 타 사용자 null)/updateAllReadState(JPQL) · 유니크(user_seq, event_seq) 위반 → INSERT_FAIL 맨 끝")
+            "이벤트 save(identity·jsonb·리스너 register_date) → 알림 saveAll(Y/N 저장) → findAll 매핑(공유자 가시성 EXISTS·isRead 필터·커서 DESC·LIMIT) · count · findByUserSeqAndNotificationSeq → changeReadState(변경 감지·Auditing, 타 사용자 null)/updateAllReadState(JPQL) · 유니크(user_seq, event_seq) 위반 → INSERT_FAIL 맨 끝")
     void saveListReadState() {
         Instant before = Instant.now().minusSeconds(1);
         Resource file = file(ADMIN, "notice.txt");
@@ -220,16 +221,14 @@ class DefaultNotificationRepositoryTest extends RepositoryTest {
         assertThat(all).extracting(NotificationData::getNotificationSeq).containsExactly(n4Seq, n1Seq);
         NotificationData d1 = all.get(1);
         assertThat(d1.getSharedByUserSeq()).isEqualTo(ADMIN);
-        assertThat(d1.getResourceType()).isEqualTo(ResourceType.FILE);
         assertThat(d1.getResourceSeq()).isEqualTo(file.getResourceSeq());
-        assertThat(d1.getResourceName()).isEqualTo("notice.txt");
         assertThat(d1.getActionType()).isEqualTo(ActionType.SHARED);
         assertThat(d1.getDescription()).contains("\"k\"");
         assertThat(d1.getIsRead()).isFalse();
         assertThat(d1.getRegisterUserSeq()).isEqualTo(ADMIN);
         assertThat(d1.getRegisterDate()).isNotNull().isAfter(before);
-        assertThat(all.get(0).getResourceType()).as("리소스 없는 이벤트 LEFT JOIN").isNull();
-        assertThat(all.get(0).getResourceName()).isNull();
+        assertThat(all.get(0).resourceKey()).as("리소스 없는 이벤트").isNull();
+        assertThat(d1.resourceKey()).isEqualTo(new NotificationResource.Key(ADMIN, file.getResourceSeq()));
         jdbc.update("UPDATE tb_user SET status = 'DELETED' WHERE user_seq = ?", ANONYMOUS);
         assertThat(findAll(USER_A, null, null, 10))
                 .extracting(NotificationData::getNotificationSeq)

@@ -23,15 +23,14 @@ import org.springframework.transaction.annotation.Transactional;
 interface NotificationJpaRepository extends JpaRepository<Notification, Long> {
 
     /**
-     * 알림 목록(구 JdbcClient, 5차 패스 C) — 이벤트 INNER JOIN, 리소스 LEFT JOIN(공유자 파티션), 공유자 계정이 노출 가능 상태인 행만.
+     * 알림 목록(구 JdbcClient, 5차 패스 C) — 이벤트 INNER JOIN, 공유자 계정이 노출 가능 상태인 행만.
      * isRead·cursorId 는 선택(null 이면 조건 없음), notification_seq DESC.
      */
     @Transactional(readOnly = true)
     @Query(
-            "select new com.stowbase.notification.data.NotificationData(n.notificationSeq, e.sharedByUserSeq, r.resourceType, e.resourceSeq, r.resourceName, r.ext, "
+            "select new com.stowbase.notification.data.NotificationData(n.notificationSeq, e.sharedByUserSeq, e.resourceSeq, "
                     + "e.actionType, e.description, n.isRead, n.registerUserSeq, n.registerDate) "
                     + "from Notification n join NotificationEvent e on e.notificationEventSeq = n.notificationEventSeq "
-                    + "left join Resource r on r.resourceSeq = e.resourceSeq and r.userSeq = e.sharedByUserSeq "
                     + "where n.userSeq = :userSeq and (:isRead is null or n.isRead = :isRead) and (:cursorId is null or n.notificationSeq < :cursorId) "
                     + "and exists (select 1 from User u where u.userSeq = e.sharedByUserSeq and u.status in :visibleStatuses) "
                     + "order by n.notificationSeq desc")
