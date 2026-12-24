@@ -4,10 +4,10 @@ import static org.junit.jupiter.api.Assertions.*;
 import static org.mockito.Mockito.*;
 
 import com.stowbase.common.security.TenantContext;
-import com.stowbase.platform.adapter.in.web.admin.systemconfig.converter.SystemConfigResponseConverter;
-import com.stowbase.platform.adapter.in.web.admin.systemconfig.request.OfficeUpdateRequest;
-import com.stowbase.platform.adapter.in.web.admin.systemconfig.response.OfficeResponse;
-import com.stowbase.platform.adapter.in.web.admin.systemconfig.usecase.AdminSystemConfigUseCase;
+import com.stowbase.identity.adapter.in.web.admin.systemconfig.converter.SystemConfigResponseConverter;
+import com.stowbase.identity.adapter.in.web.admin.systemconfig.response.OfficeResponse;
+import com.stowbase.identity.adapter.in.web.admin.systemconfig.usecase.AdminSystemConfigUseCase;
+import com.stowbase.platform.systemconfig.command.OfficeSettingCommand;
 import com.stowbase.platform.systemconfig.service.SystemConfigFindService;
 import com.stowbase.platform.systemconfig.service.SystemConfigService;
 import org.junit.jupiter.api.*;
@@ -61,13 +61,13 @@ class ManagedOfficeSettingsTest {
         when(find.isOfficeServiceManaged(42)).thenReturn(true);
         assertThrows(
                 com.stowbase.common.exception.ApiRuntimeException.class,
-                () -> usecase.putOffice(new OfficeUpdateRequest(null, null, null, null, "none"), 3));
+                () -> usecase.putOffice(new OfficeSettingCommand(null, null, null, null, "none"), 3));
         verifyNoInteractions(settings);
     }
 
     @Test
     void independentlyManagedOnPremiseSettingsRemainEditable() {
-        var request = new OfficeUpdateRequest(null, null, null, null, "none");
+        var request = new OfficeSettingCommand(null, null, null, null, "none");
         usecase.putOffice(request, 3);
         verify(settings).upsertOffice(42, 3, request);
     }

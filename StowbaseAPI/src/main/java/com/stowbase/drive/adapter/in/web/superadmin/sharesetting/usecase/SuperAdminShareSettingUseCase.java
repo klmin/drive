@@ -1,6 +1,7 @@
 package com.stowbase.drive.adapter.in.web.superadmin.sharesetting.usecase;
 
 import com.stowbase.audit.aspect.annotation.AuditLog;
+import com.stowbase.drive.adapter.in.web.admin.systemconfig.response.ShareExistsResponse;
 import com.stowbase.drive.adapter.in.web.superadmin.sharesetting.converter.SuperAdminShareSettingRequestConverter;
 import com.stowbase.drive.adapter.in.web.superadmin.sharesetting.request.SuperAdminShareSettingSaveRequest;
 import com.stowbase.drive.adapter.in.web.superadmin.sharesetting.response.SuperAdminShareSettingResponse;
@@ -14,7 +15,6 @@ import com.stowbase.drive.share.setting.service.ShareSettingService;
 import com.stowbase.identity.security.SecurityUtil;
 import com.stowbase.identity.setting.audit.SettingAuditService;
 import com.stowbase.identity.tenant.service.TenantFindService;
-import com.stowbase.platform.adapter.in.web.admin.systemconfig.response.ShareExistsResponse;
 import com.stowbase.platform.systemconfig.service.SystemConfigFindService;
 import com.stowbase.platform.systemconfig.service.SystemConfigService;
 import java.util.LinkedHashMap;

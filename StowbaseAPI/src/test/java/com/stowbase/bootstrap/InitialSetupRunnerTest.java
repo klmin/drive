@@ -8,9 +8,9 @@ import static org.mockito.Mockito.*;
 
 import com.stowbase.common.constants.StowbaseConstants;
 import com.stowbase.identity.tenant.service.TenantFindService;
-import com.stowbase.platform.adapter.in.web.admin.systemconfig.request.OfficeUpdateRequest;
 import com.stowbase.platform.license.repository.LicenseQueryRepository;
 import com.stowbase.platform.license.service.LicenseService;
+import com.stowbase.platform.systemconfig.command.OfficeSettingCommand;
 import com.stowbase.platform.systemconfig.data.OfficeData;
 import com.stowbase.platform.systemconfig.repository.SystemConfigRepository;
 import com.stowbase.platform.systemconfig.service.SystemConfigFindService;
@@ -134,7 +134,7 @@ class InitialSetupRunnerTest {
         runner(file.toString(), fullOffice()).run(null);
 
         verify(systemConfigService)
-                .upsertOffice(eq(TENANT), eq(StowbaseConstants.SUPER_ADMIN_USER_SEQ), any(OfficeUpdateRequest.class));
+                .upsertOffice(eq(TENANT), eq(StowbaseConstants.SUPER_ADMIN_USER_SEQ), any(OfficeSettingCommand.class));
     }
 
     @Test
@@ -146,10 +146,10 @@ class InitialSetupRunnerTest {
                                 " https://tfo.example.com ", " nnew-stowbase ", "ticket", "token", SECRET, "onPremise"))
                 .run(null);
 
-        ArgumentCaptor<OfficeUpdateRequest> captor = ArgumentCaptor.forClass(OfficeUpdateRequest.class);
+        ArgumentCaptor<OfficeSettingCommand> captor = ArgumentCaptor.forClass(OfficeSettingCommand.class);
         verify(systemConfigService)
                 .upsertOffice(eq(TENANT), eq(StowbaseConstants.SUPER_ADMIN_USER_SEQ), captor.capture());
-        OfficeUpdateRequest request = captor.getValue();
+        OfficeSettingCommand request = captor.getValue();
         assertThat(request.officeDomain()).isEqualTo("https://tfo.example.com");
         assertThat(request.officeHttpStorageAdapterName()).isEqualTo("nnew-stowbase");
         assertThat(request.officeConnectionType()).isEqualTo("onPremise");
@@ -194,7 +194,7 @@ class InitialSetupRunnerTest {
                                 "https://tfo.example.com", "nnew-stowbase", "ticket", "token", SECRET, " none "))
                 .run(null);
 
-        ArgumentCaptor<OfficeUpdateRequest> captor = ArgumentCaptor.forClass(OfficeUpdateRequest.class);
+        ArgumentCaptor<OfficeSettingCommand> captor = ArgumentCaptor.forClass(OfficeSettingCommand.class);
         verify(systemConfigService)
                 .upsertOffice(eq(TENANT), eq(StowbaseConstants.SUPER_ADMIN_USER_SEQ), captor.capture());
         assertThat(captor.getValue().officeConnectionType()).isEqualTo("none");

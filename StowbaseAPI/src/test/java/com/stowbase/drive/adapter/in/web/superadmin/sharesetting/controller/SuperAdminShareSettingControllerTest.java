@@ -4,10 +4,10 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 
 import com.stowbase.abstracts.AbstractMvcTest;
 import com.stowbase.common.response.ApiResponse;
+import com.stowbase.drive.adapter.in.web.admin.systemconfig.response.ShareExistsResponse;
 import com.stowbase.drive.adapter.in.web.superadmin.sharesetting.request.SuperAdminShareSettingSaveRequest;
 import com.stowbase.drive.adapter.in.web.superadmin.sharesetting.response.SuperAdminShareSettingResponse;
 import com.stowbase.identity.security.WithMockUserCustom;
-import com.stowbase.platform.adapter.in.web.admin.systemconfig.response.ShareExistsResponse;
 import org.junit.jupiter.api.Assertions;
 import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.Test;

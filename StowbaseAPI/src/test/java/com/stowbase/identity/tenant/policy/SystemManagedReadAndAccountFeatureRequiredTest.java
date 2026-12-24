@@ -2,13 +2,13 @@ package com.stowbase.identity.tenant.policy;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
+import com.stowbase.drive.adapter.in.web.admin.systemconfig.usecase.AdminDriveSystemConfigUseCase;
 import com.stowbase.drive.application.share.ShareTargetUseCase;
 import com.stowbase.drive.application.share.ShareUseCase;
 import com.stowbase.identity.adapter.in.web.user.controller.UserController;
 import com.stowbase.identity.application.admin.user.AdminUserQueryUseCase;
 import com.stowbase.identity.application.admin.user.AdminUserUseCase;
 import com.stowbase.identity.application.admin.user.pendingdelete.AdminPendingDeleteUserUseCase;
-import com.stowbase.platform.adapter.in.web.admin.systemconfig.usecase.AdminSystemConfigUseCase;
 import java.lang.reflect.Method;
 import java.util.Arrays;
 import java.util.List;
@@ -33,7 +33,7 @@ class SystemManagedReadAndAccountFeatureRequiredTest {
                 Arguments.of(ShareUseCase.class, "findShareUsers", TenantFeature.SHARE),
                 Arguments.of(ShareUseCase.class, "searchUsers", TenantFeature.SHARE),
                 Arguments.of(ShareUseCase.class, "availableShareTypes", TenantFeature.SHARE),
-                Arguments.of(AdminSystemConfigUseCase.class, "existsShare", TenantFeature.SHARE),
+                Arguments.of(AdminDriveSystemConfigUseCase.class, "existsShare", TenantFeature.SHARE),
                 Arguments.of(UserController.class, "verifyPasswordResetToken", TenantFeature.MAIL),
                 Arguments.of(AdminUserUseCase.class, "resetMfa", TenantFeature.MFA_SETTING),
                 Arguments.of(AdminUserQueryUseCase.class, "findUserStatusByUserIds", TenantFeature.USER_REGISTER),

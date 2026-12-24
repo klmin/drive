@@ -6,8 +6,6 @@ import static org.mockito.BDDMockito.then;
 import static org.mockito.Mockito.verifyNoInteractions;
 
 import com.stowbase.common.security.TenantContext;
-import com.stowbase.drive.share.setting.facade.ShareSettingFacade;
-import com.stowbase.identity.tenant.service.TenantFindService;
 import com.stowbase.platform.adapter.in.web.config.converter.ConfigResponseConverter;
 import com.stowbase.platform.license.properties.LicenseEnforcementProperty;
 import com.stowbase.platform.license.service.LicenseService;
@@ -28,13 +26,7 @@ class ConfigUseCaseLicenseEnforcementTest {
     SystemConfigFindService systemConfigFindService;
 
     @Mock
-    TenantFindService tenantFindService;
-
-    @Mock
     ConfigResponseConverter configResponseConverter;
-
-    @Mock
-    ShareSettingFacade shareSettingFacade;
 
     @Mock
     LicenseService licenseService;
@@ -45,13 +37,10 @@ class ConfigUseCaseLicenseEnforcementTest {
     private ConfigUseCase useCase(boolean enforcementEnabled) {
         return new ConfigUseCase(
                 systemConfigFindService,
-                tenantFindService,
                 configResponseConverter,
-                shareSettingFacade,
                 licenseService,
                 seatLicenseService,
-                new LicenseEnforcementProperty(enforcementEnabled),
-                null); // 문서 AI 설정 — 라이선스 경로에서 쓰지 않는다
+                new LicenseEnforcementProperty(enforcementEnabled));
     }
 
     @AfterEach

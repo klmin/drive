@@ -4,7 +4,7 @@ import com.stowbase.common.config.externalapi.ExternalApi;
 import com.stowbase.common.response.ApiResponse;
 import com.stowbase.identity.security.CustomUserDetails;
 import com.stowbase.identity.tenant.service.TenantFindService;
-import com.stowbase.platform.adapter.in.web.admin.systemconfig.request.OfficeUpdateRequest;
+import com.stowbase.platform.systemconfig.command.OfficeSettingCommand;
 import com.stowbase.platform.systemconfig.service.SystemConfigService;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.tags.Tag;
@@ -31,7 +31,7 @@ public class SuperAdminOfficeController {
     public ResponseEntity<ApiResponse<Void>> update(
             @PathVariable Integer tenantSeq,
             @AuthenticationPrincipal CustomUserDetails actor,
-            @Valid @RequestBody OfficeUpdateRequest request) {
+            @Valid @RequestBody OfficeSettingCommand request) {
         tenants.findByTenantSeq(tenantSeq);
         configs.upsertManagedOffice(tenantSeq, actor.getUserSeq(), request);
         return ApiResponse.success();
