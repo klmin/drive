@@ -2,10 +2,10 @@ package com.stowbase.drive.adapter.in.web.superadmin.sharesetting.controller;
 
 import com.stowbase.common.config.externalapi.ExternalApi;
 import com.stowbase.common.response.ApiResponse;
+import com.stowbase.drive.adapter.in.web.admin.systemconfig.response.ShareExistsResponse;
 import com.stowbase.drive.adapter.in.web.superadmin.sharesetting.request.SuperAdminShareSettingSaveRequest;
 import com.stowbase.drive.adapter.in.web.superadmin.sharesetting.response.SuperAdminShareSettingResponse;
 import com.stowbase.drive.adapter.in.web.superadmin.sharesetting.usecase.SuperAdminShareSettingUseCase;
-import com.stowbase.platform.adapter.in.web.admin.systemconfig.response.ShareExistsResponse;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import jakarta.validation.Valid;

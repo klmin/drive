@@ -15,7 +15,7 @@ import org.springframework.boot.context.properties.ConfigurationProperties;
 public record InitialSetupProperty(String licenseFile, Office office) {
 
     /**
-     * office 연결 값 — 관리자 화면(OfficeUpdateRequest)과 같은 항목. 허용값 검증·저장 규칙은 OfficeUpdateRequest·SystemConfigService 가 정하고
+     * office 연결 값 — 관리자 화면(OfficeSettingCommand)과 같은 항목. 허용값 검증·저장 규칙은 OfficeSettingCommand·SystemConfigService 가 정하고
      * 여기서는 주입된 값을 그대로 받는다.
      *
      * @param domain TFO 주소(http/https)

@@ -1,12 +1,7 @@
 package com.stowbase.platform.systemconfig.service;
 
-import com.stowbase.identity.accessrestriction.cache.AccessPolicyCache;
-import com.stowbase.platform.adapter.in.web.admin.systemconfig.request.AccessRestrictionUpdateRequest;
-import com.stowbase.platform.adapter.in.web.admin.systemconfig.request.FileSizeLimitUpdateRequest;
-import com.stowbase.platform.adapter.in.web.admin.systemconfig.request.IntellectUpdateRequest;
-import com.stowbase.platform.adapter.in.web.admin.systemconfig.request.MfaStatusUpdateRequest;
-import com.stowbase.platform.adapter.in.web.admin.systemconfig.request.OfficeUpdateRequest;
-import com.stowbase.platform.systemconfig.converter.SystemConfigConverter;
+import com.stowbase.common.constants.StowbaseConstants;
+import com.stowbase.platform.systemconfig.command.OfficeSettingCommand;
 import com.stowbase.platform.systemconfig.entity.SystemConfig;
 import com.stowbase.platform.systemconfig.enums.SystemConfigKey;
 import com.stowbase.platform.systemconfig.repository.SystemConfigRepository;
@@ -21,20 +16,18 @@ import org.springframework.transaction.annotation.Transactional;
 @RequiredArgsConstructor
 public class SystemConfigService {
     private final SystemConfigRepository systemConfigRepository;
-    private final SystemConfigConverter systemConfigConverter;
     private final SystemConfigFindService settings;
-    private final AccessPolicyCache accessPolicyCache;
 
     /** Only the Super Admin controller exposes this operation. No tenant type is changed. */
     @Transactional
-    public void upsertManagedOffice(Integer tenantSeq, Integer loginUserSeq, OfficeUpdateRequest request) {
+    public void upsertManagedOffice(Integer tenantSeq, Integer loginUserSeq, OfficeSettingCommand request) {
         upsertOffice(tenantSeq, loginUserSeq, request);
         systemConfigRepository.upsert(SystemConfig.createSystemConfig(
                 tenantSeq, SystemConfigKey.OFFICE_SERVICE_MANAGED.getDbKey(), "true", loginUserSeq));
     }
 
     @Transactional
-    public boolean upsertOffice(Integer tenantSeq, Integer loginUserSeq, OfficeUpdateRequest request) {
+    public boolean upsertOffice(Integer tenantSeq, Integer loginUserSeq, OfficeSettingCommand request) {
         log.info("{SystemConfigService} : 오피스 설정 업서트");
 
         var connection = SystemConfig.createSystemConfig(
@@ -85,30 +78,27 @@ public class SystemConfigService {
     }
 
     @Transactional
-    public void upsertIntellect(Integer tenantSeq, Integer loginUserSeq, IntellectUpdateRequest request) {
-        var systemConfig = systemConfigConverter.toUpsertIntellectStatusSystemConfig(request, tenantSeq, loginUserSeq);
-        systemConfigRepository.upsert(systemConfig);
+    public void upsertIntellect(Integer tenantSeq, Integer loginUserSeq, boolean enabled) {
+        upsertFlag(tenantSeq, SystemConfigKey.INTELLECT_STATUS, enabled, loginUserSeq);
+    }
+
+    /** @param maxFileUploadSize byte. null 이면 제한 없음 */
+    @Transactional
+    public void upsertFileSizeLimit(Integer tenantSeq, Integer loginUserSeq, Long maxFileUploadSize) {
+        long stored = maxFileUploadSize == null ? StowbaseConstants.SIZE_LIMIT_UNLIMITED : maxFileUploadSize;
+        systemConfigRepository.upsert(SystemConfig.createSystemConfig(
+                tenantSeq, SystemConfigKey.MAX_FILE_UPLOAD_SIZE.getDbKey(), String.valueOf(stored), loginUserSeq));
     }
 
     @Transactional
-    public void upsertFileSizeLimit(Integer tenantSeq, Integer loginUserSeq, FileSizeLimitUpdateRequest request) {
-        var systemConfig = systemConfigConverter.toUpsertFileSizeLimitSystemConfig(request, tenantSeq, loginUserSeq);
-        systemConfigRepository.upsert(systemConfig);
+    public void upsertMfaStatus(Integer tenantSeq, Integer loginUserSeq, boolean enabled) {
+        upsertFlag(tenantSeq, SystemConfigKey.MFA_STATUS, enabled, loginUserSeq);
     }
 
+    /** 접근 제한 정책 캐시는 부르는 쪽이 비운다 */
     @Transactional
-    public void upsertMfaStatus(Integer tenantSeq, Integer loginUserSeq, MfaStatusUpdateRequest request) {
-        var systemConfig = systemConfigConverter.toUpsertMfaStatusSystemConfig(request, tenantSeq, loginUserSeq);
-        systemConfigRepository.upsert(systemConfig);
-    }
-
-    @Transactional
-    public void upsertAccessRestrictionStatus(
-            Integer tenantSeq, Integer loginUserSeq, AccessRestrictionUpdateRequest request) {
-        var systemConfig =
-                systemConfigConverter.toUpsertAccessRestrictionStatusSystemConfig(request, tenantSeq, loginUserSeq);
-        systemConfigRepository.upsert(systemConfig);
-        accessPolicyCache.invalidate(tenantSeq);
+    public void upsertAccessRestrictionStatus(Integer tenantSeq, Integer loginUserSeq, boolean enabled) {
+        upsertFlag(tenantSeq, SystemConfigKey.ACCESS_RESTRICTION_STATUS, enabled, loginUserSeq);
     }
 
     /** 테넌트 공유 기능 사용(share_status) 설정 upsert. */
@@ -194,7 +184,6 @@ public class SystemConfigService {
 
     /** 테넌트 삭제 — 이 테넌트의 행 전부 */
     public void deleteByTenant(Integer tenantSeq) {
-        accessPolicyCache.invalidate(tenantSeq);
         systemConfigRepository.deleteByTenant(tenantSeq);
     }
 }

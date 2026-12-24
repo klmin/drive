@@ -2,9 +2,9 @@ package com.stowbase.bootstrap;
 
 import com.stowbase.common.constants.StowbaseConstants;
 import com.stowbase.identity.tenant.service.TenantFindService;
-import com.stowbase.platform.adapter.in.web.admin.systemconfig.request.OfficeUpdateRequest;
 import com.stowbase.platform.license.repository.LicenseQueryRepository;
 import com.stowbase.platform.license.service.LicenseService;
+import com.stowbase.platform.systemconfig.command.OfficeSettingCommand;
 import com.stowbase.platform.systemconfig.enums.SystemConfigKey;
 import com.stowbase.platform.systemconfig.repository.SystemConfigRepository;
 import com.stowbase.platform.systemconfig.service.SystemConfigFindService;
@@ -34,7 +34,7 @@ import org.springframework.util.StringUtils;
  * <ul>
  *   <li>대상 테넌트: 활성 자체관리 테넌트가 하나뿐일 때 그 테넌트(첫 설치면 1). 0개·여러 개면 아무것도 하지 않는다.</li>
  *   <li>라이선스: 파일이 주입됐고 대상 테넌트에 라이선스가 없을 때만 — 업로드 API 와 같은 {@code registerLicense}(형식·서명·제품 검증, 온라인이면 인증).</li>
- *   <li>office: 값이 주입됐고 대상 테넌트에 office 설정이 없을 때만 — 관리자 화면 PUT 과 같은 검증({@link OfficeUpdateRequest})을
+ *   <li>office: 값이 주입됐고 대상 테넌트에 office 설정이 없을 때만 — 관리자 화면 PUT 과 같은 검증({@link OfficeSettingCommand})을
  *       통과해야 통째로 저장한다. 하나라도 빠지면 아무것도 저장하지 않는다(반쪽 설정 방지).</li>
  * </ul>
  * 이미 값이 있으면 건드리지 않으므로 사실상 첫 설치 때 한 번만 들어간다. 실패해도 기동은 막지 않는다 — 관리자 화면에서 이어서 할 수 있다.
@@ -116,7 +116,7 @@ public class InitialSetupRunner implements ApplicationRunner {
         }
 
         InitialSetupProperty.Office office = property.office();
-        OfficeUpdateRequest request = new OfficeUpdateRequest(
+        OfficeSettingCommand request = new OfficeSettingCommand(
                 trimToNull(office.domain()),
                 trimToNull(office.authMode()),
                 trimToNull(office.ticketServiceToken()),
@@ -124,8 +124,8 @@ public class InitialSetupRunner implements ApplicationRunner {
                 trimToNull(office.connectionType()),
                 trimToNull(office.adapterName()));
 
-        // 관리자 화면 PUT(@Valid OfficeUpdateRequest)과 같은 규칙 — 통과 못 하면 아무것도 저장하지 않는다
-        Set<ConstraintViolation<OfficeUpdateRequest>> violations = validator.validate(request);
+        // 관리자 화면 PUT(@Valid OfficeSettingCommand)과 같은 규칙 — 통과 못 하면 아무것도 저장하지 않는다
+        Set<ConstraintViolation<OfficeSettingCommand>> violations = validator.validate(request);
         if (!violations.isEmpty()) {
             log.warn(
                     "[ InitialSetupRunner ] office 값이 관리자 화면 검증을 통과하지 못해 저장하지 않음: {}",

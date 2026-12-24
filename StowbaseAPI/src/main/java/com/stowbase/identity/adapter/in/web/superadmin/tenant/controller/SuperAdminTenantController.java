@@ -4,6 +4,7 @@ import com.stowbase.common.config.externalapi.ExternalApi;
 import com.stowbase.common.exception.ApiRuntimeException;
 import com.stowbase.common.page.request.CursorPagingRequest;
 import com.stowbase.common.response.ApiResponse;
+import com.stowbase.identity.adapter.in.web.admin.systemconfig.response.OfficeResponse;
 import com.stowbase.identity.adapter.in.web.superadmin.tenant.request.SuperAdminTenantCreateRequest;
 import com.stowbase.identity.adapter.in.web.superadmin.tenant.request.SuperAdminTenantUpdateRequest;
 import com.stowbase.identity.adapter.in.web.superadmin.tenant.response.SuperAdminTenantAccessTokenResponse;
@@ -14,7 +15,6 @@ import com.stowbase.identity.adapter.in.web.superadmin.tenant.response.SuperAdmi
 import com.stowbase.identity.adapter.in.web.superadmin.tenant.usecase.SuperAdminTenantUseCase;
 import com.stowbase.identity.security.CustomUserDetails;
 import com.stowbase.identity.tenant.enums.TenantType;
-import com.stowbase.platform.adapter.in.web.admin.systemconfig.response.OfficeResponse;
 import com.stowbase.platform.license.exception.ResultCode;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.tags.Tag;

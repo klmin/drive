@@ -6,13 +6,13 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 import com.stowbase.abstracts.AbstractMvcTest;
 import com.stowbase.common.StowbaseFixtures;
 import com.stowbase.common.response.ApiResponse;
+import com.stowbase.content.adapter.in.web.config.response.ClientConfigResponse;
+import com.stowbase.identity.adapter.in.web.config.response.TenantConfigResponse;
 import com.stowbase.identity.security.WithMockUserCustom;
 import com.stowbase.identity.tenant.enums.TenantType;
 import com.stowbase.identity.tenant.enums.TenantUserMode;
-import com.stowbase.platform.adapter.in.web.config.response.ClientConfigResponse;
 import com.stowbase.platform.adapter.in.web.config.response.FileSizeLimitResponse;
 import com.stowbase.platform.adapter.in.web.config.response.OfficeResponse;
-import com.stowbase.platform.adapter.in.web.config.response.TenantConfigResponse;
 import com.stowbase.platform.license.exception.ResultCode;
 import java.util.Map;
 import lombok.extern.slf4j.Slf4j;
