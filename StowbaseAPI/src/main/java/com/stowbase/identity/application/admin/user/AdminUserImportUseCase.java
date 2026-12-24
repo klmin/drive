@@ -9,6 +9,7 @@ import com.stowbase.common.csv.service.CsvParsingService;
 import com.stowbase.common.csv.support.CsvWriter;
 import com.stowbase.common.exception.ApiRuntimeException;
 import com.stowbase.common.file.domain.FileKey;
+import com.stowbase.common.file.download.StreamingDownloads;
 import com.stowbase.common.file.provider.FileProvider;
 import com.stowbase.common.response.ByteDownloadResponse;
 import com.stowbase.common.response.StreamingDownloadResponse;
@@ -17,7 +18,6 @@ import com.stowbase.common.security.TenantContext;
 import com.stowbase.common.util.DateUtil;
 import com.stowbase.common.util.StringUtil;
 import com.stowbase.common.valid.StowbaseAssert;
-import com.stowbase.drive.resource.util.ResourceUtil;
 import com.stowbase.identity.application.admin.command.AdminImportCsvCommand;
 import com.stowbase.identity.application.admin.converter.AdminCommandConverter;
 import com.stowbase.identity.application.admin.csv.AdminUserCsvImportRow;
@@ -287,8 +287,8 @@ public class AdminUserImportUseCase {
         var adminFileTemplateType = AdminFileTemplateType.USER_IMPORT_CSV;
         var fileKey = new FileKey(adminFileTemplateType.getClasspath());
         var fileData = fileProvider.getFileData(fileKey);
-        var streamingResponseBody = ResourceUtil.createFileStream(fileData);
-        var contentDisposition = ResourceUtil.createContentDisposition(adminFileTemplateType.getFileName());
+        var streamingResponseBody = StreamingDownloads.body(fileData);
+        var contentDisposition = StreamingDownloads.contentDisposition(adminFileTemplateType.getFileName());
         return new StreamingDownloadResponse(
                 contentDisposition,
                 fileData.contentLength(),
@@ -466,7 +466,7 @@ public class AdminUserImportUseCase {
         var now = DateUtil.format(Instant.now(), StowbaseConstants.YYYYMMDD_HHMMSS);
         var fileName = StringUtil.append(
                 CsvConstants.FAILURE_CSV_NAME, StowbaseConstants.HYPHEN, now, CsvConstants.CSV_EXTENSION);
-        var contentDisposition = ResourceUtil.createContentDisposition(fileName);
+        var contentDisposition = StreamingDownloads.contentDisposition(fileName);
         return new ByteDownloadResponse(contentDisposition, (long) bytes.length, CsvConstants.TEXT_CSV_UTF8, bytes);
     }
 

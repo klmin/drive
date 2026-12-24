@@ -1,5 +1,6 @@
 package com.stowbase.drive.adapter.in.web.file.converter;
 
+import com.stowbase.common.file.download.StreamingDownloads;
 import com.stowbase.common.response.DownloadLinkResponse;
 import com.stowbase.content.thumbnail.model.Thumbnail;
 import com.stowbase.drive.adapter.in.web.file.response.FileCopyResponse;
@@ -10,7 +11,6 @@ import com.stowbase.drive.application.file.info.FileStreamInfo;
 import com.stowbase.drive.application.file.info.FileUploadInfo;
 import com.stowbase.drive.application.resource.info.ResourceDownloadLinkInfo;
 import com.stowbase.drive.application.resource.info.ResourceRenameInfo;
-import com.stowbase.drive.download.StreamingDownloads;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
 import org.mapstruct.Mapper;

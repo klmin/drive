@@ -1,11 +1,11 @@
 package com.stowbase.drive.adapter.in.web.resource.version.converter;
 
+import com.stowbase.common.file.download.StreamingDownloads;
 import com.stowbase.common.response.DownloadLinkResponse;
 import com.stowbase.drive.adapter.in.web.resource.version.response.ResourceVersionListResponse;
 import com.stowbase.drive.application.file.info.FileStreamInfo;
 import com.stowbase.drive.application.resource.info.ResourceDownloadLinkInfo;
 import com.stowbase.drive.application.version.info.VersionListInfo;
-import com.stowbase.drive.download.StreamingDownloads;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
 import java.util.List;

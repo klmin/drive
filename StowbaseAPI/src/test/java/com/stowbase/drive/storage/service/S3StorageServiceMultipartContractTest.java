@@ -5,6 +5,7 @@ import static org.assertj.core.api.Assertions.assertThatCode;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
 import com.stowbase.common.TestS3Container;
+import com.stowbase.common.file.model.AbortableContent;
 import com.stowbase.common.file.model.FileData;
 import com.stowbase.common.file.model.FileRange;
 import com.stowbase.common.file.model.FileRange.OnMismatch;
@@ -355,6 +356,7 @@ class S3StorageServiceMultipartContractTest {
     private static String open(String key, FileRange range, byte[] expected) throws Exception {
         FileData file = storage.getFileData(key, range);
         try (InputStream in = file.content()) {
+            assertThat(in).isInstanceOf(AbortableContent.class); // 보내다 끊기면 남은 본문을 읽지 않고 끊는다
             assertThat(file.isPartial()).isFalse();
             assertThat(file.contentLength()).isEqualTo(expected.length);
             assertThat(in.readAllBytes()).isEqualTo(expected);
@@ -366,6 +368,7 @@ class S3StorageServiceMultipartContractTest {
             throws Exception {
         FileData file = storage.getFileData(key, range);
         try (InputStream in = file.content()) {
+            assertThat(in).isInstanceOf(AbortableContent.class); // 보내다 끊기면 남은 본문을 읽지 않고 끊는다
             assertThat(file.contentRange()).isEqualTo(contentRange);
             assertThat(file.contentLength()).isEqualTo(expected.length);
             assertThat(in.readAllBytes()).isEqualTo(expected);

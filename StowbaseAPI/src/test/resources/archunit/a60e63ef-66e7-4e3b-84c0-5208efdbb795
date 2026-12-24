@@ -1,2 +1,0 @@
-Method <com.stowbase.drive.download.StreamingDownloads.abort(java.io.InputStream)> calls method <software.amazon.awssdk.http.Abortable.abort()> in (StreamingDownloads.java:120)
-Method <com.stowbase.drive.download.StreamingDownloads.abort(java.io.InputStream)> checks instanceof <software.amazon.awssdk.http.Abortable> in (StreamingDownloads.java:118)

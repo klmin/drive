@@ -1,4 +1,4 @@
-package com.stowbase.drive.download;
+package com.stowbase.common.file.download;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
@@ -12,11 +12,11 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 
 import com.stowbase.common.exception.ApiGlobalExceptionHandler;
 import com.stowbase.common.exception.ApiRuntimeException;
+import com.stowbase.common.file.exception.FileDownloadErrorCode;
+import com.stowbase.common.file.model.AbortableContent;
 import com.stowbase.common.file.model.FileData;
 import com.stowbase.common.file.model.FileOpener;
 import com.stowbase.common.file.model.FileRange;
-import com.stowbase.drive.resource.util.ResourceUtil;
-import com.stowbase.drive.resource.util.exception.ResourceUtilErrorCode;
 import com.stowbase.drive.storage.exception.RangeNotSatisfiableException;
 import com.stowbase.drive.storage.exception.StorageErrorCode;
 import com.stowbase.drive.storage.exception.StorageException;
@@ -41,7 +41,6 @@ import org.springframework.test.web.servlet.setup.MockMvcBuilders;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.RestController;
 import org.springframework.web.servlet.mvc.method.annotation.StreamingResponseBody;
-import software.amazon.awssdk.http.Abortable;
 
 @DisplayName("StreamingDownloads — 파일은 본문 스레드에서 열고, 연 응답으로 헤더를 정한다")
 class StreamingDownloadsTest {
@@ -49,8 +48,8 @@ class StreamingDownloadsTest {
     private static final String FILE_NAME = "분기 보고서.pdf";
     private static final byte[] BODY = {1, 2, 3};
 
-    /** S3 ResponseInputStream 처럼 Abortable — abort·close 순서를 기록한다 */
-    static class TrackingStream extends ByteArrayInputStream implements Abortable {
+    /** 스토리지 본문처럼 끊을 수 있다 — abort·close 순서를 기록한다 */
+    static class TrackingStream extends ByteArrayInputStream implements AbortableContent {
         final List<String> calls = new ArrayList<>();
         private final IOException failure;
 
@@ -116,7 +115,7 @@ class StreamingDownloadsTest {
                 .andExpect(header().longValue("Content-Length", BODY.length))
                 .andExpect(header().string(
                                 "Content-Disposition",
-                                ResourceUtil.createContentDisposition(FILE_NAME).toString()))
+                                StreamingDownloads.contentDisposition(FILE_NAME).toString()))
                 .andExpect(content().bytes(BODY));
 
         assertThat(stored.calls).containsExactly("close");
@@ -173,7 +172,7 @@ class StreamingDownloadsTest {
                         new ByteArrayOutputStream()))
                 .isInstanceOf(ApiRuntimeException.class)
                 .satisfies(e -> assertThat(((ApiRuntimeException) e).getCode())
-                        .isEqualTo(ResourceUtilErrorCode.FILE_STREAM_TRANSFER_FAILED));
+                        .isEqualTo(FileDownloadErrorCode.FILE_STREAM_TRANSFER_FAILED));
 
         assertThat(stored.calls).containsExactly("abort", "close");
     }

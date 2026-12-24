@@ -1,6 +1,7 @@
 package com.stowbase.drive.adapter.in.web.resource.converter;
 
 import com.stowbase.common.constants.StowbaseConstants;
+import com.stowbase.common.file.download.StreamingDownloads;
 import com.stowbase.common.page.CursorApiPage;
 import com.stowbase.common.page.info.CursorPageInfo;
 import com.stowbase.common.response.DownloadLinkResponse;
@@ -17,7 +18,6 @@ import com.stowbase.drive.application.resource.info.ResourceListInfo;
 import com.stowbase.drive.application.resource.info.ResourceShareLinkInfo;
 import com.stowbase.drive.application.resource.info.ResourceTreeInfo;
 import com.stowbase.drive.application.resource.info.ResourceZipStreamInfo;
-import com.stowbase.drive.resource.util.ResourceUtil;
 import java.util.List;
 import org.mapstruct.Mapper;
 
@@ -46,7 +46,7 @@ public interface ResourceResponseConverter {
 
     default StreamingDownloadResponse toStreamingDownloadResponse(ResourceZipStreamInfo info) {
         return new StreamingDownloadResponse(
-                ResourceUtil.createContentDisposition(info.zipFileName()),
+                StreamingDownloads.contentDisposition(info.zipFileName()),
                 null,
                 StowbaseConstants.APPLICATION_ZIP,
                 info.writer()::writeTo);

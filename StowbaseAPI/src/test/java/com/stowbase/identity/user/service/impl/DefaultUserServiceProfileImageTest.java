@@ -9,13 +9,13 @@ import static org.mockito.Mockito.never;
 import static org.mockito.Mockito.verify;
 
 import com.stowbase.common.exception.ApiRuntimeException;
-import com.stowbase.drive.storage.service.StorageService;
 import com.stowbase.identity.user.audit.UserAuditService;
 import com.stowbase.identity.user.data.UserDetailData;
 import com.stowbase.identity.user.dto.UserUpdateDto;
 import com.stowbase.identity.user.entity.User;
 import com.stowbase.identity.user.enums.UserStatus;
 import com.stowbase.identity.user.exception.UserErrorCode;
+import com.stowbase.identity.user.profile.ProfileImageStorage;
 import com.stowbase.identity.user.repository.UserRepository;
 import com.stowbase.identity.user.service.UserFindService;
 import java.util.Locale;
@@ -64,7 +64,7 @@ class DefaultUserServiceProfileImageTest {
     private UserFindService userFindService;
 
     @Mock
-    private StorageService storageService;
+    private ProfileImageStorage profileImageStorage;
 
     @Mock
     private UserAuditService userAuditService;
@@ -147,7 +147,7 @@ class DefaultUserServiceProfileImageTest {
                         e -> assertThat(e.getCode()).isEqualTo(UserErrorCode.USER_NOT_FOUND));
 
         rollback();
-        verify(storageService).delete(OWN_KEY);
+        verify(profileImageStorage).delete(OWN_KEY);
     }
 
     @Test
@@ -157,12 +157,12 @@ class DefaultUserServiceProfileImageTest {
 
         userService.updateCurrentUser(USER_SEQ, request(null, OWN_KEY, true));
 
-        verify(storageService, never()).delete(anyString());
+        verify(profileImageStorage, never()).delete(anyString());
         assertThat(savedProfileKey()).isNull();
         rollback();
-        verify(storageService, never()).delete(anyString());
+        verify(profileImageStorage, never()).delete(anyString());
         commit();
-        verify(storageService).delete(OWN_KEY);
+        verify(profileImageStorage).delete(OWN_KEY);
     }
 
     @Test
@@ -173,7 +173,7 @@ class DefaultUserServiceProfileImageTest {
         userService.updateCurrentUser(USER_SEQ, request(null, VICTIM_KEY, true));
         commit();
 
-        verify(storageService, never()).delete(anyString());
+        verify(profileImageStorage, never()).delete(anyString());
         assertThat(savedProfileKey()).isNull();
     }
 
@@ -195,10 +195,11 @@ class DefaultUserServiceProfileImageTest {
 
         userService.updateCurrentUser(USER_SEQ, request(file, null, false));
         String newKey = savedProfileKey();
-        verify(storageService).upload(any(org.springframework.web.multipart.MultipartFile.class), Mockito.eq(newKey));
+        verify(profileImageStorage)
+                .upload(any(org.springframework.web.multipart.MultipartFile.class), Mockito.eq(newKey));
 
         rollback();
-        verify(storageService).delete(newKey);
+        verify(profileImageStorage).delete(newKey);
     }
 
     @Test
@@ -212,10 +213,10 @@ class DefaultUserServiceProfileImageTest {
         userService.updateCurrentUser(USER_SEQ, request(file, null, false));
         String newKey = savedProfileKey();
         assertThat(newKey).isEqualTo(OWN_KEY);
-        verify(storageService, never()).delete(anyString());
+        verify(profileImageStorage, never()).delete(anyString());
         commit();
-        verify(storageService).delete(oldKey);
-        verify(storageService, never()).delete(newKey);
+        verify(profileImageStorage).delete(oldKey);
+        verify(profileImageStorage, never()).delete(newKey);
     }
 
     @Test
@@ -227,7 +228,7 @@ class DefaultUserServiceProfileImageTest {
         userService.updateCurrentUser(USER_SEQ, request(file, null, false));
         commit();
 
-        verify(storageService, never()).delete(VICTIM_KEY);
+        verify(profileImageStorage, never()).delete(VICTIM_KEY);
     }
 
     @Test
@@ -236,7 +237,7 @@ class DefaultUserServiceProfileImageTest {
         givenDbProfileKey(null);
 
         assertThat(userService.downloadProfileImage(USER_SEQ).isEmpty()).isTrue();
-        verify(storageService, never()).getFileData(anyString(), any());
+        verify(profileImageStorage, never()).open(anyString(), any());
     }
 
     @Test
@@ -246,9 +247,9 @@ class DefaultUserServiceProfileImageTest {
 
         var result = userService.downloadProfileImage(USER_SEQ);
 
-        verify(storageService, never()).getFileData(anyString(), any());
+        verify(profileImageStorage, never()).open(anyString(), any());
         result.opener().open(null);
-        verify(storageService).getFileData(OWN_KEY, null);
+        verify(profileImageStorage).open(OWN_KEY, null);
     }
 
     @Test

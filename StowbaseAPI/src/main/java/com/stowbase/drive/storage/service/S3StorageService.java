@@ -180,7 +180,11 @@ public class S3StorageService implements StorageService {
         });
         GetObjectResponse response = in.response();
         return new FileData(
-                response.contentType(), in, response.contentLength(), response.eTag(), response.contentRange());
+                response.contentType(),
+                new S3ObjectContent(in),
+                response.contentLength(),
+                response.eTag(),
+                response.contentRange());
     }
 
     private FileData openChanged(String key, FileRange range) {
