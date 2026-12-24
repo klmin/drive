@@ -11,9 +11,9 @@ import com.stowbase.audit.enums.EventName;
 import com.stowbase.common.AuditMockTest;
 import com.stowbase.common.file.model.FileData;
 import com.stowbase.common.file.model.FileRange;
-import com.stowbase.content.malware.guard.MalwareGuard;
 import com.stowbase.drive.application.file.command.FileDownloadCommand;
 import com.stowbase.drive.application.file.converter.FileCommandConverter;
+import com.stowbase.drive.delivery.DeliveryGuard;
 import com.stowbase.drive.download.service.DownloadTokenAccessGuard;
 import com.stowbase.drive.download.service.DownloadTokenService;
 import com.stowbase.drive.resource.audit.ResourceAuditService;
@@ -55,7 +55,7 @@ class FileDownloadUseCaseAuditTest extends AuditMockTest {
     private ResourceAuditService resourceAuditService;
 
     @Mock
-    private MalwareGuard malwareGuard;
+    private DeliveryGuard deliveryGuard;
 
     @InjectMocks
     private FileDownloadUseCase fileDownloadUseCase;

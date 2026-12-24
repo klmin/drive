@@ -10,14 +10,11 @@ import com.stowbase.content.pii.exception.PiiErrorCode;
 import com.stowbase.content.pii.policy.PiiSharePolicy;
 import com.stowbase.content.pii.policy.PiiTenantPolicy;
 import com.stowbase.drive.share.audit.ShareAuditLookupService;
-import com.stowbase.drive.share.enums.ShareType;
-import com.stowbase.identity.user.data.UserData;
+import com.stowbase.drive.share.guard.ShareExposureGuard;
 import com.stowbase.identity.user.service.UserFindService;
-import java.util.Collection;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
-import java.util.Set;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Component;
 
@@ -33,7 +30,7 @@ import org.springframework.stereotype.Component;
  */
 @Component
 @RequiredArgsConstructor
-public class PiiShareGuard {
+public class PiiShareGuard implements ShareExposureGuard {
 
     static final String BLOCKED = "FAILURE";
 
@@ -44,25 +41,7 @@ public class PiiShareGuard {
     private final ImmediateAuditLogRecorder immediateRecorder;
     private final ObjectMapperUtil objectMapperUtil;
 
-    /**
-     * 공유 요청 — 저장 전에 아는 값만으로 만든다.
-     *
-     * @param before          지금 공유 유형 — 새 공유면 null
-     * @param after           요청한 공유 유형
-     * @param targets         요청한 대상 전체(검증을 거친 사용자)
-     * @param existingTargets 지금 대상 — 이미 공유받은 사람은 새 노출이 아니다
-     * @param acknowledged    PII_001 을 받고 사용자가 확인했다
-     */
-    public record Request(
-            int ownerUserSeq,
-            long resourceSeq,
-            String resourceName,
-            ShareType before,
-            ShareType after,
-            Collection<UserData> targets,
-            Set<Integer> existingTargets,
-            Boolean acknowledged) {}
-
+    @Override
     public void check(Request request) {
         Integer tenantSeq = userFindService.findTenantSeqByUserSeq(request.ownerUserSeq());
         if (!tenantPolicy.isEnabled(tenantSeq)) {

@@ -120,7 +120,7 @@ public class ThumbnailGenerator {
                 return;
             }
             if (!isReferenced(key)) {
-                storageDeletionService.registerThumbnails(List.of(key)); // 앞선 시도가 올린 객체가 있을 수 있다
+                storageDeletionService.registerDerived(List.of(key)); // 앞선 시도가 올린 객체가 있을 수 있다
                 return;
             }
             store.run();
@@ -137,7 +137,7 @@ public class ThumbnailGenerator {
                 if (isReferenced(key)) {
                     repository.release(key, cause instanceof RenderProcessException);
                 } else {
-                    storageDeletionService.registerThumbnails(List.of(key));
+                    storageDeletionService.registerDerived(List.of(key));
                 }
             });
         } catch (RuntimeException e) {

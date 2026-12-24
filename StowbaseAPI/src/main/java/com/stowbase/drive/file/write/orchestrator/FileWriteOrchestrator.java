@@ -1,6 +1,6 @@
 package com.stowbase.drive.file.write.orchestrator;
 
-import com.stowbase.content.malware.guard.MalwareGuard;
+import com.stowbase.drive.delivery.DeliveryGuard;
 import com.stowbase.drive.resource.dto.file.FileContentSource;
 import com.stowbase.drive.resource.dto.file.FileUploadDto;
 import com.stowbase.drive.resource.result.ResourceSaveResult;
@@ -23,7 +23,7 @@ public class FileWriteOrchestrator {
     private final SystemConfigFindService systemConfigFindService;
     private final UserFindService userFindService;
     private final UploadSessionWriter uploadSessionWriter;
-    private final MalwareGuard malwareGuard;
+    private final DeliveryGuard deliveryGuard;
 
     public ResourceSaveResult write(FileUploadDto dto, int requestUserSeq) {
         if (dto.getResourceSaveType() == null) {
@@ -31,7 +31,7 @@ public class FileWriteOrchestrator {
         }
         // 서버 안 복사(파일 복사·버전 복원) — 감염된 원본은 사본을 만들지 않는다. 사본은 새 key 로 다시 검사된다
         if (dto.resolveContentSource() instanceof FileContentSource.StorageCopy(String sourceKey)) {
-            malwareGuard.checkCopyable(sourceKey);
+            deliveryGuard.checkCopyable(sourceKey);
         }
         Integer ownerTenantSeq = userFindService.findTenantSeqByUserSeq(dto.getUserSeq());
         systemConfigFindService.validateFileSizeLimit(ownerTenantSeq, dto.getFileSize());

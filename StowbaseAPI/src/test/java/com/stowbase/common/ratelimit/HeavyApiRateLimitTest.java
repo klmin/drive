@@ -11,7 +11,6 @@ import static org.mockito.Mockito.times;
 import static org.mockito.Mockito.verify;
 
 import com.stowbase.common.security.TenantContext;
-import com.stowbase.content.malware.guard.MalwareGuard;
 import com.stowbase.drive.adapter.in.web.resource.controller.ResourceController;
 import com.stowbase.drive.adapter.in.web.resource.converter.ResourceRequestConverter;
 import com.stowbase.drive.adapter.in.web.resource.converter.ResourceResponseConverter;
@@ -21,6 +20,7 @@ import com.stowbase.drive.application.folder.converter.FolderCommandConverter;
 import com.stowbase.drive.application.resource.ResourceDownloadUseCase;
 import com.stowbase.drive.application.resource.ResourceUseCase;
 import com.stowbase.drive.application.resource.converter.ResourceToZipEntryConverter;
+import com.stowbase.drive.delivery.DeliveryGuard;
 import com.stowbase.drive.download.service.DownloadTokenAccessGuard;
 import com.stowbase.drive.download.service.DownloadTokenService;
 import com.stowbase.drive.download.token.DownloadPayload;
@@ -246,7 +246,7 @@ class HeavyApiRateLimitTest {
                 mock(DownloadTokenAccessGuard.class),
                 mock(ResourceAuditService.class),
                 guard(100, 100, 100),
-                mock(MalwareGuard.class));
+                mock(DeliveryGuard.class));
 
         for (int i = 0; i < HeavyApiRateLimitGuard.ZIP_TOKEN_USES; i++) {
             assertThatThrownBy(() -> useCase.downloadByToken("dt", "10.0.0.1")).hasMessage("reached");

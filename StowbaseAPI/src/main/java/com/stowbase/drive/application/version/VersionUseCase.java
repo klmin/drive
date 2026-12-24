@@ -4,11 +4,11 @@ import com.stowbase.common.annotation.ApiRetryable;
 import com.stowbase.common.exception.ApiRuntimeException;
 import com.stowbase.common.page.info.OffsetPageInfo;
 import com.stowbase.common.util.MapStructUtil;
-import com.stowbase.content.malware.exception.MalwareBlockedException;
 import com.stowbase.drive.application.version.command.VersionListCommand;
 import com.stowbase.drive.application.version.converter.VersionCommandConverter;
 import com.stowbase.drive.application.version.converter.VersionInfoConverter;
 import com.stowbase.drive.application.version.info.VersionListInfo;
+import com.stowbase.drive.delivery.DeliveryBlockedException;
 import com.stowbase.drive.file.write.orchestrator.FileWriteOrchestrator;
 import com.stowbase.drive.postprocess.orchestrator.PostProcessingOrchestratorRetry;
 import com.stowbase.drive.postprocess.orchestrator.dto.PostProcessQuotaChangeDto;
@@ -80,7 +80,7 @@ public class VersionUseCase {
             // 악성코드로 막힌 원본도 실패가 아니라 거절 — MALWARE_DETECTED 그대로
             if (e instanceof ApiRuntimeException api
                     && (api.getCode() == ResourceLockErrorCode.RESOURCE_LOCKED
-                            || e instanceof MalwareBlockedException)) {
+                            || e instanceof DeliveryBlockedException)) {
                 throw api;
             }
             log.error(

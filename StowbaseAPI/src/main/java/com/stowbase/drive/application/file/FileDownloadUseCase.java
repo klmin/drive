@@ -3,11 +3,11 @@ package com.stowbase.drive.application.file;
 import com.stowbase.audit.aspect.annotation.AuditLog;
 import com.stowbase.audit.enums.EventName;
 import com.stowbase.common.util.MapStructUtil;
-import com.stowbase.content.malware.guard.MalwareGuard;
 import com.stowbase.drive.application.file.command.FileDownloadCommand;
 import com.stowbase.drive.application.file.converter.FileCommandConverter;
 import com.stowbase.drive.application.file.info.FileStreamInfo;
 import com.stowbase.drive.application.resource.info.ResourceDownloadLinkInfo;
+import com.stowbase.drive.delivery.DeliveryGuard;
 import com.stowbase.drive.download.service.DownloadTokenAccessGuard;
 import com.stowbase.drive.download.service.DownloadTokenService;
 import com.stowbase.drive.resource.audit.ResourceAuditService;
@@ -34,7 +34,7 @@ public class FileDownloadUseCase {
     private final DownloadTokenService downloadTokenService;
     private final DownloadTokenAccessGuard downloadTokenAccessGuard;
     private final ResourceAuditService resourceAuditService;
-    private final MalwareGuard malwareGuard;
+    private final DeliveryGuard deliveryGuard;
 
     public FileStreamInfo download(FileDownloadCommand command, int requestUserSeq) {
         return streamInternal(command.resourceSeq(), command.sharedByUserSeq(), requestUserSeq, null);
@@ -70,7 +70,7 @@ public class FileDownloadUseCase {
         // 1) 파일 존재 + 권한 체크 (DB 기반)
         var query = fileCommandConverter.toFindQuery(resourceSeq, userSeq, null);
         var resource = resourceFindService.findDetail(query);
-        malwareGuard.checkDeliverable(userSeq, resource.getResourceSaveName(), resource.getResourceName());
+        deliveryGuard.checkDeliverable(userSeq, resource.getResourceSaveName(), resource.getResourceName());
 
         resourceAuditService.record(EventName.FILE_DOWNLOAD, resource, userSeq);
 
@@ -87,7 +87,7 @@ public class FileDownloadUseCase {
 
         var query = fileCommandConverter.toFindQuery(resourceSeq, userSeq, null);
         var resource = resourceFindService.findDetail(query);
-        malwareGuard.checkDeliverable(userSeq, resource.getResourceSaveName(), resource.getResourceName());
+        deliveryGuard.checkDeliverable(userSeq, resource.getResourceSaveName(), resource.getResourceName());
 
         if (eventName != null) {
             resourceAuditService.record(eventName, resource, userSeq);

@@ -1,11 +1,11 @@
 package com.stowbase.drive.application.version;
 
 import com.stowbase.common.util.MapStructUtil;
-import com.stowbase.content.malware.guard.MalwareGuard;
 import com.stowbase.drive.application.file.info.FileStreamInfo;
 import com.stowbase.drive.application.resource.info.ResourceDownloadLinkInfo;
 import com.stowbase.drive.application.version.command.VersionDownloadCommand;
 import com.stowbase.drive.application.version.converter.VersionCommandConverter;
+import com.stowbase.drive.delivery.DeliveryGuard;
 import com.stowbase.drive.download.service.DownloadTokenAccessGuard;
 import com.stowbase.drive.download.service.DownloadTokenService;
 import com.stowbase.drive.resource.version.service.ResourceVersionFindService;
@@ -30,13 +30,13 @@ public class VersionDownloadUseCase {
     private final StorageService storageService;
     private final DownloadTokenService downloadTokenService;
     private final DownloadTokenAccessGuard downloadTokenAccessGuard;
-    private final MalwareGuard malwareGuard;
+    private final DeliveryGuard deliveryGuard;
 
     public FileStreamInfo download(VersionDownloadCommand command, int requestUserSeq) {
         int userSeq = MapStructUtil.resolveUserSeq(command.sharedByUserSeq(), requestUserSeq);
         var query = versionCommandConverter.toFindQuery(command.resourceVersionSeq(), command.resourceSeq(), userSeq);
         var data = resourceVersionFindService.findResourceVersionWithResource(query);
-        malwareGuard.checkDeliverable(userSeq, data.getVersionResourceSaveName(), data.getResourceName());
+        deliveryGuard.checkDeliverable(userSeq, data.getVersionResourceSaveName(), data.getResourceName());
         String storageKey = data.getVersionResourceSaveName();
         return new FileStreamInfo(data.getResourceName(), range -> storageService.getFileData(storageKey, range));
     }
@@ -58,7 +58,7 @@ public class VersionDownloadUseCase {
         // 1) 버전 존재 + 권한 체크 (DB 기반)
         var query = versionCommandConverter.toFindQuery(command.resourceVersionSeq(), command.resourceSeq(), userSeq);
         var data = resourceVersionFindService.findResourceVersionWithResource(query);
-        malwareGuard.checkDeliverable(userSeq, data.getVersionResourceSaveName(), data.getResourceName());
+        deliveryGuard.checkDeliverable(userSeq, data.getVersionResourceSaveName(), data.getResourceName());
 
         // 2) 토큰 발급 (HMAC 기반 signed payload) — 다운로드 URL 조립은 어댑터가 한다
         String token = downloadTokenService.createSignedUrlForVersion(

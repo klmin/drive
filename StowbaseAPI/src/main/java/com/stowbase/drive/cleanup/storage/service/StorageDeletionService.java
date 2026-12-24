@@ -1,8 +1,6 @@
 package com.stowbase.drive.cleanup.storage.service;
 
 import com.stowbase.common.jdbc.JdbcAudit;
-import com.stowbase.content.thumbnail.repository.ThumbnailRepository;
-import com.stowbase.content.thumbnail.service.ThumbnailStorage;
 import com.stowbase.drive.cleanup.storage.data.StorageDeletionData;
 import com.stowbase.drive.cleanup.storage.query.StorageDeletionFailQuery;
 import com.stowbase.drive.cleanup.storage.repository.StorageDeletionRepository;
@@ -30,7 +28,7 @@ import org.springframework.util.StringUtils;
 public class StorageDeletionService {
 
     private final StorageDeletionRepository storageDeletionRepository;
-    private final ThumbnailRepository thumbnailRepository;
+    private final DerivedObjects derivedObjects;
 
     /**
      * 지울 키를 대기열에 넣는다 — 호출한 트랜잭션에 합류하므로 그 트랜잭션이 롤백되면 등록도 없다(없으면 자체 트랜잭션).
@@ -60,15 +58,13 @@ public class StorageDeletionService {
         logInserted("registerDeferred", keys.size(), inserted);
     }
 
-    /** 지운 원본의 썸네일도 지우도록 넣는다 — 썸네일이 없던 key 는 넘어간다 */
+    /** 지운 원본에서 만든 객체(썸네일)도 지우도록 넣는다 — 만든 것이 없던 key 는 넘어간다 */
     @Transactional
-    public void registerThumbnails(Collection<String> sourceKeys) {
+    public void registerDerived(Collection<String> sourceKeys) {
         if (sourceKeys.isEmpty()) {
             return;
         }
-        register(thumbnailRepository.deleteAll(sourceKeys).stream()
-                .map(ThumbnailStorage::keyOf)
-                .toList());
+        register(derivedObjects.release(sourceKeys));
     }
 
     /** 미완성 멀티파트 업로드 중단을 등록한다 — 트랜잭션 합류는 {@link #register} 와 같다. 중복 등록돼도 abort 는 멱등. */

@@ -6,12 +6,12 @@ import com.stowbase.common.constants.StowbaseConstants;
 import com.stowbase.common.ratelimit.HeavyApiRateLimitGuard;
 import com.stowbase.common.util.DateUtil;
 import com.stowbase.common.util.StringUtil;
-import com.stowbase.content.malware.guard.MalwareGuard;
 import com.stowbase.drive.application.resource.command.ResourceDownloadCommand;
 import com.stowbase.drive.application.resource.converter.ResourceCommandConverter;
 import com.stowbase.drive.application.resource.converter.ResourceToZipEntryConverter;
 import com.stowbase.drive.application.resource.info.ResourceDownloadLinkInfo;
 import com.stowbase.drive.application.resource.info.ResourceZipStreamInfo;
+import com.stowbase.drive.delivery.DeliveryGuard;
 import com.stowbase.drive.download.service.DownloadTokenAccessGuard;
 import com.stowbase.drive.download.service.DownloadTokenService;
 import com.stowbase.drive.download.token.MultiDownloadPayload;
@@ -51,11 +51,11 @@ public class ResourceDownloadUseCase {
     private final DownloadTokenAccessGuard downloadTokenAccessGuard;
     private final ResourceAuditService resourceAuditService;
     private final HeavyApiRateLimitGuard heavyApiRateLimitGuard;
-    private final MalwareGuard malwareGuard;
+    private final DeliveryGuard deliveryGuard;
 
     public ResourceZipStreamInfo download(ResourceDownloadCommand command, int requestUserSeq) {
         var hierarchy = resolveHierarchy(command, requestUserSeq);
-        malwareGuard.checkDeliverable(requestUserSeq, MalwareGuard.Content.files(hierarchy));
+        deliveryGuard.checkDeliverable(requestUserSeq, DeliveryGuard.Content.files(hierarchy));
         var entries = resourceToZipEntryConverter.toDownloadZipEntries(hierarchy);
         var now = DateUtil.format(Instant.now(), StowbaseConstants.YYYYMMDD_HHMMSS);
         var zipName = StringUtil.append(
@@ -103,7 +103,7 @@ public class ResourceDownloadUseCase {
                     null);
         }
         var hierarchy = resolveHierarchy(command, requestUserSeq);
-        malwareGuard.checkDeliverable(requestUserSeq, MalwareGuard.Content.files(hierarchy));
+        deliveryGuard.checkDeliverable(requestUserSeq, DeliveryGuard.Content.files(hierarchy));
 
         // 사용자가 직접 선택한 항목(depth=0)만 fan-out. 폴더 선택 시 딸려온 하위 파일/폴더(depth>0)는 대상 아님.
         var auditTargets =

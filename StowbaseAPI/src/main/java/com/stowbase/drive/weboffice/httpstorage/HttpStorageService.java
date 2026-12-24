@@ -6,7 +6,7 @@ import com.stowbase.common.file.model.FileData;
 import com.stowbase.common.page.query.CursorPaginationQuery;
 import com.stowbase.common.search.enums.SortOrder;
 import com.stowbase.common.security.TenantContext;
-import com.stowbase.content.malware.guard.MalwareGuard;
+import com.stowbase.drive.delivery.DeliveryGuard;
 import com.stowbase.drive.permission.enums.SharePermissionType;
 import com.stowbase.drive.permission.service.ResourcePermissionService;
 import com.stowbase.drive.permission.support.RequestActor;
@@ -53,7 +53,7 @@ public class HttpStorageService {
     private final WebOfficeService office;
     private final ResourceAuditService audit;
     private final HttpStorageLocks locks;
-    private final MalwareGuard malwareGuard;
+    private final DeliveryGuard deliveryGuard;
 
     public HttpStorageSession authorize(
             HttpStorageRequestVerifier.VerifiedRequest request, String path, boolean write) {
@@ -126,7 +126,7 @@ public class HttpStorageService {
     public FileData get(HttpStorageSession session) {
         ResourceDetailData resource = resource(session);
         UserDetailData actor = requirePermission(session, false);
-        malwareGuard.checkDeliverable(
+        deliveryGuard.checkDeliverable(
                 session.ownerUserSeq(), resource.getResourceSaveName(), resource.getResourceName());
         FileData file = storage.getFileData(resource.getResourceSaveName());
         if (file.contentLength() < 0 || file.contentLength() > HttpStorageBody.MAX_FILE_BYTES) {

@@ -112,7 +112,7 @@
 - 이미 만들어진 공유에 나중에 HIGH가 생기면? 1차는 알림만(파일 주인). 공유를 자동으로 끊지 않는다.
 
 ### 4-3. 구현(Phase 2)
-- **어디서 묻나**: `PiiShareGuard.check`를 공유 쓰기 세 경로(등록 `POST /shares`, 수정 `PATCH /shares/{seq}`, 대상 교체 `PUT /shares/{seq}/targets`)에서 검증 직후·저장 전에 부른다. 검증을 통과한 대상 사용자 목록을 그대로 쓴다.
+- **어디서 묻나**: `ShareExposureGuard.check`(drive 의 인터페이스, 구현은 `PiiShareGuard`)를 공유 쓰기 세 경로(등록 `POST /shares`, 수정 `PATCH /shares/{seq}`, 대상 교체 `PUT /shares/{seq}/targets`)에서 검증 직후·저장 전에 부른다. 검증을 통과한 대상 사용자 목록을 그대로 쓴다.
 - **새 노출만 묻는다**(`PiiShareScope.of`): 전체 공개로 *바뀔* 때, 또는 지금 대상에 없던 다른 테넌트 사용자를 *넣을* 때. 이미 전체 공개인 공유의 권한만 바꾸거나 이미 공유받은 외부 사용자를 그대로 두는 수정은 묻지 않는다.
 - **순서**: 주인 테넌트 → 탐지가 꺼졌으면 끝 → 노출이 없으면 끝 → 정책 OFF면 끝 → 그다음에야 HIGH 조회. 회사 안 공유는 쿼리를 하나도 더 하지 않는다(주인 테넌트 조회 제외). 설정은 `PiiTenantPolicy`가 30초 캐시한다.
 - **조회**(`PiiExposureRepository`): 공유 트리와 같은 재귀(`ShareTreeJooq`)로 휴지통 밖 하위 파일을 훑고 `resource_save_name = content_key`, `level = 'HIGH'`로 잇는다. 파일이면 재귀가 자신 한 행에서 끝난다. 최대 1,000개에서 멈춘다.
