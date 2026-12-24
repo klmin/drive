@@ -1,7 +1,7 @@
 package com.stowbase.mcp.tool.response;
 
+import com.stowbase.drive.resource.version.enums.ResourceVersionType;
 import com.stowbase.identity.user.enums.UserStatus;
-import com.stowbase.resource.version.enums.ResourceVersionType;
 import java.util.List;
 
 /**

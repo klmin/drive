@@ -4,8 +4,8 @@
 package com.stowbase.jooq.tables.records;
 
 
+import com.stowbase.drive.resource.enums.ResourceType;
 import com.stowbase.jooq.tables.TbResource;
-import com.stowbase.resource.enums.ResourceType;
 
 import java.time.Instant;
 

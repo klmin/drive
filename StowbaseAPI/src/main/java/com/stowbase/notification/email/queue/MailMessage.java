@@ -1,6 +1,6 @@
 package com.stowbase.notification.email.queue;
 
-import com.stowbase.resource.enums.ResourceType;
+import com.stowbase.drive.resource.enums.ResourceType;
 import java.util.Locale;
 
 /**

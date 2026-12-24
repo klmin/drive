@@ -6,7 +6,7 @@ import com.stowbase.common.config.externalapi.ExternalApi;
 import com.stowbase.common.response.ApiResponse;
 import com.stowbase.common.response.StreamingDownloadResponse;
 import com.stowbase.common.security.TenantContext;
-import com.stowbase.download.StreamingDownloads;
+import com.stowbase.drive.download.StreamingDownloads;
 import com.stowbase.identity.adapter.in.web.user.request.PasswordResetConfirmRequest;
 import com.stowbase.identity.adapter.in.web.user.request.PasswordResetRequest;
 import com.stowbase.identity.adapter.in.web.user.request.PasswordUpdateRequest;

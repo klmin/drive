@@ -1,7 +1,7 @@
 package com.stowbase.mcp.tool.converter;
 
-import com.stowbase.application.share.info.SharedListInfo;
 import com.stowbase.common.page.info.CursorPageInfo;
+import com.stowbase.drive.application.share.info.SharedListInfo;
 import com.stowbase.mcp.tool.response.SharedListToolResponse;
 import com.stowbase.mcp.util.McpUrls;
 import java.util.List;

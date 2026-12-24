@@ -1,8 +1,8 @@
 package com.stowbase.content.docai.qa;
 
-import com.stowbase.partition.PartitionKey;
-import com.stowbase.permission.enums.SharePermissionType;
-import com.stowbase.permission.service.ResourcePermissionFindService;
+import com.stowbase.drive.partition.PartitionKey;
+import com.stowbase.drive.permission.enums.SharePermissionType;
+import com.stowbase.drive.permission.service.ResourcePermissionFindService;
 import java.util.Collection;
 import java.util.List;
 import java.util.Map;

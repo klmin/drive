@@ -192,22 +192,22 @@ FileWriteOrchestrator.write          테넌트 파일 크기 정책 확인 후 �
 ## 7. 코드 위치
 | 역할 | 위치 |
 |---|---|
-| 진입점 | `file/write/orchestrator/FileWriteOrchestrator` |
-| 쓰기 흐름 | `upload/session/service/UploadSessionWriter`(`open`·`finishClaimed` 는 청크 API 와 공유) |
-| 매직바이트 검사 | `upload/session/service/UploadContentInspector` |
-| 청크 업로드 API | `api/v1/upload/controller/UploadSessionController`, `application/upload/UploadSessionUseCase`, `upload/session/service/UploadChunkService` |
+| 진입점 | `drive/file/write/orchestrator/FileWriteOrchestrator` |
+| 쓰기 흐름 | `drive/upload/session/service/UploadSessionWriter`(`open`·`finishClaimed` 는 청크 API 와 공유) |
+| 매직바이트 검사 | `drive/upload/session/service/UploadContentInspector` |
+| 청크 업로드 API | `drive/adapter/in/web/upload/controller/UploadSessionController`, `drive/application/upload/UploadSessionUseCase`, `drive/upload/session/service/UploadChunkService` |
 | 청크 업로드 프론트 | `StowbaseFront/utils/chunkUpload.ts`(업로더), `components/common/dialog/UploadDialog.js`(32MB 이상만 청크), `PendingUploadsDialog.js`(IS_FULL 때 진행 중 업로드 목록·취소) |
 | 사용량 `uploadingByte` | `identity/adapter/in/web/user/usecase/UserUseCase.getCurrentQuota` → `UploadSessionTxService.sumUploadingByte` |
-| 세션 상태 tx | `upload/session/service/UploadSessionTxService` |
-| 커밋 tx | `upload/session/service/UploadCommitService` |
-| 정리 등록 | `upload/session/service/UploadSessionStorageCleanup` |
-| 세션 정리 스케줄러 | `upload/session/service/UploadSessionCleanupProcessor`·`UploadSessionCleanupService`, `scheduler/service/SchedulerService` |
-| 세션 저장소 | `upload/session/repository/DefaultUploadSessionRepository` |
-| 업로드 잠금 | `upload/session/repository/UploadLockRepository` |
-| 이름 결정 잠금 | `resource/repository/ResourceNamingLockRepository`, `DefaultResourceService.lockOwners/lockNamingScope/lockCurrentScopeBeforeTarget` |
+| 세션 상태 tx | `drive/upload/session/service/UploadSessionTxService` |
+| 커밋 tx | `drive/upload/session/service/UploadCommitService` |
+| 정리 등록 | `drive/upload/session/service/UploadSessionStorageCleanup` |
+| 세션 정리 스케줄러 | `drive/upload/session/service/UploadSessionCleanupProcessor`·`UploadSessionCleanupService`, `scheduler/service/SchedulerService` |
+| 세션 저장소 | `drive/upload/session/repository/DefaultUploadSessionRepository` |
+| 업로드 잠금 | `drive/upload/session/repository/UploadLockRepository` |
+| 이름 결정 잠금 | `drive/resource/repository/ResourceNamingLockRepository`, `DefaultResourceService.lockOwners/lockNamingScope/lockCurrentScopeBeforeTarget` |
 | 리소스 반영 | `DefaultResourceService.saveUploadedFile/replaceWithVersioning/overwriteContent`, `DefaultResourceVersionService.pushCurrentAsVersion` |
-| 스토리지 | `storage/service/StorageService`·`S3StorageService`(멀티파트·`uploadPartCopy`·`readRange` 등) |
-| 삭제 워커 | `cleanup/storage/service/StorageDeletionProcessor`·`StorageDeletionService` |
+| 스토리지 | `drive/storage/service/StorageService`·`S3StorageService`(멀티파트·`uploadPartCopy`·`readRange` 등) |
+| 삭제 워커 | `drive/cleanup/storage/service/StorageDeletionProcessor`·`StorageDeletionService` |
 | 마이그레이션 | `db/migration/V6__upload_session.sql` |
 
 ### 주요 테스트

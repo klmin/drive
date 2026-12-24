@@ -8,8 +8,8 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 
 import com.stowbase.abstracts.AbstractMvcTest;
 import com.stowbase.common.response.ApiResponse;
-import com.stowbase.config.security.WithMockUserCustom;
 import com.stowbase.identity.adapter.in.web.admin.user.response.AdminUserSearchResponse;
+import com.stowbase.identity.security.WithMockUserCustom;
 import com.stowbase.identity.user.enums.RoleType;
 import com.stowbase.identity.user.enums.UserStatus;
 import java.util.List;

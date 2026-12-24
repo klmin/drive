@@ -83,7 +83,7 @@ yml 의 `${이름:기본값}` 은 "그 이름의 값이 있으면 그것, 없으
 | `common/config/ObservationConfig` | `/actuator/**` 요청은 메트릭에 넣지 않는다(15초마다 오는 수집 요청). exemplar 용 `OtelAgentSpanContext` 빈 등록 |
 | `common/observation/OtelAgentSpanContext` | Prometheus exemplar 에 agent 의 현재 traceId 를 넣는다(그래프 점 → Tempo) |
 | `TenantFilter`, `TraceIdRequestAttributeFilter`, `HttpRequestDetailObservationFilter` | 요청 span 에 `tenant.seq`, 마스킹한 쿼리·`x-stowbase-role`·클라이언트 IP·요청/응답 크기를 붙인다(`opentelemetry-api`) |
-| `storage/observation/S3ObservationInterceptor` | AWS SDK 호출마다 `aws.s3.client` 메트릭. 객체 키는 남기지 않고 404 는 오류로 보지 않음 (S3 구간은 agent) |
+| `drive/storage/observation/S3ObservationInterceptor` | AWS SDK 호출마다 `aws.s3.client` 메트릭. 객체 키는 남기지 않고 404 는 오류로 보지 않음 (S3 구간은 agent) |
 | `common/async/config/AsyncConfig` 등 executor | `ContextPropagatingTaskDecorator` — `@Async`·스레드풀 작업에 컨텍스트를 넘긴다(트레이스 전파는 agent 도 한다) |
 
 `/actuator` 요청 span 은 agent 가 만들지만 Alloy 의 `otelcol.processor.filter "actuator"` 가 버린다.

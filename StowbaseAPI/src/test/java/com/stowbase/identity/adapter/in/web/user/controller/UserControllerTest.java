@@ -4,11 +4,11 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
 import com.stowbase.abstracts.AbstractMvcTest;
-import com.stowbase.api.v1.share.response.ShareDetailResponse;
 import com.stowbase.common.response.ApiResponse;
-import com.stowbase.config.security.WithMockUserCustom;
+import com.stowbase.drive.adapter.in.web.share.response.ShareDetailResponse;
 import com.stowbase.identity.adapter.in.web.user.request.UserSearchRequest;
 import com.stowbase.identity.adapter.in.web.user.response.UserSearchResponse;
+import com.stowbase.identity.security.WithMockUserCustom;
 import java.util.List;
 import lombok.extern.slf4j.Slf4j;
 import org.junit.jupiter.api.Assertions;

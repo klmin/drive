@@ -4,7 +4,7 @@ import com.stowbase.common.security.TenantContext;
 import com.stowbase.content.pii.detect.PiiLevel;
 import com.stowbase.content.pii.policy.PiiTenantPolicy;
 import com.stowbase.content.pii.query.PiiQueryRepository.Finding;
-import com.stowbase.partition.PartitionKey;
+import com.stowbase.drive.partition.PartitionKey;
 import java.util.Collection;
 import java.util.HashMap;
 import java.util.Map;

@@ -1,14 +1,14 @@
 package com.stowbase.content.pii.share;
 
+import static com.stowbase.drive.share.repository.ShareTreeJooq.RESOURCE_RECURSIVE;
+import static com.stowbase.drive.share.repository.ShareTreeJooq.col;
+import static com.stowbase.drive.share.repository.ShareTreeJooq.resourceRecursive;
+import static com.stowbase.drive.share.repository.ShareTreeJooq.rootByResource;
 import static com.stowbase.jooq.Tables.TB_PII_SCAN;
 import static com.stowbase.jooq.Tables.TB_RESOURCE;
 import static com.stowbase.jooq.Tables.TB_SHARE;
 import static com.stowbase.jooq.Tables.TB_SHARE_TARGET;
 import static com.stowbase.jooq.Tables.TB_USER;
-import static com.stowbase.share.repository.ShareTreeJooq.RESOURCE_RECURSIVE;
-import static com.stowbase.share.repository.ShareTreeJooq.col;
-import static com.stowbase.share.repository.ShareTreeJooq.resourceRecursive;
-import static com.stowbase.share.repository.ShareTreeJooq.rootByResource;
 import static org.jooq.impl.DSL.currentInstant;
 import static org.jooq.impl.DSL.exists;
 import static org.jooq.impl.DSL.field;
@@ -18,8 +18,8 @@ import static org.jooq.impl.DSL.table;
 
 import com.stowbase.content.pii.detect.PiiLevel;
 import com.stowbase.content.pii.detect.PiiType;
-import com.stowbase.resource.enums.ResourceType;
-import com.stowbase.share.enums.ShareType;
+import com.stowbase.drive.resource.enums.ResourceType;
+import com.stowbase.drive.share.enums.ShareType;
 import java.util.EnumSet;
 import java.util.List;
 import java.util.Map;

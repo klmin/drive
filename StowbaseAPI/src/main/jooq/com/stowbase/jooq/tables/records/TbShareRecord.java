@@ -4,8 +4,8 @@
 package com.stowbase.jooq.tables.records;
 
 
+import com.stowbase.drive.share.enums.ShareType;
 import com.stowbase.jooq.tables.TbShare;
-import com.stowbase.share.enums.ShareType;
 
 import java.time.Instant;
 

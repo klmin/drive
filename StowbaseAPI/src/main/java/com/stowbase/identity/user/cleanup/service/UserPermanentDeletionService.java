@@ -2,7 +2,8 @@ package com.stowbase.identity.user.cleanup.service;
 
 import com.stowbase.audit.enums.EventName;
 import com.stowbase.common.exception.ApiRuntimeException;
-import com.stowbase.event.resource.ResourceDeletedEvent;
+import com.stowbase.drive.resource.event.ResourceDeletedEvent;
+import com.stowbase.drive.resource.service.ResourceFindService;
 import com.stowbase.identity.user.admin.exception.exception.AdminUserErrorCode;
 import com.stowbase.identity.user.admin.service.AdminUserFindService;
 import com.stowbase.identity.user.admin.service.AdminUserService;
@@ -15,7 +16,6 @@ import com.stowbase.identity.user.enums.RoleType;
 import com.stowbase.identity.user.role.service.UserRoleFindService;
 import com.stowbase.identity.user.service.UserFindService;
 import com.stowbase.identity.user.service.UserService;
-import com.stowbase.resource.service.ResourceFindService;
 import java.util.ArrayList;
 import java.util.List;
 import lombok.RequiredArgsConstructor;

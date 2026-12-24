@@ -4,7 +4,7 @@
 package com.stowbase.jooq.tables.records;
 
 
-import com.stowbase.cleanup.storage.enums.StorageDeletionAction;
+import com.stowbase.drive.cleanup.storage.enums.StorageDeletionAction;
 import com.stowbase.jooq.tables.TbStorageDeletion;
 
 import java.time.Instant;

@@ -1,7 +1,7 @@
 package com.stowbase.mcp.tool.converter;
 
-import com.stowbase.application.version.info.VersionListInfo;
 import com.stowbase.common.page.info.OffsetPageInfo;
+import com.stowbase.drive.application.version.info.VersionListInfo;
 import com.stowbase.mcp.tool.response.VersionListToolResponse;
 import java.util.List;
 import org.mapstruct.Mapper;

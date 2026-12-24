@@ -4,8 +4,8 @@ import static com.stowbase.jooq.Tables.TB_RESOURCE;
 import static com.stowbase.jooq.Tables.TB_USER;
 
 import com.stowbase.common.constants.StowbaseConstants;
+import com.stowbase.drive.resource.enums.ResourceType;
 import com.stowbase.jooq.tables.TbResource;
-import com.stowbase.resource.enums.ResourceType;
 import java.util.Arrays;
 import java.util.List;
 import java.util.Optional;

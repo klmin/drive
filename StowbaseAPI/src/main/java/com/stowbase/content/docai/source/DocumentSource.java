@@ -1,6 +1,6 @@
 package com.stowbase.content.docai.source;
 
-import com.stowbase.resource.enums.ResourceType;
+import com.stowbase.drive.resource.enums.ResourceType;
 import java.time.Instant;
 import java.util.ArrayList;
 import java.util.List;

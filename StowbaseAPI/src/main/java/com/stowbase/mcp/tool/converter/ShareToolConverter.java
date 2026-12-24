@@ -1,6 +1,6 @@
 package com.stowbase.mcp.tool.converter;
 
-import com.stowbase.application.share.info.ShareDetailInfo;
+import com.stowbase.drive.application.share.info.ShareDetailInfo;
 import com.stowbase.mcp.tool.response.ShareDetailToolResponse;
 import org.mapstruct.Mapper;
 

@@ -1,9 +1,12 @@
 package com.stowbase.mcp.tool;
 
-import com.stowbase.application.trash.TrashUseCase;
-import com.stowbase.application.trash.command.TrashListCommand;
 import com.stowbase.common.page.CursorType;
 import com.stowbase.common.search.enums.SortOrder;
+import com.stowbase.drive.application.trash.TrashUseCase;
+import com.stowbase.drive.application.trash.command.TrashListCommand;
+import com.stowbase.drive.resource.enums.FileType;
+import com.stowbase.drive.resource.enums.ResourceType;
+import com.stowbase.drive.trash.enums.TrashSortField;
 import com.stowbase.identity.oauth2.enums.OAuth2Scope;
 import com.stowbase.identity.user.enums.RoleType;
 import com.stowbase.mcp.security.McpToolRole;
@@ -12,9 +15,6 @@ import com.stowbase.mcp.support.McpToolResult;
 import com.stowbase.mcp.tool.converter.TrashToolConverter;
 import com.stowbase.mcp.tool.response.TrashListToolResponse;
 import com.stowbase.mcp.util.McpToolParams;
-import com.stowbase.resource.enums.FileType;
-import com.stowbase.resource.enums.ResourceType;
-import com.stowbase.trash.enums.TrashSortField;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.ai.tool.annotation.Tool;

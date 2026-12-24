@@ -3,7 +3,7 @@ package com.stowbase.content.docai.source;
 import com.stowbase.common.exception.ApiRuntimeException;
 import com.stowbase.content.docai.exception.DocumentAiErrorCode;
 import com.stowbase.content.docai.tenant.DocumentAiTenantPolicy;
-import com.stowbase.resource.exception.ResourceErrorCode;
+import com.stowbase.drive.resource.exception.ResourceErrorCode;
 import lombok.RequiredArgsConstructor;
 
 /**

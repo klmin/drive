@@ -3,7 +3,7 @@ package com.stowbase.content.pii.backfill;
 import com.stowbase.common.outbox.model.OutboxEvent;
 import com.stowbase.common.outbox.service.OutboxAppender;
 import com.stowbase.content.pii.query.PiiQueryRepository;
-import com.stowbase.partition.PartitionKey;
+import com.stowbase.drive.partition.PartitionKey;
 import java.util.List;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;

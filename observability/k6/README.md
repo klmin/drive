@@ -511,7 +511,7 @@ bash observability/k6/results/2026-11-22-s3-pool/run-k6.sh after-abuse abuse-par
   - 종류별 동시 수가 필요하면 `writeTo` 시작·끝에서 올리고 내리는 게이지를 `kind`(file·zip·version·profile) 라벨로 둔다.
   - 스트리밍 기능별로 상한을 따로 두려면 실행기 하나(크기 = 합계) + 기능별 세마포어(넘치면 그 기능만 503).
 
-#### 설계 메모 — 업로드 파트 동시 상한(남은 일 2, 구현: `upload/filter/UploadConcurrencyLimitFilter`)
+#### 설계 메모 — 업로드 파트 동시 상한(남은 일 2, 구현: `drive/upload/filter/UploadConcurrencyLimitFilter`)
 
 - 대상은 본문을 받는 두 경로 — 청크 파트 `PUT .../parts/{n}`(octet-stream)과 단일 업로드 `POST /api/v1/files`(multipart). multipart 는 DispatcherServlet 이 컨트롤러·인터셉터보다 먼저 본문을 다 읽으므로 서블릿 필터(테넌트 필터 다음, 시큐리티 앞)에 둔다.
 - 거절 응답에는 `Connection: close` 를 붙인다 — 읽지 않은 본문이 같은 연결의 다음 요청으로 읽히지 않게. 단일 업로드도 프론트(`UploadDialog`)가 503·429 를 1·2·4초 간격(지터 포함)으로 재시도한다(응답 없이 끊긴 경우는 본문을 다 보내기 전일 때만 — 다 보낸 뒤면 이미 저장됐을 수 있다).

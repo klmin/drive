@@ -1,8 +1,8 @@
 package com.stowbase.content.docai.extract;
 
-import com.stowbase.application.file.PlainTextDecoder;
-import com.stowbase.application.file.properties.FileContentProperty;
 import com.stowbase.content.docai.config.DocumentAiProperty;
+import com.stowbase.drive.application.file.PlainTextDecoder;
+import com.stowbase.drive.application.file.properties.FileContentProperty;
 import java.io.IOException;
 import java.io.InputStream;
 import java.nio.file.Files;

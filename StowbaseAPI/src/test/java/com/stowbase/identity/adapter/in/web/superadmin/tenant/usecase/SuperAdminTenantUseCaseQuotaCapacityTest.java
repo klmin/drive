@@ -9,12 +9,12 @@ import static org.mockito.Mockito.verifyNoInteractions;
 import static org.mockito.Mockito.when;
 
 import com.stowbase.common.restclient.exception.ExternalApiException;
+import com.stowbase.drive.storage.enums.CapacityMode;
+import com.stowbase.drive.storage.result.StorageCapacityResult;
+import com.stowbase.drive.storage.service.StorageAdminService;
 import com.stowbase.identity.tenant.service.TenantFindService;
 import com.stowbase.identity.user.service.UserFindService;
 import com.stowbase.platform.systemconfig.service.SystemConfigFindService;
-import com.stowbase.storage.enums.CapacityMode;
-import com.stowbase.storage.result.StorageCapacityResult;
-import com.stowbase.storage.service.StorageAdminService;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;

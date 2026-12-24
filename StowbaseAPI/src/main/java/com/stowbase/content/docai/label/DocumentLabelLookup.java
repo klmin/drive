@@ -4,7 +4,7 @@ import com.stowbase.common.security.TenantContext;
 import com.stowbase.content.docai.config.DocumentAiProperty;
 import com.stowbase.content.docai.tenant.DocumentAiTenantPolicy;
 import com.stowbase.content.malware.guard.MalwarePolicy;
-import com.stowbase.partition.PartitionKey;
+import com.stowbase.drive.partition.PartitionKey;
 import java.util.Collection;
 import java.util.Optional;
 import java.util.Set;

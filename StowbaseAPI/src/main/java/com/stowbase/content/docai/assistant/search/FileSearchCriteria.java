@@ -1,9 +1,9 @@
 package com.stowbase.content.docai.assistant.search;
 
 import com.stowbase.common.search.enums.SortOrder;
-import com.stowbase.resource.enums.FileType;
-import com.stowbase.resource.enums.ResourceSortField;
-import com.stowbase.resource.enums.ResourceType;
+import com.stowbase.drive.resource.enums.FileType;
+import com.stowbase.drive.resource.enums.ResourceSortField;
+import com.stowbase.drive.resource.enums.ResourceType;
 import java.time.LocalDate;
 import java.util.ArrayList;
 import java.util.List;

@@ -38,13 +38,13 @@
 - [x] (#169) **A2. OpenAPI 재내보내기 알림 훅(`remind-openapi.sh`)**
   - 왜: 컨트롤러·DTO 를 바꾸고 `openapiExport` 를 잊으면 `OpenApiExportTest` 가 실패한다. jOOQ 처럼 고칠 때 바로 알려 주면 테스트 왕복이 준다.
   - 어디: `.claude/hooks/remind-openapi.sh`, `.claude/settings.json` PostToolUse **`Edit|Write`**(remind-jooq 는 새 파일이라 `Write` 만 — 이건 기존 파일 수정이 대부분), `test-hooks.sh`
-  - 대상 경로: `StowbaseAPI/src/main/java/com/stowbase/api/v1/**/{controller,request,response}/**`, `api/page/{request,response}/**`, 응답에 쓰이는 도메인 `*/dto/**`
+  - 대상 경로: `StowbaseAPI/src/main/java/com/stowbase/drive/adapter/in/web/**/{controller,request,response}/**`, `api/page/{request,response}/**`, 응답에 쓰이는 도메인 `*/dto/**`
   - 알림 정책: remind-jooq 처럼 **상태 없이 매번** 알린다(머리 주석: 이미 알렸는지로 판단하면 두 번째 변경을 놓친다). 다만 메시지는 한 줄로 짧게.
   - 끝: 위 경로 편집 시 "`cd StowbaseAPI && ./gradlew openapiExport`" 안내, 다른 경로는 조용. 훅 테스트 통과.
   - 명령:
     ```
     remind-jooq.sh 를 참고해 remind-openapi.sh 를 만들어줘. PostToolUse matcher 는 Edit|Write.
-    대상: StowbaseAPI/src/main/java/com/stowbase/api/v1/**/{controller,request,response}/**, api/page/{request,response}/**, 응답에 쓰이는 도메인 */dto/**
+    대상: StowbaseAPI/src/main/java/com/stowbase/drive/adapter/in/web/**/{controller,request,response}/**, api/page/{request,response}/**, 응답에 쓰이는 도메인 */dto/**
     (실제 패키지를 먼저 확인). 편집하면 "cd StowbaseAPI && ./gradlew openapiExport" 한 줄 안내, 상태 없이 매번(remind-jooq 머리 주석의 이유).
     settings.json 등록, test-hooks.sh 에 알림·무알림 사례 추가.
     ```

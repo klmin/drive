@@ -7,7 +7,7 @@ import com.stowbase.content.docai.index.SearchScope;
 import com.stowbase.content.docai.qa.DocumentAccessGuard;
 import com.stowbase.content.docai.repository.DocumentRepository;
 import com.stowbase.content.docai.tenant.DocumentAiTenantPolicy;
-import com.stowbase.partition.PartitionKey;
+import com.stowbase.drive.partition.PartitionKey;
 import java.util.LinkedHashMap;
 import java.util.Map;
 import lombok.RequiredArgsConstructor;

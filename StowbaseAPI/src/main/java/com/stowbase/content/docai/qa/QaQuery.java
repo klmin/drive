@@ -1,6 +1,6 @@
 package com.stowbase.content.docai.qa;
 
-import com.stowbase.partition.PartitionKey;
+import com.stowbase.drive.partition.PartitionKey;
 import java.util.List;
 
 /**

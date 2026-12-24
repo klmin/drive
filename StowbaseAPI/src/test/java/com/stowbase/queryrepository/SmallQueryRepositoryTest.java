@@ -2,20 +2,20 @@ package com.stowbase.queryrepository;
 
 import static org.mockito.BDDMockito.given;
 
-import com.stowbase.cleanup.trash.data.TrashCleanUpTargetsData;
-import com.stowbase.cleanup.trash.query.TrashCleanUpByDateQuery;
-import com.stowbase.cleanup.trash.query.TrashCleanUpByUserQuery;
-import com.stowbase.cleanup.trash.repository.TrashCleanUpQueryRepository;
 import com.stowbase.common.RepositoryTest;
 import com.stowbase.common.time.StowbaseTime;
+import com.stowbase.drive.cleanup.trash.data.TrashCleanUpTargetsData;
+import com.stowbase.drive.cleanup.trash.query.TrashCleanUpByDateQuery;
+import com.stowbase.drive.cleanup.trash.query.TrashCleanUpByUserQuery;
+import com.stowbase.drive.cleanup.trash.repository.TrashCleanUpQueryRepository;
+import com.stowbase.drive.resource.entity.Resource;
+import com.stowbase.drive.resource.enums.ResourceType;
+import com.stowbase.drive.resource.repository.ResourceRepository;
 import com.stowbase.identity.oauth2.connection.repository.OAuth2ClientConnectionQueryRepository;
 import com.stowbase.identity.security.CustomUserDetails;
 import com.stowbase.identity.user.entity.User;
 import com.stowbase.identity.user.enums.SignupType;
 import com.stowbase.identity.user.enums.UserStatus;
-import com.stowbase.resource.entity.Resource;
-import com.stowbase.resource.enums.ResourceType;
-import com.stowbase.resource.repository.ResourceRepository;
 import java.sql.Timestamp;
 import java.time.Instant;
 import java.time.LocalDateTime;

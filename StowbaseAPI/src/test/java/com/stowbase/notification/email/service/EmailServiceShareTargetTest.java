@@ -8,6 +8,7 @@ import static org.mockito.Mockito.times;
 import static org.mockito.Mockito.verify;
 
 import com.stowbase.common.messagesource.service.MessageSourceService;
+import com.stowbase.drive.resource.enums.ResourceType;
 import com.stowbase.identity.tenant.data.TenantData;
 import com.stowbase.identity.tenant.service.TenantFindService;
 import com.stowbase.identity.user.data.UserData;
@@ -17,7 +18,6 @@ import com.stowbase.notification.email.template.service.EmailTemplateFindService
 import com.stowbase.notification.email.util.MailSenderFactory;
 import com.stowbase.notification.smtpconfig.data.SmtpConfigData;
 import com.stowbase.notification.smtpconfig.service.SmtpConfigFindService;
-import com.stowbase.resource.enums.ResourceType;
 import java.util.List;
 import java.util.Locale;
 import org.junit.jupiter.api.DisplayName;

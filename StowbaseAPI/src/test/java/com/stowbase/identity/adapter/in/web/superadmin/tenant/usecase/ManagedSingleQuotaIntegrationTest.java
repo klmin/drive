@@ -4,13 +4,13 @@ import static org.assertj.core.api.Assertions.*;
 import static org.mockito.Mockito.*;
 
 import com.stowbase.common.security.TenantContext;
+import com.stowbase.drive.quota.service.QuotaService;
+import com.stowbase.drive.storage.service.StorageService;
 import com.stowbase.identity.adapter.in.web.superadmin.tenant.request.SuperAdminTenantUpdateRequest;
 import com.stowbase.identity.security.CustomUserDetails;
 import com.stowbase.platform.basedomain.data.BaseDomainData;
 import com.stowbase.platform.basedomain.service.BaseDomainFindService;
 import com.stowbase.platform.systemconfig.service.SystemConfigFindService;
-import com.stowbase.quota.service.QuotaService;
-import com.stowbase.storage.service.StorageService;
 import java.util.*;
 import java.util.concurrent.*;
 import org.junit.jupiter.api.*;
@@ -50,10 +50,10 @@ class ManagedSingleQuotaIntegrationTest {
     StorageService storage;
 
     @MockitoBean
-    com.stowbase.storage.config.S3BucketInitializer bucketInitializer;
+    com.stowbase.drive.storage.config.S3BucketInitializer bucketInitializer;
 
     @MockitoBean
-    com.stowbase.postprocess.orchestrator.PostProcessingOrchestratorRetry postprocessing;
+    com.stowbase.drive.postprocess.orchestrator.PostProcessingOrchestratorRetry postprocessing;
 
     // 테넌트 1·사용자 2·용량 설정은 다른 테스트와 같은 DB 를 쓰는 공용 픽스처 — 바꾼 값을 커밋하므로 끝나면 되돌린다
     private Map<String, Object> savedTenant;

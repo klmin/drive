@@ -1,6 +1,5 @@
 package com.stowbase.identity.application.admin.user;
 
-import com.stowbase.application.quota.TenantUserQuotaGuard;
 import com.stowbase.audit.aspect.annotation.AuditLog;
 import com.stowbase.audit.enums.EventName;
 import com.stowbase.common.constants.StowbaseConstants;
@@ -8,6 +7,9 @@ import com.stowbase.common.exception.ApiRuntimeException;
 import com.stowbase.common.security.TenantContext;
 import com.stowbase.common.util.DateUtil;
 import com.stowbase.common.valid.StowbaseAssert;
+import com.stowbase.drive.application.quota.TenantUserQuotaGuard;
+import com.stowbase.drive.quota.policy.TenantQuotaPolicy;
+import com.stowbase.drive.quota.service.QuotaService;
 import com.stowbase.identity.application.admin.command.AdminRegisterUserCommand;
 import com.stowbase.identity.application.admin.command.AdminUpdateUserCommand;
 import com.stowbase.identity.application.admin.converter.AdminCommandConverter;
@@ -32,8 +34,6 @@ import com.stowbase.identity.user.service.UserService;
 import com.stowbase.identity.user.util.LoginLockPolicy;
 import com.stowbase.platform.license.service.LicenseService;
 import com.stowbase.platform.license.service.SeatLicenseService;
-import com.stowbase.quota.policy.TenantQuotaPolicy;
-import com.stowbase.quota.service.QuotaService;
 import java.time.Instant;
 import java.util.Set;
 import lombok.RequiredArgsConstructor;

@@ -15,7 +15,7 @@ import com.stowbase.content.docai.index.SearchIndex;
 import com.stowbase.content.docai.qa.DocumentAccessGuard;
 import com.stowbase.content.docai.repository.DocumentRepository;
 import com.stowbase.content.docai.tenant.DocumentAiTenantPolicy;
-import com.stowbase.partition.PartitionKey;
+import com.stowbase.drive.partition.PartitionKey;
 import java.util.Collection;
 import java.util.List;
 import java.util.Set;

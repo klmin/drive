@@ -5,7 +5,7 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 
 import com.stowbase.abstracts.AbstractMvcTest;
 import com.stowbase.common.util.DateUtil;
-import com.stowbase.config.security.WithMockUserCustom;
+import com.stowbase.identity.security.WithMockUserCustom;
 import com.stowbase.platform.adapter.in.web.build.response.BuildResponse;
 import java.time.LocalDateTime;
 import lombok.extern.slf4j.Slf4j;

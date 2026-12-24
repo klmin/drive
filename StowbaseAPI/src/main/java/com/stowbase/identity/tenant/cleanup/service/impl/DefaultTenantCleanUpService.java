@@ -1,5 +1,6 @@
 package com.stowbase.identity.tenant.cleanup.service.impl;
 
+import com.stowbase.drive.share.setting.service.ShareSettingService;
 import com.stowbase.identity.accessrestriction.service.AccessAllowedCountryService;
 import com.stowbase.identity.accessrestriction.service.AccessAllowedIpService;
 import com.stowbase.identity.apikey.service.ApiKeyService;
@@ -10,7 +11,6 @@ import com.stowbase.notification.smtpconfig.service.SmtpConfigService;
 import com.stowbase.platform.branding.service.BrandingService;
 import com.stowbase.platform.license.service.LicenseService;
 import com.stowbase.platform.systemconfig.service.SystemConfigService;
-import com.stowbase.share.setting.service.ShareSettingService;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;

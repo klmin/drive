@@ -1,8 +1,8 @@
 package com.stowbase.mcp.util;
 
 import com.stowbase.common.constants.StowbaseConstants;
+import com.stowbase.drive.resource.enums.ResourceType;
 import com.stowbase.mcp.constants.McpConstants;
-import com.stowbase.resource.enums.ResourceType;
 import jakarta.servlet.http.HttpServletRequest;
 import lombok.AccessLevel;
 import lombok.NoArgsConstructor;

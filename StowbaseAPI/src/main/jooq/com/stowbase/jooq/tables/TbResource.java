@@ -5,11 +5,11 @@ package com.stowbase.jooq.tables;
 
 
 import com.stowbase.common.jooq.YnBooleanConverter;
+import com.stowbase.drive.resource.enums.ResourceType;
 import com.stowbase.jooq.DefaultSchema;
 import com.stowbase.jooq.Indexes;
 import com.stowbase.jooq.Keys;
 import com.stowbase.jooq.tables.records.TbResourceRecord;
-import com.stowbase.resource.enums.ResourceType;
 
 import java.time.Instant;
 import java.util.Arrays;

@@ -5,7 +5,6 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 
 import com.stowbase.abstracts.AbstractMvcTest;
 import com.stowbase.common.response.ApiResponse;
-import com.stowbase.config.security.WithMockUserCustom;
 import com.stowbase.identity.adapter.in.web.loginsetting.request.JwtConfigRequest;
 import com.stowbase.identity.adapter.in.web.loginsetting.request.OidcConfigRequest;
 import com.stowbase.identity.adapter.in.web.loginsetting.request.ProviderItemRequest;
@@ -14,6 +13,7 @@ import com.stowbase.identity.adapter.in.web.loginsetting.response.JwtConfigRespo
 import com.stowbase.identity.adapter.in.web.loginsetting.response.OidcConfigResponse;
 import com.stowbase.identity.adapter.in.web.superadmin.loginsetting.request.SuperAdminLoginSettingRequest;
 import com.stowbase.identity.adapter.in.web.superadmin.loginsetting.request.SuperAdminLoginSettingSaveRequest;
+import com.stowbase.identity.security.WithMockUserCustom;
 import com.stowbase.identity.sso.protocol.jwt.enums.KeySourceType;
 import com.stowbase.identity.sso.provider.enums.SsoProviderProtocolType;
 import com.stowbase.identity.sso.provider.enums.SsoProviderScope;

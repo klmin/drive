@@ -164,15 +164,15 @@ expect 0 guard-secrets.sh "$(file .env.example)"
 expect 0 guard-secrets.sh '{"pattern":"KEY","glob":"**/.env.example"}'
 
 # ── remind-openapi: API 컨트롤러·DTO 편집 알림 ──
-expect 2 remind-openapi.sh "$(file StowbaseAPI/src/main/java/com/stowbase/api/v1/file/controller/FileController.java)"
+expect 2 remind-openapi.sh "$(file StowbaseAPI/src/main/java/com/stowbase/drive/adapter/in/web/file/controller/FileController.java)"
 expect 2 remind-openapi.sh "$(file StowbaseAPI/src/main/java/com/stowbase/api/v1/file/request/FileUpdateRequest.java)"
 expect 2 remind-openapi.sh "$(file StowbaseAPI/src/main/java/com/stowbase/api/page/response/PageResponse.java)"
 expect 2 remind-openapi.sh "$(file StowbaseAPI/src/main/java/com/stowbase/identity/user/dto/ProfileImageResult.java)"
 expect 2 remind-openapi.sh "$(file StowbaseAPI/src/main/java/com/stowbase/api/v1/admin/user/pendingdelete/controller/X.java)"
 expect 2 remind-openapi.sh "$(file StowbaseAPI/src/main/java/com/stowbase/identity/oauth2/connection/controller/OAuth2ConnectionController.java)"
-expect 2 remind-openapi.sh "$(file StowbaseAPI/src/main/java/com/stowbase/weboffice/httpstorage/HttpStorageSessionController.java)"
-expect 0 remind-openapi.sh "$(file StowbaseAPI/src/main/java/com/stowbase/application/file/FileDownloadUseCase.java)"
-expect 0 remind-openapi.sh "$(file StowbaseAPI/src/test/java/com/stowbase/api/v1/file/controller/FileControllerTest.java)"
+expect 2 remind-openapi.sh "$(file StowbaseAPI/src/main/java/com/stowbase/drive/weboffice/httpstorage/HttpStorageSessionController.java)"
+expect 0 remind-openapi.sh "$(file StowbaseAPI/src/main/java/com/stowbase/drive/application/file/FileDownloadUseCase.java)"
+expect 0 remind-openapi.sh "$(file StowbaseAPI/src/test/java/com/stowbase/drive/adapter/in/web/file/controller/FileControllerTest.java)"
 expect 0 remind-openapi.sh "$(file docs/openapi/stowbase-api.json)"
 
 # ── format-changed: StowbaseFront 파일 포맷(항상 exit 0 이라 결과 파일로 본다). node_modules 가 없으면(CI hooks 잡) 건너뜀 ──

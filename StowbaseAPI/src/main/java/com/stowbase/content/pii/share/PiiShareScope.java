@@ -1,7 +1,7 @@
 package com.stowbase.content.pii.share;
 
+import com.stowbase.drive.share.enums.ShareType;
 import com.stowbase.identity.user.data.UserData;
-import com.stowbase.share.enums.ShareType;
 import java.util.Collection;
 import java.util.Objects;
 import java.util.Set;
