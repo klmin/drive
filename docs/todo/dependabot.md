@@ -31,7 +31,7 @@
 
 ### 어디서 쓰나 (테스트 범위 정할 때)
 - **spring-retry**: `@ApiRetryable`(→ `@Retryable`) 기반 재시도 — `PostProcessingOrchestratorRetry`, `ResourceRetryService`, `NotificationRetryService`, `DefaultResourceShareTokenService`, 판정 `RetryUtil`. 모두 **상태 없는(stateless) 재시도**로 보여 이 취약점(stateful 재시도)에 실제로 걸리는지는 낮지만, 버전은 올린다.
-- **httpclient5**: `httpclient/config/HttpClientConfig`, `restclient/config/RestClientFactory` — 외부 HTTP 호출(RestClient). 웹오피스 티켓 발급(`OfficeTicketClient`), 외부 API 연동 등. (S3 는 AWS SDK 자체 HTTP 클라이언트라 무관)
+- **httpclient5**: `common/httpclient/config/HttpClientConfig`, `common/restclient/config/RestClientFactory` — 외부 HTTP 호출(RestClient). 웹오피스 티켓 발급(`OfficeTicketClient`), 외부 API 연동 등. (S3 는 AWS SDK 자체 HTTP 클라이언트라 무관)
 
 ## 2. 처리 순서
 - [x] **#29 spring-retry 2.0.13** (경고 #1 fixed 2026-11-19, 지금 `libs.versions.toml` 2.0.13)

@@ -13,6 +13,23 @@ AI 코딩 도구(Codex 등)가 이 저장소에서 작업·리뷰할 때 참고�
 - `StowbaseAPI/` 백엔드, `StowbaseFront/` React(Vite) 프론트엔드, `StowbaseInstaller/` 설치·배포
 - 프론트 전용 지침(테넌트 경로·API 호출·메시지·확인 방법)은 `StowbaseFront/AGENTS.md` 에 있다
 
+## 백엔드 패키지 구조
+`com.stowbase` 아래를 업무 모듈로 나눈다. 최상위의 `api`·`application`·`global` 등은 아직 옮기지 않은 것이고, 새 코드는 처음부터 모듈에 둔다.
+
+| 패키지 | 담는 것 |
+|---|---|
+| `drive` | 파일·폴더·공유·권한·휴지통·버전·업로드·용량·스토리지·웹오피스 |
+| `content` | 문서 AI·개인정보·악성코드 검사·썸네일·OCR |
+| `identity` | 사용자·테넌트·인증·SSO·MFA·OAuth2·API 키 |
+| `notification` | 알림·메일·SMTP |
+| `audit` | 감사 로그 기록·보존·조회 |
+| `platform` | 라이선스·브랜딩·베이스 도메인·시스템 설정 |
+| `common` | 업무를 모르는 기술 공통. 업무 모듈을 참조하지 않는다 |
+
+- 컨트롤러와 요청·응답은 모듈의 `adapter.in.web` 에 둔다(URL 은 패키지와 무관)
+- `ArchitectureTest` 가 경계를 검사한다. `freeze` 규칙의 기존 위반 목록(`src/test/resources/archunit`)은 줄이기만 하고 늘리지 않는다
+- 클래스를 옮길 때 문자열로 적힌 이름(포인트컷, JPQL `select new`, SpEL, `jooq-codegen.xml`)도 함께 고친다. 포인트컷은 패키지 대신 어노테이션으로 잡는다
+
 ## 명령어
 - 백엔드 테스트: `cd StowbaseAPI && ./gradlew test`
 - 프론트 검사: `cd StowbaseFront && npm run lint && npm run typecheck && node --test "tests/scripts/*.test.*"` (Node 22.18+, 버전은 `StowbaseFront/.nvmrc`)

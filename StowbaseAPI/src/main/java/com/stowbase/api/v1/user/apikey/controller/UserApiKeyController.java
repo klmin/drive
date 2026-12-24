@@ -76,8 +76,8 @@ public class UserApiKeyController {
 
     /*
      * 대상 제한(본인 발급 키)은 UPDATE 조건으로 건다.
-     * @TenantApiKey 는 TenantBoundaryAspect 의 pointcut 이 admin 패키지 한정이라 여기서는 동작하지 않고,
-     * 애초에 테넌트 경계가 아니라 소유권 판정이라 그 어노테이션으로 표현되지도 않는다.
+     * @TenantApiKey 는 붙이지 않는다.
+     * 테넌트 경계가 아니라 소유권 판정이라 그 어노테이션으로 표현되지 않는다.
      */
     @ExternalApi
     @TenantRestriction(TenantFeature.API_KEY_MANAGE)

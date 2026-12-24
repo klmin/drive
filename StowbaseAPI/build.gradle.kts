@@ -145,6 +145,7 @@ dependencies {
     testImplementation(libs.testcontainers.postgresql) // 테스트 DB(jdbc:tc: URL, Docker 필요)
     testImplementation(libs.testcontainers.kafka) // 문서 AI 파이프라인 통합 테스트(Kafka). OpenSearch 는 GenericContainer
     testImplementation(libs.embedded.redis)
+    testImplementation(libs.archunit.junit6) // 패키지 경계 검사(ArchitectureTest)
     testImplementation(libs.h2)
     testRuntimeOnly(libs.junit.platform.launcher)
     testCompileOnly(libs.lombok)

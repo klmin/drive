@@ -20,6 +20,7 @@ import com.stowbase.resource.util.exception.ResourceUtilErrorCode;
 import com.stowbase.storage.exception.RangeNotSatisfiableException;
 import com.stowbase.storage.exception.StorageErrorCode;
 import com.stowbase.storage.exception.StorageException;
+import com.stowbase.storage.exception.StorageExceptionHandler;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
 import java.io.ByteArrayInputStream;
@@ -99,7 +100,7 @@ class StreamingDownloadsTest {
     @BeforeEach
     void setUp() {
         mockMvc = MockMvcBuilders.standaloneSetup(controller)
-                .setControllerAdvice(new ApiGlobalExceptionHandler())
+                .setControllerAdvice(new StorageExceptionHandler(), new ApiGlobalExceptionHandler())
                 .build();
     }
 
