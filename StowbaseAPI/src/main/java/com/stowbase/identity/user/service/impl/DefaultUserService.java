@@ -393,8 +393,18 @@ public class DefaultUserService implements UserService {
     }
 
     public ProfileImageResult downloadProfileImage(Integer userSeq) {
-        UserDetailData user = userFindService.findDetailByUserSeq(userSeq);
+        return toProfileImageResult(userFindService.findDetailByUserSeq(userSeq));
+    }
 
+    @Override
+    public ProfileImageResult downloadProfileImage(Integer tenantSeq, Integer userSeq) {
+        UserDetailData user = userFindService.findDetailByUserSeq(userSeq);
+        StowbaseAssert.throwIfFalse(
+                user.getTenantSeq() == null || user.getTenantSeq().equals(tenantSeq), UserErrorCode.USER_NOT_FOUND);
+        return toProfileImageResult(user);
+    }
+
+    private ProfileImageResult toProfileImageResult(UserDetailData user) {
         String storageKey = user.getProfileImageKey();
         if (!StringUtils.hasText(storageKey)) {
             return ProfileImageResult.empty();

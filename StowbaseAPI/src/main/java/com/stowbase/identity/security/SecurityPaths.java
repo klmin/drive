@@ -21,7 +21,7 @@ import org.springframework.util.AntPathMatcher;
  * | SYSTEM_PUBLIC          | skip      | skip | skip | skip            | skip              | WebSecurity ignoring 으로 시큐리티 체인 자체 우회       |
  * | TENANT_PUBLIC          | set       | skip | skip | skip            | skip              | 테넌트 의존 공개 경로 (인증 불필요)                      |
  * | HTTP_STORAGE_ENDPOINTS | set | skip | skip | skip | skip | TFO HTTP Storage 콜백. 테넌트 주소를 해석한 뒤 요청 서명과 문서 세션·현재 파일 권한을 검증한다. |
- * | PROFILE_IMAGE_ENDPOINTS| set       | skip | skip | skip            | skip              | 프로필 이미지 — 토큰 없는 외부 시스템(WebOffice 어댑터의 커서 이미지 등)이 URL 로 가져감. 이미지만 반환 |
+ * | PROFILE_IMAGE_ENDPOINTS| set       | skip | skip | skip            | skip              | 프로필 이미지 — 화면의 img 태그가 토큰 없이 가져감(익명 공유 화면 포함). 요청 주소의 테넌트에 속한 사용자만 |
  * | LOGIN_ENDPOINTS        | set       | skip | 검증 | skip            | skip              | 로그인 진입점 — 인증 전이지만 IP 화이트리스트는 검증, 공개 링크 토큰 기반 익명 로그인 |
  * | LOGOUT_ENDPOINTS       | set/없음   | skip | skip | skip            | skip              | 로그아웃 — 만료된 토큰이어도 쿠키는 지워야 해 인증 없이 받고, IP 정책으로 막혀도 로그아웃은 되도록 IP 검사도 면제. 토큰이 유효할 때만 블랙리스트 등록 |
  * | SUPER_ADMIN_API        | skip*     | 검증 | 검증 | skip            | skip(SUPER_ADMIN) | 슈퍼어드민 전용(SUPER_ADMIN_LOGIN·/api/v1/super-admin/**·외부판). 접두 없는 요청은 TenantFilter 가 판별을 건너뛰어 TenantContext 없이 진행(usecase 미참조, TB_USER.tenant_seq NULL). *PATH 접두 /t/{slug}/api/v1/super-admin/** 은 평소처럼 그 테넌트가 set 되나 무해 |
@@ -105,8 +105,8 @@ public final class SecurityPaths {
      * 매치·fallback 이 모두 없을 때만 404 대신 TenantContext 없이 진행한다(다중 테넌트 배포의 슈퍼어드민 포털용).
      * <ul>
      *   <li>브랜딩 메타·이미지 — usecase 가 null 테넌트면 기본 브랜딩(yml defaults·클래스패스 이미지)을 반환</li>
-     *   <li>로그아웃·토큰 재발급·현재 사용자 조회({@code GET /api/v1/users})·프로필 이미지 — 토큰·userSeq 기준 로직이라 테넌트 미참조
-     *       (슈퍼어드민 레이아웃의 이름·아바타가 이 셋을 쓴다). USER/ADMIN 이 테넌트 없이 오면
+     *   <li>로그아웃·토큰 재발급·현재 사용자 조회({@code GET /api/v1/users})·프로필 이미지 — 앞의 셋은 토큰 기준이라 테넌트 미참조, 프로필 이미지는 테넌트 없는 계정(슈퍼관리자)만 연다
+     *       (슈퍼어드민 레이아웃의 이름·아바타가 이들을 쓴다). USER/ADMIN 이 테넌트 없이 오면
      *       TenantBoundaryFilter 가 403(주소 없는 잘못된 요청이라 종전 404 와 같은 의미)</li>
      * </ul>
      * 목록 밖 = 슈퍼어드민 화면이 부르지 않거나 테넌트 없이는 의미가 없는 것(예: {@code /api/v1/config} 는 프론트 Provider 가
@@ -159,8 +159,8 @@ public final class SecurityPaths {
     /**
      * 프로필 이미지 — Tenant set. Jwt/Ip/TenantConsistency skip.
      * <p>
-     * 토큰 없는 외부 시스템이 URL 로 가져간다(WebOffice 어댑터가 공동 편집 커서에 표시 — WebOfficeUseCase 가 URL 을 내려줌).
-     * 어댑터 서버에서 오므로 사용자 IP 화이트리스트로 좁힐 수 없다. 이미지만 반환한다.
+     * 화면의 img 태그가 토큰 없이 가져간다 — 로그인하지 않은 익명 공유 화면도 소유자 아바타를 표시한다.
+     * 인증 대신 요청 주소의 테넌트에 속한 사용자만 연다({@code UserService#downloadProfileImage(Integer, Integer)}).
      */
     private static final String[] PROFILE_IMAGE_ENDPOINTS = {
         "/api/v1/users/*/profile-image", "/api/v1/users/anonymous-profile-image"
