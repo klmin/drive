@@ -2,9 +2,9 @@ package com.stowbase.identity.sso.protocol.oidc.service;
 
 import com.stowbase.common.constants.StowbaseConstants;
 import com.stowbase.common.exception.ApiRuntimeException;
-import com.stowbase.drive.quota.service.QuotaService;
 import com.stowbase.identity.auth.result.LoginTokenResult;
 import com.stowbase.identity.auth.service.LoginTokenIssuer;
+import com.stowbase.identity.quota.capacity.StorageCapacityGuard;
 import com.stowbase.identity.signup.dto.SignupDto;
 import com.stowbase.identity.signup.result.SignupResult;
 import com.stowbase.identity.signup.service.SignupService;
@@ -46,7 +46,7 @@ public class OidcSignupService implements SignupService {
     private final UserService userService;
     private final UserFindService userFindService;
     private final LoginTokenIssuer loginTokenIssuer;
-    private final QuotaService quotaService;
+    private final StorageCapacityGuard storageCapacityGuard;
     private final OidcSignupConverter oidcSignupConverter;
     private final UserSsoIdentityService userSsoIdentityService;
     private final LicenseService licenseService;
@@ -76,7 +76,7 @@ public class OidcSignupService implements SignupService {
         userService.exists(signupDto.tenantSeq(), userId);
 
         long totalQuotaByte = StowbaseConstants.DEFAULT_USER_QUOTA_BYTE; // 정책: 사용자 기본 할당량 1GB
-        quotaService.ensureCanAssignQuotaIncrease(totalQuotaByte);
+        storageCapacityGuard.ensureCanAssignQuotaIncrease(totalQuotaByte);
 
         User user = User.createUser(
                 userId,

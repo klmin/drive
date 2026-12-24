@@ -17,10 +17,6 @@ import com.stowbase.common.security.TenantContext;
 import com.stowbase.common.util.DateUtil;
 import com.stowbase.common.util.StringUtil;
 import com.stowbase.common.valid.StowbaseAssert;
-import com.stowbase.drive.application.quota.TenantUserQuotaGuard;
-import com.stowbase.drive.quota.exception.QuotaErrorCode;
-import com.stowbase.drive.quota.policy.TenantQuotaPolicy;
-import com.stowbase.drive.quota.service.QuotaService;
 import com.stowbase.drive.resource.util.ResourceUtil;
 import com.stowbase.identity.application.admin.command.AdminImportCsvCommand;
 import com.stowbase.identity.application.admin.converter.AdminCommandConverter;
@@ -31,6 +27,10 @@ import com.stowbase.identity.application.admin.user.command.AdminUserBulkUpsertC
 import com.stowbase.identity.application.admin.user.converter.AdminUserCommandConverter;
 import com.stowbase.identity.application.admin.user.converter.AdminUserInfoConverter;
 import com.stowbase.identity.application.admin.user.info.AdminUserBulkUpsertInfo;
+import com.stowbase.identity.quota.TenantQuotaPolicy;
+import com.stowbase.identity.quota.TenantUserQuotaGuard;
+import com.stowbase.identity.quota.capacity.StorageCapacityGuard;
+import com.stowbase.identity.quota.exception.QuotaErrorCode;
 import com.stowbase.identity.security.tenant.TenantValidator;
 import com.stowbase.identity.tenant.policy.TenantFeature;
 import com.stowbase.identity.tenant.policy.TenantPolicy;
@@ -96,7 +96,7 @@ public class AdminUserImportUseCase {
     private final CsvParsingService csvParsingService;
     private final LicenseService licenseService;
     private final SeatLicenseService seatLicenseService;
-    private final QuotaService quotaService;
+    private final StorageCapacityGuard storageCapacityGuard;
     private final TenantUserQuotaGuard tenantUserQuotaGuard;
     private final TenantValidator tenantValidator;
     private final ApplicationEventPublisher applicationEventPublisher;
@@ -195,7 +195,7 @@ public class AdminUserImportUseCase {
 
         if (totalQuotaIncrease > 0) {
             try {
-                if (!quotaService.canIncrease(totalQuotaIncrease)) {
+                if (!storageCapacityGuard.canIncrease(totalQuotaIncrease)) {
                     throw new ApiRuntimeException(QuotaErrorCode.STORAGE_CAPACITY_INSUFFICIENT);
                 }
             } catch (ExternalApiException e) {
@@ -378,7 +378,7 @@ public class AdminUserImportUseCase {
 
             try {
 
-                var canIncrease = quotaService.canIncrease(sumTotalQuotaBytes);
+                var canIncrease = storageCapacityGuard.canIncrease(sumTotalQuotaBytes);
 
                 if (!canIncrease) {
                     log.error("importCsv - storage full");

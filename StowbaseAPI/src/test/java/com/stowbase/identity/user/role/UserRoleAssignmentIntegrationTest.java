@@ -5,7 +5,7 @@ import static org.assertj.core.api.Assertions.catchThrowableOfType;
 
 import com.stowbase.common.RepositoryTest;
 import com.stowbase.common.exception.ApiRuntimeException;
-import com.stowbase.drive.quota.service.QuotaService;
+import com.stowbase.identity.quota.capacity.StorageCapacityGuard;
 import com.stowbase.identity.sso.protocol.oidc.dto.OidcSignupDto;
 import com.stowbase.identity.sso.protocol.oidc.service.OidcSignupService;
 import com.stowbase.identity.user.admin.dto.AdminUserBulkUpdateDto;
@@ -29,7 +29,7 @@ import org.springframework.test.context.bean.override.mockito.MockitoBean;
 /**
  * 계정을 만드는 저장 지점 3곳(단건 {@code UserService.registerUser} — 단건 등록·테넌트 생성, 일괄 {@code AdminUserService.registerAll/upsertAll} — CSV·bulk,
  * {@code OidcSignupService.signup})이 같은 트랜잭션에서 tb_user_role 에 요청 역할 1개를 부여하는지(PostgreSQL Testcontainers, 트랜잭션 롤백).
- * 스토리지(Ceph) 가용량은 이 테스트 밖이라 {@link QuotaService} 를 목으로 통과시킨다. 시큐리티 사용자 없음 → 부여자 = tb_user 등록자.
+ * 스토리지(Ceph) 가용량은 이 테스트 밖이라 {@link StorageCapacityGuard} 를 목으로 통과시킨다. 시큐리티 사용자 없음 → 부여자 = tb_user 등록자.
  */
 @DisplayName("역할 부여 공통 메서드 — 계정 생성 경로별 tb_user_role 부여")
 class UserRoleAssignmentIntegrationTest extends RepositoryTest {
@@ -40,7 +40,7 @@ class UserRoleAssignmentIntegrationTest extends RepositoryTest {
     private static final String PW = "PgUr!pass1";
 
     @MockitoBean
-    private QuotaService quotaService;
+    private StorageCapacityGuard storageCapacityGuard;
 
     @Autowired
     private UserService userService;

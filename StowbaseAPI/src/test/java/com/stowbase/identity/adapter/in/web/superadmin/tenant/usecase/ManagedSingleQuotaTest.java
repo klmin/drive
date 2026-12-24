@@ -4,9 +4,9 @@ import static org.assertj.core.api.Assertions.*;
 import static org.mockito.Mockito.*;
 
 import com.stowbase.common.exception.ApiRuntimeException;
-import com.stowbase.drive.quota.service.QuotaService;
-import com.stowbase.drive.storage.result.StorageCapacityResult;
-import com.stowbase.drive.storage.service.StorageAdminService;
+import com.stowbase.identity.quota.capacity.StorageCapacity;
+import com.stowbase.identity.quota.capacity.StorageCapacityGuard;
+import com.stowbase.identity.quota.capacity.StorageCapacityProvider;
 import com.stowbase.identity.tenant.data.TenantData;
 import com.stowbase.identity.tenant.enums.TenantType;
 import com.stowbase.identity.tenant.enums.TenantUserMode;
@@ -47,10 +47,10 @@ class ManagedSingleQuotaTest {
     SystemConfigFindService systemConfigFindService;
 
     @Mock
-    QuotaService quotaService;
+    StorageCapacityGuard storageCapacityGuard;
 
     @Mock
-    StorageAdminService storageAdminService;
+    StorageCapacityProvider storageCapacityProvider;
 
     @InjectMocks
     SuperAdminTenantUseCase useCase;
@@ -80,7 +80,7 @@ class ManagedSingleQuotaTest {
         lenient().when(userService.lockUserBySeq(20)).thenReturn(user);
         lenient().when(systemConfigFindService.findTenantTotalQuotaByte(7)).thenReturn(100L);
         lenient().when(userFindService.sumTotalQuotaByteByTenantSeq(7)).thenReturn(100L);
-        lenient().when(quotaService.canIncrease(anyLong())).thenReturn(true);
+        lenient().when(storageCapacityGuard.canIncrease(anyLong())).thenReturn(true);
     }
 
     void change(long bytes) {
@@ -102,7 +102,7 @@ class ManagedSingleQuotaTest {
         change(30);
         assertThat(user.getTotalQuotaByte()).isEqualTo(30);
         verify(systemConfigService).upsertTenantTotalQuotaByte(7, 30, 1);
-        verifyNoInteractions(quotaService);
+        verifyNoInteractions(storageCapacityGuard);
     }
 
     @Test
@@ -124,7 +124,7 @@ class ManagedSingleQuotaTest {
 
     @Test
     void capacityFailureDoesNotChangeEitherLimit() {
-        when(quotaService.canIncrease(100)).thenReturn(false);
+        when(storageCapacityGuard.canIncrease(100)).thenReturn(false);
         assertThatThrownBy(() -> change(200)).isInstanceOf(ApiRuntimeException.class);
         assertThat(user.getTotalQuotaByte()).isEqualTo(100);
         verifyNoInteractions(systemConfigService);
@@ -165,7 +165,7 @@ class ManagedSingleQuotaTest {
 
     @Test
     void capacityResponsePreservesAllocationAndSeparatelyReportsUsageFloor() {
-        when(storageAdminService.getStorageCapacity()).thenReturn(StorageCapacityResult.unlimited());
+        when(storageCapacityProvider.getStorageCapacity()).thenReturn(StorageCapacity.unlimited());
         var response = useCase.findQuotaCapacity(7);
         assertThat(response.tenantAllocatedQuotaByte()).isEqualTo(100);
         assertThat(response.tenantMinimumQuotaByte()).isEqualTo(30);

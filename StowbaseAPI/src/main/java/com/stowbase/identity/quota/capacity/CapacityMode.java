@@ -1,4 +1,4 @@
-package com.stowbase.drive.storage.enums;
+package com.stowbase.identity.quota.capacity;
 
 import lombok.AccessLevel;
 import lombok.AllArgsConstructor;

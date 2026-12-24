@@ -7,7 +7,7 @@ import static org.mockito.Mockito.when;
 import com.stowbase.drive.external.ceph.dashboard.client.CephDashboardClient;
 import com.stowbase.drive.external.ceph.dashboard.response.CephCapacityResponse;
 import com.stowbase.drive.external.ceph.dashboard.service.CephAdminService;
-import com.stowbase.drive.storage.enums.CapacityMode;
+import com.stowbase.identity.quota.capacity.CapacityMode;
 import org.junit.jupiter.api.Test;
 import tools.jackson.databind.json.JsonMapper;
 

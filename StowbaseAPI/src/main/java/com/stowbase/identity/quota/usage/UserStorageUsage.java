@@ -1,4 +1,4 @@
-package com.stowbase.drive.metrics.user.result;
+package com.stowbase.identity.quota.usage;
 
-public record UserStorageUsageMetricsResult(
+public record UserStorageUsage(
         Long totalQuotaBytes, Long totalUsedBytes, Long liveUsedBytes, Long versionUsedBytes, Long trashUsedBytes) {}

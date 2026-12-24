@@ -2,8 +2,8 @@ package com.stowbase.drive.external.rustfs.service;
 
 import com.stowbase.drive.storage.condition.ConditionalOnStorageType;
 import com.stowbase.drive.storage.enums.StorageType;
-import com.stowbase.drive.storage.result.StorageCapacityResult;
-import com.stowbase.drive.storage.service.StorageAdminService;
+import com.stowbase.identity.quota.capacity.StorageCapacity;
+import com.stowbase.identity.quota.capacity.StorageCapacityProvider;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 
@@ -14,10 +14,10 @@ import org.springframework.stereotype.Service;
 @ConditionalOnStorageType(StorageType.RUSTFS)
 @Service
 @RequiredArgsConstructor
-public class RustFsAdminService implements StorageAdminService {
+public class RustFsAdminService implements StorageCapacityProvider {
 
     @Override
-    public StorageCapacityResult getStorageCapacity() {
-        return StorageCapacityResult.unlimited();
+    public StorageCapacity getStorageCapacity() {
+        return StorageCapacity.unlimited();
     }
 }

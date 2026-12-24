@@ -1,7 +1,7 @@
 package com.stowbase.identity.application.admin.converter;
 
+import com.stowbase.common.enums.StorageUnit;
 import com.stowbase.common.page.query.CursorPaginationQuery;
-import com.stowbase.drive.storage.enums.StorageUnit;
 import com.stowbase.identity.application.admin.command.AdminRegisterUserCommand;
 import com.stowbase.identity.application.admin.command.AdminUpdateUserCommand;
 import com.stowbase.identity.application.admin.csv.AdminUserCsvImportRow;

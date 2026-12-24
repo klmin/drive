@@ -9,9 +9,9 @@ import static org.mockito.Mockito.verifyNoInteractions;
 import static org.mockito.Mockito.when;
 
 import com.stowbase.common.restclient.exception.ExternalApiException;
-import com.stowbase.drive.storage.enums.CapacityMode;
-import com.stowbase.drive.storage.result.StorageCapacityResult;
-import com.stowbase.drive.storage.service.StorageAdminService;
+import com.stowbase.identity.quota.capacity.CapacityMode;
+import com.stowbase.identity.quota.capacity.StorageCapacity;
+import com.stowbase.identity.quota.capacity.StorageCapacityProvider;
 import com.stowbase.identity.tenant.service.TenantFindService;
 import com.stowbase.identity.user.service.UserFindService;
 import com.stowbase.platform.systemconfig.service.SystemConfigFindService;
@@ -42,7 +42,7 @@ class SuperAdminTenantUseCaseQuotaCapacityTest {
     private UserFindService userFindService;
 
     @Mock
-    private StorageAdminService storageAdminService;
+    private StorageCapacityProvider storageCapacityProvider;
 
     @InjectMocks
     private SuperAdminTenantUseCase useCase;
@@ -50,8 +50,8 @@ class SuperAdminTenantUseCaseQuotaCapacityTest {
     @Test
     @DisplayName("등록(tenantSeq 없음) + Ceph — 스토리지 값만, 테넌트 값 null")
     void create_ceph() {
-        when(storageAdminService.getStorageCapacity())
-                .thenReturn(new StorageCapacityResult(CapacityMode.LIMITED, 400L, 1_000L, 600L));
+        when(storageCapacityProvider.getStorageCapacity())
+                .thenReturn(new StorageCapacity(CapacityMode.LIMITED, 400L, 1_000L, 600L));
 
         var response = useCase.findQuotaCapacity(null);
 
@@ -70,8 +70,8 @@ class SuperAdminTenantUseCaseQuotaCapacityTest {
                         com.stowbase.identity.tenant.data.TenantData.builder().build());
         when(systemConfigFindService.findTenantTotalQuotaByte(TENANT)).thenReturn(200L);
         when(userFindService.sumTotalQuotaByteByTenantSeq(TENANT)).thenReturn(150L);
-        when(storageAdminService.getStorageCapacity())
-                .thenReturn(new StorageCapacityResult(CapacityMode.LIMITED, 400L, 1_000L, 600L));
+        when(storageCapacityProvider.getStorageCapacity())
+                .thenReturn(new StorageCapacity(CapacityMode.LIMITED, 400L, 1_000L, 600L));
 
         var response = useCase.findQuotaCapacity(TENANT);
 
@@ -89,7 +89,7 @@ class SuperAdminTenantUseCaseQuotaCapacityTest {
                         com.stowbase.identity.tenant.data.TenantData.builder().build());
         when(systemConfigFindService.findTenantTotalQuotaByte(TENANT)).thenReturn(null);
         when(userFindService.sumTotalQuotaByteByTenantSeq(TENANT)).thenReturn(0L);
-        when(storageAdminService.getStorageCapacity()).thenReturn(StorageCapacityResult.unlimited());
+        when(storageCapacityProvider.getStorageCapacity()).thenReturn(StorageCapacity.unlimited());
 
         var response = useCase.findQuotaCapacity(TENANT);
 
@@ -100,7 +100,7 @@ class SuperAdminTenantUseCaseQuotaCapacityTest {
     @Test
     @DisplayName("S3·RustFS(UNLIMITED) — 스토리지 값 null")
     void unlimited() {
-        when(storageAdminService.getStorageCapacity()).thenReturn(StorageCapacityResult.unlimited());
+        when(storageCapacityProvider.getStorageCapacity()).thenReturn(StorageCapacity.unlimited());
 
         var response = useCase.findQuotaCapacity(null);
 
@@ -111,7 +111,7 @@ class SuperAdminTenantUseCaseQuotaCapacityTest {
     @Test
     @DisplayName("Ceph 호출 실패 — ExternalApiException 그대로 전파")
     void ceph_fails() {
-        when(storageAdminService.getStorageCapacity()).thenThrow(new ExternalApiException(HttpStatus.BAD_GATEWAY));
+        when(storageCapacityProvider.getStorageCapacity()).thenThrow(new ExternalApiException(HttpStatus.BAD_GATEWAY));
 
         var e = catchThrowableOfType(ExternalApiException.class, () -> useCase.findQuotaCapacity(null));
 

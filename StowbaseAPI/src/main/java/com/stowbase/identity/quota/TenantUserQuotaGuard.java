@@ -1,8 +1,7 @@
-package com.stowbase.drive.application.quota;
+package com.stowbase.identity.quota;
 
 import com.stowbase.common.exception.ApiRuntimeException;
-import com.stowbase.drive.quota.exception.QuotaErrorCode;
-import com.stowbase.drive.quota.policy.TenantQuotaPolicy;
+import com.stowbase.identity.quota.exception.QuotaErrorCode;
 import com.stowbase.identity.tenant.service.TenantService;
 import com.stowbase.identity.user.service.UserFindService;
 import com.stowbase.platform.systemconfig.service.SystemConfigFindService;

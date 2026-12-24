@@ -12,11 +12,11 @@ import static org.mockito.Mockito.verify;
 
 import com.stowbase.common.exception.ApiRuntimeException;
 import com.stowbase.common.security.TenantContext;
-import com.stowbase.drive.application.quota.TenantUserQuotaGuard;
-import com.stowbase.drive.quota.service.QuotaService;
 import com.stowbase.identity.application.admin.command.AdminImportCsvCommand;
 import com.stowbase.identity.application.admin.info.AdminImportCsvInfo;
 import com.stowbase.identity.application.admin.user.AdminUserImportUseCase;
+import com.stowbase.identity.quota.TenantUserQuotaGuard;
+import com.stowbase.identity.quota.capacity.StorageCapacityGuard;
 import com.stowbase.identity.user.exception.UserErrorCode;
 import com.stowbase.identity.user.repository.UserRepository;
 import com.stowbase.platform.license.service.LicenseService;
@@ -63,7 +63,7 @@ class AdminImportCsvRollbackTest {
     private SeatLicenseService seatLicenseService;
 
     @MockitoBean
-    private QuotaService quotaService;
+    private StorageCapacityGuard storageCapacityGuard;
 
     @MockitoBean
     private LicenseService licenseService;
@@ -75,7 +75,7 @@ class AdminImportCsvRollbackTest {
     void setUp() {
         TenantContext.set(TENANT);
         given(seatLicenseService.isSeatAvailable(anyInt(), anyInt())).willReturn(true);
-        given(quotaService.canIncrease(anyLong())).willReturn(true);
+        given(storageCapacityGuard.canIncrease(anyLong())).willReturn(true);
         given(tenantUserQuotaGuard.isAssignable(anyInt(), anyLong())).willReturn(true);
         given(licenseService.getSeatPolicy(anyInt())).willReturn(new LicenseService.SeatPolicy(true, 1));
         doThrow(ApiRuntimeException.type(UserErrorCode.INSERT_FAIL))

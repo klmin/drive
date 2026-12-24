@@ -1,11 +1,11 @@
 package com.stowbase.identity.adapter.in.web.user.usecase;
 
-import com.stowbase.drive.upload.session.service.UploadSessionTxService;
 import com.stowbase.identity.adapter.in.web.user.converter.UserResponseConverter;
 import com.stowbase.identity.adapter.in.web.user.request.UserSearchRequest;
 import com.stowbase.identity.adapter.in.web.user.response.UserQuotaResponse;
 import com.stowbase.identity.adapter.in.web.user.response.UserResponse;
 import com.stowbase.identity.adapter.in.web.user.response.UserSearchResponse;
+import com.stowbase.identity.quota.usage.UserStorageUsageFinder;
 import com.stowbase.identity.tenant.policy.TenantPolicy;
 import com.stowbase.identity.user.enums.RoleType;
 import com.stowbase.identity.user.enums.UserStatus;
@@ -23,7 +23,7 @@ public class UserUseCase {
     private final UserFindService userFindService;
     private final UserService userService;
     private final TenantPolicy tenantPolicy;
-    private final UploadSessionTxService uploadSessionTxService;
+    private final UserStorageUsageFinder userStorageUsageFinder;
 
     public List<UserSearchResponse> search(UserSearchRequest request, int requestUserSeq) {
         var users = userFindService.findOwnerCandidates(
@@ -40,6 +40,6 @@ public class UserUseCase {
     /** 현재 사용량/전체 용량 — 없거나 ACTIVE 아니면 USER_NOT_FOUND(FindService) */
     public UserQuotaResponse getCurrentQuota(Integer userSeq) {
         var quota = userFindService.findUserQuotaByUserSeq(userSeq);
-        return UserQuotaResponse.of(quota, uploadSessionTxService.sumUploadingByte(userSeq));
+        return UserQuotaResponse.of(quota, userStorageUsageFinder.sumUploadingByte(userSeq));
     }
 }

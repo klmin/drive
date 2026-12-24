@@ -7,14 +7,14 @@ import com.stowbase.common.exception.ApiRuntimeException;
 import com.stowbase.common.security.TenantContext;
 import com.stowbase.common.util.DateUtil;
 import com.stowbase.common.valid.StowbaseAssert;
-import com.stowbase.drive.application.quota.TenantUserQuotaGuard;
-import com.stowbase.drive.quota.policy.TenantQuotaPolicy;
-import com.stowbase.drive.quota.service.QuotaService;
 import com.stowbase.identity.application.admin.command.AdminRegisterUserCommand;
 import com.stowbase.identity.application.admin.command.AdminUpdateUserCommand;
 import com.stowbase.identity.application.admin.converter.AdminCommandConverter;
 import com.stowbase.identity.auth.audit.LoginAuditService;
 import com.stowbase.identity.mfa.service.MfaService;
+import com.stowbase.identity.quota.TenantQuotaPolicy;
+import com.stowbase.identity.quota.TenantUserQuotaGuard;
+import com.stowbase.identity.quota.capacity.StorageCapacityGuard;
 import com.stowbase.identity.tenant.policy.TenantFeature;
 import com.stowbase.identity.tenant.policy.TenantFeatureRequired;
 import com.stowbase.identity.tenant.policy.TenantPolicy;
@@ -61,7 +61,7 @@ public class AdminUserUseCase {
     private final UserFindService userFindService;
     private final LicenseService licenseService;
     private final SeatLicenseService seatLicenseService;
-    private final QuotaService quotaService;
+    private final StorageCapacityGuard storageCapacityGuard;
     private final TenantUserQuotaGuard tenantUserQuotaGuard;
     private final MfaService mfaService;
     private final UserPermanentDeletionService userPermanentDeletionService;
@@ -91,7 +91,7 @@ public class AdminUserUseCase {
         }
 
         command.validatePhoneFields();
-        quotaService.ensureCanAssignQuotaIncrease(command.totalQuotaByte());
+        storageCapacityGuard.ensureCanAssignQuotaIncrease(command.totalQuotaByte());
         tenantUserQuotaGuard.ensureAssignable(tenantSeq, command.totalQuotaByte());
         var saveDto = adminCommandConverter.toSaveDto(command, loginUserSeq, tenantSeq);
         var result = userService.registerUser(saveDto, command.profileImageFile());
@@ -125,7 +125,8 @@ public class AdminUserUseCase {
         }
         long requestedQuotaByte = TenantQuotaPolicy.resolveUserQuota(
                 changesRoles ? command.roles() : currentRoles, command.totalQuotaByte());
-        quotaService.ensureCanUpdateQuota(requestedQuotaByte, current.getTotalQuotaByte(), current.getUseQuotaByte());
+        storageCapacityGuard.ensureCanUpdateQuota(
+                requestedQuotaByte, current.getTotalQuotaByte(), current.getUseQuotaByte());
 
         // 잠금 순서: 테넌트 → 사용자(PERSEAT 활성화·일괄 등록과 같은 순서 — 교착 방지)
         int tenantSeq = TenantContext.getOrThrow();

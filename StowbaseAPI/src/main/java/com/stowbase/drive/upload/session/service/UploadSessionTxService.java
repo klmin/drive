@@ -2,7 +2,6 @@ package com.stowbase.drive.upload.session.service;
 
 import com.stowbase.common.exception.ApiRuntimeException;
 import com.stowbase.drive.cleanup.storage.service.StorageDeletionService;
-import com.stowbase.drive.quota.exception.QuotaErrorCode;
 import com.stowbase.drive.upload.session.data.UploadSessionCleanupTarget;
 import com.stowbase.drive.upload.session.data.UploadSessionData;
 import com.stowbase.drive.upload.session.enums.UploadSessionFailReason;
@@ -12,6 +11,7 @@ import com.stowbase.drive.upload.session.properties.UploadSessionProperty;
 import com.stowbase.drive.upload.session.query.UploadSessionCreateQuery;
 import com.stowbase.drive.upload.session.repository.UploadLockRepository;
 import com.stowbase.drive.upload.session.repository.UploadSessionRepository;
+import com.stowbase.identity.quota.exception.QuotaErrorCode;
 import com.stowbase.identity.user.exception.UserErrorCode;
 import java.util.Optional;
 import java.util.UUID;
