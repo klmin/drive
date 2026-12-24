@@ -10,7 +10,7 @@ import com.nimbusds.jose.crypto.MACSigner;
 import com.nimbusds.jwt.*;
 import com.stowbase.common.file.model.FileData;
 import com.stowbase.common.security.TenantContext;
-import com.stowbase.malware.guard.MalwareGuard;
+import com.stowbase.content.malware.guard.MalwareGuard;
 import com.stowbase.permission.enums.SharePermissionType;
 import com.stowbase.permission.service.ResourcePermissionService;
 import com.stowbase.permission.support.RequestActor;

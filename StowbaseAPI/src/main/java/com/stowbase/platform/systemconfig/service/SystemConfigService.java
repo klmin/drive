@@ -1,7 +1,7 @@
 package com.stowbase.platform.systemconfig.service;
 
 import com.stowbase.accessrestriction.cache.AccessPolicyCache;
-import com.stowbase.pii.policy.PiiSharePolicy;
+import com.stowbase.content.pii.policy.PiiSharePolicy;
 import com.stowbase.platform.adapter.in.web.admin.systemconfig.request.AccessRestrictionUpdateRequest;
 import com.stowbase.platform.adapter.in.web.admin.systemconfig.request.FileSizeLimitUpdateRequest;
 import com.stowbase.platform.adapter.in.web.admin.systemconfig.request.IntellectUpdateRequest;

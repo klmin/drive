@@ -1,8 +1,8 @@
 package com.stowbase.api.v1.resource.response;
 
 import com.stowbase.common.annotation.StowbaseDateTimeFormat;
-import com.stowbase.malware.model.MalwareScanStatus;
-import com.stowbase.pii.detect.PiiLevel;
+import com.stowbase.content.malware.model.MalwareScanStatus;
+import com.stowbase.content.pii.detect.PiiLevel;
 import com.stowbase.resource.enums.ResourceLocation;
 import com.stowbase.resource.enums.ResourceType;
 import com.stowbase.user.enums.UserStatus;

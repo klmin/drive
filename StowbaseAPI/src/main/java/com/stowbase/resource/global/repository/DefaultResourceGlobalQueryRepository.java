@@ -8,7 +8,7 @@ import static com.stowbase.jooq.Tables.TB_SHARE_TARGET;
 import static com.stowbase.resource.repository.ResourceJooq.*;
 import static org.jooq.impl.DSL.*;
 
-import com.stowbase.docai.label.DocumentLabelJooq;
+import com.stowbase.content.docai.label.DocumentLabelJooq;
 import com.stowbase.jooq.tables.TbResource;
 import com.stowbase.jooq.tables.TbShare;
 import com.stowbase.jooq.tables.TbShareTarget;

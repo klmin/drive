@@ -1,6 +1,6 @@
 package com.stowbase.file.write.orchestrator;
 
-import com.stowbase.malware.guard.MalwareGuard;
+import com.stowbase.content.malware.guard.MalwareGuard;
 import com.stowbase.platform.systemconfig.service.SystemConfigFindService;
 import com.stowbase.resource.dto.file.FileContentSource;
 import com.stowbase.resource.dto.file.FileUploadDto;

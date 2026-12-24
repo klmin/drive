@@ -1,8 +1,8 @@
 package com.stowbase.api.v1.resource.similar.response;
 
-import com.stowbase.docai.index.SimilarFile;
-import com.stowbase.docai.similar.SimilarStatus;
-import com.stowbase.docai.similar.SimilarView;
+import com.stowbase.content.docai.index.SimilarFile;
+import com.stowbase.content.docai.similar.SimilarStatus;
+import com.stowbase.content.docai.similar.SimilarView;
 import io.swagger.v3.oas.annotations.media.Schema;
 import java.util.List;
 

@@ -4,10 +4,10 @@ import static org.springframework.test.web.servlet.request.MockMvcRequestBuilder
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
-import com.stowbase.pii.detect.PiiType;
-import com.stowbase.pii.exception.PiiErrorCode;
-import com.stowbase.pii.share.PiiShareFinding;
-import com.stowbase.pii.share.PiiShareScope;
+import com.stowbase.content.pii.detect.PiiType;
+import com.stowbase.content.pii.exception.PiiErrorCode;
+import com.stowbase.content.pii.share.PiiShareFinding;
+import com.stowbase.content.pii.share.PiiShareScope;
 import java.util.List;
 import java.util.Map;
 import org.junit.jupiter.api.DisplayName;

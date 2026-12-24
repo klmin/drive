@@ -2,7 +2,7 @@ package com.stowbase.platform.systemconfig.service;
 
 import com.stowbase.common.constants.StowbaseConstants;
 import com.stowbase.common.exception.ApiRuntimeException;
-import com.stowbase.pii.policy.PiiSharePolicy;
+import com.stowbase.content.pii.policy.PiiSharePolicy;
 import com.stowbase.platform.systemconfig.data.AccessRestrictionData;
 import com.stowbase.platform.systemconfig.data.ClientConfigData;
 import com.stowbase.platform.systemconfig.data.FileSizeLimitData;

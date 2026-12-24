@@ -4,7 +4,7 @@
 package com.stowbase.jooq.tables.records;
 
 
-import com.stowbase.docai.model.DocumentIndexStatus;
+import com.stowbase.content.docai.model.DocumentIndexStatus;
 import com.stowbase.jooq.tables.TbDocumentIndex;
 
 import java.time.Instant;

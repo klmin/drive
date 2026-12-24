@@ -4,8 +4,8 @@
 package com.stowbase.jooq.tables.records;
 
 
+import com.stowbase.content.pii.detect.PiiLevel;
 import com.stowbase.jooq.tables.TbPiiScan;
-import com.stowbase.pii.detect.PiiLevel;
 
 import java.time.Instant;
 

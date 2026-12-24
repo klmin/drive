@@ -4,11 +4,11 @@
 package com.stowbase.jooq.tables;
 
 
+import com.stowbase.content.pii.detect.PiiLevel;
 import com.stowbase.jooq.DefaultSchema;
 import com.stowbase.jooq.Indexes;
 import com.stowbase.jooq.Keys;
 import com.stowbase.jooq.tables.records.TbPiiScanRecord;
-import com.stowbase.pii.detect.PiiLevel;
 
 import java.time.Instant;
 import java.util.Arrays;

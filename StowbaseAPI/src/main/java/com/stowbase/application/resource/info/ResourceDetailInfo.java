@@ -1,7 +1,7 @@
 package com.stowbase.application.resource.info;
 
-import com.stowbase.docai.label.DocumentLabels;
-import com.stowbase.malware.model.MalwareScanStatus;
+import com.stowbase.content.docai.label.DocumentLabels;
+import com.stowbase.content.malware.model.MalwareScanStatus;
 import com.stowbase.resource.enums.ResourceType;
 import com.stowbase.user.enums.UserStatus;
 import java.time.Instant;
