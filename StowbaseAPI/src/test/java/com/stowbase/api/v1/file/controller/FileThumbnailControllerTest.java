@@ -7,10 +7,10 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 import com.stowbase.abstracts.AbstractMvcTest;
 import com.stowbase.common.StowbaseFixtures;
 import com.stowbase.config.security.WithMockUserCustom;
+import com.stowbase.content.thumbnail.model.ThumbnailStatus;
+import com.stowbase.content.thumbnail.repository.ThumbnailRepository;
+import com.stowbase.content.thumbnail.service.ThumbnailStorage;
 import com.stowbase.storage.service.StorageService;
-import com.stowbase.thumbnail.model.ThumbnailStatus;
-import com.stowbase.thumbnail.repository.ThumbnailRepository;
-import com.stowbase.thumbnail.service.ThumbnailStorage;
 import com.stowbase.user.enums.RoleType;
 import java.io.ByteArrayInputStream;
 import java.time.Instant;

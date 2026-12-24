@@ -2,9 +2,9 @@ package com.stowbase.api.v1.resource.similar.usecase;
 
 import com.stowbase.common.exception.ApiRuntimeException;
 import com.stowbase.common.util.MapStructUtil;
-import com.stowbase.docai.exception.DocumentAiErrorCode;
-import com.stowbase.docai.similar.DocumentSimilarityService;
-import com.stowbase.docai.similar.SimilarView;
+import com.stowbase.content.docai.exception.DocumentAiErrorCode;
+import com.stowbase.content.docai.similar.DocumentSimilarityService;
+import com.stowbase.content.docai.similar.SimilarView;
 import lombok.RequiredArgsConstructor;
 import org.springframework.beans.factory.ObjectProvider;
 import org.springframework.stereotype.Service;

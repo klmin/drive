@@ -1,0 +1,57 @@
+package com.stowbase.content.docai.repository;
+
+import com.stowbase.content.docai.extract.DocumentChunk;
+import com.stowbase.content.docai.extract.ExtractedText;
+import com.stowbase.content.docai.model.DocumentIndexState;
+import com.stowbase.content.docai.model.DocumentIndexStatus;
+import com.stowbase.content.docai.source.DocumentSource;
+import com.stowbase.content.docai.summary.DocumentSummary;
+import java.util.Collection;
+import java.util.List;
+import java.util.Map;
+import java.util.Optional;
+import java.util.Set;
+
+/** 문서 AI 원본 테이블(tb_document_index·chunk·summary) — 모든 쓰기는 호출부 트랜잭션, 모든 조건에 user_seq(파티션 키) */
+public interface DocumentRepository {
+
+    Optional<DocumentIndexState> findIndex(int userSeq, long resourceSeq);
+
+    /** {@link #findIndex} 와 같고, 트랜잭션이 끝날 때까지 행을 잠근다 */
+    Optional<DocumentIndexState> lockIndex(int userSeq, long resourceSeq);
+
+    /** 추출 결과 반영 — 이전 청크를 지우고 새 청크를 넣고 상태를 EXTRACTED 로 */
+    void saveExtracted(DocumentSource source, List<DocumentChunk> chunks, ExtractedText text, int attempt);
+
+    /** 본문이 없는 상태(FAILED·UNSUPPORTED·TOO_LARGE, OCR 대기 PENDING) 반영 — 이전 청크는 지운다(옛 내용으로 답하지 않게) */
+    void saveUnavailable(DocumentSource source, DocumentIndexStatus status, String failReason, int attempt);
+
+    List<DocumentChunk> findChunks(int userSeq, long resourceSeq, int versionNumber);
+
+    /** 색인 완료 — 그 사이 내용이 바뀌지 않았을 때(content_key 같음)만. 반영 행 수 */
+    int markIndexed(int userSeq, long resourceSeq, String contentKey, String embeddingModel);
+
+    /** 그 버전의 요약 — 내용이 바뀌었는지는 호출부가 content_key 로 본다 */
+    Optional<DocumentSummary> findSummary(int userSeq, long resourceSeq, int versionNumber);
+
+    /** 요약 저장 — 같은 버전 행이 있으면 덮는다(덮어쓰기 업로드는 버전 번호가 그대로라 내용 key 로 갈아 끼운다) */
+    void saveSummary(DocumentSummary summary);
+
+    /** 사용자의 테넌트 — 단일 테넌트 설치면 null */
+    Integer findTenantSeq(int userSeq);
+
+    /** 요청자에게 보기 권한으로 공유된(만료 전) 리소스 — 질의 시점 권한 필터(설계 §4-3)의 S. 폴더면 하위 전체가 대상 */
+    Set<Long> findSharedRoots(int requestUserSeq);
+
+    /** 영구 삭제 — 상태·청크·요약 */
+    void deleteAll(int userSeq, Collection<Long> resourceSeqs);
+
+    void deleteAllOfUser(int userSeq);
+
+    /** 소유자가 바뀐 이동 — 행을 새 소유자 파티션으로 */
+    void changeOwner(int fromUserSeq, int toUserSeq, Collection<Long> resourceSeqs);
+
+    Map<DocumentIndexStatus, Long> countByStatus();
+
+    Map<DocumentIndexStatus, Long> countByStatusOfTenant(Integer tenantSeq);
+}

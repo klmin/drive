@@ -3,7 +3,7 @@ package com.stowbase.cleanup.user.service.impl;
 import com.stowbase.apikey.service.ApiKeyService;
 import com.stowbase.auth.token.service.TokenService;
 import com.stowbase.cleanup.user.service.UserCleanUpService;
-import com.stowbase.docai.assistant.AssistantConversationRepository;
+import com.stowbase.content.docai.assistant.AssistantConversationRepository;
 import com.stowbase.notification.service.NotificationService;
 import com.stowbase.oauth2.connection.service.OAuth2ClientConnectionService;
 import com.stowbase.pinnedfolder.service.PinnedFolderService;

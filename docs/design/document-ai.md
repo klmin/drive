@@ -164,11 +164,11 @@ stowbase:
 
 ```
 com.stowbase.common.outbox          OutboxEvent, OutboxAppender, OutboxRelay, OutboxPublisher(port), KafkaOutboxPublisher
-com.stowbase.docai.extract   TextExtractor(port), TikaTextExtractor, Chunker, ContentConsumer
-com.stowbase.docai.index     Embedder(port), SearchIndex(port), OpenSearchIndex, ExtractedConsumer, MetadataConsumer
-com.stowbase.docai.summary   DocumentSummarizer(port), ChatClientSummarizer, SummaryController
-com.stowbase.docai.qa        DocumentQa, QaController
-com.stowbase.docai.search    FullTextSearch, SearchController (기존 검색 API 대체 시점에 연결)
+com.stowbase.content.docai.extract   TextExtractor(port), TikaTextExtractor, Chunker, ContentConsumer
+com.stowbase.content.docai.index     Embedder(port), SearchIndex(port), OpenSearchIndex, ExtractedConsumer, MetadataConsumer
+com.stowbase.content.docai.summary   DocumentSummarizer(port), ChatClientSummarizer, SummaryController
+com.stowbase.content.docai.qa        DocumentQa, QaController
+com.stowbase.content.docai.search    FullTextSearch, SearchController (기존 검색 API 대체 시점에 연결)
 ```
 - LLM·임베딩: Spring AI `spring-ai-starter-model-openai` (`ChatClient`, `EmbeddingModel`). Boot 4.2 호환 버전 확인 후 추가.
 - 키는 환경변수 `OPENAI_API_KEY`로만. **커밋 금지.**

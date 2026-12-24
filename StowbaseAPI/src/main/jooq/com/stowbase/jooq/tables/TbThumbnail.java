@@ -4,10 +4,10 @@
 package com.stowbase.jooq.tables;
 
 
+import com.stowbase.content.thumbnail.model.ThumbnailStatus;
 import com.stowbase.jooq.DefaultSchema;
 import com.stowbase.jooq.Keys;
 import com.stowbase.jooq.tables.records.TbThumbnailRecord;
-import com.stowbase.thumbnail.model.ThumbnailStatus;
 
 import java.time.Instant;
 import java.util.Collection;

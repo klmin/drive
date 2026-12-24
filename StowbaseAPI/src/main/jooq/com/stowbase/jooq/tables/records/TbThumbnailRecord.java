@@ -4,8 +4,8 @@
 package com.stowbase.jooq.tables.records;
 
 
+import com.stowbase.content.thumbnail.model.ThumbnailStatus;
 import com.stowbase.jooq.tables.TbThumbnail;
-import com.stowbase.thumbnail.model.ThumbnailStatus;
 
 import java.time.Instant;
 

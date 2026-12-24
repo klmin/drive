@@ -94,7 +94,7 @@ class ShareTargetUseCaseAuditTest extends AuditMockTest {
     private org.springframework.context.ApplicationEventPublisher publisher;
 
     @Mock
-    private com.stowbase.pii.share.PiiShareGuard piiShareGuard;
+    private com.stowbase.content.pii.share.PiiShareGuard piiShareGuard;
 
     @InjectMocks
     private ShareTargetUseCase shareTargetUseCase;

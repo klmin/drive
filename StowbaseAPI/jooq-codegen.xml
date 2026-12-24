@@ -180,17 +180,17 @@
                     <includeExpression>(?i:(.*\.)?tb_outbox_event\.event_type)</includeExpression>
                 </forcedType>
                 <forcedType>
-                    <userType>com.stowbase.docai.model.DocumentIndexStatus</userType>
+                    <userType>com.stowbase.content.docai.model.DocumentIndexStatus</userType>
                     <enumConverter>true</enumConverter>
                     <includeExpression>(?i:(.*\.)?tb_document_index\.status)</includeExpression>
                 </forcedType>
                 <forcedType>
-                    <userType>com.stowbase.malware.model.MalwareScanStatus</userType>
+                    <userType>com.stowbase.content.malware.model.MalwareScanStatus</userType>
                     <enumConverter>true</enumConverter>
                     <includeExpression>(?i:(.*\.)?tb_malware_scan\.status)</includeExpression>
                 </forcedType>
                 <forcedType>
-                    <userType>com.stowbase.pii.detect.PiiLevel</userType>
+                    <userType>com.stowbase.content.pii.detect.PiiLevel</userType>
                     <enumConverter>true</enumConverter>
                     <includeExpression>(?i:(.*\.)?tb_pii_scan\.level)</includeExpression>
                 </forcedType>
@@ -205,7 +205,7 @@
                     <includeExpression>(?i:(.*\.)?tb_mail\.status)</includeExpression>
                 </forcedType>
                 <forcedType>
-                    <userType>com.stowbase.thumbnail.model.ThumbnailStatus</userType>
+                    <userType>com.stowbase.content.thumbnail.model.ThumbnailStatus</userType>
                     <enumConverter>true</enumConverter>
                     <includeExpression>(?i:(.*\.)?tb_thumbnail\.status)</includeExpression>
                 </forcedType>

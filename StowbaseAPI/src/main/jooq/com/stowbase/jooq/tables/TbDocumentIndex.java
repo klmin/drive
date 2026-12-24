@@ -4,7 +4,7 @@
 package com.stowbase.jooq.tables;
 
 
-import com.stowbase.docai.model.DocumentIndexStatus;
+import com.stowbase.content.docai.model.DocumentIndexStatus;
 import com.stowbase.jooq.DefaultSchema;
 import com.stowbase.jooq.Indexes;
 import com.stowbase.jooq.Keys;

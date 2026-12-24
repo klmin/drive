@@ -6,8 +6,8 @@
 
 - 4 vCPU / 15 GB 장비 한 대, JDK 25, 단일 스레드.
 - 측정 도구:
-  - 측정 본체: [`PiiDetectionMeasurement`](../../StowbaseAPI/src/test/java/com/stowbase/pii/measure/PiiDetectionMeasurement.java)
-  - 말뭉치 생성기: [`PiiCorpus`](../../StowbaseAPI/src/test/java/com/stowbase/pii/measure/PiiCorpus.java)
+  - 측정 본체: [`PiiDetectionMeasurement`](../../StowbaseAPI/src/test/java/com/stowbase/content/pii/measure/PiiDetectionMeasurement.java)
+  - 말뭉치 생성기: [`PiiCorpus`](../../StowbaseAPI/src/test/java/com/stowbase/content/pii/measure/PiiCorpus.java)
 - 결과는 `StowbaseAPI/build/reports/pii-measure.md`에 쓴다.
 - **합성 말뭉치다.**
   - 시나리오마다 5,000문장을 시드 고정으로 만든다.
@@ -23,7 +23,7 @@ cd StowbaseAPI
 PII_MEASURE=1 ./gradlew test --tests '*PiiDetectionMeasurement'
 ```
 
-평소 테스트에서는 작은 표본(시나리오마다 500문장)으로 [`PiiCorpusRegressionTest`](../../StowbaseAPI/src/test/java/com/stowbase/pii/measure/PiiCorpusRegressionTest.java)가 돈다. 다음 중 하나라도 어기면 실패한다.
+평소 테스트에서는 작은 표본(시나리오마다 500문장)으로 [`PiiCorpusRegressionTest`](../../StowbaseAPI/src/test/java/com/stowbase/content/pii/measure/PiiCorpusRegressionTest.java)가 돈다. 다음 중 하나라도 어기면 실패한다.
 - 잡아야 하는 시나리오의 재현율 99% 이상
 - 이름표가 붙은 함정의 오탐 1% 이하
 - 이름표 없는 함정의 오탐 6% 이하

@@ -2,7 +2,7 @@ package com.stowbase.platform.adapter.in.web.config.usecase;
 
 import com.hancom.weboffice.common.license.exception.LicenseValidatorException;
 import com.stowbase.common.security.TenantContext;
-import com.stowbase.docai.config.DocumentAiProperty;
+import com.stowbase.content.docai.config.DocumentAiProperty;
 import com.stowbase.platform.adapter.in.web.config.converter.ConfigResponseConverter;
 import com.stowbase.platform.adapter.in.web.config.response.ClientConfigResponse;
 import com.stowbase.platform.adapter.in.web.config.response.FileSizeLimitResponse;

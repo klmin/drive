@@ -23,7 +23,7 @@ Kafka 토픽이 아니라 `tb_document_index` 의 `PENDING` 행을 쓴다(`OcrQu
 ## 정한 것
 
 - **엔진은 tesseract 다.** 서버 안에서 돌아 본문이 밖으로 나가지 않고, 설치본 이미지의 기본 저장소(Rocky 9 AppStream, EPEL 불필요)에 한국어 팩까지 있다(4.1.1). 명령이나 언어 팩이 없는 서버면 기동 때 경고만 남기고 예전처럼 동작한다.
-- **원본은 격리된 프로세스에서 푼다**(`render/PageRenderer`, 썸네일과 공용. 이유는 docs/design/thumbnail.md 의 "제한"). tesseract 는 우리가 만든 PNG 만 받고 메모리·시간 상한 안에서 돈다. 환경변수는 넘기지 않는다.
+- **원본은 격리된 프로세스에서 푼다**(`content/render/PageRenderer`, 썸네일과 공용. 이유는 docs/design/thumbnail.md 의 "제한"). tesseract 는 우리가 만든 PNG 만 받고 메모리·시간 상한 안에서 돈다. 환경변수는 넘기지 않는다.
 - **파일 하나에 스레드 하나만 쓴다**(`OMP_THREAD_LIMIT=1`). 바쁜 서버에서 4스레드는 서로 기다리느라 한 쪽에 6~76초까지 늘었고, 1스레드는 2.1초였다.
 - **한 단으로 읽는다**(`--psm 4 --dpi 200`). 기본값은 넓은 자간을 단으로 보고 한 줄을 갈라 주민번호가 끊겼다.
 - **띄어쓰기는 txt 출력에서 가져온다**(`TesseractTsv`). 확신도가 있는 TSV 는 한글을 음절마다 나눠 "계약을"이 "계 약 을"이 되고 검색에 걸리지 않는다. `preserve_interword_spaces=1` 로 만든 txt 와 맞추면 깨끗한 한국어 문서에서 원본과 같은 어절이 48% → 100% 가 된다.

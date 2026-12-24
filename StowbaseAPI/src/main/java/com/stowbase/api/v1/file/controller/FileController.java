@@ -23,7 +23,7 @@ import com.stowbase.common.config.externalapi.ExternalApi;
 import com.stowbase.common.response.ApiResponse;
 import com.stowbase.common.response.DownloadLinkResponse;
 import com.stowbase.common.util.IpUtil;
-import com.stowbase.docai.util.IntellectRequestUtil;
+import com.stowbase.content.docai.util.IntellectRequestUtil;
 import com.stowbase.global.security.CustomUserDetails;
 import com.stowbase.global.security.RequiredApiScope;
 import com.stowbase.permission.aspect.annotation.CheckResourcePermission;

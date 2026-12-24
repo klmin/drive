@@ -11,7 +11,7 @@ import com.stowbase.audit.enums.EventName;
 import com.stowbase.common.file.model.FileData;
 import com.stowbase.common.messagesource.service.MessageSourceService;
 import com.stowbase.common.util.MapStructUtil;
-import com.stowbase.malware.guard.MalwareGuard;
+import com.stowbase.content.malware.guard.MalwareGuard;
 import com.stowbase.resource.audit.ResourceAuditService;
 import com.stowbase.resource.data.ResourceDetailData;
 import com.stowbase.resource.service.ResourceFindService;

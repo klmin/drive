@@ -1,7 +1,7 @@
 package com.stowbase.application.resource.info;
 
-import com.stowbase.pii.detect.PiiLevel;
-import com.stowbase.pii.detect.PiiType;
+import com.stowbase.content.pii.detect.PiiLevel;
+import com.stowbase.content.pii.detect.PiiType;
 import java.util.Map;
 
 /**
