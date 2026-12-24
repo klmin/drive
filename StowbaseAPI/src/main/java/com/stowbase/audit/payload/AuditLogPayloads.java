@@ -4,10 +4,9 @@ import com.stowbase.audit.context.AuditLogContext;
 import com.stowbase.audit.enums.AccessMethod;
 import com.stowbase.audit.enums.EventName;
 import com.stowbase.audit.support.AccessMethodResolver;
+import com.stowbase.common.security.CurrentUser;
 import com.stowbase.common.security.TenantContext;
 import com.stowbase.common.util.IpUtil;
-import com.stowbase.identity.security.CustomUserDetails;
-import com.stowbase.identity.security.SecurityUtil;
 import jakarta.servlet.http.HttpServletRequest;
 import java.time.Instant;
 import lombok.AccessLevel;
@@ -71,11 +70,9 @@ public final class AuditLogPayloads {
             return new Actor(context.getActorUserSeq(), context.getActorUserId(), context.getActorUserName());
         }
 
-        CustomUserDetails userDetails = SecurityUtil.getUserDetails();
-        if (userDetails == null) {
-            return new Actor(null, null, null);
-        }
-        return new Actor(userDetails.getUserSeq(), userDetails.getUserId(), userDetails.getUsername());
+        return CurrentUser.find()
+                .map(user -> new Actor(user.getUserSeq(), user.getUserId(), user.getUsername()))
+                .orElseGet(() -> new Actor(null, null, null));
     }
 
     private static String resolveIpAddress() {

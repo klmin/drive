@@ -7,7 +7,6 @@ import static org.mockito.Mockito.verify;
 
 import com.stowbase.audit.enums.EventName;
 import com.stowbase.common.AuditMockTest;
-import com.stowbase.drive.resource.service.ResourceFindService;
 import com.stowbase.identity.user.admin.service.AdminUserFindService;
 import com.stowbase.identity.user.admin.service.AdminUserService;
 import com.stowbase.identity.user.audit.UserAuditService;
@@ -44,9 +43,6 @@ class UserPermanentDeletionServiceAuditTest extends AuditMockTest {
 
     @Mock
     private AdminUserService adminUserService;
-
-    @Mock
-    private ResourceFindService resourceFindService;
 
     @Mock
     private UserCleanUpService userCleanUpService;
@@ -88,7 +84,6 @@ class UserPermanentDeletionServiceAuditTest extends AuditMockTest {
         var target20 = pendingTarget(20, 1, RoleType.USER);
         var target21 = pendingTarget(21, 2, RoleType.ADMIN);
         given(adminUserFindService.findPendingDeleteTargets(any())).willReturn(List.of(target20, target21));
-        given(resourceFindService.findStorageKeysByUserSeqList(any())).willReturn(List.of());
 
         // 행위자(슈퍼어드민) 조회
         UserDetailData actor = Mockito.mock(UserDetailData.class);
@@ -116,7 +111,6 @@ class UserPermanentDeletionServiceAuditTest extends AuditMockTest {
         Mockito.lenient().when(userRoleFindService.holds(20, RoleType.ADMIN)).thenReturn(false);
         given(user.getProfileImageKey()).willReturn(null);
         given(userFindService.findDetailByUserSeq(anyInt())).willReturn(user);
-        given(resourceFindService.findStorageKeysByUserSeqList(any())).willReturn(List.of());
 
         userPermanentDeletionService.deleteUserDirectly(20, 9);
 
@@ -132,7 +126,6 @@ class UserPermanentDeletionServiceAuditTest extends AuditMockTest {
         given(user.getProfileImageKey()).willReturn(null);
         given(userFindService.findDetailByUserSeq(anyInt())).willReturn(user);
         given(userRoleFindService.holds(21, RoleType.ADMIN)).willReturn(true);
-        given(resourceFindService.findStorageKeysByUserSeqList(any())).willReturn(List.of());
 
         userPermanentDeletionService.deleteUserDirectly(21, 9);
 

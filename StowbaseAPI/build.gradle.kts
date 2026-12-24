@@ -146,6 +146,8 @@ dependencies {
     testImplementation(libs.testcontainers.kafka) // 문서 AI 파이프라인 통합 테스트(Kafka). OpenSearch 는 GenericContainer
     testImplementation(libs.embedded.redis)
     testImplementation(libs.archunit.junit6) // 패키지 경계 검사(ArchitectureTest)
+    compileOnly(libs.spring.modulith.api) // package-info 의 @ApplicationModule — 실행에는 필요 없다
+    testImplementation(libs.spring.modulith.core) // 모듈 의존 검사(ModularityTest)
     testImplementation(libs.h2)
     testRuntimeOnly(libs.junit.platform.launcher)
     testCompileOnly(libs.lombok)

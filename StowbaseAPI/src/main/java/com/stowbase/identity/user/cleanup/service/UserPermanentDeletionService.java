@@ -2,8 +2,6 @@ package com.stowbase.identity.user.cleanup.service;
 
 import com.stowbase.audit.enums.EventName;
 import com.stowbase.common.exception.ApiRuntimeException;
-import com.stowbase.drive.resource.event.ResourceDeletedEvent;
-import com.stowbase.drive.resource.service.ResourceFindService;
 import com.stowbase.identity.user.admin.exception.exception.AdminUserErrorCode;
 import com.stowbase.identity.user.admin.service.AdminUserFindService;
 import com.stowbase.identity.user.admin.service.AdminUserService;
@@ -12,11 +10,12 @@ import com.stowbase.identity.user.cleanup.converter.UserCleanUpConverter;
 import com.stowbase.identity.user.cleanup.service.dto.UserCleanUpDto;
 import com.stowbase.identity.user.data.UserDetailData;
 import com.stowbase.identity.user.data.UserPendingDeleteData;
+import com.stowbase.identity.user.entity.User;
 import com.stowbase.identity.user.enums.RoleType;
+import com.stowbase.identity.user.event.ProfileImagesDeletedEvent;
 import com.stowbase.identity.user.role.service.UserRoleFindService;
 import com.stowbase.identity.user.service.UserFindService;
 import com.stowbase.identity.user.service.UserService;
-import java.util.ArrayList;
 import java.util.List;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
@@ -34,7 +33,6 @@ public class UserPermanentDeletionService {
     private final UserCleanUpConverter userCleanUpConverter;
     private final AdminUserFindService adminUserFindService;
     private final AdminUserService adminUserService;
-    private final ResourceFindService resourceFindService;
     private final UserCleanUpService userCleanUpService;
     private final UserFindService userFindService;
     private final UserService userService;
@@ -102,20 +100,13 @@ public class UserPermanentDeletionService {
             List<Integer> userSeqList, int actorUserSeq, boolean requirePendingDelete) {
 
         // 사용자 행 먼저(모든 쓰기 공통 순서) — 파일 행부터 지우면 업로드 커밋과 교착이 된다.
-        // 스토리지 키는 잠근 뒤에 모은다 — 먼저 모으면 그 사이 커밋된 파일·프로필 이미지가 정리에서 빠진다
+        // 프로필 이미지 키는 잠근 뒤에 모은다 — 먼저 모으면 그 사이 커밋된 이미지가 정리에서 빠진다
         var lockedUsers = userService.lockUsersBySeqList(userSeqList);
 
-        List<String> storageKeys = new ArrayList<>();
-        for (var user : lockedUsers) {
-            if (StringUtils.hasText(user.getProfileImageKey())) {
-                storageKeys.add(user.getProfileImageKey());
-            }
-        }
-
-        var resourceStorageKeys = resourceFindService.findStorageKeysByUserSeqList(userSeqList);
-        for (var resourceStorageKey : resourceStorageKeys) {
-            storageKeys.add(resourceStorageKey.getResourceSaveName());
-        }
+        List<String> profileImageKeys = lockedUsers.stream()
+                .map(User::getProfileImageKey)
+                .filter(StringUtils::hasText)
+                .toList();
 
         userCleanUpService.deleteUsersCascade(userSeqList);
 
@@ -123,7 +114,7 @@ public class UserPermanentDeletionService {
                 userCleanUpConverter.toUserDeleteMarkQuery(userSeqList, actorUserSeq, requirePendingDelete);
         adminUserService.markUsersAsDeleted(userDeleteMarkQuery);
 
-        publisher.publishEvent(new ResourceDeletedEvent(storageKeys));
+        publisher.publishEvent(new ProfileImagesDeletedEvent(profileImageKeys));
     }
 
     private void validatePendingDeleteTargetCount(

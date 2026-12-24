@@ -14,20 +14,22 @@ AI 코딩 도구(Codex 등)가 이 저장소에서 작업·리뷰할 때 참고�
 - 프론트 전용 지침(테넌트 경로·API 호출·메시지·확인 방법)은 `StowbaseFront/AGENTS.md` 에 있다
 
 ## 백엔드 패키지 구조
-`com.stowbase` 아래를 업무 모듈로 나눈다. 최상위의 `api`·`application`·`global` 등은 아직 옮기지 않은 것이고, 새 코드는 처음부터 모듈에 둔다.
+`com.stowbase` 아래를 업무 모듈로 나눈다. 아래 표의 왼쪽 모듈은 "참조할 수 있는 모듈"만 참조한다.
 
-| 패키지 | 담는 것 |
-|---|---|
-| `drive` | 파일·폴더·공유·권한·휴지통·버전·업로드·용량·스토리지·웹오피스 |
-| `content` | 문서 AI·개인정보·악성코드 검사·썸네일·OCR |
-| `identity` | 사용자·테넌트·인증·SSO·MFA·OAuth2·API 키 |
-| `notification` | 알림·메일·SMTP |
-| `audit` | 감사 로그 기록·보존·조회 |
-| `platform` | 라이선스·브랜딩·베이스 도메인·시스템 설정 |
-| `common` | 업무를 모르는 기술 공통. 업무 모듈을 참조하지 않는다 |
+| 패키지 | 담는 것 | 참조할 수 있는 모듈 |
+|---|---|---|
+| `common` | 업무를 모르는 기술 공통 | 없음 |
+| `audit` | 감사 로그 기록·보존·조회 | common |
+| `platform` | 라이선스·브랜딩·베이스 도메인·시스템 설정 | + audit |
+| `identity` | 사용자·테넌트·인증·SSO·MFA·OAuth2·API 키 | + platform |
+| `notification` | 알림·메일·SMTP | + identity |
+| `drive` | 파일·폴더·공유·권한·휴지통·버전·업로드·용량·스토리지·웹오피스 | + notification |
+| `content` | 문서 AI·개인정보·악성코드 검사·썸네일·OCR | + drive |
+| `mcp`·`openapi`·`scheduler`·`bootstrap` | 여러 모듈을 부르는 진입점 | 제한 없음(다른 모듈은 이들을 참조하지 않는다) |
 
 - 컨트롤러와 요청·응답은 모듈의 `adapter.in.web` 에 둔다(URL 은 패키지와 무관)
-- `ArchitectureTest` 가 경계를 검사한다. `freeze` 규칙의 기존 위반 목록(`src/test/resources/archunit`)은 줄이기만 하고 늘리지 않는다
+- 모듈 사이 방향은 `ModularityTest`(Spring Modulith, 허용 방향은 각 모듈의 `package-info.java`), 모듈 안쪽과 `common` 은 `ArchitectureTest`(ArchUnit)가 검사한다. 기존 위반 목록(`src/test/resources/modulith`·`archunit`)은 줄이기만 하고 늘리지 않는다
+- 아래층이 위층에 일을 시켜야 하면 아래층에 인터페이스를 두고 위층이 구현하거나(예: `UserDataCleaner`), 이벤트를 발행한다(예: `ProfileImagesDeletedEvent`)
 - 클래스를 옮길 때 문자열로 적힌 이름(포인트컷, JPQL `select new`, SpEL, `jooq-codegen.xml`)도 함께 고친다. 포인트컷은 패키지 대신 어노테이션으로 잡는다
 
 ## 명령어
