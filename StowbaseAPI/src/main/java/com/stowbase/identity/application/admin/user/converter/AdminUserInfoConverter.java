@@ -1,13 +1,13 @@
 package com.stowbase.identity.application.admin.user.converter;
 
 import com.stowbase.audit.userlog.data.UserLogData;
-import com.stowbase.drive.metrics.user.result.UserStorageUsageMetricsResult;
 import com.stowbase.identity.application.admin.user.info.AdminUserBulkStatusInfo;
 import com.stowbase.identity.application.admin.user.info.AdminUserBulkUpsertInfo;
 import com.stowbase.identity.application.admin.user.info.AdminUserListInfo;
 import com.stowbase.identity.application.admin.user.info.AdminUserLogInfo;
 import com.stowbase.identity.application.admin.user.info.AdminUserSearchInfo;
 import com.stowbase.identity.application.admin.user.info.AdminUserStorageUsageInfo;
+import com.stowbase.identity.quota.usage.UserStorageUsage;
 import com.stowbase.identity.user.admin.result.AdminUserInsertResult;
 import com.stowbase.identity.user.data.UserBulkStatusData;
 import com.stowbase.identity.user.data.UserListData;
@@ -25,7 +25,7 @@ public interface AdminUserInfoConverter {
 
     List<AdminUserBulkStatusInfo> toBulkStatusInfos(List<UserBulkStatusData> data);
 
-    AdminUserStorageUsageInfo toStorageUsageInfo(UserStorageUsageMetricsResult storageUsageMetrics);
+    AdminUserStorageUsageInfo toStorageUsageInfo(UserStorageUsage storageUsageMetrics);
 
     List<AdminUserBulkUpsertInfo.InsertedUserInfo> toInsertedUserInfos(List<AdminUserInsertResult> users);
 

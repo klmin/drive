@@ -9,7 +9,7 @@ import lombok.Getter;
  * <ul>
  *   <li>접속: 셋 모두 S3 프로토콜 계층({@code S3ClientConfig}, {@code S3StorageService})을 공유하며
  *       {@code storage.connection.*} 하나로 붙는다. CEPH·RUSTFS는 endpoint 지정, S3는 region 지정</li>
- *   <li>용량 조회({@code StorageAdminService}): 종류별 구현. CEPH=대시보드 API({@code storage.admin.*}), S3·RUSTFS=무제한</li>
+ *   <li>용량 조회({@code StorageCapacityProvider}): 종류별 구현. CEPH=대시보드 API({@code storage.admin.*}), S3·RUSTFS=무제한</li>
  * </ul>
  * S3 프로토콜이 아닌 종류를 추가할 때는 그 종류만 가진 별도 config·service를 띄운다.
  */

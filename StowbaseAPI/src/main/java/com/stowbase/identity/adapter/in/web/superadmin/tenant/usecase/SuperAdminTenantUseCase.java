@@ -7,13 +7,6 @@ import com.stowbase.common.page.request.CursorPagingRequest;
 import com.stowbase.common.page.response.CursorPaginationResponse;
 import com.stowbase.common.restclient.exception.ExternalApiException;
 import com.stowbase.common.valid.StowbaseAssert;
-import com.stowbase.drive.quota.exception.QuotaErrorCode;
-import com.stowbase.drive.quota.policy.TenantQuotaPolicy;
-import com.stowbase.drive.quota.service.QuotaService;
-import com.stowbase.drive.share.setting.service.ShareSettingService;
-import com.stowbase.drive.storage.enums.CapacityMode;
-import com.stowbase.drive.storage.result.StorageCapacityResult;
-import com.stowbase.drive.storage.service.StorageAdminService;
 import com.stowbase.identity.accessrestriction.service.AccessAllowedIpService;
 import com.stowbase.identity.adapter.in.web.superadmin.tenant.converter.SuperAdminTenantRequestConverter;
 import com.stowbase.identity.adapter.in.web.superadmin.tenant.converter.SuperAdminTenantResponseConverter;
@@ -24,6 +17,12 @@ import com.stowbase.identity.adapter.in.web.superadmin.tenant.response.SuperAdmi
 import com.stowbase.identity.adapter.in.web.superadmin.tenant.response.SuperAdminTenantDetailResponse;
 import com.stowbase.identity.adapter.in.web.superadmin.tenant.response.SuperAdminTenantListResponse;
 import com.stowbase.identity.adapter.in.web.superadmin.tenant.response.SuperAdminTenantQuotaCapacityResponse;
+import com.stowbase.identity.quota.TenantQuotaPolicy;
+import com.stowbase.identity.quota.capacity.CapacityMode;
+import com.stowbase.identity.quota.capacity.StorageCapacity;
+import com.stowbase.identity.quota.capacity.StorageCapacityGuard;
+import com.stowbase.identity.quota.capacity.StorageCapacityProvider;
+import com.stowbase.identity.quota.exception.QuotaErrorCode;
 import com.stowbase.identity.superadmin.token.service.TenantAccessTokenService;
 import com.stowbase.identity.tenant.cleanup.service.TenantDeletionService;
 import com.stowbase.identity.tenant.data.TenantData;
@@ -31,6 +30,7 @@ import com.stowbase.identity.tenant.domain.ClientDomainService;
 import com.stowbase.identity.tenant.enums.TenantType;
 import com.stowbase.identity.tenant.enums.TenantUserMode;
 import com.stowbase.identity.tenant.exception.TenantErrorCode;
+import com.stowbase.identity.tenant.initialize.TenantDataInitializer;
 import com.stowbase.identity.tenant.service.TenantFindService;
 import com.stowbase.identity.tenant.service.TenantService;
 import com.stowbase.identity.user.admin.dto.AdminUserSaveDto;
@@ -66,7 +66,7 @@ public class SuperAdminTenantUseCase {
     private final UserService userService;
     private final AccessAllowedIpService accessAllowedIpService;
     private final SystemConfigService systemConfigService;
-    private final ShareSettingService shareSettingService;
+    private final List<TenantDataInitializer> tenantDataInitializers;
     private final LicenseFindService licenseFindService;
     private final SuperAdminTenantRequestConverter requestConverter;
     private final SuperAdminTenantResponseConverter responseConverter;
@@ -74,9 +74,9 @@ public class SuperAdminTenantUseCase {
     private final SettingAuditService settingAuditService;
     private final ClientDomainService clientDomainService;
     private final SystemConfigFindService systemConfigFindService;
-    private final QuotaService quotaService;
+    private final StorageCapacityGuard storageCapacityGuard;
     private final UserFindService userFindService;
-    private final StorageAdminService storageAdminService;
+    private final StorageCapacityProvider storageCapacityProvider;
     private final LicenseService licenseService;
     private final TenantDeletionService tenantDeletionService;
 
@@ -104,7 +104,7 @@ public class SuperAdminTenantUseCase {
                     : Math.max(1L, tenantAllocatedQuotaByte);
         }
 
-        StorageCapacityResult capacity = storageAdminService.getStorageCapacity();
+        StorageCapacity capacity = storageCapacityProvider.getStorageCapacity();
         boolean limited = capacity.capacityMode() == CapacityMode.LIMITED;
         Long storageTotalByte = limited ? capacity.totalBytes() : null;
         Long storageAvailByte = limited ? capacity.totalAvailBytes() : null;
@@ -205,10 +205,8 @@ public class SuperAdminTenantUseCase {
 
         systemConfigService.initializeDefaultsForTenant(newTenantSeq, request.tq(), loginUserSeq);
 
-        shareSettingService.initializeDefaultForTenant(newTenantSeq);
+        tenantDataInitializers.forEach(initializer -> initializer.initialize(newTenantSeq, tenantType));
         if (systemManaged) {
-            // 관리자 공유 off 와 같은 저장(외부 공유 off + share_status=false) — 새 테넌트라 정리할 공유 없음
-            shareSettingService.upsertTenantShareOff(newTenantSeq);
             systemConfigService.upsertShareStatus(newTenantSeq, false, loginUserSeq);
         }
 
@@ -306,7 +304,7 @@ public class SuperAdminTenantUseCase {
      */
     private boolean canIncreaseStorage(long increaseQuotaByte) {
         try {
-            return quotaService.canIncrease(increaseQuotaByte);
+            return storageCapacityGuard.canIncrease(increaseQuotaByte);
         } catch (ExternalApiException e) {
             throw ApiRuntimeException.type(QuotaErrorCode.STORAGE_CAPACITY_INSUFFICIENT)
                     .with("storageAdminError", e.getStatus() + " " + e.getMessage());

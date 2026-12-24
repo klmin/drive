@@ -12,13 +12,13 @@ import static org.mockito.Mockito.never;
 
 import com.stowbase.common.exception.ApiRuntimeException;
 import com.stowbase.common.security.TenantContext;
-import com.stowbase.drive.application.quota.TenantUserQuotaGuard;
-import com.stowbase.drive.quota.exception.QuotaErrorCode;
-import com.stowbase.drive.quota.service.QuotaService;
 import com.stowbase.identity.application.admin.command.AdminRegisterUserCommand;
 import com.stowbase.identity.application.admin.command.AdminUpdateUserCommand;
 import com.stowbase.identity.application.admin.converter.AdminCommandConverter;
 import com.stowbase.identity.application.admin.user.AdminUserUseCase;
+import com.stowbase.identity.quota.TenantUserQuotaGuard;
+import com.stowbase.identity.quota.capacity.StorageCapacityGuard;
+import com.stowbase.identity.quota.exception.QuotaErrorCode;
 import com.stowbase.identity.tenant.exception.TenantErrorCode;
 import com.stowbase.identity.tenant.policy.TenantPolicy;
 import com.stowbase.identity.user.audit.UserAuditLookupService;
@@ -80,7 +80,7 @@ class AdminUseCaseQuotaRuleTest {
     private SeatLicenseService seatLicenseService;
 
     @Mock
-    private QuotaService quotaService;
+    private StorageCapacityGuard storageCapacityGuard;
 
     @Mock
     private TenantUserQuotaGuard tenantUserQuotaGuard;
@@ -347,8 +347,8 @@ class AdminUseCaseQuotaRuleTest {
 
         adminUserUseCase.updateUserByAdmin(LOGIN_USER, 20, update(15L));
 
-        var order = Mockito.inOrder(quotaService, tenantUserQuotaGuard, userService);
-        order.verify(quotaService).ensureCanUpdateQuota(15L, 10L, 0L);
+        var order = Mockito.inOrder(storageCapacityGuard, tenantUserQuotaGuard, userService);
+        order.verify(storageCapacityGuard).ensureCanUpdateQuota(15L, 10L, 0L);
         order.verify(tenantUserQuotaGuard).lockTenant(TENANT);
         order.verify(userService).lockUserBySeq(20);
         order.verify(tenantUserQuotaGuard).ensureAssignableLocked(TENANT, 5L);
@@ -400,7 +400,7 @@ class AdminUseCaseQuotaRuleTest {
                 ApiRuntimeException.class, () -> adminUserUseCase.updateUserByAdmin(LOGIN_USER, 20, update(15L)));
         assertThat(e.getCode()).isEqualTo(TenantErrorCode.SYSTEM_MANAGED_RESTRICTED);
         then(userFindService).should(never()).findDetailByUserSeq(anyInt());
-        then(quotaService).should(never()).ensureCanUpdateQuota(anyLong(), anyLong(), anyLong());
+        then(storageCapacityGuard).should(never()).ensureCanUpdateQuota(anyLong(), anyLong(), anyLong());
         then(tenantUserQuotaGuard).should(never()).lockTenant(anyInt());
         then(userService).should(never()).updateUserByAdmin(anyInt(), anyInt(), any());
     }

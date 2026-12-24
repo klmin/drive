@@ -16,14 +16,14 @@ import com.stowbase.common.csv.service.CsvParsingService;
 import com.stowbase.common.exception.ApiRuntimeException;
 import com.stowbase.common.file.provider.FileProvider;
 import com.stowbase.common.security.TenantContext;
-import com.stowbase.drive.application.quota.TenantUserQuotaGuard;
-import com.stowbase.drive.quota.service.QuotaService;
 import com.stowbase.identity.application.admin.command.AdminRegisterUserCommand;
 import com.stowbase.identity.application.admin.command.AdminUpdateUserCommand;
 import com.stowbase.identity.application.admin.converter.AdminCommandConverter;
 import com.stowbase.identity.application.admin.converter.AdminInfoConverter;
 import com.stowbase.identity.application.admin.user.AdminUserUseCase;
 import com.stowbase.identity.auth.audit.LoginAuditService;
+import com.stowbase.identity.quota.TenantUserQuotaGuard;
+import com.stowbase.identity.quota.capacity.StorageCapacityGuard;
 import com.stowbase.identity.tenant.policy.TenantPolicy;
 import com.stowbase.identity.user.admin.service.AdminUserService;
 import com.stowbase.identity.user.audit.UserAuditLookupService;
@@ -92,7 +92,7 @@ class AdminUseCaseAuditTest extends AuditMockTest {
     private ApplicationEventPublisher applicationEventPublisher;
 
     @Mock
-    private QuotaService quotaService;
+    private StorageCapacityGuard storageCapacityGuard;
 
     @Mock
     private TenantUserQuotaGuard tenantUserQuotaGuard;

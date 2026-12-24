@@ -5,7 +5,6 @@ import com.stowbase.common.exception.ApiRuntimeException;
 import com.stowbase.common.page.info.CursorPageInfo;
 import com.stowbase.common.page.request.CursorPagingRequest;
 import com.stowbase.common.security.TenantContext;
-import com.stowbase.drive.metrics.user.service.UserMetricsService;
 import com.stowbase.identity.application.admin.converter.AdminInfoConverter;
 import com.stowbase.identity.application.admin.info.AdminUserDetailInfo;
 import com.stowbase.identity.application.admin.user.command.AdminUserBulkStatusCommand;
@@ -19,6 +18,7 @@ import com.stowbase.identity.application.admin.user.info.AdminUserListInfo;
 import com.stowbase.identity.application.admin.user.info.AdminUserLogInfo;
 import com.stowbase.identity.application.admin.user.info.AdminUserSearchInfo;
 import com.stowbase.identity.application.admin.user.info.AdminUserStorageUsageInfo;
+import com.stowbase.identity.quota.usage.UserStorageUsageFinder;
 import com.stowbase.identity.tenant.policy.TenantFeature;
 import com.stowbase.identity.tenant.policy.TenantFeatureRequired;
 import com.stowbase.identity.user.data.UserListData;
@@ -58,7 +58,7 @@ public class AdminUserQueryUseCase {
     private final AdminUserCommandConverter adminUserCommandConverter;
     private final AdminUserInfoConverter adminUserInfoConverter;
     private final UserFindService userFindService;
-    private final UserMetricsService userMetricsService;
+    private final UserStorageUsageFinder userStorageUsageFinder;
     private final UserLogFindService userLogFindService;
 
     /**
@@ -94,7 +94,7 @@ public class AdminUserQueryUseCase {
     }
 
     public AdminUserStorageUsageInfo storageUsage(int userSeq) {
-        var result = userMetricsService.getStorageUsageMetrics(userSeq);
+        var result = userStorageUsageFinder.findUsage(userSeq);
         return adminUserInfoConverter.toStorageUsageInfo(result);
     }
 

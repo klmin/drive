@@ -13,13 +13,13 @@ import static org.mockito.Mockito.never;
 
 import com.stowbase.common.exception.ApiRuntimeException;
 import com.stowbase.common.security.TenantContext;
-import com.stowbase.drive.application.quota.TenantUserQuotaGuard;
-import com.stowbase.drive.quota.exception.QuotaErrorCode;
-import com.stowbase.drive.quota.service.QuotaService;
 import com.stowbase.identity.application.admin.user.command.AdminUserBulkUpsertCommand;
 import com.stowbase.identity.application.admin.user.command.AdminUserBulkUpsertCommand.UserItemCommand;
 import com.stowbase.identity.application.admin.user.converter.AdminUserCommandConverter;
 import com.stowbase.identity.application.admin.user.converter.AdminUserInfoConverter;
+import com.stowbase.identity.quota.TenantUserQuotaGuard;
+import com.stowbase.identity.quota.capacity.StorageCapacityGuard;
+import com.stowbase.identity.quota.exception.QuotaErrorCode;
 import com.stowbase.identity.security.tenant.TenantValidator;
 import com.stowbase.identity.tenant.exception.TenantErrorCode;
 import com.stowbase.identity.tenant.policy.TenantFeature;
@@ -94,7 +94,7 @@ class AdminUserUseCaseBulkQuotaTest {
     private SeatLicenseService seatLicenseService;
 
     @Mock
-    private QuotaService quotaService;
+    private StorageCapacityGuard storageCapacityGuard;
 
     @Mock
     private TenantUserQuotaGuard tenantUserQuotaGuard;
@@ -129,7 +129,7 @@ class AdminUserUseCaseBulkQuotaTest {
         given(seatLicenseService.isSeatAvailable(anyInt(), anyInt())).willReturn(true);
         given(userFindService.findExistingUserIds(anyInt(), anyList())).willReturn(Set.of());
         given(licenseService.getSeatPolicy(anyInt())).willReturn(new SeatPolicy(false, 0));
-        given(quotaService.canIncrease(anyLong())).willReturn(true);
+        given(storageCapacityGuard.canIncrease(anyLong())).willReturn(true);
         given(adminUserService.upsertAll(anyList(), anyList(), any())).willReturn(List.of());
         given(userAuditLookupService.findUser(anyInt()))
                 .willReturn(Mockito.mock(UserDetailData.class)); // 수정 전 스냅샷(toMap 은 null 값 불가)
@@ -274,8 +274,8 @@ class AdminUserUseCaseBulkQuotaTest {
                         insert("new@test.com", 5L, USER_ONLY))),
                 LOGIN_USER); // 신규 5
 
-        var order = Mockito.inOrder(quotaService, tenantUserQuotaGuard, userService);
-        order.verify(quotaService).canIncrease(20L);
+        var order = Mockito.inOrder(storageCapacityGuard, tenantUserQuotaGuard, userService);
+        order.verify(storageCapacityGuard).canIncrease(20L);
         order.verify(tenantUserQuotaGuard).lockTenant(TENANT);
         order.verify(userService).lockUsersBySeqList(anyList());
         order.verify(tenantUserQuotaGuard).ensureAssignableLocked(TENANT, 10L); // 5 + (15 − 10)
@@ -403,7 +403,7 @@ class AdminUserUseCaseBulkQuotaTest {
                 .isEqualTo(TenantErrorCode.SYSTEM_MANAGED_RESTRICTED);
         then(tenantValidator).should().assertSameTenant(List.of(10, 20));
         then(userFindService).should(never()).findDetailsByUserSeqs(anyList());
-        then(quotaService).should(never()).canIncrease(anyLong());
+        then(storageCapacityGuard).should(never()).canIncrease(anyLong());
         then(tenantUserQuotaGuard).should(never()).lockTenant(anyInt());
         then(adminUserService).should(never()).upsertAll(anyList(), anyList(), any());
     }
@@ -447,7 +447,7 @@ class AdminUserUseCaseBulkQuotaTest {
                 .requireManageableUser(20);
 
         assertThat(bulkFails(update(20, 10L, USER_ADMIN)).getCode()).isEqualTo(UserErrorCode.PROTECTED_USER);
-        then(quotaService).should(never()).canIncrease(anyLong());
+        then(storageCapacityGuard).should(never()).canIncrease(anyLong());
         then(userService).should(never()).lockUsersBySeqList(anyList());
 
         adminUserImportUseCase.bulkUpsert(

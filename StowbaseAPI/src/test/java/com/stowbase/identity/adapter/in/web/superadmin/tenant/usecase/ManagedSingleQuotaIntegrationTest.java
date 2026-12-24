@@ -4,9 +4,9 @@ import static org.assertj.core.api.Assertions.*;
 import static org.mockito.Mockito.*;
 
 import com.stowbase.common.security.TenantContext;
-import com.stowbase.drive.quota.service.QuotaService;
 import com.stowbase.drive.storage.service.StorageService;
 import com.stowbase.identity.adapter.in.web.superadmin.tenant.request.SuperAdminTenantUpdateRequest;
+import com.stowbase.identity.quota.capacity.StorageCapacityGuard;
 import com.stowbase.identity.security.CustomUserDetails;
 import com.stowbase.platform.basedomain.data.BaseDomainData;
 import com.stowbase.platform.basedomain.service.BaseDomainFindService;
@@ -41,7 +41,7 @@ class ManagedSingleQuotaIntegrationTest {
     PlatformTransactionManager transactions;
 
     @MockitoBean
-    QuotaService capacity;
+    StorageCapacityGuard capacity;
 
     @MockitoBean
     BaseDomainFindService domains;

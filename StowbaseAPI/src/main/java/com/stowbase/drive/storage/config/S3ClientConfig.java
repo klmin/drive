@@ -36,7 +36,7 @@ import software.amazon.awssdk.services.s3.S3Configuration;
  *   <li>CEPH, RUSTFS: endpoint 필수(path-style), region은 SDK 형식값</li>
  * </ul>
  * 조합이 어긋나면 기동 시 {@link IllegalStateException}으로 즉시 실패한다.
- * 용량 조회는 이 클래스와 무관하게 {@code StorageAdminService} 구현이 종류별로 담당한다.
+ * 용량 조회는 이 클래스와 무관하게 {@code StorageCapacityProvider} 구현이 종류별로 담당한다.
  */
 @ConditionalOnStorageType({StorageType.CEPH, StorageType.S3, StorageType.RUSTFS})
 @Configuration

@@ -9,7 +9,6 @@ import static org.mockito.Mockito.verify;
 
 import com.stowbase.common.exception.ApiRuntimeException;
 import com.stowbase.common.security.TenantContext;
-import com.stowbase.drive.application.quota.TenantUserQuotaGuard;
 import com.stowbase.drive.application.resource.ResourceUseCase;
 import com.stowbase.drive.application.resource.command.ResourceMoveCommand;
 import com.stowbase.drive.application.resource.command.ResourceRenameCommand;
@@ -23,14 +22,15 @@ import com.stowbase.drive.resource.dto.folder.FolderUploadDto;
 import com.stowbase.drive.resource.service.ResourceRetryService;
 import com.stowbase.drive.share.enums.ShareType;
 import com.stowbase.drive.share.target.exception.ShareTargetErrorCode;
-import com.stowbase.drive.storage.result.StorageCapacityResult;
-import com.stowbase.drive.storage.service.StorageAdminService;
 import com.stowbase.drive.storage.service.StorageService;
 import com.stowbase.identity.application.admin.command.AdminRegisterUserCommand;
 import com.stowbase.identity.application.admin.user.AdminUserImportUseCase;
 import com.stowbase.identity.application.admin.user.AdminUserUseCase;
 import com.stowbase.identity.application.admin.user.command.AdminUserBulkUpsertCommand;
 import com.stowbase.identity.application.admin.user.command.AdminUserBulkUpsertCommand.UserItemCommand;
+import com.stowbase.identity.quota.TenantUserQuotaGuard;
+import com.stowbase.identity.quota.capacity.StorageCapacity;
+import com.stowbase.identity.quota.capacity.StorageCapacityProvider;
 import com.stowbase.identity.security.CustomUserDetails;
 import com.stowbase.identity.user.enums.RoleType;
 import com.stowbase.identity.user.exception.UserErrorCode;
@@ -123,7 +123,7 @@ class RollbackDbFailureIntegrationTest {
     private TenantUserQuotaGuard tenantUserQuotaGuard;
 
     @MockitoBean // 스토리지(Ceph·RustFS) 가용량 판정도 대상 밖 — 실제 관리 API 를 부르면 그 서버 상태에 따라 트리거 전에 실패한다
-    private StorageAdminService storageAdminService;
+    private StorageCapacityProvider storageCapacityProvider;
 
     private Long maxSeqBefore;
     private List<Map<String, Object>> quotasBefore;
@@ -140,7 +140,7 @@ class RollbackDbFailureIntegrationTest {
                 "UPDATE tb_user SET use_quota_byte = 1000, total_quota_byte = 1073741824 WHERE user_seq = ?", ADMIN);
         given(seatLicenseService.isSeatAvailable(anyInt(), anyInt())).willReturn(true);
         given(licenseService.getSeatPolicy(anyInt())).willReturn(new LicenseService.SeatPolicy(false, 0));
-        given(storageAdminService.getStorageCapacity()).willReturn(StorageCapacityResult.unlimited());
+        given(storageCapacityProvider.getStorageCapacity()).willReturn(StorageCapacity.unlimited());
         loginAs(ADMIN);
     }
 

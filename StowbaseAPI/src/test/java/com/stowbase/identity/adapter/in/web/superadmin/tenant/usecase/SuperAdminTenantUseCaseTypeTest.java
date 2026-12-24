@@ -11,19 +11,19 @@ import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 
 import com.stowbase.common.exception.ApiRuntimeException;
-import com.stowbase.drive.quota.service.QuotaService;
-import com.stowbase.drive.share.setting.service.ShareSettingService;
 import com.stowbase.identity.accessrestriction.service.AccessAllowedIpService;
 import com.stowbase.identity.adapter.in.web.superadmin.tenant.converter.SuperAdminTenantRequestConverter;
 import com.stowbase.identity.adapter.in.web.superadmin.tenant.converter.SuperAdminTenantRequestConverterImpl;
 import com.stowbase.identity.adapter.in.web.superadmin.tenant.request.SuperAdminTenantCreateRequest;
 import com.stowbase.identity.adapter.in.web.superadmin.tenant.request.SuperAdminTenantUpdateRequest;
+import com.stowbase.identity.quota.capacity.StorageCapacityGuard;
 import com.stowbase.identity.tenant.cleanup.service.TenantDeletionService;
 import com.stowbase.identity.tenant.data.TenantData;
 import com.stowbase.identity.tenant.dto.TenantSaveDto;
 import com.stowbase.identity.tenant.enums.TenantType;
 import com.stowbase.identity.tenant.enums.TenantUserMode;
 import com.stowbase.identity.tenant.exception.TenantErrorCode;
+import com.stowbase.identity.tenant.initialize.TenantDataInitializer;
 import com.stowbase.identity.tenant.service.TenantFindService;
 import com.stowbase.identity.tenant.service.TenantService;
 import com.stowbase.identity.user.admin.dto.AdminUserSaveDto;
@@ -36,6 +36,7 @@ import com.stowbase.platform.basedomain.service.BaseDomainFindService;
 import com.stowbase.platform.systemconfig.audit.SettingAuditService;
 import com.stowbase.platform.systemconfig.service.SystemConfigFindService;
 import com.stowbase.platform.systemconfig.service.SystemConfigService;
+import java.util.ArrayList;
 import java.util.List;
 import java.util.Set;
 import org.junit.jupiter.api.BeforeEach;
@@ -62,7 +63,7 @@ class SuperAdminTenantUseCaseTypeTest {
     private static final List<String> IPS = List.of("10.0.0.1");
 
     @Mock
-    private QuotaService quotaService;
+    private StorageCapacityGuard storageCapacityGuard;
 
     @Mock
     private TenantService tenantService;
@@ -86,7 +87,10 @@ class SuperAdminTenantUseCaseTypeTest {
     private SystemConfigFindService systemConfigFindService;
 
     @Mock
-    private ShareSettingService shareSettingService;
+    private TenantDataInitializer tenantDataInitializer;
+
+    @Spy
+    private List<TenantDataInitializer> tenantDataInitializers = new ArrayList<>();
 
     @Mock
     private UserFindService userFindService;
@@ -105,7 +109,8 @@ class SuperAdminTenantUseCaseTypeTest {
 
     @BeforeEach
     void setUp() {
-        lenient().when(quotaService.canIncrease(anyLong())).thenReturn(true);
+        tenantDataInitializers.add(tenantDataInitializer);
+        lenient().when(storageCapacityGuard.canIncrease(anyLong())).thenReturn(true);
         lenient()
                 .when(baseDomainFindService.findByBaseDomainSeqOrThrow(1))
                 .thenReturn(new BaseDomainData(1, "stowbase.example.com"));
@@ -133,8 +138,7 @@ class SuperAdminTenantUseCaseTypeTest {
         assertThat(adminDto.getValue().totalQuotaByte()).isZero();
 
         verify(accessAllowedIpService).replaceAllowedIps(NEW_TENANT, RoleType.ADMIN, LOGIN_USER, IPS);
-        verify(shareSettingService).initializeDefaultForTenant(NEW_TENANT);
-        verify(shareSettingService, never()).upsertTenantShareOff(anyInt());
+        verify(tenantDataInitializer).initialize(NEW_TENANT, TenantType.SELF_MANAGED);
         assertThat(response.tenantSeq()).isEqualTo(NEW_TENANT);
         assertThat(response.userSeq()).isEqualTo(NEW_USER);
     }
@@ -155,7 +159,7 @@ class SuperAdminTenantUseCaseTypeTest {
         assertThat(adminDto.getValue().totalQuotaByte()).isEqualTo(TQ);
 
         verify(accessAllowedIpService, never()).replaceAllowedIps(any(), any(), any(), any());
-        verify(shareSettingService).upsertTenantShareOff(NEW_TENANT);
+        verify(tenantDataInitializer).initialize(NEW_TENANT, TenantType.SYSTEM_MANAGED);
         verify(systemConfigService).upsertShareStatus(NEW_TENANT, false, LOGIN_USER);
         assertThat(response.userSeq()).isEqualTo(NEW_USER);
     }

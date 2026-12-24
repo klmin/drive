@@ -1,11 +1,11 @@
-package com.stowbase.drive.quota.policy;
+package com.stowbase.identity.quota;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatCode;
 import static org.assertj.core.api.Assertions.catchThrowableOfType;
 
 import com.stowbase.common.exception.ApiRuntimeException;
-import com.stowbase.drive.quota.exception.QuotaErrorCode;
+import com.stowbase.identity.quota.exception.QuotaErrorCode;
 import com.stowbase.identity.user.enums.RoleType;
 import com.stowbase.identity.user.exception.UserErrorCode;
 import java.util.Set;

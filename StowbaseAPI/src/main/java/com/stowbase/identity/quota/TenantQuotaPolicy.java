@@ -1,7 +1,7 @@
-package com.stowbase.drive.quota.policy;
+package com.stowbase.identity.quota;
 
 import com.stowbase.common.exception.ApiRuntimeException;
-import com.stowbase.drive.quota.exception.QuotaErrorCode;
+import com.stowbase.identity.quota.exception.QuotaErrorCode;
 import com.stowbase.identity.user.enums.RoleType;
 import com.stowbase.identity.user.exception.UserErrorCode;
 import java.util.Set;

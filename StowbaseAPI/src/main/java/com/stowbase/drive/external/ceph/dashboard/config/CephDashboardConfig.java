@@ -37,7 +37,7 @@ public class CephDashboardConfig {
     void warnIfDashboardUrlMissing() {
         if (!StringUtils.hasText(storageAdminProperty.url())) {
             log.warn(
-                    "[Ceph dashboard] storage.admin.url 이 비어 있습니다. 용량 조회(StorageAdminService)가 실패합니다. STOWBASE_STORAGE_ADMIN_URL 을 설정하세요.");
+                    "[Ceph dashboard] storage.admin.url 이 비어 있습니다. 용량 조회(StorageCapacityProvider)가 실패합니다. STOWBASE_STORAGE_ADMIN_URL 을 설정하세요.");
         }
     }
 

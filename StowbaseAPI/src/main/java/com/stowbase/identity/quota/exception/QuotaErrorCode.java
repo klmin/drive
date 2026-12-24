@@ -1,4 +1,4 @@
-package com.stowbase.drive.quota.exception;
+package com.stowbase.identity.quota.exception;
 
 import com.stowbase.common.exception.ErrorCode;
 import lombok.Getter;

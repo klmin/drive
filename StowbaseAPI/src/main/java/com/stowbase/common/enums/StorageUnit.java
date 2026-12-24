@@ -1,4 +1,4 @@
-package com.stowbase.drive.storage.enums;
+package com.stowbase.common.enums;
 
 import lombok.AccessLevel;
 import lombok.AllArgsConstructor;

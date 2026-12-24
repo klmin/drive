@@ -2,10 +2,10 @@ package com.stowbase.drive.external.ceph.dashboard.service;
 
 import com.stowbase.drive.external.ceph.dashboard.client.CephDashboardClient;
 import com.stowbase.drive.storage.condition.ConditionalOnStorageType;
-import com.stowbase.drive.storage.enums.CapacityMode;
 import com.stowbase.drive.storage.enums.StorageType;
-import com.stowbase.drive.storage.result.StorageCapacityResult;
-import com.stowbase.drive.storage.service.StorageAdminService;
+import com.stowbase.identity.quota.capacity.CapacityMode;
+import com.stowbase.identity.quota.capacity.StorageCapacity;
+import com.stowbase.identity.quota.capacity.StorageCapacityProvider;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Service;
@@ -14,14 +14,14 @@ import org.springframework.stereotype.Service;
 @Service
 @RequiredArgsConstructor
 @Slf4j
-public class CephAdminService implements StorageAdminService {
+public class CephAdminService implements StorageCapacityProvider {
 
     private final CephDashboardClient cephDashboardClient;
 
     @Override
-    public StorageCapacityResult getStorageCapacity() {
+    public StorageCapacity getStorageCapacity() {
         var response = cephDashboardClient.capacity();
-        return new StorageCapacityResult(
+        return new StorageCapacity(
                 CapacityMode.LIMITED, response.totalAvailBytes(), response.totalBytes(), response.totalUsedRawBytes());
     }
 }

@@ -11,10 +11,10 @@ import static org.mockito.Mockito.when;
 
 import com.stowbase.common.exception.ApiRuntimeException;
 import com.stowbase.common.restclient.exception.ExternalApiException;
-import com.stowbase.drive.quota.exception.QuotaErrorCode;
-import com.stowbase.drive.quota.service.QuotaService;
 import com.stowbase.identity.adapter.in.web.superadmin.tenant.request.SuperAdminTenantCreateRequest;
 import com.stowbase.identity.adapter.in.web.superadmin.tenant.request.SuperAdminTenantUpdateRequest;
+import com.stowbase.identity.quota.capacity.StorageCapacityGuard;
+import com.stowbase.identity.quota.exception.QuotaErrorCode;
 import com.stowbase.identity.tenant.service.TenantService;
 import com.stowbase.identity.user.service.UserFindService;
 import com.stowbase.platform.systemconfig.service.SystemConfigFindService;
@@ -39,7 +39,7 @@ class SuperAdminTenantUseCaseQuotaTest {
     private static final int LOGIN_USER = 1;
 
     @Mock
-    private QuotaService quotaService;
+    private StorageCapacityGuard storageCapacityGuard;
 
     @Mock
     private TenantService tenantService;
@@ -62,7 +62,7 @@ class SuperAdminTenantUseCaseQuotaTest {
     @Test
     @DisplayName("등록 — Ceph 호출 실패면 QUOTA_004(원인 context)·테넌트 INSERT 없음")
     void create_storageAdminFails_throwsCapacityInsufficient() {
-        when(quotaService.canIncrease(1_000L)).thenThrow(new ExternalApiException(HttpStatus.BAD_GATEWAY));
+        when(storageCapacityGuard.canIncrease(1_000L)).thenThrow(new ExternalApiException(HttpStatus.BAD_GATEWAY));
         var request = new SuperAdminTenantCreateRequest("t", "sd", 1, "a@b.c", "n", "p", 1_000L, List.of(), null, null);
 
         var e = catchThrowableOfType(ApiRuntimeException.class, () -> useCase.create(request, LOGIN_USER));
@@ -80,7 +80,7 @@ class SuperAdminTenantUseCaseQuotaTest {
                         com.stowbase.identity.tenant.data.TenantData.builder().build());
         when(systemConfigFindService.findTenantTotalQuotaByte(TENANT)).thenReturn(100L);
         when(userFindService.sumTotalQuotaByteByTenantSeq(TENANT)).thenReturn(0L);
-        when(quotaService.canIncrease(50L)).thenThrow(new ExternalApiException(HttpStatus.BAD_GATEWAY));
+        when(storageCapacityGuard.canIncrease(50L)).thenThrow(new ExternalApiException(HttpStatus.BAD_GATEWAY));
         var request = new SuperAdminTenantUpdateRequest("t", "sd", 1, 150L, List.of());
 
         var e = catchThrowableOfType(ApiRuntimeException.class, () -> useCase.update(TENANT, request, LOGIN_USER));

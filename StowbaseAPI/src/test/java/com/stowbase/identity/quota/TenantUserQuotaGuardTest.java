@@ -1,4 +1,4 @@
-package com.stowbase.drive.application.quota;
+package com.stowbase.identity.quota;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.catchThrowableOfType;
@@ -8,7 +8,7 @@ import static org.mockito.Mockito.verifyNoInteractions;
 import static org.mockito.Mockito.when;
 
 import com.stowbase.common.exception.ApiRuntimeException;
-import com.stowbase.drive.quota.exception.QuotaErrorCode;
+import com.stowbase.identity.quota.exception.QuotaErrorCode;
 import com.stowbase.identity.tenant.service.TenantService;
 import com.stowbase.identity.user.service.UserFindService;
 import com.stowbase.platform.systemconfig.exception.SystemConfigErrorCode;

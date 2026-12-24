@@ -4,9 +4,9 @@ import static org.assertj.core.api.Assertions.assertThat;
 import static org.mockito.BDDMockito.given;
 import static org.mockito.Mockito.mock;
 
-import com.stowbase.drive.upload.session.service.UploadSessionTxService;
 import com.stowbase.identity.adapter.in.web.user.converter.UserResponseConverter;
 import com.stowbase.identity.adapter.in.web.user.response.UserResponse;
+import com.stowbase.identity.quota.usage.UserStorageUsageFinder;
 import com.stowbase.identity.tenant.policy.TenantPolicy;
 import com.stowbase.identity.user.data.UserDetailWithRolesData;
 import com.stowbase.identity.user.data.UserQuotaData;
@@ -41,7 +41,7 @@ class UserUseCaseTest {
     private TenantPolicy tenantPolicy;
 
     @Mock
-    private UploadSessionTxService uploadSessionTxService;
+    private UserStorageUsageFinder userStorageUsageFinder;
 
     @InjectMocks
     private UserUseCase userUseCase;
@@ -85,7 +85,7 @@ class UserUseCaseTest {
     @DisplayName("getCurrentQuota() - 확정 사용량과 진행 중 업로드 합계(uploadingByte)를 따로 돌려준다")
     void currentQuota_separatesUploading() {
         given(userFindService.findUserQuotaByUserSeq(USER)).willReturn(new UserQuotaData(1_000L, 300L));
-        given(uploadSessionTxService.sumUploadingByte(USER)).willReturn(200L);
+        given(userStorageUsageFinder.sumUploadingByte(USER)).willReturn(200L);
 
         var response = userUseCase.getCurrentQuota(USER);
 

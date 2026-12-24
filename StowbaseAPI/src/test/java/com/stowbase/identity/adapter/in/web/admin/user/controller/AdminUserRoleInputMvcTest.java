@@ -4,7 +4,7 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
 import com.stowbase.abstracts.AbstractMvcTest;
-import com.stowbase.drive.quota.exception.QuotaErrorCode;
+import com.stowbase.identity.quota.exception.QuotaErrorCode;
 import com.stowbase.identity.security.WithMockUserCustom;
 import com.stowbase.identity.user.exception.UserErrorCode;
 import org.junit.jupiter.api.BeforeEach;

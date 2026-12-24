@@ -8,12 +8,12 @@ import com.stowbase.audit.enums.EventName;
 import com.stowbase.audit.userlog.service.UserLogFindService;
 import com.stowbase.common.AuditMockTest;
 import com.stowbase.common.security.TenantContext;
-import com.stowbase.drive.application.quota.TenantUserQuotaGuard;
-import com.stowbase.drive.metrics.user.service.UserMetricsService;
-import com.stowbase.drive.quota.service.QuotaService;
 import com.stowbase.identity.application.admin.user.converter.AdminUserCommandConverter;
 import com.stowbase.identity.application.admin.user.converter.AdminUserInfoConverter;
 import com.stowbase.identity.mfa.service.MfaService;
+import com.stowbase.identity.quota.TenantUserQuotaGuard;
+import com.stowbase.identity.quota.capacity.StorageCapacityGuard;
+import com.stowbase.identity.quota.usage.UserStorageUsageFinder;
 import com.stowbase.identity.security.tenant.TenantValidator;
 import com.stowbase.identity.tenant.policy.TenantPolicy;
 import com.stowbase.identity.user.admin.service.AdminUserService;
@@ -55,7 +55,7 @@ class AdminUserUseCaseAuditTest extends AuditMockTest {
     private UserFindService userFindService;
 
     @Mock
-    private UserMetricsService userMetricsService;
+    private UserStorageUsageFinder userStorageUsageFinder;
 
     @Mock
     private MfaService mfaService;
@@ -70,7 +70,7 @@ class AdminUserUseCaseAuditTest extends AuditMockTest {
     private SeatLicenseService seatLicenseService;
 
     @Mock
-    private QuotaService quotaService;
+    private StorageCapacityGuard storageCapacityGuard;
 
     @Mock
     private TenantUserQuotaGuard tenantUserQuotaGuard;
