@@ -3,8 +3,8 @@ package com.stowbase.identity.user.repository;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
+import com.stowbase.drive.quota.alert.state.repository.UserQuotaAlertStateRepository;
 import com.stowbase.identity.user.entity.User;
-import com.stowbase.user.quota.alert.state.repository.UserQuotaAlertStateRepository;
 import java.util.List;
 import java.util.concurrent.CompletableFuture;
 import java.util.concurrent.ExecutionException;

@@ -7,7 +7,7 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
 import com.stowbase.abstracts.AbstractMvcTest;
-import com.stowbase.config.security.WithMockUserCustom;
+import com.stowbase.identity.security.WithMockUserCustom;
 import java.nio.charset.StandardCharsets;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;

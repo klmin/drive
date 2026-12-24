@@ -4,10 +4,10 @@
 package com.stowbase.jooq.tables.records;
 
 
+import com.stowbase.drive.upload.session.enums.UploadSaveType;
+import com.stowbase.drive.upload.session.enums.UploadSessionFailReason;
+import com.stowbase.drive.upload.session.enums.UploadSessionStatus;
 import com.stowbase.jooq.tables.TbUploadSession;
-import com.stowbase.upload.session.enums.UploadSaveType;
-import com.stowbase.upload.session.enums.UploadSessionFailReason;
-import com.stowbase.upload.session.enums.UploadSessionStatus;
 
 import java.time.Instant;
 import java.util.UUID;

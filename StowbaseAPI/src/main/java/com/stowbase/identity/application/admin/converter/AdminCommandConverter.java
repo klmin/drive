@@ -1,12 +1,12 @@
 package com.stowbase.identity.application.admin.converter;
 
 import com.stowbase.common.page.query.CursorPaginationQuery;
+import com.stowbase.drive.storage.enums.StorageUnit;
 import com.stowbase.identity.application.admin.command.AdminRegisterUserCommand;
 import com.stowbase.identity.application.admin.command.AdminUpdateUserCommand;
 import com.stowbase.identity.application.admin.csv.AdminUserCsvImportRow;
 import com.stowbase.identity.user.admin.dto.AdminUserSaveDto;
 import com.stowbase.identity.user.admin.dto.AdminUserUpdateDto;
-import com.stowbase.storage.enums.StorageUnit;
 import java.util.List;
 import org.mapstruct.Mapper;
 import org.mapstruct.Mapping;

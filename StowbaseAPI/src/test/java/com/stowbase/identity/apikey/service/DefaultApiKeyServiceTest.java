@@ -1,7 +1,7 @@
 package com.stowbase.identity.apikey.service;
 
 import com.stowbase.common.StowbaseIntegrationTest;
-import com.stowbase.config.security.WithMockUserCustom;
+import com.stowbase.identity.security.WithMockUserCustom;
 import lombok.extern.slf4j.Slf4j;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;

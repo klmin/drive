@@ -2,10 +2,10 @@ package com.stowbase.identity.security.filter;
 
 import com.stowbase.common.filter.FrameAncestorsFilter;
 import com.stowbase.common.filter.TraceIdRequestAttributeFilter;
+import com.stowbase.drive.upload.filter.UploadConcurrencyLimitFilter;
 import com.stowbase.identity.security.properties.EmbedProperty;
 import com.stowbase.identity.tenant.addressing.TenantAddressingStrategy;
 import com.stowbase.identity.tenant.resolver.TenantSeqResolver;
-import com.stowbase.upload.filter.UploadConcurrencyLimitFilter;
 import io.micrometer.core.instrument.MeterRegistry;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.boot.web.servlet.FilterRegistrationBean;

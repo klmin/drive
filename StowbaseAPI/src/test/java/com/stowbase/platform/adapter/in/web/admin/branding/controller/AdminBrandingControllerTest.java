@@ -6,7 +6,7 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 import com.stowbase.abstracts.AbstractMvcTest;
 import com.stowbase.common.response.ApiResponse;
 import com.stowbase.common.util.StringUtil;
-import com.stowbase.config.security.WithMockUserCustom;
+import com.stowbase.identity.security.WithMockUserCustom;
 import com.stowbase.platform.adapter.in.web.admin.branding.request.BrandingImageRequest;
 import com.stowbase.platform.adapter.in.web.admin.branding.request.BrandingUpsertRequest;
 import com.stowbase.platform.adapter.in.web.admin.branding.response.BrandingSettingResponse;

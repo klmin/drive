@@ -7,7 +7,7 @@
    "reason": "원본 URI 가 contextPath + /t/{slug} 와 정확히 같을 때만 Location 을 쓰고 slug 는 서브도메인 형식 검증. 쿼리는 ? 뒤라 호스트를 바꿀 수 없음"},
   {"rule": "java/user-controlled-bypass", "path": "StowbaseAPI/src/main/java/com/stowbase/notification/smtpconfig/service/SmtpConfigService.java",
    "reason": "보안 검사가 아니라 oauthInfo 미입력 시 기존 값 유지 분기. 테넌트 검사는 그 위에서 별도 수행"},
-  {"rule": "java/user-controlled-bypass", "path": "StowbaseAPI/src/main/java/com/stowbase/weboffice/httpstorage/HttpStorageController.java",
+  {"rule": "java/user-controlled-bypass", "path": "StowbaseAPI/src/main/java/com/stowbase/drive/weboffice/httpstorage/HttpStorageController.java",
    "reason": "put 사전 권한 확인은 본문(최대 300MiB)을 읽기 전 최적화. 메서드-동작 일치 확인 후 모든 동작을 다시 authorize, list() 는 내부에서 세션·테넌트·VIEW 검증"},
   {"rule": "js/clear-text-storage-of-sensitive-data", "path": "StowbaseFront/utils/apiKeySession.ts",
    "reason": "의도된 설계: developers iframe 의 API Key 를 탭 종료 시 사라지는 sessionStorage 에 보관, 다른 테넌트 경로에서는 쓰지 않음. XSS 시 노출 위험은 수용"},

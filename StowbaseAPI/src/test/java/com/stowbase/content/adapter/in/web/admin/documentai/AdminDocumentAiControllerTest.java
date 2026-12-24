@@ -5,9 +5,9 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 
 import com.stowbase.abstracts.AbstractMvcTest;
 import com.stowbase.common.response.ApiResponse;
-import com.stowbase.config.security.WithMockUserCustom;
 import com.stowbase.content.adapter.in.web.admin.documentai.request.DocumentAiSettingRequest;
 import com.stowbase.content.adapter.in.web.admin.documentai.response.DocumentAiStatusResponse;
+import com.stowbase.identity.security.WithMockUserCustom;
 import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.Test;
 import org.springframework.transaction.annotation.Transactional;

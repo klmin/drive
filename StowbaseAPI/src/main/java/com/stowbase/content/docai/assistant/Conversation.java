@@ -1,6 +1,6 @@
 package com.stowbase.content.docai.assistant;
 
-import com.stowbase.partition.PartitionKey;
+import com.stowbase.drive.partition.PartitionKey;
 import java.time.Instant;
 import java.util.List;
 

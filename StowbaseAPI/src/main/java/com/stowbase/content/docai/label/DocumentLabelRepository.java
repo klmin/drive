@@ -4,7 +4,7 @@ import static com.stowbase.content.docai.label.DocumentLabelJooq.D;
 import static com.stowbase.jooq.Tables.TB_DOCUMENT_INDEX;
 
 import com.stowbase.content.docai.model.DocumentIndexStatus;
-import com.stowbase.partition.PartitionKey;
+import com.stowbase.drive.partition.PartitionKey;
 import java.util.Collection;
 import java.util.List;
 import java.util.Optional;

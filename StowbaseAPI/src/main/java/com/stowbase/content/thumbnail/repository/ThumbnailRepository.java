@@ -4,7 +4,7 @@ import static com.stowbase.jooq.Tables.TB_RESOURCE;
 import static com.stowbase.jooq.Tables.TB_THUMBNAIL;
 
 import com.stowbase.content.thumbnail.model.ThumbnailStatus;
-import com.stowbase.resource.enums.ResourceType;
+import com.stowbase.drive.resource.enums.ResourceType;
 import java.time.Instant;
 import java.util.Collection;
 import java.util.List;

@@ -9,6 +9,7 @@ import static org.mockito.Mockito.never;
 import static org.mockito.Mockito.verify;
 
 import com.stowbase.common.exception.ApiRuntimeException;
+import com.stowbase.drive.storage.service.StorageService;
 import com.stowbase.identity.user.audit.UserAuditService;
 import com.stowbase.identity.user.data.UserDetailData;
 import com.stowbase.identity.user.dto.UserUpdateDto;
@@ -17,7 +18,6 @@ import com.stowbase.identity.user.enums.UserStatus;
 import com.stowbase.identity.user.exception.UserErrorCode;
 import com.stowbase.identity.user.repository.UserRepository;
 import com.stowbase.identity.user.service.UserFindService;
-import com.stowbase.storage.service.StorageService;
 import java.util.Locale;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;

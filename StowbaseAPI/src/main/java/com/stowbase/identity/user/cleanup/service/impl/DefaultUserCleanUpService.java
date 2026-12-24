@@ -1,6 +1,13 @@
 package com.stowbase.identity.user.cleanup.service.impl;
 
 import com.stowbase.content.docai.assistant.AssistantConversationRepository;
+import com.stowbase.drive.pinnedfolder.service.PinnedFolderService;
+import com.stowbase.drive.quota.alert.state.service.UserQuotaAlertStateService;
+import com.stowbase.drive.recent.service.RecentService;
+import com.stowbase.drive.resource.service.ResourceService;
+import com.stowbase.drive.share.service.ShareService;
+import com.stowbase.drive.starred.service.StarredService;
+import com.stowbase.drive.trash.service.TrashService;
 import com.stowbase.identity.apikey.service.ApiKeyService;
 import com.stowbase.identity.auth.token.service.TokenService;
 import com.stowbase.identity.oauth2.connection.service.OAuth2ClientConnectionService;
@@ -9,13 +16,6 @@ import com.stowbase.identity.user.cleanup.service.UserCleanUpService;
 import com.stowbase.identity.user.role.service.UserRoleService;
 import com.stowbase.identity.user.token.service.PasswordResetTokenService;
 import com.stowbase.notification.service.NotificationService;
-import com.stowbase.pinnedfolder.service.PinnedFolderService;
-import com.stowbase.recent.service.RecentService;
-import com.stowbase.resource.service.ResourceService;
-import com.stowbase.share.service.ShareService;
-import com.stowbase.starred.service.StarredService;
-import com.stowbase.trash.service.TrashService;
-import com.stowbase.user.quota.alert.state.service.UserQuotaAlertStateService;
 import java.util.List;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;

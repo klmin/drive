@@ -21,7 +21,7 @@ import com.stowbase.content.docai.qa.QaAnswer;
 import com.stowbase.content.docai.qa.QaQuery;
 import com.stowbase.content.docai.qa.QaStatus;
 import com.stowbase.content.docai.qa.QaTurn;
-import com.stowbase.partition.PartitionKey;
+import com.stowbase.drive.partition.PartitionKey;
 import java.time.Clock;
 import java.time.Instant;
 import java.time.temporal.ChronoUnit;

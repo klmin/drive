@@ -9,7 +9,7 @@ import com.stowbase.content.docai.assistant.search.SearchFilesArgs;
 import com.stowbase.content.docai.llm.LlmUsage;
 import com.stowbase.content.docai.metrics.DocumentAiMetrics;
 import com.stowbase.content.docai.qa.QaTurn;
-import com.stowbase.resource.enums.ResourceSortField;
+import com.stowbase.drive.resource.enums.ResourceSortField;
 import io.micrometer.core.instrument.simple.SimpleMeterRegistry;
 import java.io.IOException;
 import java.io.InputStream;

@@ -4,7 +4,7 @@
 package com.stowbase.jooq.tables;
 
 
-import com.stowbase.cleanup.storage.enums.StorageDeletionAction;
+import com.stowbase.drive.cleanup.storage.enums.StorageDeletionAction;
 import com.stowbase.jooq.DefaultSchema;
 import com.stowbase.jooq.Indexes;
 import com.stowbase.jooq.Keys;

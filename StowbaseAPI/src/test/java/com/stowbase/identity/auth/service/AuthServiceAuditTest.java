@@ -9,6 +9,8 @@ import static org.mockito.Mockito.verify;
 
 import com.stowbase.common.AuditMockTest;
 import com.stowbase.common.exception.ApiRuntimeException;
+import com.stowbase.drive.resource.service.ResourceFindService;
+import com.stowbase.drive.share.service.ShareFindService;
 import com.stowbase.identity.auth.audit.LoginAuditService;
 import com.stowbase.identity.auth.dto.LoginDto;
 import com.stowbase.identity.auth.exception.AuthErrorCode;
@@ -27,8 +29,6 @@ import com.stowbase.identity.user.service.UserService;
 import com.stowbase.identity.user.util.LoginLockPolicy;
 import com.stowbase.platform.basedomain.service.BaseDomainFindService;
 import com.stowbase.platform.systemconfig.service.SystemConfigFindService;
-import com.stowbase.resource.service.ResourceFindService;
-import com.stowbase.share.service.ShareFindService;
 import java.time.Instant;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;

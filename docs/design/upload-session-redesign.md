@@ -395,7 +395,7 @@ CREATE INDEX idx_storage_deletion_due ON tb_storage_deletion (action, next_attem
   - `V6__upload_session.sql` — `tb_upload_session`, `tb_storage_deletion.action/upload_id` + CHECK, `idx_storage_deletion_due`, `idx_resource_version_resource_save_name`(삭제 직전 참조 방어용). jOOQ 재생성(enum forcedType 4개).
   - `StorageService` 멀티파트 메서드(§6.5) — `S3StorageService` 구현. 파트 스트림은 길이 제한·close 차단 래퍼로 흘린다.
   - 삭제 워커: `StorageDeletionProcessor` 가 DELETE(앞 절반 예산)·ABORT(남은 예산)·DELETE(남으면) 순서. DELETE 직전 `tb_resource`·`tb_resource_version` 참조 key 는 `REFERENCED` 실패로 남김(시도 상한 → 수동 확인). `StorageDeletionService.registerDeferred/registerAbort` 추가.
-  - 세션 도메인(`com.stowbase.upload.session`): enum·`UploadSessionProperty`(`stowbase.upload.*`, §2 값이 기본값)·`UploadPartPlan`·`UploadSessionRepository`(조건부 전이·진행 중 합계·정리용 SKIP LOCKED 배치)·`UploadSessionStorageCleanup`(조립 전/후/불명확 정리 등록).
+  - 세션 도메인(`com.stowbase.drive.upload.session`): enum·`UploadSessionProperty`(`stowbase.upload.*`, §2 값이 기본값)·`UploadPartPlan`·`UploadSessionRepository`(조건부 전이·진행 중 합계·정리용 SKIP LOCKED 배치)·`UploadSessionStorageCleanup`(조립 전/후/불명확 정리 등록).
   - 세션 정리 스케줄러: `SchedulerService.cleanupUploadSessions`(10분, ShedLock `upload_session_cleanup`) → `UploadSessionCleanupProcessor`.
   - 버킷 lifecycle: `S3BucketInitializer` 가 기존 규칙에 병합(위 §14 MinIO 메모).
   - `fail_reason` 에 `STORAGE_ERROR`(세션 생성 중 스토리지 준비 실패, §6.1 ②) 추가.

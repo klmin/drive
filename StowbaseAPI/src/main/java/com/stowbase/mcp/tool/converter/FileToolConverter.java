@@ -1,10 +1,10 @@
 package com.stowbase.mcp.tool.converter;
 
-import com.stowbase.application.document.info.DocumentCreateInfo;
-import com.stowbase.application.file.info.FileContentUploadInfo;
-import com.stowbase.application.file.info.FileCopyInfo;
-import com.stowbase.application.file.info.FileDownloadContentInfo;
-import com.stowbase.application.file.info.FileReadInfo;
+import com.stowbase.drive.application.document.info.DocumentCreateInfo;
+import com.stowbase.drive.application.file.info.FileContentUploadInfo;
+import com.stowbase.drive.application.file.info.FileCopyInfo;
+import com.stowbase.drive.application.file.info.FileDownloadContentInfo;
+import com.stowbase.drive.application.file.info.FileReadInfo;
 import com.stowbase.mcp.tool.response.FileCopyToolResponse;
 import com.stowbase.mcp.tool.response.FileCreateToolResponse;
 import com.stowbase.mcp.tool.response.FileDownloadToolResponse;

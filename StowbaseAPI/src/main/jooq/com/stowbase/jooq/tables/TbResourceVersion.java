@@ -4,11 +4,11 @@
 package com.stowbase.jooq.tables;
 
 
+import com.stowbase.drive.resource.version.enums.ResourceVersionStatus;
 import com.stowbase.jooq.DefaultSchema;
 import com.stowbase.jooq.Indexes;
 import com.stowbase.jooq.Keys;
 import com.stowbase.jooq.tables.records.TbResourceVersionRecord;
-import com.stowbase.resource.version.enums.ResourceVersionStatus;
 
 import java.time.Instant;
 import java.util.Arrays;

@@ -1,7 +1,7 @@
 package com.stowbase.content.adapter.in.web.assistant.request;
 
 import com.stowbase.content.docai.assistant.search.FileSearchCriteria;
-import com.stowbase.partition.PartitionKey;
+import com.stowbase.drive.partition.PartitionKey;
 import io.swagger.v3.oas.annotations.media.Schema;
 import jakarta.validation.Valid;
 import jakarta.validation.constraints.NotNull;

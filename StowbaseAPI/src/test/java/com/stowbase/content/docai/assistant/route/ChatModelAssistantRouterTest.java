@@ -8,7 +8,7 @@ import com.stowbase.content.docai.assistant.search.SearchFilesArgs;
 import com.stowbase.content.docai.llm.LlmUsage;
 import com.stowbase.content.docai.metrics.DocumentAiMetrics;
 import com.stowbase.content.docai.qa.QaTurn;
-import com.stowbase.resource.enums.FileType;
+import com.stowbase.drive.resource.enums.FileType;
 import io.micrometer.core.instrument.simple.SimpleMeterRegistry;
 import java.time.Clock;
 import java.time.Instant;

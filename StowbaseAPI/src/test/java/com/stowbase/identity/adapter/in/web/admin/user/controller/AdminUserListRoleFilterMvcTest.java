@@ -9,7 +9,7 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 
 import com.stowbase.abstracts.AbstractMvcTest;
 import com.stowbase.common.StowbaseFixtures;
-import com.stowbase.config.security.WithMockUserCustom;
+import com.stowbase.identity.security.WithMockUserCustom;
 import com.stowbase.identity.user.enums.RoleType;
 import com.stowbase.identity.user.exception.UserErrorCode;
 import org.junit.jupiter.api.BeforeEach;

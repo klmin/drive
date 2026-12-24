@@ -4,6 +4,7 @@ import static org.assertj.core.api.Assertions.assertThat;
 import static org.mockito.BDDMockito.given;
 import static org.mockito.Mockito.mock;
 
+import com.stowbase.drive.upload.session.service.UploadSessionTxService;
 import com.stowbase.identity.adapter.in.web.user.converter.UserResponseConverter;
 import com.stowbase.identity.adapter.in.web.user.response.UserResponse;
 import com.stowbase.identity.tenant.policy.TenantPolicy;
@@ -12,7 +13,6 @@ import com.stowbase.identity.user.data.UserQuotaData;
 import com.stowbase.identity.user.enums.RoleType;
 import com.stowbase.identity.user.service.UserFindService;
 import com.stowbase.identity.user.service.UserService;
-import com.stowbase.upload.session.service.UploadSessionTxService;
 import java.util.List;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Nested;

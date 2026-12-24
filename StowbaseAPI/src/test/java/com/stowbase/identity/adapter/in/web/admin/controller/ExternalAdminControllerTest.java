@@ -7,10 +7,10 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 import com.stowbase.abstracts.AbstractMvcTest;
 import com.stowbase.common.response.ApiResponse;
 import com.stowbase.common.util.StringUtil;
-import com.stowbase.config.security.WithMockUserCustom;
 import com.stowbase.identity.adapter.in.web.admin.request.AdminUserUpdateRequest;
 import com.stowbase.identity.adapter.in.web.admin.request.UserRegisterRequest;
 import com.stowbase.identity.adapter.in.web.admin.response.AdminResponse;
+import com.stowbase.identity.security.WithMockUserCustom;
 import com.stowbase.identity.security.enums.AuthSource;
 import com.stowbase.identity.user.enums.RoleType;
 import java.util.List;

@@ -9,7 +9,7 @@ import com.stowbase.content.docai.qa.DocumentAccessGuard;
 import com.stowbase.content.docai.repository.DocumentRepository;
 import com.stowbase.content.docai.source.DocumentSource;
 import com.stowbase.content.docai.source.LiveFileFinder;
-import com.stowbase.partition.PartitionKey;
+import com.stowbase.drive.partition.PartitionKey;
 import java.util.List;
 import java.util.Optional;
 import java.util.Set;

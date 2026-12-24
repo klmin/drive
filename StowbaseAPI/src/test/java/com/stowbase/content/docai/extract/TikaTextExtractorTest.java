@@ -3,9 +3,9 @@ package com.stowbase.content.docai.extract;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
-import com.stowbase.application.file.properties.FileContentProperty;
 import com.stowbase.content.docai.config.DocumentAiProperty;
 import com.stowbase.content.docai.ocr.OcrFixtures;
+import com.stowbase.drive.application.file.properties.FileContentProperty;
 import java.io.ByteArrayInputStream;
 import java.io.IOException;
 import java.io.OutputStream;

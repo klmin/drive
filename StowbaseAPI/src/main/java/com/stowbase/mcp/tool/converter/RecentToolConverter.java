@@ -1,7 +1,7 @@
 package com.stowbase.mcp.tool.converter;
 
-import com.stowbase.application.recent.info.RecentListInfo;
 import com.stowbase.common.page.info.CursorPageInfo;
+import com.stowbase.drive.application.recent.info.RecentListInfo;
 import com.stowbase.mcp.tool.response.RecentListToolResponse;
 import com.stowbase.mcp.util.McpUrls;
 import java.util.List;

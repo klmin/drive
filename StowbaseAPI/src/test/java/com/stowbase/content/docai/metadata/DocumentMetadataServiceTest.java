@@ -24,7 +24,7 @@ import com.stowbase.content.docai.model.DocumentIndexStatus;
 import com.stowbase.content.docai.repository.DocumentRepository;
 import com.stowbase.content.docai.source.DocumentSource;
 import com.stowbase.content.docai.source.DocumentSourceReader;
-import com.stowbase.resource.enums.ResourceType;
+import com.stowbase.drive.resource.enums.ResourceType;
 import java.time.Instant;
 import java.util.List;
 import java.util.Optional;

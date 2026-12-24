@@ -2,6 +2,7 @@ package com.stowbase.identity.sso.protocol.oidc.service;
 
 import com.stowbase.common.constants.StowbaseConstants;
 import com.stowbase.common.exception.ApiRuntimeException;
+import com.stowbase.drive.quota.service.QuotaService;
 import com.stowbase.identity.auth.result.LoginTokenResult;
 import com.stowbase.identity.auth.service.LoginTokenIssuer;
 import com.stowbase.identity.signup.dto.SignupDto;
@@ -28,7 +29,6 @@ import com.stowbase.identity.user.service.UserFindService;
 import com.stowbase.identity.user.service.UserService;
 import com.stowbase.identity.user.validation.EmailValidator;
 import com.stowbase.platform.license.service.LicenseService;
-import com.stowbase.quota.service.QuotaService;
 import java.util.List;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;

@@ -4,7 +4,6 @@ import static org.junit.jupiter.api.Assertions.assertNotEquals;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
 import com.stowbase.abstracts.AbstractMvcTest;
-import com.stowbase.config.security.WithMockUserCustom;
 import com.stowbase.identity.apikey.enums.ApiKeyScope;
 import com.stowbase.identity.security.enums.AuthSource;
 import org.junit.jupiter.api.BeforeEach;

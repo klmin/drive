@@ -1,6 +1,6 @@
 package com.stowbase.platform.adapter.in.web.admin.systemconfig.response;
 
-import com.stowbase.storage.enums.StorageType;
+import com.stowbase.drive.storage.enums.StorageType;
 
 public record StorageResponse(
         StorageType storageType,

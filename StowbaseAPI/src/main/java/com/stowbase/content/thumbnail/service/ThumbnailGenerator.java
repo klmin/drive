@@ -1,6 +1,5 @@
 package com.stowbase.content.thumbnail.service;
 
-import com.stowbase.cleanup.storage.service.StorageDeletionService;
 import com.stowbase.content.malware.exception.MalwareBlockedException;
 import com.stowbase.content.render.RenderException;
 import com.stowbase.content.render.RenderProcessException;
@@ -9,7 +8,8 @@ import com.stowbase.content.thumbnail.model.ThumbnailStatus;
 import com.stowbase.content.thumbnail.render.ThumbnailRenderer;
 import com.stowbase.content.thumbnail.repository.ThumbnailRepository;
 import com.stowbase.content.thumbnail.repository.ThumbnailRepository.Source;
-import com.stowbase.storage.service.StorageService;
+import com.stowbase.drive.cleanup.storage.service.StorageDeletionService;
+import com.stowbase.drive.storage.service.StorageService;
 import io.micrometer.core.instrument.MeterRegistry;
 import java.io.IOException;
 import java.io.UncheckedIOException;

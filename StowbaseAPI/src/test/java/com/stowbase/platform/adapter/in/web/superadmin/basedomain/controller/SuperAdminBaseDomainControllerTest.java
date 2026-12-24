@@ -5,7 +5,7 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 
 import com.stowbase.abstracts.AbstractMvcTest;
 import com.stowbase.common.response.ApiResponse;
-import com.stowbase.config.security.WithMockUserCustom;
+import com.stowbase.identity.security.WithMockUserCustom;
 import com.stowbase.platform.adapter.in.web.superadmin.basedomain.request.SuperAdminBaseDomainUpsertRequest;
 import com.stowbase.platform.adapter.in.web.superadmin.basedomain.response.SuperAdminBaseDomainResponse;
 import org.junit.jupiter.api.BeforeAll;

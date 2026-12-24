@@ -1,6 +1,6 @@
 package com.stowbase.notification.email.queue;
 
-import com.stowbase.event.share.target.ShareTargetReplacedEvent;
+import com.stowbase.drive.share.event.target.ShareTargetReplacedEvent;
 import com.stowbase.identity.user.event.UserCsvRegisteredEvent;
 import com.stowbase.identity.user.event.UserPasswordResetRequestedEvent;
 import java.util.List;

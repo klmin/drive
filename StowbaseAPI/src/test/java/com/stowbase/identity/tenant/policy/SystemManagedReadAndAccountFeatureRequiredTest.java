@@ -2,8 +2,8 @@ package com.stowbase.identity.tenant.policy;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
-import com.stowbase.application.share.ShareTargetUseCase;
-import com.stowbase.application.share.ShareUseCase;
+import com.stowbase.drive.application.share.ShareTargetUseCase;
+import com.stowbase.drive.application.share.ShareUseCase;
 import com.stowbase.identity.adapter.in.web.user.controller.UserController;
 import com.stowbase.identity.application.admin.user.AdminUserQueryUseCase;
 import com.stowbase.identity.application.admin.user.AdminUserUseCase;

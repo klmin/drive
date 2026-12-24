@@ -19,7 +19,7 @@ import com.stowbase.content.pii.detect.PiiLevel;
 import com.stowbase.content.pii.detect.PiiType;
 import com.stowbase.content.pii.policy.PiiTenantPolicy;
 import com.stowbase.content.pii.share.PiiExposureAlerts;
-import com.stowbase.resource.enums.ResourceType;
+import com.stowbase.drive.resource.enums.ResourceType;
 import io.micrometer.core.instrument.simple.SimpleMeterRegistry;
 import java.time.Instant;
 import java.util.List;

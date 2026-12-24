@@ -13,17 +13,17 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
-import com.stowbase.api.v1.share.controller.ShareController;
-import com.stowbase.api.v1.share.converter.ShareRequestConverter;
-import com.stowbase.api.v1.share.converter.ShareResponseConverter;
-import com.stowbase.api.v1.share.request.ShareLinkAccessRequest;
-import com.stowbase.application.share.ShareUseCase;
 import com.stowbase.common.exception.ApiGlobalExceptionHandler;
 import com.stowbase.common.ratelimit.LocalRateLimiter;
 import com.stowbase.common.ratelimit.RateLimitExceededException;
 import com.stowbase.common.ratelimit.RateLimitProperty;
 import com.stowbase.common.ratelimit.RateLimitRule;
 import com.stowbase.common.security.TenantContext;
+import com.stowbase.drive.adapter.in.web.share.controller.ShareController;
+import com.stowbase.drive.adapter.in.web.share.converter.ShareRequestConverter;
+import com.stowbase.drive.adapter.in.web.share.converter.ShareResponseConverter;
+import com.stowbase.drive.adapter.in.web.share.request.ShareLinkAccessRequest;
+import com.stowbase.drive.application.share.ShareUseCase;
 import com.stowbase.identity.adapter.in.web.auth.controller.AuthController;
 import com.stowbase.identity.adapter.in.web.auth.usecase.AuthUseCase;
 import com.stowbase.identity.auth.cookie.AuthCookieManager;

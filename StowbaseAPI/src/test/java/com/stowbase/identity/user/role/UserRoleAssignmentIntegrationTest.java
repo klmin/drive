@@ -5,6 +5,7 @@ import static org.assertj.core.api.Assertions.catchThrowableOfType;
 
 import com.stowbase.common.RepositoryTest;
 import com.stowbase.common.exception.ApiRuntimeException;
+import com.stowbase.drive.quota.service.QuotaService;
 import com.stowbase.identity.sso.protocol.oidc.dto.OidcSignupDto;
 import com.stowbase.identity.sso.protocol.oidc.service.OidcSignupService;
 import com.stowbase.identity.user.admin.dto.AdminUserBulkUpdateDto;
@@ -16,7 +17,6 @@ import com.stowbase.identity.user.exception.UserErrorCode;
 import com.stowbase.identity.user.role.repository.UserRoleQueryRepository;
 import com.stowbase.identity.user.service.UserService;
 import com.stowbase.platform.license.service.LicenseService.SeatPolicy;
-import com.stowbase.quota.service.QuotaService;
 import jakarta.persistence.EntityManager;
 import java.util.List;
 import java.util.Set;

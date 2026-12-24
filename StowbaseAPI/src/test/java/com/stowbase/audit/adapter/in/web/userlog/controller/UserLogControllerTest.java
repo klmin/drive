@@ -10,7 +10,7 @@ import com.stowbase.common.page.CursorType;
 import com.stowbase.common.page.request.CursorPagingRequest;
 import com.stowbase.common.response.ApiResponse;
 import com.stowbase.common.util.StringUtil;
-import com.stowbase.config.security.WithMockUserCustom;
+import com.stowbase.identity.security.WithMockUserCustom;
 import java.util.List;
 import lombok.extern.slf4j.Slf4j;
 import org.junit.jupiter.api.BeforeAll;

@@ -4,8 +4,8 @@
 package com.stowbase.jooq.tables.records;
 
 
+import com.stowbase.drive.resource.version.enums.ResourceVersionStatus;
 import com.stowbase.jooq.tables.TbResourceVersion;
-import com.stowbase.resource.version.enums.ResourceVersionStatus;
 
 import java.time.Instant;
 

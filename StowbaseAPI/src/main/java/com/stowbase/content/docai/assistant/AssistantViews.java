@@ -2,7 +2,7 @@ package com.stowbase.content.docai.assistant;
 
 import com.stowbase.content.docai.assistant.search.FileHit;
 import com.stowbase.content.docai.qa.QaSource;
-import com.stowbase.partition.PartitionKey;
+import com.stowbase.drive.partition.PartitionKey;
 import java.util.List;
 import java.util.Set;
 

@@ -11,9 +11,9 @@ import static org.mockito.Mockito.when;
 
 import com.stowbase.common.search.enums.SortOrder;
 import com.stowbase.content.docai.assistant.search.FileSearchCriteria.Owner;
-import com.stowbase.resource.enums.FileType;
-import com.stowbase.resource.enums.ResourceSortField;
-import com.stowbase.resource.enums.ResourceType;
+import com.stowbase.drive.resource.enums.FileType;
+import com.stowbase.drive.resource.enums.ResourceSortField;
+import com.stowbase.drive.resource.enums.ResourceType;
 import java.time.Clock;
 import java.time.Instant;
 import java.time.LocalDate;

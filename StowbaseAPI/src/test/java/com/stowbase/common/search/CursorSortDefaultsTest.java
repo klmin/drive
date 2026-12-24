@@ -2,17 +2,17 @@ package com.stowbase.common.search;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
-import com.stowbase.application.resource.command.ResourceSearchCommand;
-import com.stowbase.application.share.command.SharedListCommand;
-import com.stowbase.application.starred.command.StarredListCommand;
-import com.stowbase.application.trash.command.TrashListCommand;
 import com.stowbase.common.search.enums.SortOrder;
-import com.stowbase.resource.data.ResourceData;
-import com.stowbase.resource.enums.ResourceSortField;
-import com.stowbase.resource.enums.ResourceType;
-import com.stowbase.share.target.enums.ShareTargetSortField;
-import com.stowbase.starred.enums.StarredSortField;
-import com.stowbase.trash.enums.TrashSortField;
+import com.stowbase.drive.application.resource.command.ResourceSearchCommand;
+import com.stowbase.drive.application.share.command.SharedListCommand;
+import com.stowbase.drive.application.starred.command.StarredListCommand;
+import com.stowbase.drive.application.trash.command.TrashListCommand;
+import com.stowbase.drive.resource.data.ResourceData;
+import com.stowbase.drive.resource.enums.ResourceSortField;
+import com.stowbase.drive.resource.enums.ResourceType;
+import com.stowbase.drive.share.target.enums.ShareTargetSortField;
+import com.stowbase.drive.starred.enums.StarredSortField;
+import com.stowbase.drive.trash.enums.TrashSortField;
 import org.junit.jupiter.api.Test;
 
 /** 목록 커서가 끝나지 않던 두 경우의 회귀 — SIZE 정렬의 폴더 커서 값, 정렬 방향 누락. */

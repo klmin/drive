@@ -1,6 +1,7 @@
 package com.stowbase.identity.application.admin.user.converter;
 
 import com.stowbase.audit.userlog.data.UserLogData;
+import com.stowbase.drive.metrics.user.result.UserStorageUsageMetricsResult;
 import com.stowbase.identity.application.admin.user.info.AdminUserBulkStatusInfo;
 import com.stowbase.identity.application.admin.user.info.AdminUserBulkUpsertInfo;
 import com.stowbase.identity.application.admin.user.info.AdminUserListInfo;
@@ -11,7 +12,6 @@ import com.stowbase.identity.user.admin.result.AdminUserInsertResult;
 import com.stowbase.identity.user.data.UserBulkStatusData;
 import com.stowbase.identity.user.data.UserListData;
 import com.stowbase.identity.user.data.UserSearchData;
-import com.stowbase.metrics.user.result.UserStorageUsageMetricsResult;
 import java.util.List;
 import org.mapstruct.Mapper;
 

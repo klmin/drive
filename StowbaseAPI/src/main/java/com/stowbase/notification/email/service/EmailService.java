@@ -2,6 +2,7 @@ package com.stowbase.notification.email.service;
 
 import com.stowbase.common.exception.ApiRuntimeException;
 import com.stowbase.common.messagesource.service.MessageSourceService;
+import com.stowbase.drive.resource.enums.ResourceType;
 import com.stowbase.identity.tenant.service.TenantFindService;
 import com.stowbase.identity.user.data.UserData;
 import com.stowbase.identity.user.service.UserFindService;
@@ -19,7 +20,6 @@ import com.stowbase.notification.email.util.SendTimeLimit;
 import com.stowbase.notification.smtpconfig.data.SmtpConfigData;
 import com.stowbase.notification.smtpconfig.exception.SmtpConfigErrorCode;
 import com.stowbase.notification.smtpconfig.service.SmtpConfigFindService;
-import com.stowbase.resource.enums.ResourceType;
 import jakarta.mail.internet.MimeMessage;
 import java.io.IOException;
 import java.nio.charset.StandardCharsets;

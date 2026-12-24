@@ -3,7 +3,7 @@ package com.stowbase.content.docai.assistant.search;
 import com.stowbase.common.search.enums.SortOrder;
 import com.stowbase.common.time.StowbaseTime;
 import com.stowbase.content.docai.assistant.search.FileSearchCriteria.Owner;
-import com.stowbase.resource.enums.ResourceSortField;
+import com.stowbase.drive.resource.enums.ResourceSortField;
 import java.time.Clock;
 import java.time.DayOfWeek;
 import java.time.LocalDate;

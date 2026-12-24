@@ -11,7 +11,7 @@ import com.stowbase.content.docai.llm.LlmUsage;
 import com.stowbase.content.docai.qa.QuestionCondenser.Condensed;
 import com.stowbase.content.docai.repository.DocumentRepository;
 import com.stowbase.content.docai.tenant.DocumentAiTenantPolicy;
-import com.stowbase.partition.PartitionKey;
+import com.stowbase.drive.partition.PartitionKey;
 import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;

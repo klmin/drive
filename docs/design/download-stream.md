@@ -49,7 +49,7 @@ DefaultUserService.downloadProfileImage
                                                     close
 ```
 
-- 공통 코드: `download/StreamingDownloads`(응답 조립·전송·헤더 정리), `common/file/model/FileOpener`(아직 열지 않은 본문).
+- 공통 코드: `drive/download/StreamingDownloads`(응답 조립·전송·헤더 정리), `common/file/model/FileOpener`(아직 열지 않은 본문).
 - **전제**: 풀 대기열 0 유지, 단일 파일 다운로드의 GetObject 는 `StreamingDownloads` 를 거쳐 풀 스레드에서만 연다. 요청 스레드에서 S3 를 새로 열면 상한이 깨진다.
 - 폴더·여러 파일 zip(`ResourceUtil.createZipStream`)은 원래 본문 스레드 안에서 파일을 하나씩 연다 — 바꾸지 않았다.
 - 비즈니스 판단은 람다 안으로 넣지 않는다 — 풀 스레드에는 SecurityContext·Locale 같은 ThreadLocal 이 없고, 대역폭 기준으로 잡은 풀 자리를 DB 작업이 차지한다. 예외는 악성코드 안전망(`MalwareStorageGuard`, `getFileData` AOP)뿐인데 저장 key 하나로 조회하는 짧은 쿼리라 zip 과 같은 조건이다.

@@ -1,11 +1,11 @@
 package com.stowbase.identity.adapter.in.web.auth.sso.usecase;
 
-import com.stowbase.application.quota.TenantUserQuotaGuard;
 import com.stowbase.audit.aspect.annotation.AuditLog;
 import com.stowbase.common.constants.StowbaseConstants;
 import com.stowbase.common.exception.ApiRuntimeException;
 import com.stowbase.common.security.TenantContext;
 import com.stowbase.common.util.LogSafe;
+import com.stowbase.drive.application.quota.TenantUserQuotaGuard;
 import com.stowbase.identity.adapter.in.web.auth.sso.converter.SsoRequestConverter;
 import com.stowbase.identity.adapter.in.web.auth.sso.converter.SsoResponseConverter;
 import com.stowbase.identity.adapter.in.web.auth.sso.request.SsoOidcCallbackRequest;

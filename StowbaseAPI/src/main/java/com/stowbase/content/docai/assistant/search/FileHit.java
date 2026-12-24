@@ -1,6 +1,6 @@
 package com.stowbase.content.docai.assistant.search;
 
-import com.stowbase.resource.enums.ResourceType;
+import com.stowbase.drive.resource.enums.ResourceType;
 import java.time.Instant;
 
 /**

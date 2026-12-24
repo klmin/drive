@@ -1,6 +1,6 @@
 package com.stowbase.notification.email.dto;
 
-import com.stowbase.resource.enums.ResourceType;
+import com.stowbase.drive.resource.enums.ResourceType;
 import java.util.List;
 import java.util.Locale;
 import lombok.Builder;

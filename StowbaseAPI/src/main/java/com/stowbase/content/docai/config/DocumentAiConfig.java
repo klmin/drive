@@ -1,6 +1,5 @@
 package com.stowbase.content.docai.config;
 
-import com.stowbase.application.file.properties.FileContentProperty;
 import com.stowbase.common.outbox.service.OutboxAppender;
 import com.stowbase.content.docai.extract.Chunker;
 import com.stowbase.content.docai.extract.DocumentExtractionService;
@@ -25,8 +24,9 @@ import com.stowbase.content.docai.search.DocumentContentSearchService;
 import com.stowbase.content.docai.source.DocumentSourceReader;
 import com.stowbase.content.docai.source.LiveFileFinder;
 import com.stowbase.content.docai.tenant.DocumentAiTenantPolicy;
-import com.stowbase.permission.service.ResourcePermissionFindService;
-import com.stowbase.storage.service.StorageService;
+import com.stowbase.drive.application.file.properties.FileContentProperty;
+import com.stowbase.drive.permission.service.ResourcePermissionFindService;
+import com.stowbase.drive.storage.service.StorageService;
 import io.micrometer.core.instrument.MeterRegistry;
 import java.net.http.HttpClient;
 import lombok.extern.slf4j.Slf4j;

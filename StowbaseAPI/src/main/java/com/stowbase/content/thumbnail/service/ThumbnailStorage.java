@@ -1,7 +1,7 @@
 package com.stowbase.content.thumbnail.service;
 
 import com.stowbase.content.thumbnail.render.ThumbnailRenderer;
-import com.stowbase.storage.service.StorageService;
+import com.stowbase.drive.storage.service.StorageService;
 import java.io.ByteArrayInputStream;
 import java.io.IOException;
 import java.io.UncheckedIOException;

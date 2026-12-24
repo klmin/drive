@@ -73,17 +73,17 @@
                     <includeExpression>(?i:(.*\.)?tb_notification_event\.action_type)</includeExpression>
                 </forcedType>
                 <forcedType>
-                    <userType>com.stowbase.resource.enums.ResourceType</userType>
+                    <userType>com.stowbase.drive.resource.enums.ResourceType</userType>
                     <enumConverter>true</enumConverter>
                     <includeExpression>(?i:(.*\.)?tb_resource\.resource_type)</includeExpression>
                 </forcedType>
                 <forcedType>
-                    <userType>com.stowbase.resource.version.enums.ResourceVersionStatus</userType>
+                    <userType>com.stowbase.drive.resource.version.enums.ResourceVersionStatus</userType>
                     <enumConverter>true</enumConverter>
                     <includeExpression>(?i:(.*\.)?tb_resource_version\.status)</includeExpression>
                 </forcedType>
                 <forcedType>
-                    <userType>com.stowbase.share.enums.ShareType</userType>
+                    <userType>com.stowbase.drive.share.enums.ShareType</userType>
                     <enumConverter>true</enumConverter>
                     <includeExpression>(?i:(.*\.)?tb_share\.share_type)</includeExpression>
                 </forcedType>
@@ -149,22 +149,22 @@
                     <includeExpression>(?i:(.*\.)?tb_user\.default_landing_page)</includeExpression>
                 </forcedType>
                 <forcedType>
-                    <userType>com.stowbase.upload.session.enums.UploadSessionStatus</userType>
+                    <userType>com.stowbase.drive.upload.session.enums.UploadSessionStatus</userType>
                     <enumConverter>true</enumConverter>
                     <includeExpression>(?i:(.*\.)?tb_upload_session\.status)</includeExpression>
                 </forcedType>
                 <forcedType>
-                    <userType>com.stowbase.upload.session.enums.UploadSessionFailReason</userType>
+                    <userType>com.stowbase.drive.upload.session.enums.UploadSessionFailReason</userType>
                     <enumConverter>true</enumConverter>
                     <includeExpression>(?i:(.*\.)?tb_upload_session\.fail_reason)</includeExpression>
                 </forcedType>
                 <forcedType>
-                    <userType>com.stowbase.upload.session.enums.UploadSaveType</userType>
+                    <userType>com.stowbase.drive.upload.session.enums.UploadSaveType</userType>
                     <enumConverter>true</enumConverter>
                     <includeExpression>(?i:(.*\.)?tb_upload_session\.save_type)</includeExpression>
                 </forcedType>
                 <forcedType>
-                    <userType>com.stowbase.cleanup.storage.enums.StorageDeletionAction</userType>
+                    <userType>com.stowbase.drive.cleanup.storage.enums.StorageDeletionAction</userType>
                     <enumConverter>true</enumConverter>
                     <includeExpression>(?i:(.*\.)?tb_storage_deletion\.action)</includeExpression>
                 </forcedType>

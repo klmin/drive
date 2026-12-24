@@ -1,6 +1,6 @@
 package com.stowbase.mcp.tool.converter;
 
-import com.stowbase.application.folder.info.FolderCreateInfo;
+import com.stowbase.drive.application.folder.info.FolderCreateInfo;
 import com.stowbase.mcp.tool.response.FolderCreateToolResponse;
 import org.mapstruct.Mapper;
 

@@ -13,6 +13,7 @@ import static org.mockito.Mockito.verifyNoInteractions;
 
 import com.stowbase.common.exception.ApiRuntimeException;
 import com.stowbase.common.exception.ErrorCode;
+import com.stowbase.drive.storage.service.StorageService;
 import com.stowbase.identity.user.admin.dto.AdminUserBulkUpdateDto;
 import com.stowbase.identity.user.admin.dto.AdminUserUpdateDto;
 import com.stowbase.identity.user.admin.exception.exception.AdminUserErrorCode;
@@ -26,7 +27,6 @@ import com.stowbase.identity.user.query.AdminUserBulkUpdateQuery;
 import com.stowbase.identity.user.repository.UserRepository;
 import com.stowbase.identity.user.service.UserFindService;
 import com.stowbase.platform.license.service.LicenseService.SeatPolicy;
-import com.stowbase.storage.service.StorageService;
 import java.time.Instant;
 import java.util.List;
 import org.assertj.core.api.ThrowableAssert.ThrowingCallable;

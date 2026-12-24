@@ -1,6 +1,6 @@
 package com.stowbase.content.docai.assistant.search;
 
-import com.stowbase.partition.PartitionKey;
+import com.stowbase.drive.partition.PartitionKey;
 import java.util.Collection;
 import java.util.List;
 

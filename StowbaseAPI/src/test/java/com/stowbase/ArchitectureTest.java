@@ -42,7 +42,7 @@ class ArchitectureTest {
     @ArchTest
     static final ArchRule S3_SDK_는_스토리지만_쓴다 = freeze(noClasses()
             .that()
-            .resideOutsideOfPackage("com.stowbase.storage..")
+            .resideOutsideOfPackage("com.stowbase.drive.storage..")
             .should()
             .dependOnClassesThat()
             .resideInAPackage("software.amazon.awssdk..")
