@@ -20,6 +20,8 @@ import org.apache.pdfbox.pdmodel.PDPage;
 import org.apache.pdfbox.pdmodel.PDPageContentStream;
 import org.apache.pdfbox.pdmodel.font.PDType1Font;
 import org.apache.pdfbox.pdmodel.font.Standard14Fonts;
+import org.apache.pdfbox.pdmodel.interactive.documentnavigation.outline.PDDocumentOutline;
+import org.apache.pdfbox.pdmodel.interactive.documentnavigation.outline.PDOutlineItem;
 import org.apache.poi.common.usermodel.PictureType;
 import org.apache.poi.xwpf.usermodel.XWPFDocument;
 import org.junit.jupiter.api.AfterEach;
@@ -31,6 +33,9 @@ class TikaTextExtractorTest {
 
     private static final FileContentProperty FILE_CONTENT = new FileContentProperty(
             DataSize.ofMegabytes(10), 50_000, DataSize.ofMegabytes(10), DataSize.ofKilobytes(512), 80);
+
+    private static final DocumentAiProperty.Extract LIMITS =
+            new DocumentAiProperty.Extract(DataSize.ofMegabytes(50), 2_000_000, Duration.ofSeconds(30), Set.of("pdf"));
 
     @TempDir
     Path dir;
@@ -150,6 +155,35 @@ class TikaTextExtractorTest {
                 .isInstanceOfSatisfying(
                         ExtractionException.class,
                         e -> assertThat(e.failReason()).startsWith(ExtractionException.Reason.TIMEOUT.name()));
+    }
+
+    @Test
+    void 비교용은_PDF_줄바꿈을_살리고_책갈피를_뺀다() throws Exception {
+        Path file = dir.resolve("lines.pdf");
+        try (var doc = new PDDocument()) {
+            var page = new PDPage();
+            doc.addPage(page);
+            try (var content = new PDPageContentStream(doc, page)) {
+                content.beginText();
+                content.setFont(new PDType1Font(Standard14Fonts.FontName.HELVETICA), 12);
+                content.newLineAtOffset(72, 700);
+                content.showText("Item 1 548");
+                content.newLineAtOffset(0, -14);
+                content.showText("Item 2 685");
+                content.endText();
+            }
+            var outline = new PDDocumentOutline();
+            var bookmark = new PDOutlineItem();
+            bookmark.setTitle("Bookmark");
+            outline.addLast(bookmark);
+            doc.getDocumentCatalog().setDocumentOutline(outline);
+            doc.save(file.toFile());
+        }
+
+        try (var comparing = TikaTextExtractor.forCompare(LIMITS, FILE_CONTENT, 1)) {
+            assertThat(comparing.extract(file, "pdf").text().strip()).isEqualTo("Item 1 548\nItem 2 685");
+        }
+        assertThat(extractor.extract(file, "pdf").text()).contains("Bookmark");
     }
 
     private static TikaTextExtractor extractor(int writeLimit, Duration timeout) {

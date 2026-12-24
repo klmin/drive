@@ -127,11 +127,13 @@ public class VersionCompareService {
         if (after.truncated()) {
             return unavailable(CompareStatus.TOO_LARGE, from, to);
         }
+        boolean pdf = ext.equals("pdf");
         // 다른 형식은 빈 문서에서 시작해 채워 가는 일이 흔하다
-        if (ext.equals("pdf") && (before.isBlank() || after.isBlank())) {
+        if (pdf && (before.isBlank() || after.isBlank())) {
             return unavailable(CompareStatus.NO_TEXT, from, to);
         }
-        return VersionComparison.of(comparer.compare(before.text(), after.text()), from.version(), to.version());
+        var texts = pdf ? RunningLines.hoist(before, after) : new RunningLines.Pair(before.text(), after.text());
+        return VersionComparison.of(comparer.compare(texts.before(), texts.after()), from.version(), to.version());
     }
 
     private ExtractedText extract(Content content, String ext) throws ExtractionException {
