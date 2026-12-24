@@ -2,6 +2,7 @@ package com.stowbase.drive.resource.event.listener;
 
 import com.stowbase.drive.cleanup.storage.service.StorageDeletionService;
 import com.stowbase.drive.resource.event.ResourceDeletedEvent;
+import com.stowbase.identity.user.event.ProfileImagesDeletedEvent;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Component;
 import org.springframework.transaction.event.TransactionPhase;
@@ -24,5 +25,10 @@ public class ResourceDeletedListener {
     @TransactionalEventListener(phase = TransactionPhase.BEFORE_COMMIT, fallbackExecution = true)
     public void onResourceDeleted(ResourceDeletedEvent event) {
         storageDeletionService.register(event.deleteKeys());
+    }
+
+    @TransactionalEventListener(phase = TransactionPhase.BEFORE_COMMIT, fallbackExecution = true)
+    public void onProfileImagesDeleted(ProfileImagesDeletedEvent event) {
+        storageDeletionService.register(event.storageKeys());
     }
 }

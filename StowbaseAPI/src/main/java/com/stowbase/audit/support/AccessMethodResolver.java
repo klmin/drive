@@ -2,8 +2,8 @@ package com.stowbase.audit.support;
 
 import com.stowbase.audit.enums.AccessMethod;
 import com.stowbase.common.constants.StowbaseConstants;
+import com.stowbase.common.security.CurrentUser;
 import com.stowbase.common.util.RequestPathUtil;
-import com.stowbase.identity.security.CustomUserDetails;
 import jakarta.servlet.http.HttpServletRequest;
 import lombok.AccessLevel;
 import lombok.NoArgsConstructor;
@@ -50,7 +50,7 @@ public final class AccessMethodResolver {
     private static boolean isApiKeyAuthenticated() {
         Authentication authentication = SecurityContextHolder.getContext().getAuthentication();
         return authentication != null
-                && authentication.getPrincipal() instanceof CustomUserDetails details
+                && authentication.getPrincipal() instanceof CurrentUser details
                 && details.isExternalApi();
     }
 

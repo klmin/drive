@@ -58,6 +58,7 @@ public class CustomUserDetails implements UserDetails, CurrentUser {
         return user.userSeq();
     }
 
+    @Override
     public String getUserId() {
         return user.userId();
     }
@@ -113,6 +114,7 @@ public class CustomUserDetails implements UserDetails, CurrentUser {
      * role 은 ADMIN 으로 동일하지만 실제 호출 주체(외부 시스템 vs 사람)는 AuthSource 로 구분한다.
      * 외부 호출만 차단해야 하는 비즈니스 로직이 있다면 이 메서드로 가드.
      */
+    @Override
     public boolean isExternalApi() {
         return AuthSource.EXTERNAL == user.authSource();
     }

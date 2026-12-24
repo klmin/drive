@@ -18,7 +18,7 @@ import org.springframework.jdbc.core.JdbcTemplate;
 
 /**
  * 테넌트 삭제 — 대상 테넌트의 사용자(영구 삭제 cascade 포함)·테넌트 범위 행·tb_tenant 만 지우고, 다른 테넌트·전역(tenant_seq NULL) 행은 남는지.
- * 모듈별 서비스 deleteByTenant 경유(DefaultTenantCleanUpService). 테이블마다 대상·다른 테넌트 행을 한 건씩 넣는다(JdbcTemplate). 트랜잭션 롤백 —
+ * 다른 모듈의 행은 UserDataCleaner·TenantDataCleaner 경유. 테이블마다 대상·다른 테넌트 행을 한 건씩 넣는다(JdbcTemplate). 트랜잭션 롤백 —
  * 커밋 후 정리(스토리지·캐시)는 실행되지 않는다.
  */
 @DisplayName("TenantDeletionService — 테넌트·사용자·테넌트 범위 데이터 삭제(PostgreSQL Testcontainers)")
@@ -140,6 +140,19 @@ class TenantDeletionServiceTest extends RepositoryTest {
         jdbc.update(
                 "insert into oauth2_authorization_consent (registered_client_id, principal_name, authorities) values ('cleanup-client', ?, 'mcp:read')",
                 String.valueOf(userSeq));
+        // 다른 모듈의 데이터 — UserDataCleaner 구현이 지운다
+        jdbc.update(
+                "insert into tb_notification (user_seq, notification_event_seq, is_read, register_user_seq, register_date) values (?, 1, 'N', ?, now())",
+                userSeq,
+                userSeq);
+        jdbc.update(
+                "insert into tb_ai_conversation (user_seq, title, created_date, updated_date) values (?, 't', now(), now())",
+                userSeq);
+        jdbc.update(
+                "insert into tb_starred (user_seq, resource_seq, shared_by_user_seq, register_user_seq) values (?, 1, ?, ?)",
+                userSeq,
+                userSeq,
+                userSeq);
         return userSeq;
     }
 
@@ -229,7 +242,10 @@ class TenantDeletionServiceTest extends RepositoryTest {
                 "oauth2_authorization_consent",
                         count(
                                 "select count(*) from oauth2_authorization_consent where principal_name = ?",
-                                String.valueOf(userSeq)));
+                                String.valueOf(userSeq)),
+                "tb_notification", count("select count(*) from tb_notification where user_seq = ?", userSeq),
+                "tb_ai_conversation", count("select count(*) from tb_ai_conversation where user_seq = ?", userSeq),
+                "tb_starred", count("select count(*) from tb_starred where user_seq = ?", userSeq));
     }
 
     /** 전역 행 — tenant_seq NULL 인 설정·공급자와 그 프로토콜 설정 */
