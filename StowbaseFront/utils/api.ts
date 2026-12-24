@@ -5,6 +5,7 @@ import { clearApiKeySession, getApiKeySession } from '@/utils/apiKeySession';
 import { ROUTES } from '@/constants/routes';
 import { resolveLocale } from '@/utils/localeUtils';
 import { tenantHref, stripTenantPrefix, isTenantError } from '@/utils/tenantPrefix';
+import { withRedirect } from '@/utils/safeRedirect';
 import type { Role } from '@/utils/authTokens';
 import type { ApiError, ApiFailure } from '@/utils/apiResponse';
 import { APP_EVENT } from '@/constants/events';
@@ -133,6 +134,11 @@ async function handleAuthError<T>(err: unknown, isCsv = false): Promise<unknown>
               : ROUTES.LOGIN;
     // trailingSlash 빌드에서 pathname이 '/login/' 형태로 오므로 끝 슬래시 제거 후 비교 (PATH 모드 접두 `/{slug}` 도 뗀다)
     const pathname = stripTenantPrefix(window.location.pathname).replace(/\/+$/, '') || '/';
+    // 공유 링크를 열다가 세션이 끝난 것을 알게 되면 로그인한 뒤 그 링크로 돌아온다
+    const loginRoute = withRedirect(
+        loginPageByRole,
+        role === 'USER' && pathname === ROUTES.SHARE_LINK ? pathname + window.location.search : ''
+    );
     const isLoginPage =
         pathname === ROUTES.ADMIN_LOGIN ||
         pathname === ROUTES.SUPERADMIN_LOGIN ||
@@ -191,14 +197,14 @@ async function handleAuthError<T>(err: unknown, isCsv = false): Promise<unknown>
         if (isProbe) return e?.response?.data;
 
         clearAuth(role);
-        window.location.replace(tenantHref(loginPageByRole));
+        window.location.replace(tenantHref(loginRoute));
         // 페이지 이동 후 호출부 코드가 실행되지 않도록 promise를 영원히 pending 상태로
         return new Promise(() => {});
 
         // 관리자 권한 필요
     } else if (status === 403 && errorCode === 'AUTH_007') {
         clearAuth(role);
-        window.location.replace(tenantHref(loginPageByRole));
+        window.location.replace(tenantHref(loginRoute));
         return new Promise(() => {});
     }
 
