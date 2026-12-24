@@ -66,6 +66,11 @@ class TableOwnershipTest {
                     + "|(?:insert\\s+into|merge\\s+into|delete\\s+from|update|INSERT\\s+INTO|MERGE\\s+INTO|DELETE\\s+FROM|UPDATE)\\s)"
                     + "\\s*(?:Tables\\.)?(\\w+)");
 
+    private static final Pattern NEW_RECORD = Pattern.compile("\\bnew\\s+(\\w+)Record\\(");
+    /** 조회한 레코드를 저장하는 곳 — {@code record.store()}·{@code TbUserRecord::store}·{@code dsl.batchStore(records)} */
+    private static final Pattern RECORD_WRITE = Pattern.compile(
+            "(?:\\.|::)(?:store|insert|update|merge|delete)\\b(?!\\([^)])|\\.batch(?:Store|Insert|Update|Merge|Delete)\\(");
+
     private final Map<String, String> sources = readSources();
     private final Map<String, String> tableByEntity = new HashMap<>();
     private final Map<String, String> ownerByTable = new HashMap<>();
@@ -120,6 +125,17 @@ class TableOwnershipTest {
         assertThat(violations("content/A.java", "\"update User u set u.name = ''\""))
                 .containsExactly("content/A.java 쓰기 tb_user");
 
+        assertThat(violations("drive/A.java", "List<TbUserRecord> users = find(); users.forEach(TbUserRecord::store);"))
+                .containsExactly("drive/A.java 쓰기 tb_user");
+        assertThat(violations("drive/A.java", "TbUserRecord user = find(); user.setName(name); user.update();"))
+                .containsExactly("drive/A.java 쓰기 tb_user");
+        assertThat(violations("drive/A.java", "List<TbUserRecord> users = find(); dsl.batchUpdate(users).execute();"))
+                .containsExactly("drive/A.java 쓰기 tb_user");
+        assertThat(violations("identity/A.java", "TbShareRecord share = find();"))
+                .containsExactly("identity/A.java 읽기 tb_share");
+
+        assertThat(violations("drive/A.java", "List<TbUserRecord> users = dsl.selectFrom(TB_USER).fetch();"))
+                .isEmpty();
         assertThat(violations("drive/A.java", "dsl.select().from(TB_RESOURCE).join(TB_USER)"))
                 .isEmpty();
         assertThat(violations("identity/A.java", "dsl.update(TB_USER)")).isEmpty();
@@ -145,6 +161,7 @@ class TableOwnershipTest {
     private Set<String> usedTables(String source) {
         var tables = new TreeSet<String>();
         WORD.matcher(source).results().forEach(word -> addIfTable(tables, word.group()));
+        tables.addAll(recordTables(source));
         JPQL_ENTITY
                 .matcher(source)
                 .results()
@@ -161,6 +178,16 @@ class TableOwnershipTest {
                 addIfPresent(tables, tableByEntity.get(target));
             }
         });
+        NEW_RECORD.matcher(source).results().forEach(record -> addIfPresent(tables, tableByClass.get(record.group(1))));
+        if (RECORD_WRITE.matcher(source).find()) { // 어느 레코드인지는 알 수 없어 그 파일이 쓰는 레코드를 모두 본다
+            tables.addAll(recordTables(source));
+        }
+        return tables;
+    }
+
+    /** 생성 레코드 타입({@code TbUserRecord})으로 이름이 나온 테이블 */
+    private Set<String> recordTables(String source) {
+        var tables = new TreeSet<String>();
         WORD.matcher(source)
                 .results()
                 .map(word -> word.group())
