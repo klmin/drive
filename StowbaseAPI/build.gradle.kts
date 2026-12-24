@@ -236,6 +236,22 @@ tasks.register<Test>("assistantRouteEval") {
     outputs.upToDateWhen { false }
 }
 
+// OCR 정확도 측정(docs/design/ocr.md "측정") — 정답을 아는 스캔본을 그려 실제 추출기로 읽는다. 오래 걸려 CI·test 에서 빠진다.
+//   ./gradlew ocrAccuracyEval [-Docr.eval.command=tesseract 경로] [-Docr.eval.fonts=나눔 글꼴 폴더]
+// 결과: build/reports/ocr-eval/accuracy.md
+tasks.register<Test>("ocrAccuracyEval") {
+    group = "verification"
+    description = "합성 스캔본으로 OCR 정확도를 잰다."
+    testClassesDirs = sourceSets.test.get().output.classesDirs
+    classpath = sourceSets.test.get().runtimeClasspath
+    filter { includeTestsMatching("*.OcrAccuracyEvalTest") }
+    systemProperty("ocr.eval", "true")
+    listOf("ocr.eval.command", "ocr.eval.fonts").forEach { key ->
+        providers.systemProperty(key).orNull?.let { systemProperty(key, it) }
+    }
+    outputs.upToDateWhen { false }
+}
+
 // ── 코드 포맷(Spotless) ──
 // ratchetFrom: main 대비 바뀐 파일만 포맷·검사한다. 기존 코드를 한꺼번에 바꾸지 않고, 손댄 파일부터 점진적으로 맞춘다.
 //   ./gradlew spotlessApply   바뀐 파일 포맷
