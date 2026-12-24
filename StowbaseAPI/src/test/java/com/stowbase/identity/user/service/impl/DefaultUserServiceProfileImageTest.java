@@ -24,6 +24,9 @@ import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.NullSource;
+import org.junit.jupiter.params.provider.ValueSource;
 import org.mockito.InjectMocks;
 import org.mockito.Mock;
 import org.mockito.Mockito;
@@ -50,6 +53,7 @@ import org.springframework.transaction.support.TransactionSynchronizationManager
 class DefaultUserServiceProfileImageTest {
 
     private static final int USER_SEQ = 20;
+    private static final int TENANT_SEQ = 3;
     private static final String OWN_KEY = "profiles/ko/user-" + USER_SEQ + ".png";
     private static final String VICTIM_KEY = "storage/tenant-1/user-99/secret.docx";
 
@@ -89,8 +93,13 @@ class DefaultUserServiceProfileImageTest {
     }
 
     private void givenDbProfileKey(String key) {
+        givenDbProfileKey(key, null);
+    }
+
+    private void givenDbProfileKey(String key, Integer tenantSeq) {
         UserDetailData user = Mockito.mock(UserDetailData.class);
         given(user.getProfileImageKey()).willReturn(key);
+        given(user.getTenantSeq()).willReturn(tenantSeq);
         managed.changeProfileImageKey(key);
         given(userFindService.findDetailByUserSeq(USER_SEQ)).willReturn(user);
     }
@@ -240,6 +249,39 @@ class DefaultUserServiceProfileImageTest {
         verify(storageService, never()).getFileData(anyString(), any());
         result.opener().open(null);
         verify(storageService).getFileData(OWN_KEY, null);
+    }
+
+    @Test
+    @DisplayName("공개 다운로드 — 요청 주소의 테넌트에 속한 사용자면 연다")
+    void publicDownload_sameTenant() {
+        givenDbProfileKey(OWN_KEY, TENANT_SEQ);
+
+        assertThat(userService.downloadProfileImage(TENANT_SEQ, USER_SEQ).isEmpty())
+                .isFalse();
+    }
+
+    @ParameterizedTest
+    @NullSource
+    @ValueSource(ints = TENANT_SEQ + 1)
+    @DisplayName("공개 다운로드 — 다른 테넌트의 주소이거나 주소에 테넌트가 없으면 이미지가 있어도 없는 사용자와 같게 답한다")
+    void publicDownload_otherTenantIsNotFound(Integer requestTenantSeq) {
+        givenDbProfileKey(OWN_KEY, TENANT_SEQ);
+
+        assertThatThrownBy(() -> userService.downloadProfileImage(requestTenantSeq, USER_SEQ))
+                .isInstanceOfSatisfying(
+                        ApiRuntimeException.class,
+                        e -> assertThat(e.getCode()).isEqualTo(UserErrorCode.USER_NOT_FOUND));
+    }
+
+    @ParameterizedTest
+    @NullSource
+    @ValueSource(ints = TENANT_SEQ)
+    @DisplayName("공개 다운로드 — 테넌트에 속하지 않는 계정(슈퍼관리자)은 어느 주소에서나 연다")
+    void publicDownload_accountWithoutTenant(Integer requestTenantSeq) {
+        givenDbProfileKey(OWN_KEY, null);
+
+        assertThat(userService.downloadProfileImage(requestTenantSeq, USER_SEQ).isEmpty())
+                .isFalse();
     }
 
     @Test
