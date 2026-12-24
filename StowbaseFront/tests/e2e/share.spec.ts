@@ -59,6 +59,13 @@ test('조직 링크는 로그인한 구성원만 열고, 비로그인은 로그�
     await expect(guest).toHaveURL(/\/login\/?\?redirect=/);
     await fillLogin(guest, accounts.bob.id, PASSWORD);
     await expect(guest.getByText('조직 문서')).toBeVisible();
+
+    // 로그인 표시만 남고 세션이 끝난 뒤에 열어도 같다
+    await guest.context().clearCookies({ name: /^(?!stowbaseRoleType_user$)/ });
+    await guest.goto(link);
+    await expect(guest).toHaveURL(/\/login\/?\?redirect=/);
+    await fillLogin(guest, accounts.bob.id, PASSWORD);
+    await expect(guest.getByText('조직 문서')).toBeVisible();
 });
 
 test('공유를 해제하면 받아 둔 다운로드 링크도 막힌다', async ({ page, openAs }) => {

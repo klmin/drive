@@ -63,7 +63,7 @@
                     <includeExpression>(?i:(.*\.)?tb_api_key\.status)</includeExpression>
                 </forcedType>
                 <forcedType>
-                    <userType>com.stowbase.email.template.enums.EmailTemplateKey</userType>
+                    <userType>com.stowbase.notification.email.template.enums.EmailTemplateKey</userType>
                     <enumConverter>true</enumConverter>
                     <includeExpression>(?i:(.*\.)?tb_email_template\.template_key)</includeExpression>
                 </forcedType>
@@ -88,12 +88,12 @@
                     <includeExpression>(?i:(.*\.)?tb_share\.share_type)</includeExpression>
                 </forcedType>
                 <forcedType>
-                    <userType>com.stowbase.smtpconfig.enums.AuthType</userType>
+                    <userType>com.stowbase.notification.smtpconfig.enums.AuthType</userType>
                     <enumConverter>true</enumConverter>
                     <includeExpression>(?i:(.*\.)?tb_smtp_config\.auth_type)</includeExpression>
                 </forcedType>
                 <forcedType>
-                    <userType>com.stowbase.smtpconfig.enums.EncryptionType</userType>
+                    <userType>com.stowbase.notification.smtpconfig.enums.EncryptionType</userType>
                     <enumConverter>true</enumConverter>
                     <includeExpression>(?i:(.*\.)?tb_smtp_config\.encryption_type)</includeExpression>
                 </forcedType>
@@ -195,12 +195,12 @@
                     <includeExpression>(?i:(.*\.)?tb_pii_scan\.level)</includeExpression>
                 </forcedType>
                 <forcedType>
-                    <userType>com.stowbase.email.queue.MailType</userType>
+                    <userType>com.stowbase.notification.email.queue.MailType</userType>
                     <enumConverter>true</enumConverter>
                     <includeExpression>(?i:(.*\.)?tb_mail\.mail_type)</includeExpression>
                 </forcedType>
                 <forcedType>
-                    <userType>com.stowbase.email.queue.MailStatus</userType>
+                    <userType>com.stowbase.notification.email.queue.MailStatus</userType>
                     <enumConverter>true</enumConverter>
                     <includeExpression>(?i:(.*\.)?tb_mail\.status)</includeExpression>
                 </forcedType>

@@ -4,12 +4,12 @@
 package com.stowbase.jooq.tables;
 
 
-import com.stowbase.email.queue.MailStatus;
-import com.stowbase.email.queue.MailType;
 import com.stowbase.jooq.DefaultSchema;
 import com.stowbase.jooq.Indexes;
 import com.stowbase.jooq.Keys;
 import com.stowbase.jooq.tables.records.TbMailRecord;
+import com.stowbase.notification.email.queue.MailStatus;
+import com.stowbase.notification.email.queue.MailType;
 
 import java.time.Instant;
 import java.util.Arrays;
