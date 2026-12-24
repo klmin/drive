@@ -2,7 +2,7 @@ package com.stowbase.content.pii.scan;
 
 import static com.stowbase.jooq.Tables.TB_PII_SCAN;
 
-import com.stowbase.content.pii.detect.PiiType;
+import com.stowbase.drive.resource.insight.PiiType;
 import java.util.Map;
 import java.util.Optional;
 import java.util.TreeMap;

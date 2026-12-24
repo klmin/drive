@@ -8,7 +8,7 @@ import static org.jooq.impl.DSL.exists;
 import static org.jooq.impl.DSL.notExists;
 import static org.jooq.impl.DSL.selectOne;
 
-import com.stowbase.content.malware.model.MalwareScanStatus;
+import com.stowbase.drive.resource.insight.MalwareScanStatus;
 import com.stowbase.jooq.tables.TbDocumentIndex;
 import com.stowbase.jooq.tables.TbMalwareScan;
 import com.stowbase.jooq.tables.TbResource;

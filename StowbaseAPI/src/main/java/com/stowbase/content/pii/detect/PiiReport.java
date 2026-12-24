@@ -1,5 +1,7 @@
 package com.stowbase.content.pii.detect;
 
+import com.stowbase.drive.resource.insight.PiiLevel;
+import com.stowbase.drive.resource.insight.PiiType;
 import java.util.Collections;
 import java.util.EnumMap;
 import java.util.Map;

@@ -2,12 +2,12 @@ package com.stowbase.drive.resource.query;
 
 import com.stowbase.common.page.query.CursorPaginationQuery;
 import com.stowbase.common.search.enums.SortOrder;
-import com.stowbase.content.docai.label.DocumentLabelFilter;
 import com.stowbase.drive.partition.PartitionKey;
 import com.stowbase.drive.resource.enums.FileType;
 import com.stowbase.drive.resource.enums.ResourceSearchType;
 import com.stowbase.drive.resource.enums.ResourceSortField;
 import com.stowbase.drive.resource.enums.ResourceType;
+import com.stowbase.drive.resource.insight.LabelCondition;
 import java.time.Instant;
 import java.util.List;
 import java.util.Set;
@@ -44,5 +44,5 @@ public class ResourceListQuery {
     private Set<PartitionKey> within;
     /** 전체 검색만: AI 분류로 거르기. null 이면 조건 없음 */
     @Setter
-    private DocumentLabelFilter labelFilter;
+    private LabelCondition labelCondition;
 }

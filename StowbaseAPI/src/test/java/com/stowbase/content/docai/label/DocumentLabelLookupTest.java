@@ -10,6 +10,7 @@ import com.stowbase.content.docai.config.DocumentAiProperty;
 import com.stowbase.content.docai.tenant.DocumentAiTenantPolicy;
 import com.stowbase.content.malware.guard.MalwarePolicy;
 import com.stowbase.drive.partition.PartitionKey;
+import com.stowbase.drive.resource.insight.DocumentType;
 import java.util.Set;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.Test;

@@ -1,5 +1,7 @@
 package com.stowbase.content.docai.label;
 
+import com.stowbase.drive.resource.insight.DocumentTag;
+import com.stowbase.drive.resource.insight.DocumentType;
 import java.util.Set;
 
 /**

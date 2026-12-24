@@ -1,5 +1,6 @@
 package com.stowbase.content.pii.detect;
 
+import com.stowbase.drive.resource.insight.PiiType;
 import java.util.regex.Matcher;
 
 /** 휴대전화 — {@code 010-1234-5678}, {@code +82 10 1234 5678} */

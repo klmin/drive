@@ -1,5 +1,6 @@
 package com.stowbase.content.pii.detect;
 
+import com.stowbase.drive.resource.insight.PiiType;
 import java.time.DateTimeException;
 import java.time.LocalDate;
 import java.util.List;

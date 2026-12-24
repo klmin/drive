@@ -9,6 +9,7 @@ import com.stowbase.content.docai.source.DocumentSourceReader;
 import com.stowbase.content.docai.summary.DocumentSummaryService;
 import com.stowbase.content.docai.tenant.DocumentAiTenantPolicy;
 import com.stowbase.content.malware.guard.MalwareGuard;
+import com.stowbase.drive.resource.insight.DocumentLabels;
 import java.util.List;
 import java.util.Objects;
 import lombok.RequiredArgsConstructor;

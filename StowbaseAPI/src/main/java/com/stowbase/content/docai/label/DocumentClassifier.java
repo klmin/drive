@@ -1,5 +1,7 @@
 package com.stowbase.content.docai.label;
 
+import com.stowbase.drive.resource.insight.DocumentLabels;
+
 /** 본문 → 분류 포트. 결과는 {@link DocumentLabels} 라 목록 밖 값이 나올 수 없다 */
 public interface DocumentClassifier {
 

@@ -1,7 +1,7 @@
 package com.stowbase.content.adapter.in.web.admin.pii.response;
 
 import com.stowbase.common.annotation.StowbaseDateTimeFormat;
-import com.stowbase.content.pii.detect.PiiType;
+import com.stowbase.drive.resource.insight.PiiType;
 import io.swagger.v3.oas.annotations.media.Schema;
 import java.time.Instant;
 import java.util.Map;

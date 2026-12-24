@@ -1,10 +1,10 @@
 package com.stowbase.drive.adapter.in.web.resource.response;
 
 import com.stowbase.common.annotation.StowbaseDateTimeFormat;
-import com.stowbase.content.malware.model.MalwareScanStatus;
-import com.stowbase.content.pii.detect.PiiLevel;
 import com.stowbase.drive.resource.enums.ResourceLocation;
 import com.stowbase.drive.resource.enums.ResourceType;
+import com.stowbase.drive.resource.insight.MalwareScanStatus;
+import com.stowbase.drive.resource.insight.PiiLevel;
 import com.stowbase.identity.user.enums.UserStatus;
 import io.swagger.v3.oas.annotations.media.Schema;
 import java.time.Instant;

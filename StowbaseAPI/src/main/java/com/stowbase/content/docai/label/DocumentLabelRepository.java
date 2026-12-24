@@ -5,6 +5,7 @@ import static com.stowbase.jooq.Tables.TB_DOCUMENT_INDEX;
 
 import com.stowbase.content.docai.model.DocumentIndexStatus;
 import com.stowbase.drive.partition.PartitionKey;
+import com.stowbase.drive.resource.insight.DocumentLabels;
 import java.util.Collection;
 import java.util.List;
 import java.util.Optional;

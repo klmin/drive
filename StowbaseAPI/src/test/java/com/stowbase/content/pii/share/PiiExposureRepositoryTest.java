@@ -4,8 +4,8 @@ import static org.assertj.core.api.Assertions.assertThat;
 import static org.mockito.BDDMockito.given;
 
 import com.stowbase.common.RepositoryTest;
-import com.stowbase.content.pii.detect.PiiType;
 import com.stowbase.content.pii.share.PiiExposureRepository.HighRiskFile;
+import com.stowbase.drive.resource.insight.PiiType;
 import com.stowbase.identity.security.CustomUserDetails;
 import com.stowbase.identity.user.entity.User;
 import com.stowbase.identity.user.enums.SignupType;
