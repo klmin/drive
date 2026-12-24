@@ -8,10 +8,10 @@ import static org.mockito.Mockito.verify;
 
 import com.stowbase.audit.enums.EventName;
 import com.stowbase.common.AuditMockTest;
-import com.stowbase.content.malware.guard.MalwareGuard;
 import com.stowbase.drive.application.resource.command.ResourceDownloadCommand;
 import com.stowbase.drive.application.resource.converter.ResourceCommandConverter;
 import com.stowbase.drive.application.resource.converter.ResourceToZipEntryConverter;
+import com.stowbase.drive.delivery.DeliveryGuard;
 import com.stowbase.drive.download.service.DownloadTokenService;
 import com.stowbase.drive.permission.service.ResourcePermissionService;
 import com.stowbase.drive.resource.audit.ResourceAuditService;
@@ -60,7 +60,7 @@ class ResourceDownloadUseCaseAuditTest extends AuditMockTest {
     private ResourceAuditService resourceAuditService;
 
     @Mock
-    private MalwareGuard malwareGuard;
+    private DeliveryGuard deliveryGuard;
 
     @Captor
     private ArgumentCaptor<List<ResourceHierarchyData>> itemsCaptor;

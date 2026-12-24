@@ -7,10 +7,10 @@ import static org.mockito.Mockito.verify;
 
 import com.stowbase.audit.enums.EventName;
 import com.stowbase.common.AuditMockTest;
-import com.stowbase.content.malware.guard.MalwareGuard;
 import com.stowbase.drive.application.folder.command.FolderDownloadCommand;
 import com.stowbase.drive.application.folder.converter.FolderCommandConverter;
 import com.stowbase.drive.application.resource.converter.ResourceToZipEntryConverter;
+import com.stowbase.drive.delivery.DeliveryGuard;
 import com.stowbase.drive.download.service.DownloadTokenService;
 import com.stowbase.drive.resource.audit.ResourceAuditService;
 import com.stowbase.drive.resource.data.ResourceHierarchyData;
@@ -51,7 +51,7 @@ class FolderDownloadUseCaseAuditTest extends AuditMockTest {
     private ResourceAuditService resourceAuditService;
 
     @Mock
-    private MalwareGuard malwareGuard;
+    private DeliveryGuard deliveryGuard;
 
     @InjectMocks
     private FolderDownloadUseCase folderDownloadUseCase;

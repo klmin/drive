@@ -16,6 +16,7 @@ import com.stowbase.common.StowbaseIntegrationTest;
 import com.stowbase.common.TestKafkaContainer;
 import com.stowbase.common.outbox.model.OutboxEvent;
 import com.stowbase.common.outbox.service.OutboxAppender;
+import com.stowbase.content.adapter.in.web.thumbnail.usecase.FileThumbnailUseCase;
 import com.stowbase.content.malware.model.MalwareScan;
 import com.stowbase.content.malware.model.MalwareScanStatus;
 import com.stowbase.content.malware.repository.MalwareScanRepository;
@@ -26,8 +27,6 @@ import com.stowbase.content.thumbnail.render.ThumbnailRenderer;
 import com.stowbase.content.thumbnail.repository.ThumbnailRepository;
 import com.stowbase.content.thumbnail.service.ThumbnailGenerator;
 import com.stowbase.content.thumbnail.service.ThumbnailStorage;
-import com.stowbase.drive.application.file.FileThumbnailUseCase;
-import com.stowbase.drive.application.file.command.FileDownloadCommand;
 import com.stowbase.drive.cleanup.storage.service.StorageDeletionProcessor;
 import com.stowbase.drive.cleanup.storage.service.StorageDeletionService;
 import com.stowbase.drive.storage.service.StorageService;
@@ -387,7 +386,7 @@ class ThumbnailIntegrationTest {
     }
 
     private Thumbnail find(File file) {
-        return useCase.find(new FileDownloadCommand(file.seq(), null), user);
+        return useCase.find(file.seq(), null, user);
     }
 
     private void awaitStatus(File file, ThumbnailStatus status) {

@@ -8,7 +8,7 @@ import static org.mockito.Mockito.verify;
 import com.stowbase.audit.enums.EventName;
 import com.stowbase.common.AuditMockTest;
 import com.stowbase.common.file.model.FileData;
-import com.stowbase.content.malware.guard.MalwareGuard;
+import com.stowbase.drive.delivery.DeliveryGuard;
 import com.stowbase.drive.file.write.orchestrator.FileWriteOrchestrator;
 import com.stowbase.drive.resource.audit.ResourceAuditService;
 import com.stowbase.drive.resource.converter.ResourceConverter;
@@ -64,7 +64,7 @@ class DefaultWebOfficeServiceAuditTest extends AuditMockTest {
     private ResourceAuditService resourceAuditService;
 
     @Mock
-    private MalwareGuard malwareGuard;
+    private DeliveryGuard deliveryGuard;
 
     @InjectMocks
     private DefaultWebOfficeService webOfficeService;

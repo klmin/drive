@@ -5,7 +5,6 @@ import com.stowbase.audit.enums.EventName;
 import com.stowbase.common.page.info.CursorPageInfo;
 import com.stowbase.common.security.TenantContext;
 import com.stowbase.common.util.MapStructUtil;
-import com.stowbase.content.pii.share.PiiShareGuard;
 import com.stowbase.drive.application.share.command.ShareTargetItemCommand;
 import com.stowbase.drive.application.share.command.ShareTargetReplaceCommand;
 import com.stowbase.drive.application.share.command.SharedListCommand;
@@ -23,6 +22,7 @@ import com.stowbase.drive.share.audit.ShareAuditLookupService;
 import com.stowbase.drive.share.audit.ShareAuditService;
 import com.stowbase.drive.share.data.ShareWithTargetsData;
 import com.stowbase.drive.share.enums.ShareType;
+import com.stowbase.drive.share.guard.ShareExposureGuard;
 import com.stowbase.drive.share.service.ShareFindService;
 import com.stowbase.drive.share.target.data.ShareTargetResourceData;
 import com.stowbase.drive.share.target.dto.ShareTargetUpsertDto;
@@ -68,7 +68,7 @@ public class ShareTargetUseCase {
     private final ShareCleanUpService shareCleanUpService;
     private final PostProcessingOrchestratorRetry postProcessingOrchestratorRetry;
     private final ShareWriteValidator shareWriteValidator;
-    private final PiiShareGuard piiShareGuard;
+    private final ShareExposureGuard shareExposureGuard;
     private final ShareAuditLookupService shareAuditLookupService;
     private final ShareAuditService shareAuditService;
     private final UserFindService userFindService;
@@ -109,7 +109,7 @@ public class ShareTargetUseCase {
         // 공유 설정 검증(shareEnabled/scope) + 대상 검증(capability/존재/external). 모든 유형에서 빈 대상(전체 삭제) 허용.
         var userDataList = shareWriteValidator.validateTargetWrite(
                 shareUserSeq, sharedResource.getShareType(), ts, ShareTargetErrorCode.INSERT_FAIL);
-        piiShareGuard.check(new PiiShareGuard.Request(
+        shareExposureGuard.check(new ShareExposureGuard.Request(
                 shareUserSeq,
                 resourceSeq,
                 sharedResource.getResourceName(),

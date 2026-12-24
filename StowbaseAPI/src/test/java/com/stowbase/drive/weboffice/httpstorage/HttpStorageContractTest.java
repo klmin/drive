@@ -10,7 +10,7 @@ import com.nimbusds.jose.crypto.MACSigner;
 import com.nimbusds.jwt.*;
 import com.stowbase.common.file.model.FileData;
 import com.stowbase.common.security.TenantContext;
-import com.stowbase.content.malware.guard.MalwareGuard;
+import com.stowbase.drive.delivery.DeliveryGuard;
 import com.stowbase.drive.permission.enums.SharePermissionType;
 import com.stowbase.drive.permission.service.ResourcePermissionService;
 import com.stowbase.drive.permission.support.RequestActor;
@@ -149,7 +149,7 @@ class HttpStorageContractTest {
                 office,
                 mock(ResourceAuditService.class),
                 locks,
-                mock(MalwareGuard.class));
+                mock(DeliveryGuard.class));
         mvc = MockMvcBuilders.standaloneSetup(
                         new HttpStorageController(new HttpStorageRequestVerifier(settings, grants), service, mapper))
                 .build();

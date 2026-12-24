@@ -6,7 +6,6 @@ import com.stowbase.common.config.externalapi.ExternalApi;
 import com.stowbase.common.response.ApiResponse;
 import com.stowbase.common.response.DownloadLinkResponse;
 import com.stowbase.common.util.IpUtil;
-import com.stowbase.content.docai.util.IntellectRequestUtil;
 import com.stowbase.drive.adapter.in.web.file.converter.FileRequestConverter;
 import com.stowbase.drive.adapter.in.web.file.converter.FileResponseConverter;
 import com.stowbase.drive.adapter.in.web.file.request.FileCopyRequest;
@@ -18,8 +17,8 @@ import com.stowbase.drive.adapter.in.web.file.request.FileViewRequest;
 import com.stowbase.drive.adapter.in.web.file.response.FileCopyResponse;
 import com.stowbase.drive.adapter.in.web.file.response.FileRenameResponse;
 import com.stowbase.drive.adapter.in.web.file.response.FileUploadResponse;
+import com.stowbase.drive.adapter.in.web.file.util.IntellectRequestUtil;
 import com.stowbase.drive.application.file.FileDownloadUseCase;
-import com.stowbase.drive.application.file.FileThumbnailUseCase;
 import com.stowbase.drive.application.file.FileUseCase;
 import com.stowbase.drive.application.resource.ResourceUseCase;
 import com.stowbase.drive.application.trash.TrashUseCase;
@@ -52,7 +51,6 @@ public class FileController {
 
     private final FileUseCase fileUseCase;
     private final FileDownloadUseCase fileDownloadUseCase;
-    private final FileThumbnailUseCase fileThumbnailUseCase;
     private final TrashUseCase trashUseCase;
     private final ResourceUseCase resourceUseCase;
     private final FileRequestConverter fileRequestConverter;
@@ -170,19 +168,6 @@ public class FileController {
         return fileResponseConverter.toStreamingResponse(
                 fileDownloadUseCase.view(fileRequestConverter.toDownloadCommand(request), details.getUserSeq()),
                 response);
-    }
-
-    @Operation(
-            summary = "Get a file thumbnail",
-            description =
-                    "Returns a JPEG thumbnail of an image or the first page of a PDF. 202 means it is being generated, so retry shortly; 204 means the file has no thumbnail.")
-    @GetMapping("/{resourceSeq}/thumbnail")
-    @AnonymousAccessible
-    @CheckResourcePermission(value = SharePermissionType.VIEW, isDelete = DeletePermissionMode.ANY)
-    public ResponseEntity<byte[]> thumbnail(
-            FileViewRequest request, @AuthenticationPrincipal CustomUserDetails details) {
-        return fileResponseConverter.toThumbnailResponse(
-                fileThumbnailUseCase.find(fileRequestConverter.toDownloadCommand(request), details.getUserSeq()));
     }
 
     @ExternalApi

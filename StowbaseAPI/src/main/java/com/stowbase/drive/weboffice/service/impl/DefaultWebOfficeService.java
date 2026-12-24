@@ -4,7 +4,7 @@ import com.stowbase.audit.enums.EventName;
 import com.stowbase.common.exception.ApiException;
 import com.stowbase.common.exception.ApiRuntimeException;
 import com.stowbase.common.file.model.FileData;
-import com.stowbase.content.malware.guard.MalwareGuard;
+import com.stowbase.drive.delivery.DeliveryGuard;
 import com.stowbase.drive.file.write.orchestrator.FileWriteOrchestrator;
 import com.stowbase.drive.resource.audit.ResourceAuditService;
 import com.stowbase.drive.resource.converter.ResourceConverter;
@@ -46,7 +46,7 @@ public class DefaultWebOfficeService implements WebOfficeService {
     private final FileWriteOrchestrator fileWriteOrchestrator;
     private final StorageService storageService;
     private final ResourceAuditService resourceAuditService;
-    private final MalwareGuard malwareGuard;
+    private final DeliveryGuard deliveryGuard;
 
     @Override
     public WebOfficeInfoResult fetchInfo(WebOfficeInfoDto dto) {
@@ -82,7 +82,7 @@ public class DefaultWebOfficeService implements WebOfficeService {
                     throw new ApiException(HttpStatus.INTERNAL_SERVER_ERROR);
                 });
 
-        malwareGuard.checkDeliverable(dto.getUserSeq(), resource.getResourceSaveName(), resource.getResourceName());
+        deliveryGuard.checkDeliverable(dto.getUserSeq(), resource.getResourceSaveName(), resource.getResourceName());
         try {
             var fileData = storageService.getFileData(resource.getResourceSaveName());
             resourceAuditService.record(

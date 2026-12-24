@@ -5,7 +5,6 @@ import com.stowbase.audit.enums.EventName;
 import com.stowbase.common.security.TenantContext;
 import com.stowbase.common.util.MapStructUtil;
 import com.stowbase.common.valid.StowbaseAssert;
-import com.stowbase.content.pii.share.PiiShareGuard;
 import com.stowbase.drive.application.share.command.ShareDetailCommand;
 import com.stowbase.drive.application.share.command.ShareSaveCommand;
 import com.stowbase.drive.application.share.command.ShareTargetItemCommand;
@@ -42,6 +41,7 @@ import com.stowbase.drive.share.dto.ShareSaveDto;
 import com.stowbase.drive.share.dto.ShareUpdateDto;
 import com.stowbase.drive.share.enums.ShareType;
 import com.stowbase.drive.share.exception.ShareErrorCode;
+import com.stowbase.drive.share.guard.ShareExposureGuard;
 import com.stowbase.drive.share.result.ShareDeleteResult;
 import com.stowbase.drive.share.result.ShareUpdateResult;
 import com.stowbase.drive.share.service.ShareFindService;
@@ -96,7 +96,7 @@ public class ShareUseCase {
     private final ResourcePermissionService resourcePermissionService;
     private final ClientDomainService clientDomainService;
     private final ShareSettingFacade shareSettingFacade;
-    private final PiiShareGuard piiShareGuard;
+    private final ShareExposureGuard shareExposureGuard;
 
     @TenantFeatureRequired(TenantFeature.SHARE)
     public ShareDetailInfo detail(ShareDetailCommand command, int requestUserSeq) {
@@ -215,7 +215,7 @@ public class ShareUseCase {
 
         var userDataList = shareWriteValidator.validateAndResolveTargets(
                 sharedResourceNearestData, resource.getUserSeq(), command, ShareErrorCode.INSERT_FAIL);
-        piiShareGuard.check(new PiiShareGuard.Request(
+        shareExposureGuard.check(new ShareExposureGuard.Request(
                 resource.getUserSeq(),
                 resourceSeq,
                 resource.getResourceName(),
@@ -310,7 +310,7 @@ public class ShareUseCase {
                 sharedResource.getTenantSeq());
 
         var beforeShareState = shareAuditLookupService.findCurrentShareState(shareSeq, requestUserSeq);
-        piiShareGuard.check(new PiiShareGuard.Request(
+        shareExposureGuard.check(new ShareExposureGuard.Request(
                 sharedResource.getUserSeq(),
                 resourceSeq,
                 resourceName,

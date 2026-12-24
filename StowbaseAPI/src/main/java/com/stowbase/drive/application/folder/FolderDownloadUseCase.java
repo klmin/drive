@@ -7,12 +7,12 @@ import com.stowbase.common.ratelimit.HeavyApiRateLimitGuard;
 import com.stowbase.common.util.DateUtil;
 import com.stowbase.common.util.MapStructUtil;
 import com.stowbase.common.util.StringUtil;
-import com.stowbase.content.malware.guard.MalwareGuard;
 import com.stowbase.drive.application.folder.command.FolderDownloadCommand;
 import com.stowbase.drive.application.folder.converter.FolderCommandConverter;
 import com.stowbase.drive.application.resource.converter.ResourceToZipEntryConverter;
 import com.stowbase.drive.application.resource.info.ResourceDownloadLinkInfo;
 import com.stowbase.drive.application.resource.info.ResourceZipStreamInfo;
+import com.stowbase.drive.delivery.DeliveryGuard;
 import com.stowbase.drive.download.service.DownloadTokenAccessGuard;
 import com.stowbase.drive.download.service.DownloadTokenService;
 import com.stowbase.drive.resource.audit.ResourceAuditService;
@@ -44,7 +44,7 @@ public class FolderDownloadUseCase {
     private final DownloadTokenAccessGuard downloadTokenAccessGuard;
     private final ResourceAuditService resourceAuditService;
     private final HeavyApiRateLimitGuard heavyApiRateLimitGuard;
-    private final MalwareGuard malwareGuard;
+    private final DeliveryGuard deliveryGuard;
 
     public ResourceZipStreamInfo download(FolderDownloadCommand command, int requestUserSeq) {
 
@@ -52,7 +52,7 @@ public class FolderDownloadUseCase {
 
         var query = folderCommandConverter.toHierarchyQuery(List.of(command.resourceSeq()), userSeq);
         var list = resourceFindService.findResourceHierarchy(query);
-        malwareGuard.checkDeliverable(userSeq, MalwareGuard.Content.files(list));
+        deliveryGuard.checkDeliverable(userSeq, DeliveryGuard.Content.files(list));
 
         var now = DateUtil.format(Instant.now(), StowbaseConstants.YYYYMMDD_HHMMSS);
         var zipName = StringUtil.append(
@@ -82,7 +82,7 @@ public class FolderDownloadUseCase {
         // 1) 파일 존재 + 권한 체크 (DB 기반)
         var query = folderCommandConverter.toHierarchyQuery(List.of(command.resourceSeq()), userSeq);
         var list = resourceFindService.findResourceHierarchy(query);
-        malwareGuard.checkDeliverable(userSeq, MalwareGuard.Content.files(list));
+        deliveryGuard.checkDeliverable(userSeq, DeliveryGuard.Content.files(list));
 
         var folder = list.get(0);
         resourceAuditService.record(EventName.FOLDER_DOWNLOAD, folder, userSeq);

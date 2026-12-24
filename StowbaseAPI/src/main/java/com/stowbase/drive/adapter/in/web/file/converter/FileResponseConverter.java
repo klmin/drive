@@ -2,7 +2,6 @@ package com.stowbase.drive.adapter.in.web.file.converter;
 
 import com.stowbase.common.file.download.StreamingDownloads;
 import com.stowbase.common.response.DownloadLinkResponse;
-import com.stowbase.content.thumbnail.model.Thumbnail;
 import com.stowbase.drive.adapter.in.web.file.response.FileCopyResponse;
 import com.stowbase.drive.adapter.in.web.file.response.FileRenameResponse;
 import com.stowbase.drive.adapter.in.web.file.response.FileUploadResponse;
@@ -14,8 +13,6 @@ import com.stowbase.drive.application.resource.info.ResourceRenameInfo;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
 import org.mapstruct.Mapper;
-import org.springframework.http.CacheControl;
-import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.servlet.mvc.method.annotation.StreamingResponseBody;
 
@@ -45,19 +42,5 @@ public interface FileResponseConverter {
     default ResponseEntity<StreamingResponseBody> toResumableResponse(
             FileStreamInfo info, HttpServletRequest request, HttpServletResponse response) {
         return StreamingDownloads.resumable(info.fileName(), info.opener(), request, response);
-    }
-
-    /** 브라우저가 매번 확인하게 한다(no-cache) — 권한을 잃으면 저장해 둔 것도 보이지 않는다 */
-    default ResponseEntity<byte[]> toThumbnailResponse(Thumbnail thumbnail) {
-        return switch (thumbnail.status()) {
-            case READY ->
-                ResponseEntity.ok()
-                        .contentType(MediaType.IMAGE_JPEG)
-                        .cacheControl(CacheControl.noCache().cachePrivate())
-                        .eTag(thumbnail.etag())
-                        .body(thumbnail.image());
-            case PENDING -> ResponseEntity.accepted().build();
-            case UNAVAILABLE -> ResponseEntity.noContent().build();
-        };
     }
 }

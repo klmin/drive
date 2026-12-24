@@ -10,11 +10,11 @@ import com.stowbase.audit.aspect.annotation.AuditLog;
 import com.stowbase.audit.enums.EventName;
 import com.stowbase.common.messagesource.service.MessageSourceService;
 import com.stowbase.common.util.MapStructUtil;
-import com.stowbase.content.malware.guard.MalwareGuard;
 import com.stowbase.drive.application.file.command.FileReadCommand;
 import com.stowbase.drive.application.file.converter.FileCommandConverter;
 import com.stowbase.drive.application.file.info.FileReadInfo;
 import com.stowbase.drive.application.file.properties.FileContentProperty;
+import com.stowbase.drive.delivery.DeliveryGuard;
 import com.stowbase.drive.resource.audit.ResourceAuditService;
 import com.stowbase.drive.resource.data.ResourceDetailData;
 import com.stowbase.drive.resource.service.ResourceFindService;
@@ -63,7 +63,7 @@ public class FileReadUseCase {
     private final ResourceFindService resourceFindService;
     private final StorageService storageService;
     private final ResourceAuditService resourceAuditService;
-    private final MalwareGuard malwareGuard;
+    private final DeliveryGuard deliveryGuard;
     // LLM 컨텍스트 보호 상한(file.content.*) — 원본 바이트는 추출 시도 자체를 막고, 반환 문자 수는 offset 이어읽기로 보완한다
     private final FileContentProperty fileContentProperty;
     // reason·검증 메시지는 LocaleContextHolder 로케일을 따른다 — MCP 경로는 인터셉터가 userLanguage로 세팅
@@ -91,7 +91,7 @@ public class FileReadUseCase {
             return unavailable(resource, extension, userSeq, messageSourceService.getMessage(FILE_READ_SIZE_EXCEEDED));
         }
 
-        malwareGuard.checkDeliverable(userSeq, resource.getResourceSaveName(), resource.getResourceName());
+        deliveryGuard.checkDeliverable(userSeq, resource.getResourceSaveName(), resource.getResourceName());
         byte[] bytes = readBounded(resource.getResourceSaveName());
         if (bytes == null) { // DB sizeByte와 실제 크기가 어긋난 경우의 안전망
             return unavailable(resource, extension, userSeq, messageSourceService.getMessage(FILE_READ_SIZE_EXCEEDED));

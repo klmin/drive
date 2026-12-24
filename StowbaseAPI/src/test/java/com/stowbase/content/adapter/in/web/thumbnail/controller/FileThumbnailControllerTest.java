@@ -1,4 +1,4 @@
-package com.stowbase.drive.adapter.in.web.file.controller;
+package com.stowbase.content.adapter.in.web.thumbnail.controller;
 
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.content;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.header;

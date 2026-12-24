@@ -1,4 +1,4 @@
-package com.stowbase.content.docai.util;
+package com.stowbase.drive.adapter.in.web.file.util;
 
 import jakarta.servlet.http.HttpServletRequest;
 import java.net.URI;

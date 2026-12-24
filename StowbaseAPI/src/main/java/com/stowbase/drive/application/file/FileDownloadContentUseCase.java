@@ -7,11 +7,11 @@ import com.stowbase.audit.enums.EventName;
 import com.stowbase.common.file.model.FileData;
 import com.stowbase.common.messagesource.service.MessageSourceService;
 import com.stowbase.common.util.MapStructUtil;
-import com.stowbase.content.malware.guard.MalwareGuard;
 import com.stowbase.drive.application.file.command.FileDownloadCommand;
 import com.stowbase.drive.application.file.converter.FileCommandConverter;
 import com.stowbase.drive.application.file.info.FileDownloadContentInfo;
 import com.stowbase.drive.application.file.properties.FileContentProperty;
+import com.stowbase.drive.delivery.DeliveryGuard;
 import com.stowbase.drive.resource.audit.ResourceAuditService;
 import com.stowbase.drive.resource.data.ResourceDetailData;
 import com.stowbase.drive.resource.service.ResourceFindService;
@@ -39,7 +39,7 @@ public class FileDownloadContentUseCase {
     private final ResourceFindService resourceFindService;
     private final StorageService storageService;
     private final ResourceAuditService resourceAuditService;
-    private final MalwareGuard malwareGuard;
+    private final DeliveryGuard deliveryGuard;
     private final FileContentProperty fileContentProperty;
     // reason 메시지는 LocaleContextHolder 로케일을 따른다 — MCP 경로는 인터셉터가 userLanguage로 세팅
     private final MessageSourceService messageSourceService;
@@ -61,7 +61,7 @@ public class FileDownloadContentUseCase {
             return unavailable(resource, extension, userSeq);
         }
 
-        malwareGuard.checkDeliverable(userSeq, resource.getResourceSaveName(), resource.getResourceName());
+        deliveryGuard.checkDeliverable(userSeq, resource.getResourceSaveName(), resource.getResourceName());
         var fileData = storageService.getFileData(resource.getResourceSaveName());
         byte[] bytes = readBounded(fileData);
         if (bytes == null) { // DB sizeByte와 실제 크기가 어긋난 경우의 안전망

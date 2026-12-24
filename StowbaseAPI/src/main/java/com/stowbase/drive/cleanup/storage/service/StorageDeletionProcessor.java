@@ -124,7 +124,7 @@ public class StorageDeletionProcessor {
                 ? new StorageDeleteObjectsResult(Map.of())
                 : storageService.deleteObjectsReportingFailures(new ArrayList<>(rowsByKey.keySet()));
 
-        storageDeletionService.registerThumbnails(
+        storageDeletionService.registerDerived(
                 rowsByKey.keySet().stream().filter(key -> !result.isFailed(key)).toList());
 
         for (var entry : rowsByKey.entrySet()) {
