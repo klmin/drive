@@ -13,6 +13,7 @@ import java.nio.file.Path;
 import java.time.Duration;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Random;
 import java.util.Set;
 import java.util.stream.IntStream;
 import org.apache.pdfbox.pdmodel.PDDocument;
@@ -79,6 +80,57 @@ class RunningLinesTest {
         assertChanged(
                 pages("가\n1 | Rev 3", "나\n2 | Rev 3", "다\n3 | Rev 3"),
                 pages("가\n1 | Rev 4", "나\n2 | Rev 4", "다\n3 | Rev 4", "4 | Rev 4"));
+    }
+
+    @Test
+    void 한_쪽에_여럿인_같은_줄은_하나만_지워도_보인다() {
+        var both = pages("제목\n승인\nA\n승인", "제목\n승인\nB\n승인");
+
+        assertChanged(both, pages("제목\nA\n승인", "제목\n승인\nB\n승인"));
+        assertChanged(both, pages("제목\nA\n승인", "제목\nB\n승인"));
+        String rest = "\n1줄\n2줄\n3줄\n4줄\n5줄\n6줄\n7줄";
+        assertChanged(pages("승인\n가\n승인" + rest, "승인\n나\n승인" + rest), pages("승인\n가" + rest, "승인\n나\n승인" + rest));
+    }
+
+    @Test
+    void 쪽마다_하나씩인_조항의_번호가_바뀐_것은_보인다() {
+        assertChanged(
+                pages("표지", "Article 1\nA", "Article 2\nB", "Article 3\nC"),
+                pages("표지", "Article 2\nA", "Article 3\nB", "Article 4\nC"));
+    }
+
+    /** 되풀이되는 줄과 본문이 섞인 문서에서 아무 줄이나 하나 지우거나 바꾼다 */
+    @Test
+    void 어느_줄이_바뀌어도_숨기지_않는다() {
+        var random = new Random(5);
+        String[] texts = {"승인", "비밀", "가", "나", "제목"};
+        for (int round = 0; round < 20_000; round++) {
+            var before = new ArrayList<List<String>>();
+            for (int page = 0, count = 2 + random.nextInt(4); page < count; page++) {
+                var lines = new ArrayList<String>();
+                for (int i = 0, size = 1 + random.nextInt(5); i < size; i++) {
+                    lines.add(texts[random.nextInt(texts.length)]);
+                }
+                before.add(lines);
+            }
+            var after = new ArrayList<List<String>>();
+            before.forEach(lines -> after.add(new ArrayList<>(lines)));
+            var target = after.get(random.nextInt(after.size()));
+            int at = random.nextInt(target.size());
+            if (random.nextBoolean()) {
+                target.remove(at);
+            } else {
+                target.set(at, "바뀐 줄");
+            }
+
+            assertThat(changed(joined(before), joined(after)))
+                    .as("%s -> %s", before, after)
+                    .isNotEmpty();
+        }
+    }
+
+    private static ExtractedText joined(List<List<String>> pages) {
+        return pages(pages.stream().map(lines -> String.join("\n", lines)).toArray(String[]::new));
     }
 
     @Test

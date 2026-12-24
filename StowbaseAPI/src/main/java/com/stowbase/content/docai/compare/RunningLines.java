@@ -3,9 +3,11 @@ package com.stowbase.content.docai.compare;
 import com.stowbase.content.docai.extract.ExtractedText;
 import java.util.ArrayList;
 import java.util.HashMap;
+import java.util.HashSet;
 import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Map;
+import java.util.Set;
 import java.util.TreeMap;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
@@ -29,8 +31,11 @@ final class RunningLines {
 
     record Pair(String before, String after) {}
 
-    /** 되풀이되는지 견주는 줄. text 의 쪽 번호 자리는 {@link #PAGE}, offset 은 쪽 번호와 실제 쪽의 차이(쪽 번호가 없으면 null) */
-    private record Key(boolean top, String text, Integer offset) {}
+    /**
+     * 되풀이되는지 견주는 줄. text 의 쪽 번호 자리는 {@link #PAGE}, offset 은 쪽 번호와 실제 쪽의 차이(쪽 번호가 없으면 null),
+     * nth 는 한 쪽에 같은 줄이 여럿일 때 가장자리에서 몇 번째인지
+     */
+    private record Key(boolean top, String text, Integer offset, int nth) {}
 
     /** 나오는 쪽 — step 이 2 면 홀수 쪽이나 짝수 쪽에만 있다 */
     private record Coverage(int start, int step, boolean missingLast) {}
@@ -39,6 +44,9 @@ final class RunningLines {
     private final List<List<String>> pages = new ArrayList<>();
     /** 가장자리 줄마다 나오는 쪽 → 그 쪽에서의 줄 번호 */
     private final Map<Key, TreeMap<Integer, Integer>> edges = new HashMap<>();
+
+    /** 문서에 있는 모든 줄과, 가장자리 줄에서 쪽 번호를 뺀 글 */
+    private final Set<String> texts = new HashSet<>();
 
     private RunningLines(ExtractedText source) {
         this.source = source;
@@ -58,6 +66,13 @@ final class RunningLines {
                 collect(false, page, size - 1 - i);
             }
         }
+        edges.keySet().forEach(key -> texts.add(key.text()));
+        pages.forEach(lines -> lines.forEach(line -> texts.add(normalize(line))));
+        settleShared();
+    }
+
+    private static String normalize(String line) {
+        return SPACES.matcher(line).replaceAll(" ").strip();
     }
 
     static Pair hoist(ExtractedText before, ExtractedText after) {
@@ -67,8 +82,8 @@ final class RunningLines {
     }
 
     private void collect(boolean top, int page, int index) {
-        String text = SPACES.matcher(pages.get(page).get(index)).replaceAll(" ").strip();
-        List<Key> keys = new ArrayList<>(List.of(new Key(top, text, null)));
+        String text = normalize(pages.get(page).get(index));
+        List<Key> keys = new ArrayList<>(List.of(new Key(top, text, null, 0)));
         Matcher number = NUMBER.matcher(text);
         while (number.find()) {
             int value = Integer.parseInt(number.group());
@@ -79,11 +94,44 @@ final class RunningLines {
                 if (total.lookingAt() && Integer.parseInt(total.group(1)) == pages.size()) {
                     rest = rest.substring(total.end());
                 }
-                keys.add(new Key(top, text.substring(0, number.start()) + PAGE + rest, value - page));
+                keys.add(new Key(top, text.substring(0, number.start()) + PAGE + rest, value - page, 0));
             }
         }
-        // 한 쪽에 같은 줄이 여럿이면 가장자리에 가까운 것
-        keys.forEach(key -> edges.computeIfAbsent(key, k -> new TreeMap<>()).putIfAbsent(page, index));
+        for (Key key : keys) {
+            int nth = 0;
+            while (edges.computeIfAbsent(new Key(top, key.text(), key.offset(), nth), k -> new TreeMap<>())
+                            .putIfAbsent(page, index)
+                    != null) {
+                nth++;
+            }
+        }
+    }
+
+    /**
+     * 짧은 쪽에서는 한 줄이 위에서도 아래에서도 세어진다. 가까운 가장자리의 것으로만 두고 나머지에서는 뺀다 —
+     * 둘 다로 세면 한쪽 줄을 지워도 남은 줄이 대신해 지운 것이 드러나지 않는다.
+     */
+    private void settleShared() {
+        List<Map<Integer, Key>> owners = new ArrayList<>();
+        pages.forEach(page -> owners.add(new HashMap<>()));
+        edges.forEach((key, found) -> {
+            if (coverage(found) != null) {
+                found.forEach((page, index) -> owners.get(page)
+                        .merge(index, key, (one, two) -> one.top() == isUpper(page, index) ? one : two));
+            }
+        });
+        edges.forEach((key, found) -> {
+            if (coverage(found) != null) {
+                found.entrySet()
+                        .removeIf(line ->
+                                !owners.get(line.getKey()).get(line.getValue()).equals(key));
+            }
+        });
+        edges.values().removeIf(TreeMap::isEmpty);
+    }
+
+    private boolean isUpper(int page, int index) {
+        return index < pages.get(page).size() - 1 - index;
     }
 
     /** @return 되풀이되는 줄이 아니면 null */
@@ -104,44 +152,48 @@ final class RunningLines {
         return new Coverage(start, step, last + step < pages.size());
     }
 
-    /** 다른 버전에도 있는 줄인데 나오는 쪽이 다르면 그 자체가 변경이라 걷지 않는다. 쪽 번호뿐인 줄은 상관없다 */
-    private boolean sameIn(RunningLines other, Key key, Coverage coverage) {
-        if (key.text().equals(PAGE)) {
-            return true;
-        }
-        List<Coverage> others = other.edges.entrySet().stream()
-                .filter(edge ->
-                        edge.getKey().top() == key.top() && edge.getKey().text().equals(key.text()))
-                .map(edge -> other.coverage(edge.getValue()))
-                .toList();
-        return others.isEmpty() || others.contains(coverage);
+    /**
+     * 다른 버전에서도 같은 쪽·같은 번호로 되풀이되거나, 다른 버전에는 아예 없는 글(머리글을 고친 것)일 때만 걷는다.
+     * 나오는 자리가 달라진 것은 그 자체가 변경이다. 쪽 번호뿐인 줄은 상관없다.
+     */
+    private boolean hoistable(Key key, Coverage coverage, RunningLines other) {
+        return key.text().equals(PAGE)
+                || coverage.equals(other.coverage(other.edges.getOrDefault(key, new TreeMap<>())))
+                || !other.texts.contains(key.text());
     }
 
     private String hoistAgainst(RunningLines other) {
         if (pages.isEmpty()) {
             return source.text();
         }
-        List<Map<Integer, String>> running = new ArrayList<>();
+        List<Map<Integer, Key>> running = new ArrayList<>();
         pages.forEach(page -> running.add(new HashMap<>()));
         edges.forEach((key, found) -> {
             Coverage coverage = coverage(found);
-            if (coverage != null && sameIn(other, key, coverage)) {
-                found.forEach((page, index) -> running.get(page).put(index, key.text()));
+            if (coverage != null && hoistable(key, coverage, other)) {
+                found.forEach((page, index) -> running.get(page).put(index, key));
             }
         });
-        var head = new LinkedHashSet<String>();
+        var head = new LinkedHashSet<Key>();
         var body =
                 new StringBuilder(source.text().substring(0, source.pageStarts().getFirst()));
         for (int page = 0; page < pages.size(); page++) {
             for (int i = 0; i < pages.get(page).size(); i++) {
-                String text = running.get(page).get(i);
-                if (text == null) {
+                Key key = running.get(page).get(i);
+                if (key == null) {
                     body.append(pages.get(page).get(i)).append('\n');
-                } else if (!text.contains(PAGE) || text.codePoints().anyMatch(Character::isLetterOrDigit)) {
-                    head.add(text.replace(PAGE, ""));
+                } else {
+                    head.add(key);
                 }
             }
         }
-        return head.isEmpty() ? body.toString() : String.join("\n", head) + "\n" + body;
+        var result = new StringBuilder();
+        for (Key key : head) {
+            // 쪽 번호와 그 장식("- 1 -")뿐이면 남길 글이 없다
+            if (!key.text().contains(PAGE) || key.text().codePoints().anyMatch(Character::isLetterOrDigit)) {
+                result.append(key.text().replace(PAGE, "")).append('\n');
+            }
+        }
+        return result.append(body).toString();
     }
 }
