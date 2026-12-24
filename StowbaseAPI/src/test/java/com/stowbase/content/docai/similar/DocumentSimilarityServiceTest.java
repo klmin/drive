@@ -89,8 +89,19 @@ class DocumentSimilarityServiceTest {
 
     private void indexState(DocumentIndexStatus status) {
         when(repository.findIndex(OWNER, FILE))
-                .thenReturn(Optional.of(
-                        new DocumentIndexState(OWNER, FILE, 1, KEY, status, 10, 1, false, "model#2", null, 1)));
+                .thenReturn(Optional.of(new DocumentIndexState(
+                        OWNER,
+                        FILE,
+                        1,
+                        KEY,
+                        status,
+                        10,
+                        1,
+                        false,
+                        "model#2",
+                        null,
+                        1,
+                        DocumentIndexState.TEXT_FORMAT)));
     }
 
     private static DocumentSource source() {

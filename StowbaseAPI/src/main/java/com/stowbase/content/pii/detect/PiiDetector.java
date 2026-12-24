@@ -1,5 +1,6 @@
 package com.stowbase.content.pii.detect;
 
+import com.stowbase.content.docai.extract.ExtractedText;
 import com.stowbase.drive.resource.insight.PiiLevel;
 import com.stowbase.drive.resource.insight.PiiType;
 import java.util.ArrayList;
@@ -12,6 +13,8 @@ import java.util.Map;
 import java.util.NavigableMap;
 import java.util.Set;
 import java.util.TreeMap;
+import java.util.function.IntUnaryOperator;
+import java.util.stream.IntStream;
 
 /**
  * 조각(청크)들에서 개인정보를 찾아 유형별로 센다(docs/design/pii-detection.md §2).
@@ -20,6 +23,8 @@ import java.util.TreeMap;
  *   <li>같은 자리를 여러 유형이 잡으면 {@link PiiType} 선언 순서가 앞선 것, 같은 유형이면 긴 것을 남긴다
  *       (청크 경계에서 잘린 조각보다 다음 청크의 온전한 값)</li>
  *   <li>건수는 <b>서로 다른 값</b>의 수다 — 답장마다 반복되는 서명이 연락처 명단처럼 세어지지 않게. 값은 세는 동안 메모리에만 있다</li>
+ *   <li>PDF 의 줄 끝({@link ExtractedText#LINE_END})은 띄운 글과 이은 글을 모두 본다 — 번호 중간에서 줄이 바뀌면 이어야 보이고,
+ *       숫자가 위아래로 놓인 표에서는 띄워야 보인다</li>
  * </ul>
  * 상태가 없어 여러 스레드가 같이 쓴다.
  */
@@ -27,6 +32,11 @@ public final class PiiDetector {
 
     /** 탐지 규칙 판 — 규칙을 바꾸면 올린다. 판이 낮은 결과는 백필로 다시 검사한다 */
     public static final int VERSION = 2; // 2: 부정 문맥어·은행 약칭·바코드 규칙, 서로 다른 값으로 세기
+
+    /** 결과에 남기는 판 — 규칙이나 본문 추출 방식(textFormat, 1부터) 어느 쪽이 올라도 커져 다시 검사한다 */
+    public static int versionFor(int textFormat) {
+        return VERSION + textFormat - 1;
+    }
 
     private static final Comparator<Located> PRIORITY = Comparator.<Located>comparingInt(
                     l -> l.match().type().ordinal())
@@ -54,11 +64,14 @@ public final class PiiDetector {
     public PiiReport detect(List<TextSegment> segments) {
         List<Located> candidates = new ArrayList<>();
         for (TextSegment segment : segments) {
-            for (PiiPattern pattern : patterns) {
-                for (PiiMatch match : pattern.find(segment.text())) {
-                    String value = normalize(match.type(), segment.text().substring(match.start(), match.end()));
-                    candidates.add(new Located(match.shift(segment.offset()), value, segment.pageNo()));
-                }
+            String text = segment.text();
+            find(text.replace(ExtractedText.LINE_END, ' '), IntUnaryOperator.identity(), segment, candidates);
+            if (text.indexOf(ExtractedText.LINE_END) >= 0) {
+                int[] kept = IntStream.range(0, text.length())
+                        .filter(i -> text.charAt(i) != ExtractedText.LINE_END)
+                        .toArray();
+                String joined = text.replace(String.valueOf(ExtractedText.LINE_END), "");
+                find(joined, i -> kept[i], segment, candidates);
             }
         }
         candidates.sort(PRIORITY);
@@ -70,6 +83,18 @@ public final class PiiDetector {
             }
         }
         return report(kept.values());
+    }
+
+    /** @param position 살펴보는 글(text)의 글자 위치 → 조각에서의 위치 */
+    private void find(String text, IntUnaryOperator position, TextSegment segment, List<Located> found) {
+        for (PiiPattern pattern : patterns) {
+            for (PiiMatch match : pattern.find(text)) {
+                var original = new PiiMatch(
+                        match.type(), position.applyAsInt(match.start()), position.applyAsInt(match.end() - 1) + 1);
+                String value = normalize(match.type(), text.substring(match.start(), match.end()));
+                found.add(new Located(original.shift(segment.offset()), value, segment.pageNo()));
+            }
+        }
     }
 
     private static boolean overlapsKept(NavigableMap<Integer, Located> kept, PiiMatch match) {

@@ -162,7 +162,8 @@ class DocumentLabelServiceTest {
     }
 
     private static DocumentIndexState state(DocumentIndexStatus status) {
-        return new DocumentIndexState(USER, FILE, 2, KEY, status, 10, 1, false, null, null, 1);
+        return new DocumentIndexState(
+                USER, FILE, 2, KEY, status, 10, 1, false, null, null, 1, DocumentIndexState.TEXT_FORMAT);
     }
 
     private static DocumentSource source(String key) {

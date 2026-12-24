@@ -15,6 +15,7 @@ import com.stowbase.content.docai.assistant.AssistantService;
 import com.stowbase.content.docai.assistant.AssistantViews.SourceView;
 import com.stowbase.content.docai.assistant.search.FileSearchCriteria;
 import com.stowbase.content.docai.exception.DocumentAiErrorCode;
+import com.stowbase.content.docai.extract.ExtractedText;
 import com.stowbase.content.docai.index.ChunkHit;
 import com.stowbase.content.docai.index.DocumentIndexingService;
 import com.stowbase.content.docai.index.IndexedFile;
@@ -48,6 +49,8 @@ import com.stowbase.drive.storage.service.StorageService;
 import com.stowbase.identity.user.enums.RoleType;
 import com.stowbase.platform.systemconfig.service.SystemConfigService;
 import java.io.ByteArrayInputStream;
+import java.io.ByteArrayOutputStream;
+import java.io.IOException;
 import java.nio.charset.StandardCharsets;
 import java.time.Duration;
 import java.util.ArrayList;
@@ -56,6 +59,11 @@ import java.util.Map;
 import java.util.Set;
 import java.util.UUID;
 import java.util.function.ToLongFunction;
+import org.apache.pdfbox.pdmodel.PDDocument;
+import org.apache.pdfbox.pdmodel.PDPage;
+import org.apache.pdfbox.pdmodel.PDPageContentStream;
+import org.apache.pdfbox.pdmodel.font.PDType1Font;
+import org.apache.pdfbox.pdmodel.font.Standard14Fonts;
 import org.junit.jupiter.api.AfterAll;
 import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.Test;
@@ -622,6 +630,72 @@ class DocumentAiPipelineIntegrationTest {
                         file))
                 .isEqualTo("local-hash-bigram#2");
         assertThat(countDocs(file)).isGreaterThan(1); // 청크는 그대로
+    }
+
+    @Test
+    void 옛_방식으로_추출한_PDF_는_백필로_본문까지_다시_만든다() throws Exception {
+        long file = commit(f -> f.file(user, null, "old.pdf"));
+        attachContent(user, file, linedPdf("Total 548", "Zebrafish 685"));
+        emit(OutboxEvent.contentChanged(user, file));
+        awaitStatus(file, "INDEXED");
+        // 도입 전 상태: 줄 끝 낱말이 붙어 있다
+        commitSql(
+                "UPDATE tb_document_chunk SET content = 'Total 548Zebrafish 685' WHERE user_seq = ? AND resource_seq = ?",
+                user,
+                file);
+        commitSql("UPDATE tb_document_index SET text_format = 1 WHERE user_seq = ? AND resource_seq = ?", user, file);
+        searchIndex.deleteResources(List.of(file));
+
+        emit(OutboxEvent.contentChanged(user, file)); // 백필과 같은 이벤트
+
+        await().atMost(WAIT)
+                .untilAsserted(() -> assertThat(jdbc.queryForMap(
+                                "SELECT status, text_format FROM tb_document_index WHERE user_seq = ? AND resource_seq = ?",
+                                user,
+                                file))
+                        .containsEntry("status", "INDEXED")
+                        .containsEntry("text_format", 2));
+        assertThat(jdbc.queryForObject(
+                        "SELECT content FROM tb_document_chunk WHERE user_seq = ? AND resource_seq = ?",
+                        String.class,
+                        user,
+                        file))
+                .isEqualTo("Total 548" + ExtractedText.LINE_END + "Zebrafish 685");
+        await().atMost(WAIT)
+                .untilAsserted(() -> assertThat(allDocs(file))
+                        .extracting(d -> d.path("content").asString(""))
+                        .contains("Total 548 Zebrafish 685"));
+
+        // 다시 추출하지 못한 파일은 본문·상태를 그대로 두고 판만 올린다
+        commitSql("UPDATE tb_document_index SET text_format = 1 WHERE user_seq = ? AND resource_seq = ?", user, file);
+        tx.executeWithoutResult(s -> documentRepository.keepText(user, file));
+        assertThat(jdbc.queryForMap(
+                        "SELECT status, chunk_count, text_format FROM tb_document_index WHERE user_seq = ? AND resource_seq = ?",
+                        user,
+                        file))
+                .containsEntry("status", "INDEXED")
+                .containsEntry("chunk_count", 1)
+                .containsEntry("text_format", 2);
+    }
+
+    private static byte[] linedPdf(String... lines) throws IOException {
+        try (var doc = new PDDocument();
+                var out = new ByteArrayOutputStream()) {
+            var page = new PDPage();
+            doc.addPage(page);
+            try (var content = new PDPageContentStream(doc, page)) {
+                content.beginText();
+                content.setFont(new PDType1Font(Standard14Fonts.FontName.HELVETICA), 12);
+                content.newLineAtOffset(72, 700);
+                for (String line : lines) {
+                    content.showText(line);
+                    content.newLineAtOffset(0, -14);
+                }
+                content.endText();
+            }
+            doc.save(out);
+            return out.toByteArray();
+        }
     }
 
     @Test

@@ -102,7 +102,18 @@ class DocumentMetadataServiceTest {
         when(sourceReader.find(anyInt(), anyLong())).thenReturn(Optional.of(file(false)));
         when(repository.lockIndex(USER, 1))
                 .thenReturn(Optional.of(new DocumentIndexState(
-                        USER, 1, 1, "key", DocumentIndexStatus.PENDING, 0, 0, false, null, null, 1)));
+                        USER,
+                        1,
+                        1,
+                        "key",
+                        DocumentIndexStatus.PENDING,
+                        0,
+                        0,
+                        false,
+                        null,
+                        null,
+                        1,
+                        DocumentIndexState.TEXT_FORMAT)));
 
         service.apply(message(OutboxEvent.restored(USER, 1)));
 
@@ -115,7 +126,18 @@ class DocumentMetadataServiceTest {
         when(sourceReader.find(USER, 1)).thenReturn(Optional.of(file(false)));
         when(repository.lockIndex(USER, 1))
                 .thenReturn(Optional.of(new DocumentIndexState(
-                        USER, 1, 1, "key", DocumentIndexStatus.INDEXED, 1, 1, false, "model#2", null, 1)));
+                        USER,
+                        1,
+                        1,
+                        "key",
+                        DocumentIndexStatus.INDEXED,
+                        1,
+                        1,
+                        false,
+                        "model#2",
+                        null,
+                        1,
+                        DocumentIndexState.TEXT_FORMAT)));
 
         when(labelLookup.unlabelled(USER, List.of(1L))).thenReturn(Set.of());
         service.apply(message(OutboxEvent.moved(USER, 1, from)));

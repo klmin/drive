@@ -28,6 +28,8 @@ import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
 import org.springframework.util.unit.DataSize;
+import org.xml.sax.SAXException;
+import org.xml.sax.helpers.AttributesImpl;
 
 class TikaTextExtractorTest {
 
@@ -155,6 +157,69 @@ class TikaTextExtractorTest {
                 .isInstanceOfSatisfying(
                         ExtractionException.class,
                         e -> assertThat(e.failReason()).startsWith(ExtractionException.Reason.TIMEOUT.name()));
+    }
+
+    @Test
+    void PDF_줄_끝_낱말을_다음_줄과_붙이지_않는다() throws Exception {
+        assertThat(extractor
+                        .extract(linedPdf("Item 1 548", "Item 2 685"), "pdf")
+                        .text())
+                .contains("Item 1 548" + ExtractedText.LINE_END + "Item 2 685");
+        // 줄이 바뀌며 끊긴 번호는 잇는다
+        assertThat(extractor.extract(linedPdf("Tel 010-1234-", "5678"), "pdf").text())
+                .contains("Tel 010-1234-5678");
+    }
+
+    @Test
+    void 줄_끝에서_한글_낱말은_잇고_그_밖에는_한_번만_띄운다() throws Exception {
+        assertThat(joined("발생한 날", "부터")).isEqualTo("발생한 날부터");
+        assertThat(joined("배상한다.", "다음")).isEqualTo("배상한다. 다음");
+        assertThat(joined("합계", "100원")).isEqualTo("합계 100원");
+        assertThat(joined("이를 ", "위반한")).isEqualTo("이를 위반한");
+        assertThat(joined("データ サー", "バー")).isEqualTo("データ サーバー");
+        assertThat(joined("hong@", "example.com")).isEqualTo("hong@example.com");
+    }
+
+    @Test
+    void 줄_끝_표시는_글자_수_상한에_세지_않는다() throws Exception {
+        extractor = extractor(9, Duration.ofSeconds(30));
+
+        ExtractedText result = extractor.extract(linedPdf("abc", "def", "ghijk"), "pdf");
+
+        assertThat(result.text().replace(String.valueOf(ExtractedText.LINE_END), ""))
+                .isEqualTo("abcdefghi");
+        assertThat(result.truncated()).isTrue();
+    }
+
+    private static String joined(String line, String next) throws SAXException {
+        var handler = new TikaTextExtractor.PageTrackingHandler(1000, false);
+        handler.startElement("", "p", "p", new AttributesImpl());
+        handler.characters(line.toCharArray(), 0, line.length());
+        handler.ignorableWhitespace(new char[] {'\n'}, 0, 1);
+        handler.characters(next.toCharArray(), 0, next.length());
+        handler.ignorableWhitespace(new char[] {'\n'}, 0, 1);
+        handler.endElement("", "p", "p");
+        return handler.result().text().replace(ExtractedText.LINE_END, ' ').stripTrailing();
+    }
+
+    private Path linedPdf(String... lines) throws IOException {
+        Path file = dir.resolve("lined.pdf");
+        try (var doc = new PDDocument()) {
+            var page = new PDPage();
+            doc.addPage(page);
+            try (var content = new PDPageContentStream(doc, page)) {
+                content.beginText();
+                content.setFont(new PDType1Font(Standard14Fonts.FontName.HELVETICA), 12);
+                content.newLineAtOffset(72, 700);
+                for (String line : lines) {
+                    content.showText(line);
+                    content.newLineAtOffset(0, -14);
+                }
+                content.endText();
+            }
+            doc.save(file.toFile());
+        }
+        return file;
     }
 
     @Test

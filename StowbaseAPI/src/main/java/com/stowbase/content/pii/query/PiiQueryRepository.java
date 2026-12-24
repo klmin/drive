@@ -153,7 +153,7 @@ public class PiiQueryRepository {
     }
 
     /**
-     * 백필 대상 — 휴지통 밖 파일 중 지금 내용에 이 판의 결과가 없는 것. (user_seq, resource_seq) 키셋.
+     * 백필 대상 — 휴지통 밖 파일 중 지금 내용에 이 판의 결과가 없거나 본문을 다시 추출해야 하는 것({@link DocumentIndexState#outdatedText}). (user_seq, resource_seq) 키셋.
      * 문서 AI 가 이미 처리했지만 본문이 없는 내용(지원하지 않는 형식·너무 큼·실패)은 다시 보내도 결과가 생기지 않아 뺀다.
      * 단, OCR 이면 읽을 수도 있는 그림({@link DocumentIndexState#worthOcr})은 넣는다. OCR 을 기다리는 파일(PENDING)은 읽히면 검사된다.
      */
@@ -174,7 +174,11 @@ public class PiiQueryRepository {
                 .on(d.USER_SEQ.eq(r.USER_SEQ))
                 .and(d.RESOURCE_SEQ.eq(r.RESOURCE_SEQ))
                 .where(liveFilesOf(tenantSeq))
-                .and(s.CONTENT_KEY.isNull().or(s.DETECTOR_VERSION.lt(PiiDetector.VERSION)))
+                .and(s.CONTENT_KEY
+                        .isNull()
+                        .or(s.DETECTOR_VERSION.lt(
+                                DSL.coalesce(d.TEXT_FORMAT, DSL.inline(1)).plus(PiiDetector.versionFor(0))))
+                        .or(outdatedText()))
                 .and(d.CONTENT_KEY
                         .isNull()
                         .or(d.CONTENT_KEY.ne(r.RESOURCE_SAVE_NAME))
@@ -184,6 +188,14 @@ public class PiiQueryRepository {
                 .orderBy(r.USER_SEQ, r.RESOURCE_SEQ)
                 .limit(limit)
                 .fetch(t -> new PartitionKey(t.value1(), t.value2()));
+    }
+
+    private static Condition outdatedText() {
+        var d = TB_DOCUMENT_INDEX;
+        return DSL.lower(TB_RESOURCE.EXT)
+                .eq(DocumentIndexState.REFORMATTED_EXT)
+                .and(d.STATUS.in(DocumentIndexStatus.HAS_CHUNKS))
+                .and(d.TEXT_FORMAT.lt(DocumentIndexState.TEXT_FORMAT));
     }
 
     private static Condition worthOcr() {

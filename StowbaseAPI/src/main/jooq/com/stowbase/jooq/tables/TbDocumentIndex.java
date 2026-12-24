@@ -151,6 +151,12 @@ public class TbDocumentIndex extends TableImpl<TbDocumentIndexRecord> {
      */
     public final TableField<TbDocumentIndexRecord, String> LABEL_VERSION = createField(DSL.name("label_version"), SQLDataType.VARCHAR(20).defaultValue(DSL.field(DSL.raw("NULL::character varying"), SQLDataType.VARCHAR)), this, "분류한 분류기의 판 — 지금 판과 다르면 백필로 다시 분류");
 
+    /**
+     * The column <code>tb_document_index.text_format</code>. 본문을 추출한 형식 판 — 지금
+     * 판보다 낮은 PDF 는 백필로 다시 추출
+     */
+    public final TableField<TbDocumentIndexRecord, Integer> TEXT_FORMAT = createField(DSL.name("text_format"), SQLDataType.INTEGER.nullable(false).defaultValue(DSL.field(DSL.raw("1"), SQLDataType.INTEGER)), this, "본문을 추출한 형식 판 — 지금 판보다 낮은 PDF 는 백필로 다시 추출");
+
     private TbDocumentIndex(Name alias, Table<TbDocumentIndexRecord> aliased) {
         this(alias, aliased, (Field<?>[]) null, null);
     }
