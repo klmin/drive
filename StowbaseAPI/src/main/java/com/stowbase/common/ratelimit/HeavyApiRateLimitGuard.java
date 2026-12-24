@@ -19,6 +19,7 @@ import org.springframework.stereotype.Component;
  *   <li>둘의 합계를 테넌트 하나 분당 {@code heavyApiPerTenant} — 한 테넌트가 서버를 독점하지 못하게</li>
  *   <li>zip 다운로드 토큰 하나는 분당 {@link #ZIP_TOKEN_USES} 번까지 — 링크 한 번 발급받아 같은 토큰으로 zip 을 대량으로 만들지 못하게</li>
  *   <li>SMTP 설정 테스트 발송 — 테넌트 분당 {@link #SMTP_TESTS} 번. 느린 SMTP 서버를 기다리는 요청 스레드가 쌓이지 않게</li>
+ *   <li>버전 비교 — 사용자 분당 {@link #VERSION_COMPARES} 번. 파일 둘을 내려받아 본문을 새로 뽑는다</li>
  * </ul>
  * 익명(공유 링크) 세션은 모든 방문자가 같은 익명 계정이라 사용자 대신 IP(테넌트별)로 센다.
  * 사용자 한도를 먼저 센다 — 한 사용자가 넘긴 요청이 테넌트 토큰을 쓰지 않게.
@@ -32,6 +33,7 @@ public class HeavyApiRateLimitGuard {
     static final long ZIP_TOKEN_USES = 3;
 
     static final long SMTP_TESTS = 5;
+    static final long VERSION_COMPARES = 20;
 
     private final RateLimiter rateLimiter;
     private final RateLimitProperty property;
@@ -43,6 +45,7 @@ public class HeavyApiRateLimitGuard {
     private final RateLimitRule zipPerToken;
     private final RateLimitRule perTenant;
     private final RateLimitRule smtpTestPerTenant;
+    private final RateLimitRule versionComparePerUser;
 
     public HeavyApiRateLimitGuard(RateLimiter rateLimiter, RateLimitProperty property, MeterRegistry meterRegistry) {
         this.rateLimiter = rateLimiter;
@@ -55,6 +58,7 @@ public class HeavyApiRateLimitGuard {
         this.zipPerToken = new RateLimitRule("zip-download-token", ZIP_TOKEN_USES, PERIOD);
         this.perTenant = new RateLimitRule("heavy-tenant", property.heavyApiPerTenant(), PERIOD);
         this.smtpTestPerTenant = new RateLimitRule("smtp-test-tenant", SMTP_TESTS, PERIOD);
+        this.versionComparePerUser = new RateLimitRule("version-compare-user", VERSION_COMPARES, PERIOD);
     }
 
     /**
@@ -98,6 +102,15 @@ public class HeavyApiRateLimitGuard {
             return;
         }
         consume(smtpTestPerTenant, tenantScope());
+    }
+
+    /** 버전 비교 */
+    public void checkVersionCompare(int userSeq) {
+        if (!property.enabled()) {
+            return;
+        }
+        consume(versionComparePerUser, String.valueOf(userSeq));
+        consume(perTenant, tenantScope());
     }
 
     private void consumeUserOrIp(

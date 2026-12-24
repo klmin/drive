@@ -14,6 +14,7 @@ import java.util.concurrent.ExecutionException;
 import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
 import java.util.concurrent.Future;
+import java.util.concurrent.ThreadFactory;
 import java.util.concurrent.TimeUnit;
 import java.util.concurrent.TimeoutException;
 import lombok.extern.slf4j.Slf4j;
@@ -49,14 +50,30 @@ public class TikaTextExtractor implements TextExtractor, AutoCloseable {
     private static final Set<String> PAGE_CLASSES = Set.of("page", "slide-content");
 
     private final Parser parser = new AutoDetectParser();
-    private final ExecutorService executor = Executors.newThreadPerTaskExecutor(
-            Thread.ofPlatform().name("docai-tika-", 0).daemon(true).factory());
+    private final ExecutorService executor;
     private final DocumentAiProperty.Extract limits;
     private final int charsetConfidenceThreshold;
 
     public TikaTextExtractor(DocumentAiProperty.Extract limits, FileContentProperty fileContentProperty) {
+        this(limits, fileContentProperty, Executors.newThreadPerTaskExecutor(threads("docai-tika-")));
+    }
+
+    /** 시간 초과 뒤에도 멈추지 않는 파서까지 세어 스레드 수를 묶는다 — 사용자가 같은 파일로 되풀이해 부를 수 있는 곳에 쓴다 */
+    public static TikaTextExtractor bounded(
+            DocumentAiProperty.Extract limits, FileContentProperty fileContentProperty, int maxThreads) {
+        return new TikaTextExtractor(
+                limits, fileContentProperty, Executors.newFixedThreadPool(maxThreads, threads("compare-tika-")));
+    }
+
+    private TikaTextExtractor(
+            DocumentAiProperty.Extract limits, FileContentProperty fileContentProperty, ExecutorService executor) {
+        this.executor = executor;
         this.limits = limits;
         this.charsetConfidenceThreshold = fileContentProperty.charsetConfidenceThreshold();
+    }
+
+    private static ThreadFactory threads(String prefix) {
+        return Thread.ofPlatform().name(prefix, 0).daemon(true).factory();
     }
 
     @Override

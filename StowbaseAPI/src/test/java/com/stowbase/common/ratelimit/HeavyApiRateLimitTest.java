@@ -70,6 +70,18 @@ class HeavyApiRateLimitTest {
     }
 
     @Test
+    @DisplayName("버전 비교 — 사용자 기준, 다른 사용자는 영향 없음")
+    void versionComparePerUser() {
+        HeavyApiRateLimitGuard guard = guard(60, 10, 3000);
+        TenantContext.set(1);
+        for (int i = 0; i < HeavyApiRateLimitGuard.VERSION_COMPARES; i++) {
+            guard.checkVersionCompare(1);
+        }
+        assertThatThrownBy(() -> guard.checkVersionCompare(1)).isInstanceOf(RateLimitExceededException.class);
+        assertThatNoException().isThrownBy(() -> guard.checkVersionCompare(2));
+    }
+
+    @Test
     @DisplayName("SMTP 테스트 발송 — 테넌트 기준, 다른 테넌트는 영향 없음")
     void smtpTestPerTenant() {
         HeavyApiRateLimitGuard guard = guard(60, 10, 3000);

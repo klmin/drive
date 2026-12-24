@@ -25,7 +25,8 @@ public record DocumentAiProperty(
         @DefaultValue Assistant assistant,
         @DefaultValue Similar similar,
         @DefaultValue Label label,
-        @DefaultValue Search search) {
+        @DefaultValue Search search,
+        @DefaultValue Compare compare) {
 
     /**
      * 워커(컨슈머) — 같은 이미지로 워커 Deployment 를 따로 띄울 때 WAS 는 enabled=false(이벤트는 쌓고 처리는 안 함).
@@ -263,4 +264,18 @@ public record DocumentAiProperty(
     public record Search(
             @DefaultValue("false") boolean enabled,
             @DefaultValue("200") int maxFiles) {}
+
+    /**
+     * 버전 비교 — 파일 크기·글자 수·시간 상한은 {@link Extract} 를 따른다.
+     *
+     * @param concurrency  한 서버에서 동시에 비교하는 수
+     * @param queueTimeout 자리가 날 때까지 기다리는 시간. 넘으면 429
+     * @param maxChanges   돌려주는 바뀐 곳 수 상한
+     * @param maxChars     돌려주는 글자 수 상한
+     */
+    public record Compare(
+            @DefaultValue("2") int concurrency,
+            @DefaultValue("5s") Duration queueTimeout,
+            @DefaultValue("500") int maxChanges,
+            @DefaultValue("200000") int maxChars) {}
 }

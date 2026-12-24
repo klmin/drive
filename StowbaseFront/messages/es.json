@@ -179,6 +179,23 @@
         "who": "Usuario",
         "deletePreviousVersions": "Eliminar todas las versiones anteriores"
     },
+    "versionCompare": {
+        "outdated": "Las versiones han cambiado. Vuelva a abrir el historial de versiones.",
+        "title": "Comparar versiones",
+        "before": "Versión anterior",
+        "after": "Versión posterior",
+        "current": "actual",
+        "loading": "Comparando el texto de las dos versiones.",
+        "same": "El texto no ha cambiado. No se comparan las imágenes, el formato ni los espacios.",
+        "notice": "Solo se compara el texto. No se muestran los cambios en imágenes, formato ni espacios.",
+        "more": "Hay muchos cambios, por lo que solo se muestran los primeros.",
+        "unsupported": "Este tipo de archivo no se puede comparar.",
+        "tooLarge": "El documento es demasiado grande para compararlo.",
+        "noText": "Es un documento escaneado sin texto, por lo que no se puede comparar.",
+        "extractionFailed": "No se pudo leer el texto. Es posible que el archivo esté protegido con contraseña o dañado.",
+        "busy": "Hay demasiadas solicitudes de comparación. Inténtelo de nuevo más tarde.",
+        "failed": "No se pudieron comparar las versiones."
+    },
     "deleteVersionConfirmDialog": {
         "title": "¿Eliminar todas las versiones anteriores?",
         "description": "Se conservará la versión actual. Todas las versiones anteriores se eliminarán. Esta acción no se puede deshacer. ¿Estás seguro de que deseas eliminar todas las versiones anteriores?"
@@ -848,6 +865,7 @@
         "shareInvitedUser": "Solo los usuarios especificados pueden acceder.",
         "shareAnyOneInWorkspace": "Cualquier usuario de la organización con el enlace puede acceder.",
         "shareSetting": "Para este tipo de uso compartido, solo el propietario puede cambiar los permisos.",
+        "versionCompare": "Comparar con la versión actual",
         "versionDownload": "Descargar versión",
         "versionRestore": "Restaurar versión",
         "versionDelete": "Eliminar versión",

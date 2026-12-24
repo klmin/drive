@@ -8377,6 +8377,91 @@
         }
       }
     },
+    "/api/v1/resources/{resourceSeq}/versions/compare": {
+      "get": {
+        "tags": [
+          "Versions"
+        ],
+        "summary": "Compare two file versions",
+        "description": "Extracts the text of both versions and returns the parts that differ. Images and formatting are not compared.",
+        "operationId": "compare",
+        "parameters": [
+          {
+            "name": "resourceSeq",
+            "in": "path",
+            "description": "Numeric resourceSeq of the file. Copy it from the file and folder list.",
+            "required": true,
+            "schema": {
+              "type": [
+                "integer",
+                "null"
+              ],
+              "format": "int64",
+              "description": "Numeric resourceSeq of the file. Copy it from the file and folder list.",
+              "title": "Resource ID"
+            }
+          },
+          {
+            "name": "ss",
+            "in": "query",
+            "description": "User ID of the Drive that holds the item: sharedByUserSeq from the shared, starred, recent or pinned-folder list, or userSeq from the file and folder list or detail (not ownerSeq). Leave unset for items in your own Drive.",
+            "required": false,
+            "schema": {
+              "type": [
+                "integer",
+                "null"
+              ],
+              "format": "int32",
+              "description": "User ID of the Drive that holds the item: sharedByUserSeq from the shared, starred, recent or pinned-folder list, or userSeq from the file and folder list or detail (not ownerSeq). Leave unset for items in your own Drive.",
+              "title": "Shared-by user ID"
+            }
+          },
+          {
+            "name": "from",
+            "in": "query",
+            "description": "resourceVersionSeq of the earlier version. Copy it from the version list for this file.",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "format": "int64",
+              "description": "resourceVersionSeq of the earlier version. Copy it from the version list for this file.",
+              "title": "Earlier version ID"
+            }
+          },
+          {
+            "name": "to",
+            "in": "query",
+            "description": "resourceVersionSeq of the later version. Leave unset for the current version.",
+            "required": false,
+            "schema": {
+              "type": [
+                "integer",
+                "null"
+              ],
+              "format": "int64",
+              "description": "resourceVersionSeq of the later version. Leave unset for the current version.",
+              "title": "Later version ID"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiResponseVersionCompareResponse"
+                }
+              }
+            }
+          }
+        },
+        "x-stowbase": {
+          "external": false,
+          "anonymous": false
+        }
+      }
+    },
     "/api/v1/resources/{resourceSeq}/similar": {
       "get": {
         "tags": [
@@ -21776,6 +21861,132 @@
           "versionNumber",
           "versionRegisterDate",
           "versionType"
+        ]
+      },
+      "ApiResponseVersionCompareResponse": {
+        "type": "object",
+        "properties": {
+          "result": {
+            "type": "boolean"
+          },
+          "code": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "message": {
+            "type": "string"
+          },
+          "data": {
+            "$ref": "#/components/schemas/VersionCompareResponse"
+          },
+          "totalCount": {
+            "type": "integer",
+            "format": "int64"
+          },
+          "pageIndex": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "pageSize": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "nextCursor": {
+            "type": "number"
+          },
+          "nextCursorValue": {},
+          "nextCursorType": {
+            "type": "string",
+            "enum": [
+              "FILE",
+              "FOLDER"
+            ]
+          },
+          "hasNext": {
+            "type": "boolean"
+          }
+        }
+      },
+      "VersionCompareResponse": {
+        "type": "object",
+        "properties": {
+          "status": {
+            "type": "string",
+            "description": "COMPARED: the text was compared; no changes means the text is the same. UNSUPPORTED: the file type has no text to compare. TOO_LARGE: a version exceeds the size or text limit. NO_TEXT: a scanned PDF without text. EXTRACTION_FAILED: a version is encrypted or damaged, or took too long to read.",
+            "enum": [
+              "COMPARED",
+              "UNSUPPORTED",
+              "TOO_LARGE",
+              "NO_TEXT",
+              "EXTRACTION_FAILED"
+            ],
+            "title": "Status"
+          },
+          "fromVersion": {
+            "type": "integer",
+            "format": "int32",
+            "title": "Earlier version number"
+          },
+          "toVersion": {
+            "type": "integer",
+            "format": "int32",
+            "description": "Version that was compared. For the current version, it can be newer than the one in a version list fetched earlier.",
+            "title": "Later version number"
+          },
+          "changes": {
+            "type": "array",
+            "description": "Changed parts in document order. Spacing and line breaks are ignored.",
+            "items": {
+              "$ref": "#/components/schemas/VersionTextChange"
+            },
+            "title": "Changes"
+          },
+          "more": {
+            "type": "boolean",
+            "description": "True when later changes were left out because there are too many.",
+            "title": "More"
+          }
+        },
+        "required": [
+          "changes",
+          "fromVersion",
+          "more",
+          "status",
+          "toVersion"
+        ]
+      },
+      "VersionTextChange": {
+        "type": "object",
+        "properties": {
+          "segments": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/VersionTextSegment"
+            }
+          }
+        },
+        "required": [
+          "segments"
+        ]
+      },
+      "VersionTextSegment": {
+        "type": "object",
+        "properties": {
+          "type": {
+            "type": "string",
+            "enum": [
+              "EQUAL",
+              "DELETED",
+              "INSERTED"
+            ]
+          },
+          "text": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "text",
+          "type"
         ]
       },
       "ApiResponseResourceSimilarResponse": {

@@ -2788,6 +2788,26 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/resources/{resourceSeq}/versions/compare": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Compare two file versions
+         * @description Extracts the text of both versions and returns the parts that differ. Images and formatting are not compared.
+         */
+        get: operations["compare"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/resources/{resourceSeq}/similar": {
         parameters: {
             query?: never;
@@ -7376,6 +7396,61 @@ export interface components {
             ownerTenantName: string | null;
             /** Format: date-time */
             versionRegisterDate: string | null;
+        };
+        ApiResponseVersionCompareResponse: {
+            result?: boolean;
+            /** Format: int32 */
+            code?: number;
+            message?: string;
+            data?: components["schemas"]["VersionCompareResponse"];
+            /** Format: int64 */
+            totalCount?: number;
+            /** Format: int32 */
+            pageIndex?: number;
+            /** Format: int32 */
+            pageSize?: number;
+            nextCursor?: number;
+            nextCursorValue?: unknown;
+            /** @enum {string} */
+            nextCursorType?: "FILE" | "FOLDER";
+            hasNext?: boolean;
+        };
+        VersionCompareResponse: {
+            /**
+             * Status
+             * @description COMPARED: the text was compared; no changes means the text is the same. UNSUPPORTED: the file type has no text to compare. TOO_LARGE: a version exceeds the size or text limit. NO_TEXT: a scanned PDF without text. EXTRACTION_FAILED: a version is encrypted or damaged, or took too long to read.
+             * @enum {string}
+             */
+            status: "COMPARED" | "UNSUPPORTED" | "TOO_LARGE" | "NO_TEXT" | "EXTRACTION_FAILED";
+            /**
+             * Earlier version number
+             * Format: int32
+             */
+            fromVersion: number;
+            /**
+             * Later version number
+             * Format: int32
+             * @description Version that was compared. For the current version, it can be newer than the one in a version list fetched earlier.
+             */
+            toVersion: number;
+            /**
+             * Changes
+             * @description Changed parts in document order. Spacing and line breaks are ignored.
+             */
+            changes: components["schemas"]["VersionTextChange"][];
+            /**
+             * More
+             * @description True when later changes were left out because there are too many.
+             */
+            more: boolean;
+        };
+        VersionTextChange: {
+            segments: components["schemas"]["VersionTextSegment"][];
+        };
+        VersionTextSegment: {
+            /** @enum {string} */
+            type: "EQUAL" | "DELETED" | "INSERTED";
+            text: string;
         };
         ApiResponseResourceSimilarResponse: {
             result?: boolean;
@@ -12938,6 +13013,36 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["StreamingResponseBody"];
+                };
+            };
+        };
+    };
+    compare: {
+        parameters: {
+            query: {
+                /** @description User ID of the Drive that holds the item: sharedByUserSeq from the shared, starred, recent or pinned-folder list, or userSeq from the file and folder list or detail (not ownerSeq). Leave unset for items in your own Drive. */
+                ss?: number | null;
+                /** @description resourceVersionSeq of the earlier version. Copy it from the version list for this file. */
+                from: number;
+                /** @description resourceVersionSeq of the later version. Leave unset for the current version. */
+                to?: number | null;
+            };
+            header?: never;
+            path: {
+                /** @description Numeric resourceSeq of the file. Copy it from the file and folder list. */
+                resourceSeq: number | null;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiResponseVersionCompareResponse"];
                 };
             };
         };

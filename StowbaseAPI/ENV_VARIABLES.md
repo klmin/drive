@@ -339,6 +339,7 @@ tesseract --list-langs                                                   # eng, 
 | `STOWBASE_DOCUMENT_EXTRACT_MAX_FILE_SIZE` | `50MB` | 넘으면 추출하지 않고 `TOO_LARGE` |
 | `STOWBASE_DOCUMENT_EXTRACT_WRITE_LIMIT` | `2000000` | 추출 글자 수 상한 — 넘으면 잘라서 저장(`truncated`) |
 | `STOWBASE_DOCUMENT_EXTRACT_TIMEOUT` | `60s` | 파일당 추출 시간 상한 |
+| `STOWBASE_DOCUMENT_COMPARE_CONCURRENCY` | `2` | 버전 비교를 동시에 하는 수(WAS 당). 요청마다 두 버전의 본문을 새로 뽑는다. 크기·글자 수·시간 상한은 추출 설정과 같다 |
 | `STOWBASE_DOCUMENT_OCR_ENABLED` | `true` | 이미지·스캔 PDF 의 글자를 tesseract 로 읽어 검색·요약·민감정보 검사에 쓴다. 서버에 명령이나 언어 팩이 없으면 경고만 남기고 쓰지 않는다(설치본 이미지에는 들어 있다). 켜기 전에 올린 파일은 백필로 읽는다: 문서 AI 를 켠 테넌트는 "기존 파일 색인", 민감정보 탐지만 켠 테넌트는 "기존 파일 검사". 끄면 기다리던 파일도 읽지 않고 끝낸다 |
 | `STOWBASE_DOCUMENT_OCR_LANGUAGES` | `kor+eng` | 읽을 언어. 늘리면 언어 팩(`tesseract-langpack-*`)도 깔아야 하고 그만큼 느려진다 |
 | `STOWBASE_DOCUMENT_OCR_MAX_PAGES` | `30` | 파일당 읽는 쪽 수 — 넘으면 앞부분만(`truncated`) |
