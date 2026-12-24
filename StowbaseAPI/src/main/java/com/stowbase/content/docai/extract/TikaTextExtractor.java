@@ -53,21 +53,29 @@ public class TikaTextExtractor implements TextExtractor, AutoCloseable {
     private final ExecutorService executor;
     private final DocumentAiProperty.Extract limits;
     private final int charsetConfidenceThreshold;
+    private final boolean forCompare;
 
     public TikaTextExtractor(DocumentAiProperty.Extract limits, FileContentProperty fileContentProperty) {
-        this(limits, fileContentProperty, Executors.newThreadPerTaskExecutor(threads("docai-tika-")));
+        this(limits, fileContentProperty, Executors.newThreadPerTaskExecutor(threads("docai-tika-")), false);
     }
 
-    /** 시간 초과 뒤에도 멈추지 않는 파서까지 세어 스레드 수를 묶는다 — 사용자가 같은 파일로 되풀이해 부를 수 있는 곳에 쓴다 */
-    public static TikaTextExtractor bounded(
+    /**
+     * 버전 비교용. 사용자가 같은 파일로 되풀이해 부를 수 있어, 시간 초과 뒤에도 멈추지 않는 파서까지 세어 스레드 수를 묶는다.
+     * PDF 는 줄바꿈을 살리고(쪽마다 되풀이되는 줄을 가려낸다) 책갈피를 뺀다(본문의 제목이 문서 끝에 한 번 더 붙어 같은 변경이 두 번 나온다).
+     */
+    public static TikaTextExtractor forCompare(
             DocumentAiProperty.Extract limits, FileContentProperty fileContentProperty, int maxThreads) {
         return new TikaTextExtractor(
-                limits, fileContentProperty, Executors.newFixedThreadPool(maxThreads, threads("compare-tika-")));
+                limits, fileContentProperty, Executors.newFixedThreadPool(maxThreads, threads("compare-tika-")), true);
     }
 
     private TikaTextExtractor(
-            DocumentAiProperty.Extract limits, FileContentProperty fileContentProperty, ExecutorService executor) {
+            DocumentAiProperty.Extract limits,
+            FileContentProperty fileContentProperty,
+            ExecutorService executor,
+            boolean forCompare) {
         this.executor = executor;
+        this.forCompare = forCompare;
         this.limits = limits;
         this.charsetConfidenceThreshold = fileContentProperty.charsetConfidenceThreshold();
     }
@@ -110,9 +118,9 @@ public class TikaTextExtractor implements TextExtractor, AutoCloseable {
     }
 
     private ExtractedText parse(Path file) throws Exception {
-        var handler = new PageTrackingHandler(limits.writeLimit());
+        var handler = new PageTrackingHandler(limits.writeLimit(), forCompare);
         try (InputStream content = TikaInputStream.get(file)) {
-            parser.parse(content, handler, new Metadata(), withoutOcr());
+            parser.parse(content, handler, new Metadata(), parseContext());
         } catch (Exception e) {
             // 상한 도달 신호는 파서에 따라 TikaException·IOException 으로 감싸여 나온다 — 상한에 걸린 뒤의 예외는 정상 종료로 본다
             if (!handler.truncated()) {
@@ -123,11 +131,12 @@ public class TikaTextExtractor implements TextExtractor, AutoCloseable {
     }
 
     /** Tika 는 서버에 tesseract 가 있으면 스스로 OCR 한다 — 그림은 대기열을 거쳐 격리 프로세스에서만 읽는다(OcrTextExtractor) */
-    private static ParseContext withoutOcr() {
+    private ParseContext parseContext() {
         var ocr = new TesseractOCRConfig();
         ocr.setSkipOcr(true);
         var pdf = new PDFParserConfig();
         pdf.setOcrStrategy(PDFParserConfig.OCR_STRATEGY.NO_OCR);
+        pdf.setExtractBookmarksText(!forCompare);
         var context = new ParseContext();
         context.set(TesseractOCRConfig.class, ocr);
         context.set(PDFParserConfig.class, pdf);
@@ -162,11 +171,14 @@ public class TikaTextExtractor implements TextExtractor, AutoCloseable {
         private final StringBuilder text = new StringBuilder();
         private final List<Integer> pageStarts = new ArrayList<>();
         private final int writeLimit;
+        private final boolean keepLines;
+        private boolean inParagraph;
         private final LimitReached limitReached = new LimitReached();
         private boolean truncated;
 
-        PageTrackingHandler(int writeLimit) {
+        PageTrackingHandler(int writeLimit, boolean keepLines) {
             this.writeLimit = writeLimit;
+            this.keepLines = keepLines;
         }
 
         @Override
@@ -174,10 +186,16 @@ public class TikaTextExtractor implements TextExtractor, AutoCloseable {
             if ("div".equals(localName) && PAGE_CLASSES.contains(attributes.getValue("class"))) {
                 pageStarts.add(text.length());
             }
+            if ("p".equals(localName)) {
+                inParagraph = true;
+            }
         }
 
         @Override
         public void endElement(String uri, String localName, String qName) throws SAXException {
+            if ("p".equals(localName)) {
+                inParagraph = false;
+            }
             if (BLOCKS.contains(localName)) {
                 newline();
             } else if (CELLS.contains(localName)) {
@@ -190,9 +208,16 @@ public class TikaTextExtractor implements TextExtractor, AutoCloseable {
             append(new String(ch, start, length));
         }
 
-        /** Tika 가 블록 뒤에 넣는 서식용 줄바꿈 — 줄바꿈은 endElement 에서 직접 넣으므로 버린다 */
+        /**
+         * Tika 가 블록 뒤에 넣는 서식용 줄바꿈 — 줄바꿈은 endElement 에서 직접 넣으므로 버린다.
+         * 문단 안의 것은 PDF 의 줄 끝이다. 본문 저장·색인에서는 한글 낱말이 갈라지지 않게 버리고, 비교할 때만 살린다
+         */
         @Override
-        public void ignorableWhitespace(char[] ch, int start, int length) {}
+        public void ignorableWhitespace(char[] ch, int start, int length) throws SAXException {
+            if (keepLines && inParagraph) {
+                newline();
+            }
+        }
 
         private void newline() throws SAXException {
             if (!text.isEmpty() && text.charAt(text.length() - 1) != '\n') {

@@ -108,6 +108,25 @@ class VersionCompareServiceTest {
     }
 
     @Test
+    void PDF_는_쪽_번호가_밀린_것을_변경으로_보지_않는다() {
+        extractor = (file, ext) -> {
+            String text = read(file);
+            var starts = new ArrayList<>(List.of(0));
+            for (int at = text.indexOf('|'); at >= 0; at = text.indexOf('|', at + 1)) {
+                starts.add(at + 1);
+            }
+            return new ExtractedText(text.replace('|', '\n'), starts, false);
+        };
+        version("가\n나\n1|다\n2", 20);
+        current("pdf", "가\n1|나\n다\n2", 20);
+
+        var result = compare();
+
+        assertThat(result.status()).isEqualTo(CompareStatus.COMPARED);
+        assertThat(result.changes()).isEmpty();
+    }
+
+    @Test
     void 본문이_없는_형식이면_내려받지_않는다() {
         current("png", "a", 20);
         version("b", 20);

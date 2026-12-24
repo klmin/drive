@@ -176,7 +176,7 @@ public class DocumentAiConfig {
     @Bean(destroyMethod = "close", defaultCandidate = false)
     @Qualifier("compareTextExtractor")
     TikaTextExtractor compareTextExtractor(DocumentAiProperty property, FileContentProperty fileContentProperty) {
-        return TikaTextExtractor.bounded(
+        return TikaTextExtractor.forCompare(
                 property.extract(), fileContentProperty, property.compare().concurrency());
     }
 
