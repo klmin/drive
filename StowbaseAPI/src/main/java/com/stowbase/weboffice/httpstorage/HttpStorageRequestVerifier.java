@@ -16,7 +16,7 @@ import org.springframework.stereotype.Service;
 @RequiredArgsConstructor
 public class HttpStorageRequestVerifier {
     public static final String HEADER = "X-TFO-Storage-Request-JWT";
-    private final com.stowbase.systemconfig.service.SystemConfigFindService officeSettings;
+    private final com.stowbase.platform.systemconfig.service.SystemConfigFindService officeSettings;
     private final HttpStorageAccessGrant grants;
 
     public VerifiedRequest verifyHeaders(HttpServletRequest request) {

@@ -7,13 +7,13 @@ import com.stowbase.api.v1.superadmin.sharesetting.converter.SuperAdminShareSett
 import com.stowbase.api.v1.superadmin.sharesetting.request.SuperAdminShareSettingSaveRequest;
 import com.stowbase.cleanup.share.global.service.GlobalShareReconcileService;
 import com.stowbase.common.AuditMockTest;
+import com.stowbase.platform.systemconfig.audit.SettingAuditLookupService;
+import com.stowbase.platform.systemconfig.audit.SettingAuditService;
+import com.stowbase.platform.systemconfig.service.SystemConfigFindService;
+import com.stowbase.platform.systemconfig.service.SystemConfigService;
 import com.stowbase.share.setting.facade.ShareSettingFacade;
 import com.stowbase.share.setting.service.ShareSettingFindService;
 import com.stowbase.share.setting.service.ShareSettingService;
-import com.stowbase.systemconfig.audit.SettingAuditLookupService;
-import com.stowbase.systemconfig.audit.SettingAuditService;
-import com.stowbase.systemconfig.service.SystemConfigFindService;
-import com.stowbase.systemconfig.service.SystemConfigService;
 import com.stowbase.tenant.service.TenantFindService;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;

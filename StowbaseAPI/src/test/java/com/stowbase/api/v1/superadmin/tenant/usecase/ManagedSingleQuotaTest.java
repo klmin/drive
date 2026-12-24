@@ -4,11 +4,11 @@ import static org.assertj.core.api.Assertions.*;
 import static org.mockito.Mockito.*;
 
 import com.stowbase.common.exception.ApiRuntimeException;
+import com.stowbase.platform.systemconfig.service.SystemConfigFindService;
+import com.stowbase.platform.systemconfig.service.SystemConfigService;
 import com.stowbase.quota.service.QuotaService;
 import com.stowbase.storage.result.StorageCapacityResult;
 import com.stowbase.storage.service.StorageAdminService;
-import com.stowbase.systemconfig.service.SystemConfigFindService;
-import com.stowbase.systemconfig.service.SystemConfigService;
 import com.stowbase.tenant.data.TenantData;
 import com.stowbase.tenant.enums.TenantType;
 import com.stowbase.tenant.enums.TenantUserMode;

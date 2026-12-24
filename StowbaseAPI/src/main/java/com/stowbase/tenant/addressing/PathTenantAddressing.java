@@ -1,10 +1,10 @@
 package com.stowbase.tenant.addressing;
 
-import com.stowbase.basedomain.data.BaseDomainData;
-import com.stowbase.basedomain.service.BaseDomainFindService;
 import com.stowbase.common.app.properties.AppFrontProperty;
 import com.stowbase.common.util.RequestPathUtil;
 import com.stowbase.global.filter.TenantPathRequestWrapper;
+import com.stowbase.platform.basedomain.data.BaseDomainData;
+import com.stowbase.platform.basedomain.service.BaseDomainFindService;
 import com.stowbase.tenant.data.TenantData;
 import com.stowbase.tenant.resolver.TenantSeqResolver;
 import com.stowbase.tenant.resolver.TenantSeqResolver.Lookup;

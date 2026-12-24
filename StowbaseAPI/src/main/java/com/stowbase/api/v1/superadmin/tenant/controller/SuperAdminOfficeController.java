@@ -1,10 +1,10 @@
 package com.stowbase.api.v1.superadmin.tenant.controller;
 
-import com.stowbase.api.v1.admin.systemconfig.request.OfficeUpdateRequest;
 import com.stowbase.common.config.externalapi.ExternalApi;
 import com.stowbase.common.response.ApiResponse;
 import com.stowbase.global.security.CustomUserDetails;
-import com.stowbase.systemconfig.service.SystemConfigService;
+import com.stowbase.platform.adapter.in.web.admin.systemconfig.request.OfficeUpdateRequest;
+import com.stowbase.platform.systemconfig.service.SystemConfigService;
 import com.stowbase.tenant.service.TenantFindService;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.tags.Tag;

@@ -3,7 +3,7 @@ package com.stowbase.user.admin.service.impl;
 import static com.stowbase.global.utils.PasswordEncoderUtils.ENCODER;
 
 import com.stowbase.common.valid.StowbaseAssert;
-import com.stowbase.license.service.LicenseService.SeatPolicy;
+import com.stowbase.platform.license.service.LicenseService.SeatPolicy;
 import com.stowbase.user.admin.dto.AdminUserBulkUpdateDto;
 import com.stowbase.user.admin.dto.AdminUserSaveDto;
 import com.stowbase.user.admin.exception.exception.AdminUserErrorCode;

@@ -1,6 +1,6 @@
 package com.stowbase.tenant.addressing;
 
-import com.stowbase.basedomain.data.BaseDomainData;
+import com.stowbase.platform.basedomain.data.BaseDomainData;
 import com.stowbase.tenant.data.TenantData;
 import com.stowbase.user.validation.DomainValidator;
 import jakarta.servlet.http.HttpServletRequest;
@@ -39,7 +39,7 @@ public interface TenantAddressingStrategy {
 
     /**
      * 슈퍼어드민이 등록하는 베이스 도메인의 <b>호스트</b>로 받을 수 있는 값인지(스킴·포트는
-     * {@link com.stowbase.basedomain.address.BaseDomainAddress} 가 모양만 검사하고 모드와 무관하게 허용).
+     * {@link com.stowbase.platform.basedomain.address.BaseDomainAddress} 가 모양만 검사하고 모드와 무관하게 허용).
      * 기본(SUBDOMAIN)은 도메인 또는 {@code localhost} — 앞에 서브도메인 라벨을 붙여 테넌트 호스트를 만들어야 하므로 IP 는 불가
      * ({@code acme.192.168.0.10} 은 DNS 로 풀리지 않는다). PATH 모드는 베이스 도메인이 곧 공개 호스트라
      * IPv4 도 허용한다({@link PathTenantAddressing}).

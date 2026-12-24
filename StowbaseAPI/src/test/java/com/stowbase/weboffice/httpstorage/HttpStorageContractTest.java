@@ -57,7 +57,7 @@ class HttpStorageContractTest {
     static final String URL = HttpStorageController.BASE + "/" + PATH;
     ObjectMapper mapper = new ObjectMapper();
     HttpStorageProperties properties;
-    com.stowbase.systemconfig.service.SystemConfigFindService settings;
+    com.stowbase.platform.systemconfig.service.SystemConfigFindService settings;
     HttpStorageAccessGrant grants;
     Map<String, HttpStorageSession> sessions = new HashMap<>();
     Map<String, Map<String, Object>> proofs = new HashMap<>();
@@ -79,9 +79,9 @@ class HttpStorageContractTest {
     void setup() {
         TenantContext.set(10);
         properties = new HttpStorageProperties();
-        settings = mock(com.stowbase.systemconfig.service.SystemConfigFindService.class);
+        settings = mock(com.stowbase.platform.systemconfig.service.SystemConfigFindService.class);
         when(settings.findOfficeConfig(10))
-                .thenReturn(com.stowbase.systemconfig.data.OfficeData.builder()
+                .thenReturn(com.stowbase.platform.systemconfig.data.OfficeData.builder()
                         .officeDomain("https://office.example.test")
                         .officeHttpStorageAdapterName("10")
                         .officeHttpStorageRequestJwtSecret(SECRET)
@@ -176,7 +176,7 @@ class HttpStorageContractTest {
     void configuredStorageIdReplacesTenantNumberWithoutGrace() throws Exception {
         String adapter = "330e50fe-2c9e-4dbd-bea7-da552046ccf9";
         when(settings.findOfficeConfig(10))
-                .thenReturn(com.stowbase.systemconfig.data.OfficeData.builder()
+                .thenReturn(com.stowbase.platform.systemconfig.data.OfficeData.builder()
                         .officeDomain("https://office.example.test")
                         .officeHttpStorageAdapterName(adapter)
                         .officeHttpStorageRequestJwtSecret(SECRET)
@@ -315,7 +315,7 @@ class HttpStorageContractTest {
     void rotatingTenantSigningKeyInvalidatesPreviouslyIssuedAccessGrant() {
         var metadata = metadata(10, 4, ID);
         when(settings.findOfficeConfig(10))
-                .thenReturn(com.stowbase.systemconfig.data.OfficeData.builder()
+                .thenReturn(com.stowbase.platform.systemconfig.data.OfficeData.builder()
                         .officeHttpStorageAdapterName("10")
                         .officeHttpStorageRequestJwtSecret("replacement-test-only-secret-32-bytes")
                         .build());
@@ -541,7 +541,7 @@ class HttpStorageContractTest {
         assertEquals(200, signed("GET", URL + "/get", new byte[0]).getResponse().getStatus());
         TenantContext.set(11);
         when(settings.findOfficeConfig(11))
-                .thenReturn(com.stowbase.systemconfig.data.OfficeData.builder()
+                .thenReturn(com.stowbase.platform.systemconfig.data.OfficeData.builder()
                         .officeHttpStorageAdapterName("11")
                         .officeHttpStorageRequestJwtSecret(SECRET)
                         .build());
@@ -816,7 +816,7 @@ class HttpStorageContractTest {
     @Test
     void disabledLaunchesDoNotInvalidateExistingDocumentCallbacks() throws Exception {
         when(settings.findOfficeConfig(10))
-                .thenReturn(com.stowbase.systemconfig.data.OfficeData.builder()
+                .thenReturn(com.stowbase.platform.systemconfig.data.OfficeData.builder()
                         .officeConnectionType("none")
                         .officeHttpStorageAdapterName("10")
                         .officeHttpStorageRequestJwtSecret(SECRET)
@@ -849,9 +849,9 @@ class HttpStorageContractTest {
 
     @Test
     void disabledOfficeRejectsUrlIssuanceBeforeLoadingDocumentOrCallingTfo() {
-        var configuration = mock(com.stowbase.systemconfig.service.SystemConfigFindService.class);
+        var configuration = mock(com.stowbase.platform.systemconfig.service.SystemConfigFindService.class);
         when(configuration.findOfficeConfig(10))
-                .thenReturn(com.stowbase.systemconfig.data.OfficeData.builder()
+                .thenReturn(com.stowbase.platform.systemconfig.data.OfficeData.builder()
                         .officeConnectionType("none")
                         .build());
         var tickets = mock(OfficeTicketClient.class);
@@ -869,9 +869,9 @@ class HttpStorageContractTest {
 
     @Test
     void sessionIssuerUsesTenantHttpStorageSettings() throws Exception {
-        var configuration = mock(com.stowbase.systemconfig.service.SystemConfigFindService.class);
+        var configuration = mock(com.stowbase.platform.systemconfig.service.SystemConfigFindService.class);
         when(configuration.findOfficeConfig(10))
-                .thenReturn(com.stowbase.systemconfig.data.OfficeData.builder()
+                .thenReturn(com.stowbase.platform.systemconfig.data.OfficeData.builder()
                         .officeDomain("https://office.example.test")
                         .officeHttpStorageAdapterName("10")
                         .officeHttpStorageRequestJwtSecret(SECRET)
@@ -935,9 +935,9 @@ class HttpStorageContractTest {
 
     @Test
     void legacyDoesNotCallTicketIssuerAndEscapesDisplayName() throws Exception {
-        var configuration = mock(com.stowbase.systemconfig.service.SystemConfigFindService.class);
+        var configuration = mock(com.stowbase.platform.systemconfig.service.SystemConfigFindService.class);
         when(configuration.findOfficeConfig(10))
-                .thenReturn(com.stowbase.systemconfig.data.OfficeData.builder()
+                .thenReturn(com.stowbase.platform.systemconfig.data.OfficeData.builder()
                         .officeDomain("https://office.example.test")
                         .officeHttpStorageAdapterName("10")
                         .officeHttpStorageRequestJwtSecret(SECRET)

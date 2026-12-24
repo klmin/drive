@@ -1,6 +1,6 @@
 package com.stowbase.tenant.addressing;
 
-import com.stowbase.basedomain.data.BaseDomainData;
+import com.stowbase.platform.basedomain.data.BaseDomainData;
 import lombok.AccessLevel;
 import lombok.NoArgsConstructor;
 

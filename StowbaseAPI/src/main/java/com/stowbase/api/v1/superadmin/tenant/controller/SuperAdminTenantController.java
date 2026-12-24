@@ -1,6 +1,5 @@
 package com.stowbase.api.v1.superadmin.tenant.controller;
 
-import com.stowbase.api.v1.admin.systemconfig.response.OfficeResponse;
 import com.stowbase.api.v1.superadmin.tenant.request.SuperAdminTenantCreateRequest;
 import com.stowbase.api.v1.superadmin.tenant.request.SuperAdminTenantUpdateRequest;
 import com.stowbase.api.v1.superadmin.tenant.response.SuperAdminTenantAccessTokenResponse;
@@ -14,7 +13,8 @@ import com.stowbase.common.exception.ApiRuntimeException;
 import com.stowbase.common.page.request.CursorPagingRequest;
 import com.stowbase.common.response.ApiResponse;
 import com.stowbase.global.security.CustomUserDetails;
-import com.stowbase.license.exception.ResultCode;
+import com.stowbase.platform.adapter.in.web.admin.systemconfig.response.OfficeResponse;
+import com.stowbase.platform.license.exception.ResultCode;
 import com.stowbase.tenant.enums.TenantType;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.tags.Tag;

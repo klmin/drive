@@ -1,6 +1,6 @@
 package com.stowbase.user.admin.service;
 
-import com.stowbase.license.service.LicenseService.SeatPolicy;
+import com.stowbase.platform.license.service.LicenseService.SeatPolicy;
 import com.stowbase.user.admin.dto.AdminUserBulkUpdateDto;
 import com.stowbase.user.admin.dto.AdminUserSaveDto;
 import com.stowbase.user.admin.result.AdminUserInsertResult;

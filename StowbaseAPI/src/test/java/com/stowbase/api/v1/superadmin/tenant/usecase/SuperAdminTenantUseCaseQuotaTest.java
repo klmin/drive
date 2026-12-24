@@ -13,10 +13,10 @@ import com.stowbase.api.v1.superadmin.tenant.request.SuperAdminTenantCreateReque
 import com.stowbase.api.v1.superadmin.tenant.request.SuperAdminTenantUpdateRequest;
 import com.stowbase.common.exception.ApiRuntimeException;
 import com.stowbase.common.restclient.exception.ExternalApiException;
+import com.stowbase.platform.systemconfig.service.SystemConfigFindService;
+import com.stowbase.platform.systemconfig.service.SystemConfigService;
 import com.stowbase.quota.exception.QuotaErrorCode;
 import com.stowbase.quota.service.QuotaService;
-import com.stowbase.systemconfig.service.SystemConfigFindService;
-import com.stowbase.systemconfig.service.SystemConfigService;
 import com.stowbase.tenant.service.TenantService;
 import com.stowbase.user.service.UserFindService;
 import java.util.List;

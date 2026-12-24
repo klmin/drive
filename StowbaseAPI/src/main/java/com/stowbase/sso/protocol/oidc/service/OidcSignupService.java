@@ -4,7 +4,7 @@ import com.stowbase.auth.result.LoginTokenResult;
 import com.stowbase.auth.service.LoginTokenIssuer;
 import com.stowbase.common.constants.StowbaseConstants;
 import com.stowbase.common.exception.ApiRuntimeException;
-import com.stowbase.license.service.LicenseService;
+import com.stowbase.platform.license.service.LicenseService;
 import com.stowbase.quota.service.QuotaService;
 import com.stowbase.signup.dto.SignupDto;
 import com.stowbase.signup.result.SignupResult;

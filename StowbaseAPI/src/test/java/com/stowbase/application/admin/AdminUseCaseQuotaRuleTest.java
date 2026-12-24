@@ -17,7 +17,7 @@ import com.stowbase.application.admin.user.AdminUserUseCase;
 import com.stowbase.application.quota.TenantUserQuotaGuard;
 import com.stowbase.common.exception.ApiRuntimeException;
 import com.stowbase.common.security.TenantContext;
-import com.stowbase.license.service.SeatLicenseService;
+import com.stowbase.platform.license.service.SeatLicenseService;
 import com.stowbase.quota.exception.QuotaErrorCode;
 import com.stowbase.quota.service.QuotaService;
 import com.stowbase.tenant.exception.TenantErrorCode;

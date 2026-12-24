@@ -6,12 +6,12 @@ import com.stowbase.api.v1.admin.accessrestriction.request.AllowedCountriesUpdat
 import com.stowbase.api.v1.admin.accessrestriction.request.AllowedIpsUpdateRequest;
 import com.stowbase.api.v1.admin.accessrestriction.usecase.AccessAllowedCountryUseCase;
 import com.stowbase.api.v1.admin.accessrestriction.usecase.AccessAllowedIpUseCase;
-import com.stowbase.api.v1.admin.systemconfig.request.AccessRestrictionUpdateRequest;
-import com.stowbase.api.v1.admin.systemconfig.request.IntellectUpdateRequest;
-import com.stowbase.api.v1.admin.systemconfig.request.MfaStatusUpdateRequest;
-import com.stowbase.api.v1.admin.systemconfig.usecase.AdminSystemConfigUseCase;
 import com.stowbase.application.admin.command.AdminRegisterUserCommand;
 import com.stowbase.application.admin.user.AdminUserUseCase;
+import com.stowbase.platform.adapter.in.web.admin.systemconfig.request.AccessRestrictionUpdateRequest;
+import com.stowbase.platform.adapter.in.web.admin.systemconfig.request.IntellectUpdateRequest;
+import com.stowbase.platform.adapter.in.web.admin.systemconfig.request.MfaStatusUpdateRequest;
+import com.stowbase.platform.adapter.in.web.admin.systemconfig.usecase.AdminSystemConfigUseCase;
 import java.lang.reflect.Method;
 import java.util.stream.Stream;
 import org.junit.jupiter.api.DisplayName;

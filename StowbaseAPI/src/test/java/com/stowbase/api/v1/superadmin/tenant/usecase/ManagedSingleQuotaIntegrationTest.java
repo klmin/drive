@@ -4,13 +4,13 @@ import static org.assertj.core.api.Assertions.*;
 import static org.mockito.Mockito.*;
 
 import com.stowbase.api.v1.superadmin.tenant.request.SuperAdminTenantUpdateRequest;
-import com.stowbase.basedomain.data.BaseDomainData;
-import com.stowbase.basedomain.service.BaseDomainFindService;
 import com.stowbase.common.security.TenantContext;
 import com.stowbase.global.security.CustomUserDetails;
+import com.stowbase.platform.basedomain.data.BaseDomainData;
+import com.stowbase.platform.basedomain.service.BaseDomainFindService;
+import com.stowbase.platform.systemconfig.service.SystemConfigFindService;
 import com.stowbase.quota.service.QuotaService;
 import com.stowbase.storage.service.StorageService;
-import com.stowbase.systemconfig.service.SystemConfigFindService;
 import java.util.*;
 import java.util.concurrent.*;
 import org.junit.jupiter.api.*;
