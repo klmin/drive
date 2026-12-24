@@ -14,6 +14,7 @@ import java.util.Map;
 import java.util.Optional;
 import java.util.Set;
 import java.util.TreeSet;
+import java.util.regex.MatchResult;
 import java.util.regex.Pattern;
 import org.jooq.Named;
 import org.junit.jupiter.api.DisplayName;
@@ -28,7 +29,8 @@ import org.springframework.modulith.ApplicationModule;
  *   <li>읽기(조인)는 소유 모듈을 참조할 수 있는 모듈만 한다. 허용 방향은 {@code package-info} 의 {@code @ApplicationModule} 을 따른다
  * </ul>
  *
- * 소스의 글자를 본다(jOOQ 상수·네이티브 SQL·JPQL). 문자열을 이어 붙여 만든 테이블 이름과, 다른 메서드의 인자로 넘긴 테이블에 쓰는 것은 잡지 못한다.
+ * 소스의 글자를 본다(jOOQ 상수·네이티브 SQL·JPQL). 실수를 막는 용도라 다음은 잡지 못한다: 문자열을 이어 붙여 만든 테이블 이름,
+ * 다른 메서드의 인자로 넘긴 테이블에 쓰는 것, {@code var} 로 받은 레코드를 다른 변수·메서드로 옮겨 저장하는 것.
  */
 @DisplayName("테이블 소유 모듈")
 class TableOwnershipTest {
@@ -70,6 +72,12 @@ class TableOwnershipTest {
     /** 조회한 레코드를 저장하는 곳 — {@code record.store()}·{@code TbUserRecord::store}·{@code dsl.batchStore(records)} */
     private static final Pattern RECORD_WRITE = Pattern.compile(
             "(?:\\.|::)(?:store|insert|update|merge|delete)\\b(?!\\([^)])|\\.batch(?:Store|Insert|Update|Merge|Delete)\\(");
+
+    /** 레코드를 돌려주는 조회 — 테이블과 그 문장의 나머지 */
+    private static final Pattern RECORD_QUERY =
+            Pattern.compile("\\b(?:selectFrom|fetch\\w*)\\(\\s*(?:Tables\\.)?(\\w+)([^;]*)");
+
+    private static final Pattern ASSIGNED = Pattern.compile("(\\w+)\\s*=[^=]");
 
     private final Map<String, String> sources = readSources();
     private final Map<String, String> tableByEntity = new HashMap<>();
@@ -131,10 +139,24 @@ class TableOwnershipTest {
                 .containsExactly("drive/A.java 쓰기 tb_user");
         assertThat(violations("drive/A.java", "List<TbUserRecord> users = find(); dsl.batchUpdate(users).execute();"))
                 .containsExactly("drive/A.java 쓰기 tb_user");
+        assertThat(violations(
+                        "drive/A.java",
+                        "var user = dsl.selectFrom(TB_USER).fetchOne(); user.setName(name); user.store();"))
+                .containsExactly("drive/A.java 쓰기 tb_user");
+        assertThat(violations(
+                        "drive/A.java", "var users = dsl.fetch(TB_USER, active); dsl.batchStore(users).execute();"))
+                .containsExactly("drive/A.java 쓰기 tb_user");
+        assertThat(violations("drive/A.java", "dsl.selectFrom(TB_USER).fetch().forEach(user -> user.delete());"))
+                .containsExactly("drive/A.java 쓰기 tb_user");
         assertThat(violations("identity/A.java", "TbShareRecord share = find();"))
                 .containsExactly("identity/A.java 읽기 tb_share");
 
         assertThat(violations("drive/A.java", "List<TbUserRecord> users = dsl.selectFrom(TB_USER).fetch();"))
+                .isEmpty();
+        assertThat(
+                        violations(
+                                "drive/A.java",
+                                "var user = dsl.selectFrom(TB_USER).fetchOne(); var file = dsl.newRecord(TB_RESOURCE); file.store();"))
                 .isEmpty();
         assertThat(violations("drive/A.java", "dsl.select().from(TB_RESOURCE).join(TB_USER)"))
                 .isEmpty();
@@ -182,7 +204,25 @@ class TableOwnershipTest {
         if (RECORD_WRITE.matcher(source).find()) { // 어느 레코드인지는 알 수 없어 그 파일이 쓰는 레코드를 모두 본다
             tables.addAll(recordTables(source));
         }
+        RECORD_QUERY
+                .matcher(source)
+                .results()
+                .filter(query -> RECORD_WRITE.matcher(query.group(2)).find() || storesResult(source, query))
+                .forEach(query -> addIfTable(tables, resolveAlias(source.substring(0, query.start()), query.group(1))));
         return tables;
+    }
+
+    /** 조회 결과를 변수로 받아 그 뒤에서 저장하는지 */
+    private static boolean storesResult(String source, MatchResult query) {
+        var assigned = ASSIGNED.matcher(source.substring(source.lastIndexOf(';', query.start()) + 1, query.start()));
+        if (!assigned.find()) {
+            return false;
+        }
+        String variable = assigned.group(1);
+        return Pattern.compile("\\b" + variable + "\\.(?:store|insert|update|merge|delete)\\(\\)"
+                        + "|\\.batch(?:Store|Insert|Update|Merge|Delete)\\(\\s*" + variable + "\\b")
+                .matcher(source.substring(query.end()))
+                .find();
     }
 
     /** 생성 레코드 타입({@code TbUserRecord})으로 이름이 나온 테이블 */
