@@ -14,7 +14,6 @@ import java.util.Map;
 import java.util.Optional;
 import java.util.Set;
 import java.util.TreeSet;
-import java.util.regex.MatchResult;
 import java.util.regex.Pattern;
 import org.jooq.Named;
 import org.junit.jupiter.api.DisplayName;
@@ -30,7 +29,7 @@ import org.springframework.modulith.ApplicationModule;
  * </ul>
  *
  * 소스의 글자를 본다(jOOQ 상수·네이티브 SQL·JPQL). 실수를 막는 용도라 다음은 잡지 못한다: 문자열을 이어 붙여 만든 테이블 이름,
- * 다른 메서드의 인자로 넘긴 테이블에 쓰는 것, {@code var} 로 받은 레코드를 다른 변수·메서드로 옮겨 저장하는 것.
+ * 다른 메서드의 인자로 넘긴 테이블에 쓰는 것, 조회한 레코드를 다른 변수·메서드로 옮겨 저장하는 것.
  */
 @DisplayName("테이블 소유 모듈")
 class TableOwnershipTest {
@@ -69,13 +68,14 @@ class TableOwnershipTest {
                     + "\\s*(?:Tables\\.)?(\\w+)");
 
     private static final Pattern NEW_RECORD = Pattern.compile("\\bnew\\s+(\\w+)Record\\(");
-    /** 조회한 레코드를 저장하는 곳 — {@code record.store()}·{@code TbUserRecord::store}·{@code dsl.batchStore(records)} */
-    private static final Pattern RECORD_WRITE = Pattern.compile(
-            "(?:\\.|::)(?:store|insert|update|merge|delete)\\b(?!\\([^)])|\\.batch(?:Store|Insert|Update|Merge|Delete)\\(");
-
+    private static final String STORE = "(?:store|insert|update|merge|delete)";
+    /** 조회한 레코드를 그 자리에서 저장 — {@code r -> r.store()}·{@code TbUserRecord::store} */
+    private static final String STORE_EACH = "(?:\\." + STORE + "\\(\\)|::" + STORE + "\\b)";
     /** 레코드를 돌려주는 조회 — 테이블과 그 문장의 나머지 */
     private static final Pattern RECORD_QUERY =
             Pattern.compile("\\b(?:selectFrom|fetch\\w*)\\(\\s*(?:Tables\\.)?(\\w+)([^;]*)");
+    /** 타입을 적은 레코드 변수 — {@code TbUserRecord user}·{@code List<TbUserRecord> users} */
+    private static final Pattern RECORD_VARIABLE = Pattern.compile("\\b(\\w+)Record>*\\s+(\\w+)\\s*([=;:,)])");
 
     private static final Pattern ASSIGNED = Pattern.compile("(\\w+)\\s*=[^=]");
 
@@ -148,6 +148,8 @@ class TableOwnershipTest {
                 .containsExactly("drive/A.java 쓰기 tb_user");
         assertThat(violations("drive/A.java", "dsl.selectFrom(TB_USER).fetch().forEach(user -> user.delete());"))
                 .containsExactly("drive/A.java 쓰기 tb_user");
+        assertThat(violations("drive/A.java", "void save(TbUserRecord user) { user.store(); }"))
+                .containsExactly("drive/A.java 쓰기 tb_user");
         assertThat(violations("identity/A.java", "TbShareRecord share = find();"))
                 .containsExactly("identity/A.java 읽기 tb_share");
 
@@ -158,6 +160,13 @@ class TableOwnershipTest {
                                 "drive/A.java",
                                 "var user = dsl.selectFrom(TB_USER).fetchOne(); var file = dsl.newRecord(TB_RESOURCE); file.store();"))
                 .isEmpty();
+        // 이름이 같아도 다른 메서드의 변수다
+        assertThat(violations("drive/A.java", """
+                void read() { var record = dsl.selectFrom(TB_USER).fetchOne(); }
+                void write() { var record = dsl.newRecord(TB_RESOURCE); record.store(); }""")).isEmpty();
+        assertThat(violations("drive/A.java", """
+                void read(TbUserRecord record) { log(record.getName()); }
+                void write() { TbResourceRecord record = dsl.newRecord(TB_RESOURCE); record.store(); }""")).isEmpty();
         assertThat(violations("drive/A.java", "dsl.select().from(TB_RESOURCE).join(TB_USER)"))
                 .isEmpty();
         assertThat(violations("identity/A.java", "dsl.update(TB_USER)")).isEmpty();
@@ -201,27 +210,57 @@ class TableOwnershipTest {
             }
         });
         NEW_RECORD.matcher(source).results().forEach(record -> addIfPresent(tables, tableByClass.get(record.group(1))));
-        if (RECORD_WRITE.matcher(source).find()) { // 어느 레코드인지는 알 수 없어 그 파일이 쓰는 레코드를 모두 본다
-            tables.addAll(recordTables(source));
-        }
+        RECORD_VARIABLE
+                .matcher(source)
+                .results()
+                .filter(variable ->
+                        isStored(variable.group(2), scope(source, variable.end(), !"=;".contains(variable.group(3)))))
+                .forEach(variable -> addIfPresent(tables, tableByClass.get(variable.group(1))));
         RECORD_QUERY
                 .matcher(source)
                 .results()
-                .filter(query -> RECORD_WRITE.matcher(query.group(2)).find() || storesResult(source, query))
+                .filter(query ->
+                        Pattern.compile(STORE_EACH).matcher(query.group(2)).find()
+                                || assignedVariable(source, query.start())
+                                        .filter(variable -> isStored(variable, scope(source, query.end(), false)))
+                                        .isPresent())
                 .forEach(query -> addIfTable(tables, resolveAlias(source.substring(0, query.start()), query.group(1))));
         return tables;
     }
 
-    /** 조회 결과를 변수로 받아 그 뒤에서 저장하는지 */
-    private static boolean storesResult(String source, MatchResult query) {
-        var assigned = ASSIGNED.matcher(source.substring(source.lastIndexOf(';', query.start()) + 1, query.start()));
-        if (!assigned.find()) {
-            return false;
+    /** 같은 문장에서 조회 결과를 받는 변수 */
+    private static Optional<String> assignedVariable(String source, int queryStart) {
+        int start = queryStart;
+        while (start > 0 && ";{}".indexOf(source.charAt(start - 1)) < 0) {
+            start--;
         }
-        String variable = assigned.group(1);
-        return Pattern.compile("\\b" + variable + "\\.(?:store|insert|update|merge|delete)\\(\\)"
+        var assigned = ASSIGNED.matcher(source.substring(start, queryStart));
+        return assigned.find() ? Optional.of(assigned.group(1)) : Optional.empty();
+    }
+
+    /**
+     * 변수를 선언한 뒤 그 변수를 쓸 수 있는 곳 — 선언한 블록이 닫힐 때까지
+     *
+     * @param header 매개변수나 for 문의 변수라 다음 블록이 닫히면 끝나는지
+     */
+    private static String scope(String source, int from, boolean header) {
+        int depth = header ? -1 : 0;
+        for (int i = from; i < source.length(); i++) {
+            char c = source.charAt(i);
+            if (c == '{') {
+                depth++;
+            } else if (c == '}' && --depth < 0) {
+                return source.substring(from, i);
+            }
+        }
+        return source.substring(from);
+    }
+
+    private static boolean isStored(String variable, String scope) {
+        return Pattern.compile("\\b" + variable + "\\." + STORE + "\\(\\)"
+                        + "|\\b" + variable + "\\.(?:forEach|stream)\\([^;]*" + STORE_EACH
                         + "|\\.batch(?:Store|Insert|Update|Merge|Delete)\\(\\s*" + variable + "\\b")
-                .matcher(source.substring(query.end()))
+                .matcher(scope)
                 .find();
     }
 
