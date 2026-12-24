@@ -112,6 +112,9 @@ class AccessLogIntegrationTest {
             TenantContext.clear();
             SecurityContextHolder.clearContext();
             RequestContextHolder.resetRequestAttributes();
+            // 로그인·로그아웃이 커밋한 토큰 — 남기면 토큰 건수를 세는 다른 테스트가 실패한다
+            jdbc.update("DELETE FROM tb_refresh_token WHERE user_seq = ?", StowbaseFixtures.SUPER_ADMIN);
+            jdbc.update("DELETE FROM tb_blacklist_token WHERE user_seq = ?", userSeq);
             for (String table : List.of("tb_refresh_token", "tb_user_role", "tb_user")) {
                 jdbc.update("DELETE FROM " + table + " WHERE user_seq IN (?, ?)", userSeq, otherSeq);
             }

@@ -27,6 +27,8 @@ spring:
       maximum-pool-size: 10
       minimum-idle: 0
       idle-timeout: 10000
+  flyway:
+    locations: classpath:db/migration,classpath:db/callback   # 뒤는 테스트 전용 콜백
   kafka:
     admin:
       auto-create: false   # 브로커가 없는 컨텍스트가 기동 때 토픽을 만들려다 기다리지 않게
