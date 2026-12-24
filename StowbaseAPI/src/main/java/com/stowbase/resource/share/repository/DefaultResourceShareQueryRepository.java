@@ -1,6 +1,6 @@
 package com.stowbase.resource.share.repository;
 
-import static com.stowbase.global.jooq.JooqConditions.eq;
+import static com.stowbase.common.jooq.JooqConditions.eq;
 import static com.stowbase.resource.repository.ResourceJooq.*;
 import static org.jooq.impl.DSL.val;
 

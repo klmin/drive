@@ -9,7 +9,7 @@ import com.stowbase.auditlog.aspect.annotation.AuditLog;
 import com.stowbase.auth.dto.LoginDto;
 import com.stowbase.auth.service.AuthService;
 import com.stowbase.auth.service.LoginConfigService;
-import com.stowbase.global.security.TenantContext;
+import com.stowbase.common.security.TenantContext;
 import com.stowbase.tenant.policy.TenantFeature;
 import com.stowbase.tenant.policy.TenantPolicy;
 import jakarta.servlet.http.HttpServletRequest;

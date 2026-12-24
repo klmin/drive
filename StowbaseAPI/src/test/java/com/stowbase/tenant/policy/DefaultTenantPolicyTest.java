@@ -9,7 +9,7 @@ import static org.mockito.Mockito.never;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 
-import com.stowbase.global.exception.ApiRuntimeException;
+import com.stowbase.common.exception.ApiRuntimeException;
 import com.stowbase.tenant.data.TenantData;
 import com.stowbase.tenant.enums.TenantType;
 import com.stowbase.tenant.enums.TenantUserMode;

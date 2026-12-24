@@ -5,7 +5,7 @@ import com.stowbase.api.v1.admin.branding.response.BrandingSettingResponse;
 import com.stowbase.branding.data.BrandingMetaData;
 import com.stowbase.branding.dto.BrandingUpsertDto;
 import com.stowbase.branding.exception.BrandingErrorCode;
-import com.stowbase.global.exception.ApiRuntimeException;
+import com.stowbase.common.exception.ApiRuntimeException;
 import java.io.IOException;
 import org.mapstruct.Mapper;
 import org.springframework.web.multipart.MultipartFile;

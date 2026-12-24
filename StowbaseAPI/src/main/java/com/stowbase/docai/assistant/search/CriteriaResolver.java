@@ -1,8 +1,8 @@
 package com.stowbase.docai.assistant.search;
 
 import com.stowbase.common.search.enums.SortOrder;
+import com.stowbase.common.time.StowbaseTime;
 import com.stowbase.docai.assistant.search.FileSearchCriteria.Owner;
-import com.stowbase.global.time.StowbaseTime;
 import com.stowbase.resource.enums.ResourceSortField;
 import java.time.Clock;
 import java.time.DayOfWeek;

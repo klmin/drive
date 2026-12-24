@@ -5,17 +5,18 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
 import com.stowbase.abstracts.AbstractMvcTest;
-import com.stowbase.api.page.request.CursorPagingRequest;
-import com.stowbase.api.page.request.PagingRequest;
-import com.stowbase.api.response.ApiResponse;
 import com.stowbase.api.v1.starred.request.StarredListRequest;
 import com.stowbase.api.v1.starred.request.StarredSaveRequest;
 import com.stowbase.api.v1.starred.response.StarredListResponse;
-import com.stowbase.common.search.enums.FileType;
-import com.stowbase.common.search.enums.SortField;
+import com.stowbase.common.page.CursorType;
+import com.stowbase.common.page.request.CursorPagingRequest;
+import com.stowbase.common.page.request.PagingRequest;
+import com.stowbase.common.response.ApiResponse;
 import com.stowbase.common.search.enums.SortOrder;
 import com.stowbase.config.security.WithMockUserCustom;
+import com.stowbase.resource.enums.FileType;
 import com.stowbase.resource.enums.ResourceType;
+import com.stowbase.starred.enums.StarredSortField;
 import java.time.LocalDate;
 import java.util.List;
 import org.junit.jupiter.api.Assertions;
@@ -46,7 +47,7 @@ class StarredControllerTest extends AbstractMvcTest {
         LocalDate sd = null;
         LocalDate ed = null;
         FileType ft = null;
-        SortField sb = SortField.NAME;
+        StarredSortField sb = StarredSortField.NAME;
         SortOrder so = SortOrder.DESC;
 
         var pagingRequest = new PagingRequest(pi, ps);
@@ -73,11 +74,11 @@ class StarredControllerTest extends AbstractMvcTest {
         LocalDate sd = null;
         LocalDate ed = null;
         FileType ft = null;
-        SortField sb = null;
+        StarredSortField sb = null;
         SortOrder so = null;
         Long ci = null;
         Object cv = null;
-        ResourceType ct = null;
+        CursorType ct = null;
 
         var cursorPagingRequest = new CursorPagingRequest(cv, ci, ct, ps);
         var request = new StarredListRequest(rt, oi, sd, ed, ft, sb, so);

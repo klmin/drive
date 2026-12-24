@@ -4,7 +4,7 @@ import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
 import com.stowbase.auth.utils.TokenHasher;
-import com.stowbase.global.exception.ApiRuntimeException;
+import com.stowbase.common.exception.ApiRuntimeException;
 import com.stowbase.superadmin.exception.SuperAdminErrorCode;
 import com.stowbase.superadmin.token.entity.TenantAccessToken;
 import com.stowbase.superadmin.token.repository.TenantAccessTokenRepository;

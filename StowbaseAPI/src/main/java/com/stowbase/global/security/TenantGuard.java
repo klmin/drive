@@ -1,7 +1,8 @@
 package com.stowbase.global.security;
 
-import com.stowbase.global.exception.ErrorCode;
-import com.stowbase.valid.StowbaseAssert;
+import com.stowbase.common.exception.ErrorCode;
+import com.stowbase.common.security.TenantContext;
+import com.stowbase.common.valid.StowbaseAssert;
 import java.util.function.Supplier;
 import lombok.AccessLevel;
 import lombok.NoArgsConstructor;

@@ -1,7 +1,7 @@
 package com.stowbase.thumbnail.service;
 
-import com.stowbase.outbox.model.OutboxEvent;
-import com.stowbase.outbox.service.OutboxAppender;
+import com.stowbase.common.outbox.model.OutboxEvent;
+import com.stowbase.common.outbox.service.OutboxAppender;
 import com.stowbase.thumbnail.model.Thumbnail;
 import com.stowbase.thumbnail.model.ThumbnailStatus;
 import com.stowbase.thumbnail.render.ThumbnailRenderer;

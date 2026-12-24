@@ -3,7 +3,7 @@ package com.stowbase.oauth2.connection.service;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
-import com.stowbase.global.exception.ApiRuntimeException;
+import com.stowbase.common.exception.ApiRuntimeException;
 import com.stowbase.oauth2.exception.OAuth2ErrorCode;
 import java.sql.Timestamp;
 import java.time.Instant;

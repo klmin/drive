@@ -1,5 +1,6 @@
 package com.stowbase.docai.assistant;
 
+import com.stowbase.common.exception.ApiRuntimeException;
 import com.stowbase.docai.assistant.AssistantViews.ConversationDetail;
 import com.stowbase.docai.assistant.AssistantViews.FileView;
 import com.stowbase.docai.assistant.AssistantViews.ScopeView;
@@ -20,7 +21,6 @@ import com.stowbase.docai.qa.QaAnswer;
 import com.stowbase.docai.qa.QaQuery;
 import com.stowbase.docai.qa.QaStatus;
 import com.stowbase.docai.qa.QaTurn;
-import com.stowbase.global.exception.ApiRuntimeException;
 import com.stowbase.partition.PartitionKey;
 import java.time.Clock;
 import java.time.Instant;

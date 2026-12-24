@@ -1,7 +1,7 @@
 package com.stowbase.share.target.enums;
 
 import com.fasterxml.jackson.annotation.JsonCreator;
-import com.stowbase.common.search.support.SortFieldHolder;
+import com.stowbase.resource.support.SortFieldHolder;
 import java.util.function.Function;
 import lombok.AccessLevel;
 import lombok.AllArgsConstructor;

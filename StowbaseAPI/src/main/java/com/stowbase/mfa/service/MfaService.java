@@ -1,7 +1,8 @@
 package com.stowbase.mfa.service;
 
 import com.stowbase.auth.utils.JwtProvider;
-import com.stowbase.constants.StowbaseConstants;
+import com.stowbase.common.constants.StowbaseConstants;
+import com.stowbase.common.valid.StowbaseAssert;
 import com.stowbase.mfa.exception.MfaErrorCode;
 import com.stowbase.mfa.handler.MfaHandler;
 import com.stowbase.mfa.properties.MfaProperty;
@@ -13,7 +14,6 @@ import com.stowbase.mfa.result.MfaSetupResult;
 import com.stowbase.user.data.UserAuthData;
 import com.stowbase.user.enums.MfaMethod;
 import com.stowbase.user.service.UserService;
-import com.stowbase.valid.StowbaseAssert;
 import java.time.Duration;
 import java.time.Instant;
 import lombok.RequiredArgsConstructor;

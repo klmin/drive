@@ -3,7 +3,7 @@ package com.stowbase.branding.repository;
 import static com.stowbase.jooq.Tables.TB_BRANDING;
 
 import com.stowbase.branding.entity.Branding;
-import com.stowbase.global.jdbc.JdbcAudit;
+import com.stowbase.common.jdbc.JdbcAudit;
 import com.stowbase.jooq.tables.records.TbBrandingRecord;
 import java.time.Instant;
 import lombok.RequiredArgsConstructor;

@@ -1,7 +1,7 @@
 package com.stowbase.docai.config;
 
+import com.stowbase.common.outbox.model.OutboxTopics;
 import com.stowbase.docai.llm.LlmOutputTruncatedException;
-import com.stowbase.outbox.model.OutboxTopics;
 import java.util.List;
 import java.util.stream.Stream;
 import org.apache.kafka.clients.admin.NewTopic;

@@ -1,6 +1,6 @@
 package com.stowbase.application.quota;
 
-import com.stowbase.global.exception.ApiRuntimeException;
+import com.stowbase.common.exception.ApiRuntimeException;
 import com.stowbase.quota.exception.QuotaErrorCode;
 import com.stowbase.quota.policy.TenantQuotaPolicy;
 import com.stowbase.systemconfig.service.SystemConfigFindService;

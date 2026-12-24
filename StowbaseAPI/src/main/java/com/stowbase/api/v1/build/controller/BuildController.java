@@ -2,8 +2,8 @@ package com.stowbase.api.v1.build.controller;
 
 import com.stowbase.api.v1.build.response.BuildInfoResponse;
 import com.stowbase.api.v1.build.response.BuildResponse;
-import com.stowbase.global.config.externalapi.ExternalApi;
-import com.stowbase.util.DateUtil;
+import com.stowbase.common.config.externalapi.ExternalApi;
+import com.stowbase.common.util.DateUtil;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import java.time.LocalDateTime;

@@ -1,6 +1,6 @@
 package com.stowbase.accessrestriction.entity;
 
-import com.stowbase.global.jpa.audit.BaseRegisterEntity;
+import com.stowbase.common.jpa.audit.BaseRegisterEntity;
 import jakarta.persistence.Entity;
 import jakarta.persistence.GeneratedValue;
 import jakarta.persistence.GenerationType;

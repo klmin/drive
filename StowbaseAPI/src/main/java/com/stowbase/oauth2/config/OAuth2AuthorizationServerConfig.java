@@ -2,7 +2,7 @@ package com.stowbase.oauth2.config;
 
 import com.nimbusds.jose.jwk.source.JWKSource;
 import com.nimbusds.jose.proc.SecurityContext;
-import com.stowbase.mcp.constants.McpConstants;
+import com.stowbase.common.constants.StowbaseConstants;
 import com.stowbase.oauth2.OAuth2UserPrincipal;
 import com.stowbase.oauth2.connection.service.ConnectionRecordingAuthorizationService;
 import com.stowbase.oauth2.connection.service.OAuth2ClientConnectionService;
@@ -227,7 +227,7 @@ public class OAuth2AuthorizationServerConfig {
                 return;
             }
             String clientId = context.getRegisteredClient().getClientId();
-            String resource = context.getAuthorizationServerContext().getIssuer() + McpConstants.MCP_ENDPOINT;
+            String resource = context.getAuthorizationServerContext().getIssuer() + StowbaseConstants.MCP_ENDPOINT;
             context.getClaims()
                     // ArrayList 로 — 클레임은 oauth2_authorization 에 Jackson(allowlist) 직렬화되는데 List.of 의
                     // ImmutableCollections 는

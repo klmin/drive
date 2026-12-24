@@ -1,9 +1,10 @@
 package com.stowbase.userlog.service;
 
-import com.stowbase.api.page.CursorApiPage;
-import com.stowbase.api.page.request.CursorPagingRequest;
-import com.stowbase.api.page.response.CursorPaginationResponse;
 import com.stowbase.auditlog.store.AuditLogRepository;
+import com.stowbase.common.geoip.IpLocationService;
+import com.stowbase.common.page.CursorApiPage;
+import com.stowbase.common.page.request.CursorPagingRequest;
+import com.stowbase.common.page.response.CursorPaginationResponse;
 import com.stowbase.jooq.tables.records.TbAuditLogRecord;
 import com.stowbase.userlog.data.UserLogData;
 import com.stowbase.userlog.enums.ActivityType;

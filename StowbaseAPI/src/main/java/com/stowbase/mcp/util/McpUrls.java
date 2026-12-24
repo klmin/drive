@@ -1,6 +1,6 @@
 package com.stowbase.mcp.util;
 
-import com.stowbase.constants.StowbaseConstants;
+import com.stowbase.common.constants.StowbaseConstants;
 import com.stowbase.mcp.constants.McpConstants;
 import com.stowbase.resource.enums.ResourceType;
 import jakarta.servlet.http.HttpServletRequest;

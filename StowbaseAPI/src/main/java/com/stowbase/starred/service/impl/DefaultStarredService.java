@@ -1,6 +1,7 @@
 package com.stowbase.starred.service.impl;
 
-import com.stowbase.global.exception.ApiRuntimeException;
+import com.stowbase.common.exception.ApiRuntimeException;
+import com.stowbase.common.valid.StowbaseAssert;
 import com.stowbase.partition.PartitionKey;
 import com.stowbase.partition.UserResourceGroup;
 import com.stowbase.starred.converter.StarredConverter;
@@ -8,7 +9,6 @@ import com.stowbase.starred.dto.StarredSaveDto;
 import com.stowbase.starred.exception.StarredErrorCode;
 import com.stowbase.starred.repository.StarredRepository;
 import com.stowbase.starred.service.StarredService;
-import com.stowbase.valid.StowbaseAssert;
 import java.util.Collection;
 import java.util.List;
 import lombok.RequiredArgsConstructor;

@@ -1,6 +1,5 @@
 package com.stowbase.application.share;
 
-import com.stowbase.application.page.CursorPageInfo;
 import com.stowbase.application.share.command.ShareTargetItemCommand;
 import com.stowbase.application.share.command.ShareTargetReplaceCommand;
 import com.stowbase.application.share.command.SharedListCommand;
@@ -16,8 +15,10 @@ import com.stowbase.auditlog.lookup.share.ShareAuditLookupService;
 import com.stowbase.auditlog.service.ShareAuditService;
 import com.stowbase.cleanup.share.dto.ShareCleanUpDto;
 import com.stowbase.cleanup.share.service.ShareCleanUpService;
+import com.stowbase.common.page.info.CursorPageInfo;
+import com.stowbase.common.security.TenantContext;
+import com.stowbase.common.util.MapStructUtil;
 import com.stowbase.event.share.target.ShareTargetReplacedEvent;
-import com.stowbase.global.security.TenantContext;
 import com.stowbase.pii.share.PiiShareGuard;
 import com.stowbase.postprocess.orchestrator.PostProcessingOrchestratorRetry;
 import com.stowbase.postprocess.orchestrator.dto.PostProcessShareTargetChangeDto;
@@ -36,7 +37,6 @@ import com.stowbase.tenant.policy.TenantFeatureRequired;
 import com.stowbase.user.data.UserData;
 import com.stowbase.user.service.UserFindService;
 import com.stowbase.user.util.UserUtil;
-import com.stowbase.util.MapStructUtil;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Set;
@@ -86,7 +86,7 @@ public class ShareTargetUseCase {
                 command.pageSize(),
                 sortField.getExtractor()::apply,
                 ShareTargetResourceData::getResourceSeq,
-                ShareTargetResourceData::getResourceType);
+                ShareTargetResourceData::getCursorType);
     }
 
     @AuditLog

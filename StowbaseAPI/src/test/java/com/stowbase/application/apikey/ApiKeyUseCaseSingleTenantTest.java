@@ -11,7 +11,7 @@ import com.stowbase.apikey.service.ApiKeyIssuer;
 import com.stowbase.apikey.service.ApiKeyService;
 import com.stowbase.application.apikey.command.ApiKeyIssueCommand;
 import com.stowbase.application.apikey.converter.ApiKeyCommandConverter;
-import com.stowbase.global.exception.ApiRuntimeException;
+import com.stowbase.common.exception.ApiRuntimeException;
 import com.stowbase.tenant.exception.TenantErrorCode;
 import com.stowbase.tenant.policy.TenantFeature;
 import com.stowbase.tenant.policy.TenantPolicy;

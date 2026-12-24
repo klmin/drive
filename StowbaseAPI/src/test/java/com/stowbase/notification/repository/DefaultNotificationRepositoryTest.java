@@ -4,9 +4,9 @@ import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 import static org.mockito.BDDMockito.given;
 
-import com.stowbase.api.page.query.CursorPaginationQuery;
 import com.stowbase.common.RepositoryTest;
-import com.stowbase.global.exception.ApiRuntimeException;
+import com.stowbase.common.exception.ApiRuntimeException;
+import com.stowbase.common.page.query.CursorPaginationQuery;
 import com.stowbase.global.security.CustomUserDetails;
 import com.stowbase.notification.command.EventWithNotifications;
 import com.stowbase.notification.command.NotificationWithEventBatchCommand;

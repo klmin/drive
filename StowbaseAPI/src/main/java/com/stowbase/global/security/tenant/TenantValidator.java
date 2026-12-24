@@ -1,7 +1,7 @@
 package com.stowbase.global.security.tenant;
 
-import com.stowbase.global.exception.ApiRuntimeException;
-import com.stowbase.global.security.TenantContext;
+import com.stowbase.common.exception.ApiRuntimeException;
+import com.stowbase.common.security.TenantContext;
 import com.stowbase.user.exception.UserErrorCode;
 import com.stowbase.user.repository.UserQueryRepository;
 import java.util.List;

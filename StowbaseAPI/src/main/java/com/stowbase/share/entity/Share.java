@@ -1,7 +1,6 @@
 package com.stowbase.share.entity;
 
-import com.stowbase.global.jpa.audit.*;
-import com.stowbase.global.jpa.audit.BaseAuditEntity;
+import com.stowbase.common.jpa.audit.BaseAuditEntity;
 import com.stowbase.permission.support.PermissionHolder;
 import com.stowbase.share.enums.ShareType;
 import jakarta.persistence.*;

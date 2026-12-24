@@ -25,7 +25,7 @@
                 <!-- char(1)·varchar(1) 'Y'/'N' 플래그 → Boolean (JdbcFlags 와 같은 규칙). 새 플래그 컬럼 이름이 includeExpression 패턴 밖이면 여기에 추가 -->
                 <forcedType>
                     <userType>java.lang.Boolean</userType>
-                    <converter>com.stowbase.global.jooq.YnBooleanConverter</converter>
+                    <converter>com.stowbase.common.jooq.YnBooleanConverter</converter>
                     <includeTypes>(?i:bpchar|char|character|varchar|character\ varying)(\(1\))?</includeTypes>
                     <includeExpression>(?i:.*\.(is_.*|can_.*|use_default|show_powered_by|allow_idp_initiated))</includeExpression>
                 </forcedType>
@@ -118,7 +118,7 @@
                     <includeExpression>(?i:(.*\.)?tb_sso_provider\.status)</includeExpression>
                 </forcedType>
                 <forcedType>
-                    <userType>com.stowbase.api.v1.auth.enums.LoginType</userType>
+                    <userType>com.stowbase.tenant.enums.LoginType</userType>
                     <enumConverter>true</enumConverter>
                     <includeExpression>(?i:(.*\.)?(tb_tenant|tb_super_admin_login_setting)\.login_type)</includeExpression>
                 </forcedType>
@@ -170,12 +170,12 @@
                 </forcedType>
                 <!-- 문서 AI(V12) -->
                 <forcedType>
-                    <userType>com.stowbase.outbox.model.AggregateType</userType>
+                    <userType>com.stowbase.common.outbox.model.AggregateType</userType>
                     <enumConverter>true</enumConverter>
                     <includeExpression>(?i:(.*\.)?tb_outbox_event\.aggregate_type)</includeExpression>
                 </forcedType>
                 <forcedType>
-                    <userType>com.stowbase.outbox.model.OutboxEventType</userType>
+                    <userType>com.stowbase.common.outbox.model.OutboxEventType</userType>
                     <enumConverter>true</enumConverter>
                     <includeExpression>(?i:(.*\.)?tb_outbox_event\.event_type)</includeExpression>
                 </forcedType>

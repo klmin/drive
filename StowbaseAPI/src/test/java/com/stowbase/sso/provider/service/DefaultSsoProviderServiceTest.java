@@ -11,7 +11,7 @@ import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.verifyNoInteractions;
 import static org.mockito.Mockito.when;
 
-import com.stowbase.global.exception.ApiRuntimeException;
+import com.stowbase.common.exception.ApiRuntimeException;
 import com.stowbase.sso.protocol.registry.SsoProtocolRegistry;
 import com.stowbase.sso.protocol.service.SsoProtocolService;
 import com.stowbase.sso.provider.converter.SsoProviderConverter;

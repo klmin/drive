@@ -15,7 +15,7 @@ import com.stowbase.auth.token.refresh.service.impl.DefaultRefreshTokenService;
 import com.stowbase.auth.utils.JwtProvider;
 import com.stowbase.basedomain.service.BaseDomainFindService;
 import com.stowbase.common.AuditMockTest;
-import com.stowbase.global.exception.ApiRuntimeException;
+import com.stowbase.common.exception.ApiRuntimeException;
 import com.stowbase.mfa.service.MfaService;
 import com.stowbase.resource.service.ResourceFindService;
 import com.stowbase.share.service.ShareFindService;

@@ -1,8 +1,8 @@
 package com.stowbase.document.enums;
 
 import com.fasterxml.jackson.annotation.JsonCreator;
-import com.stowbase.constants.StowbaseConstants;
-import com.stowbase.messagesource.keys.MessageKeys;
+import com.stowbase.common.constants.StowbaseConstants;
+import com.stowbase.common.messagesource.keys.MessageKeys;
 import java.util.Locale;
 import lombok.AccessLevel;
 import lombok.AllArgsConstructor;

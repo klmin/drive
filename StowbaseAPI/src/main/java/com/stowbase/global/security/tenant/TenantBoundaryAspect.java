@@ -14,12 +14,12 @@ import org.aspectj.lang.annotation.Before;
 import org.springframework.stereotype.Component;
 
 /**
- * 어드민 path 컨트롤러 진입 시점에 자원별 tenant 경계 검증을 수행한다.
+ * 컨트롤러 진입 시점에 자원별 tenant 경계 검증을 수행한다.
  *
  * <p>자원별 검증 방법({@link TenantResolver})을 어노테이션별로 Map에 등록(생성자에서 1회).
  * 실제 검증은 {@link TenantBoundarySupport}가 파라미터를 한 번만 순회하며 처리.
  *
- * <p>신규 자원 추가 시 {@link #resolvers} Map에 한 항목만 추가하면 됨.
+ * <p>신규 자원 추가 시 {@link #resolvers} Map과 {@link #validate} 의 포인트컷에 추가한다.
  *
  * <ul>
  *   <li>{@link TenantUser} (Integer userSeq) → {@link UserFindService#findTenantSeqByUserSeq}, USER_NOT_FOUND</li>
@@ -44,7 +44,10 @@ public class TenantBoundaryAspect {
                         Integer.class, apiKeyFindService::findTenantSeqByApiKeySeq, ApiKeyErrorCode.API_KEY_NOT_FOUND));
     }
 
-    @Before("execution(* com.stowbase.api.v1.admin..controller..*(..))")
+    /** 패키지가 아니라 어노테이션으로 찾는다 — 컨트롤러를 옮겨도 검증이 빠지지 않는다. 자원을 추가하면 여기에도 어노테이션을 더한다 */
+    @Before(
+            "execution(* com.stowbase..*(.., @com.stowbase.global.security.tenant.annotation.TenantUser (*), ..))"
+                    + " || execution(* com.stowbase..*(.., @com.stowbase.global.security.tenant.annotation.TenantApiKey (*), ..))")
     public void validate(JoinPoint joinPoint) {
         TenantBoundarySupport.validate(joinPoint, resolvers);
     }

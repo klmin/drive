@@ -13,7 +13,7 @@ import com.stowbase.auth.token.blacklist.query.BlacklistEntry;
 import com.stowbase.auth.token.blacklist.query.BlacklistFindQuery;
 import com.stowbase.auth.token.blacklist.repository.BlacklistTokenQueryRepository;
 import com.stowbase.auth.token.blacklist.service.impl.DefaultBlacklistTokenFindService;
-import com.stowbase.global.redis.StowbaseRedisProperty;
+import com.stowbase.common.redis.StowbaseRedisProperty;
 import io.micrometer.core.instrument.simple.SimpleMeterRegistry;
 import java.time.Duration;
 import java.time.Instant;

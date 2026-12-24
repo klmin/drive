@@ -1,6 +1,5 @@
 package com.stowbase.application.resource;
 
-import com.stowbase.application.page.CursorPageInfo;
 import com.stowbase.application.resource.command.ResourceExistsCommand;
 import com.stowbase.application.resource.command.ResourceFindCommand;
 import com.stowbase.application.resource.command.ResourceMoveCommand;
@@ -16,10 +15,12 @@ import com.stowbase.application.resource.info.ResourceRenameInfo;
 import com.stowbase.application.resource.info.ResourceShareLinkInfo;
 import com.stowbase.application.resource.info.ResourceTreeInfo;
 import com.stowbase.auditlog.aspect.annotation.AuditLog;
+import com.stowbase.common.exception.ApiRuntimeException;
+import com.stowbase.common.page.info.CursorPageInfo;
+import com.stowbase.common.security.TenantContext;
+import com.stowbase.common.util.MapStructUtil;
 import com.stowbase.docai.label.DocumentLabelLookup;
 import com.stowbase.docai.search.DocumentContentSearchService;
-import com.stowbase.global.exception.ApiRuntimeException;
-import com.stowbase.global.security.TenantContext;
 import com.stowbase.malware.status.MalwareStatusLookup;
 import com.stowbase.partition.PartitionKey;
 import com.stowbase.permission.service.PermissionAggregationService;
@@ -41,11 +42,10 @@ import com.stowbase.resource.service.ResourceService;
 import com.stowbase.resource.share.data.ResourceSharedListData;
 import com.stowbase.resource.share.service.ResourceShareFindService;
 import com.stowbase.resource.share.service.ResourceShareLinkService;
+import com.stowbase.resource.util.ResourceUtil;
 import com.stowbase.share.dto.ShareMoveImpactDto;
 import com.stowbase.share.service.ShareService;
 import com.stowbase.user.service.UserService;
-import com.stowbase.util.MapStructUtil;
-import com.stowbase.util.ResourceUtil;
 import java.time.Instant;
 import java.util.List;
 import java.util.Map;
@@ -107,7 +107,7 @@ public class ResourceUseCase {
                         command.pageSize(),
                         sortField.getExtractor()::apply,
                         ResourceData::getResourceSeq,
-                        ResourceData::getResourceType);
+                        ResourceData::getCursorType);
             }
 
             var list = resourceShareFindService.findAll(requestUserSeq, query);
@@ -117,7 +117,7 @@ public class ResourceUseCase {
                     command.pageSize(),
                     sortField.getExtractor()::apply,
                     ResourceSharedListData::getResourceSeq,
-                    ResourceSharedListData::getResourceType);
+                    ResourceSharedListData::getCursorType);
         }
 
         var query = resourceCommandConverter.toListQuery(command, requestUserSeq);
@@ -145,7 +145,7 @@ public class ResourceUseCase {
                 command.pageSize(),
                 sortField.getExtractor()::apply,
                 ResourceGlobalListData::getResourceSeq,
-                ResourceGlobalListData::getResourceType);
+                ResourceGlobalListData::getCursorType);
     }
 
     /** 파일마다 지금 내용의 검사 결과(악성코드·민감정보)를 붙인다 — 종류마다 한 번의 조회, 순서는 그대로 */

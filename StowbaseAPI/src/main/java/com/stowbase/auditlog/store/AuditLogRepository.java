@@ -2,7 +2,7 @@ package com.stowbase.auditlog.store;
 
 import static com.stowbase.jooq.Tables.TB_AUDIT_LOG;
 
-import com.stowbase.global.jooq.JooqBatches;
+import com.stowbase.common.jooq.JooqBatches;
 import com.stowbase.jooq.tables.records.TbAuditLogRecord;
 import java.time.Instant;
 import java.util.Collection;

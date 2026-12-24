@@ -1,7 +1,7 @@
 package com.stowbase.api.v1.admin.apikey.response;
 
 import com.stowbase.apikey.enums.ApiKeyStatus;
-import com.stowbase.global.annotation.StowbaseDateTimeFormat;
+import com.stowbase.common.annotation.StowbaseDateTimeFormat;
 import com.stowbase.user.enums.RoleType;
 import io.swagger.v3.oas.annotations.media.Schema;
 import java.time.Instant;

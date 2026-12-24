@@ -2,7 +2,7 @@ package com.stowbase.api.v1.admin.accessrestriction.usecase;
 
 import com.stowbase.accessrestriction.service.AccessAllowedCountryService;
 import com.stowbase.api.v1.admin.accessrestriction.request.AllowedCountriesUpdateRequest;
-import com.stowbase.global.security.TenantContext;
+import com.stowbase.common.security.TenantContext;
 import com.stowbase.tenant.policy.TenantFeature;
 import com.stowbase.tenant.policy.TenantFeatureRequired;
 import lombok.RequiredArgsConstructor;

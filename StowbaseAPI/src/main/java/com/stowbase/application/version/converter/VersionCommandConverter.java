@@ -1,13 +1,13 @@
 package com.stowbase.application.version.converter;
 
-import com.stowbase.api.page.query.PaginationQuery;
 import com.stowbase.application.version.command.VersionListCommand;
+import com.stowbase.common.page.query.PaginationQuery;
+import com.stowbase.common.util.MapStructUtil;
 import com.stowbase.resource.dto.file.FileUploadDto;
 import com.stowbase.resource.enums.ResourceSaveType;
 import com.stowbase.resource.version.enums.ResourceVersionStatus;
 import com.stowbase.resource.version.query.ResourceVersionFindQuery;
 import com.stowbase.resource.version.query.ResourceVersionListQuery;
-import com.stowbase.util.MapStructUtil;
 import org.mapstruct.Mapper;
 import org.mapstruct.Mapping;
 

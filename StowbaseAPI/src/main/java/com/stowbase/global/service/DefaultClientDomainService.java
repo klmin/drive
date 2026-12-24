@@ -1,6 +1,6 @@
 package com.stowbase.global.service;
 
-import static com.stowbase.constants.StowbaseConstants.HTTPS_SCHEME;
+import static com.stowbase.common.constants.StowbaseConstants.HTTPS_SCHEME;
 
 import com.stowbase.tenant.addressing.TenantAddressingStrategy;
 import com.stowbase.tenant.data.TenantData;

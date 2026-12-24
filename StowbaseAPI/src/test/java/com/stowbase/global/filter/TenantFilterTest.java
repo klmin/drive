@@ -5,7 +5,7 @@ import static org.assertj.core.api.Assertions.assertThatThrownBy;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.Mockito.*;
 
-import com.stowbase.global.security.TenantContext;
+import com.stowbase.common.security.TenantContext;
 import com.stowbase.tenant.addressing.TenantAddressingStrategy;
 import com.stowbase.tenant.addressing.TenantMatch;
 import com.stowbase.tenant.cache.HostTenantCache;

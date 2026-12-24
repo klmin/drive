@@ -245,7 +245,7 @@ Alloy 가 받은 걸 전부 `stowbase-api` 로 묶는 게 아니다. 데이터 �
 |---|---|---|---|
 | `stowbase_upload_session_size_bytes_{count,sum,max}` | Summary · `kind`=chunk\|server | 세션 시작 시 선언 크기(커밋 후). count rate = 세션 시작/초 | `upload/session/metrics/UploadSessionMetrics.java:29` |
 | `stowbase_upload_session_ended_total` | Counter · `result`, `reason` | completed/none 또는 failed + 사유(validation, quota_exceeded, content_mismatch, expired, canceled, commit_error, no_such_upload, storage_error, permission_denied, target_deleted, completing_timeout). 조합 전부 0 으로 미리 등록 | `UploadSessionMetrics.java:30`, 호출 `DefaultUploadSessionRepository.java:142/158/194` |
-| `stowbase_download_stream_rejected_total` | Counter | `stowbaseStreamExecutor`(최대 100, 큐 0) 가득 → 503 | `global/config/StreamingAsyncConfig.java:36` |
+| `stowbase_download_stream_rejected_total` | Counter | `stowbaseStreamExecutor`(최대 100, 큐 0) 가득 → 503 | `common/config/StreamingAsyncConfig.java:36` |
 | `stowbase_s3_http_acquire_seconds_*` | Timer(히스토그램, 최대 30s) | 동기 S3Client 풀에서 연결 빌리는 시간 | `storage/observation/S3HttpPoolMetrics.java` |
 | `stowbase_s3_http_acquire_timeout_total` | Counter | 풀 대기 초과 = 503(STORAGE_009) 수 | 〃 |
 | `stowbase_s3_http_leased_*` | Summary | 빌린 연결 수 | 〃 |
@@ -260,7 +260,7 @@ Alloy 가 받은 걸 전부 `stowbase-api` 로 묶는 게 아니다. 데이터 �
 
 ### 계측 동작을 바꾼 곳
 
-- `global/config/ObservationConfig.java` — `/actuator` 요청은 관찰 안 함(scrape 가 지표에 안 섞임. 트레이스 쪽은 Alloy `otelcol.processor.filter "actuator"` 가 버림). exemplar 용 `OtelAgentSpanContext` 빈.
+- `common/config/ObservationConfig.java` — `/actuator` 요청은 관찰 안 함(scrape 가 지표에 안 섞임. 트레이스 쪽은 Alloy `otelcol.processor.filter "actuator"` 가 버림). exemplar 용 `OtelAgentSpanContext` 빈.
 - `global/filter/TenantFilter.java:165` — 요청 span 에 `tenant.seq`(`Span.current()`, 트레이스만, 메트릭 태그 아님).
 - 안 쓰는 것: `@Timed`/`@Observed`, MeterFilter, 커스텀 Sampler. 진행 중 세션 수·정리 대기열은 앱이 아니라 Alloy `pg-queries.yaml`.
 

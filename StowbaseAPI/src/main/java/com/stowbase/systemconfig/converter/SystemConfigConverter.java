@@ -1,7 +1,10 @@
 package com.stowbase.systemconfig.converter;
 
-import com.stowbase.api.v1.admin.systemconfig.request.*;
-import com.stowbase.constants.StowbaseConstants;
+import com.stowbase.api.v1.admin.systemconfig.request.AccessRestrictionUpdateRequest;
+import com.stowbase.api.v1.admin.systemconfig.request.FileSizeLimitUpdateRequest;
+import com.stowbase.api.v1.admin.systemconfig.request.IntellectUpdateRequest;
+import com.stowbase.api.v1.admin.systemconfig.request.MfaStatusUpdateRequest;
+import com.stowbase.common.constants.StowbaseConstants;
 import com.stowbase.systemconfig.entity.SystemConfig;
 import com.stowbase.systemconfig.enums.SystemConfigKey;
 import org.mapstruct.Mapper;

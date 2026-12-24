@@ -1,7 +1,7 @@
 package com.stowbase.thumbnail.config;
 
-import com.stowbase.outbox.model.OutboxMessage;
-import com.stowbase.outbox.model.OutboxTopics;
+import com.stowbase.common.outbox.model.OutboxMessage;
+import com.stowbase.common.outbox.model.OutboxTopics;
 import com.stowbase.thumbnail.service.ThumbnailGenerator;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;

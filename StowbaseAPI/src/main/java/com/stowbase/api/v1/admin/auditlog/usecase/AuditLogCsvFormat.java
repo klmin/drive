@@ -1,6 +1,6 @@
 package com.stowbase.api.v1.admin.auditlog.usecase;
 
-import com.stowbase.global.time.StowbaseTime;
+import com.stowbase.common.time.StowbaseTime;
 import com.stowbase.jooq.tables.records.TbAuditLogRecord;
 import java.time.Instant;
 import java.time.format.DateTimeFormatter;

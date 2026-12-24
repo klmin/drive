@@ -1,7 +1,7 @@
 package com.stowbase.resource.global.repository;
 
-import static com.stowbase.global.jooq.JooqConditions.eq;
-import static com.stowbase.global.jooq.JooqConditions.present;
+import static com.stowbase.common.jooq.JooqConditions.eq;
+import static com.stowbase.common.jooq.JooqConditions.present;
 import static com.stowbase.jooq.Tables.TB_RESOURCE;
 import static com.stowbase.jooq.Tables.TB_SHARE;
 import static com.stowbase.jooq.Tables.TB_SHARE_TARGET;

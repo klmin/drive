@@ -1,6 +1,6 @@
 package com.stowbase.application.resource;
 
-import com.stowbase.global.exception.ApiRuntimeException;
+import com.stowbase.common.exception.ApiRuntimeException;
 import com.stowbase.resource.exception.ResourceErrorCode;
 import java.util.Locale;
 import java.util.Set;

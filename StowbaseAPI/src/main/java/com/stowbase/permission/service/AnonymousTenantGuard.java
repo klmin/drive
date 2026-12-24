@@ -1,9 +1,9 @@
 package com.stowbase.permission.service;
 
-import com.stowbase.global.exception.GlobalErrorCode;
-import com.stowbase.global.security.TenantContext;
+import com.stowbase.common.exception.GlobalErrorCode;
+import com.stowbase.common.security.TenantContext;
+import com.stowbase.common.valid.StowbaseAssert;
 import com.stowbase.user.service.UserFindService;
-import com.stowbase.valid.StowbaseAssert;
 import java.util.List;
 import java.util.Objects;
 import lombok.RequiredArgsConstructor;

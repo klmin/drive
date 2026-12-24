@@ -1,7 +1,7 @@
 package com.stowbase.email.template.entity;
 
+import com.stowbase.common.jpa.audit.BaseAuditEntity;
 import com.stowbase.email.template.enums.EmailTemplateKey;
-import com.stowbase.global.jpa.audit.BaseAuditEntity;
 import jakarta.persistence.Entity;
 import jakarta.persistence.EnumType;
 import jakarta.persistence.Enumerated;

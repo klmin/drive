@@ -1,10 +1,10 @@
 package com.stowbase.api.v1.admin.converter;
 
-import com.stowbase.api.page.CursorApiPage;
 import com.stowbase.api.v1.admin.response.AdminResponse;
 import com.stowbase.application.admin.info.AdminUserDetailInfo;
-import com.stowbase.application.page.CursorPageInfo;
-import com.stowbase.global.time.StowbaseTime;
+import com.stowbase.common.page.CursorApiPage;
+import com.stowbase.common.page.info.CursorPageInfo;
+import com.stowbase.common.time.StowbaseTime;
 import java.time.Instant;
 import java.time.format.DateTimeFormatter;
 import org.mapstruct.Mapper;

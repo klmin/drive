@@ -1,8 +1,8 @@
 package com.stowbase.api.v1.admin.auditlog.usecase;
 
 import com.stowbase.api.v1.admin.auditlog.request.AuditLogSearchRequest;
-import com.stowbase.global.exception.ApiException;
-import com.stowbase.global.time.StowbaseTime;
+import com.stowbase.common.exception.ApiException;
+import com.stowbase.common.time.StowbaseTime;
 import java.time.Duration;
 import java.time.Instant;
 import java.time.LocalDate;

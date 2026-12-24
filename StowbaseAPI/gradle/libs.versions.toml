@@ -28,6 +28,7 @@ commons-io = "2.20.0"
 httpclient5 = "5.6.3"
 governance-sdk = "0.8.0"
 embedded-redis = "0.7.2"
+archunit = "1.5.1"
 
 [libraries]
 spring-ai-bom = { module = "org.springframework.ai:spring-ai-bom", version.ref = "spring-ai" }
@@ -110,6 +111,7 @@ spring-boot-starter-webmvc-test = { module = "org.springframework.boot:spring-bo
 testcontainers-postgresql = { module = "org.testcontainers:testcontainers-postgresql" }
 testcontainers-kafka = { module = "org.testcontainers:testcontainers-kafka" }
 embedded-redis = { module = "it.ozimov:embedded-redis", version.ref = "embedded-redis" }
+archunit-junit6 = { module = "com.tngtech.archunit:archunit-junit6", version.ref = "archunit" }
 h2 = { module = "com.h2database:h2" }
 junit-platform-launcher = { module = "org.junit.platform:junit-platform-launcher" }
 

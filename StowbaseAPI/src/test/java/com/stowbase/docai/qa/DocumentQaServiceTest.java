@@ -13,6 +13,7 @@ import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.verifyNoInteractions;
 import static org.mockito.Mockito.when;
 
+import com.stowbase.common.exception.ApiRuntimeException;
 import com.stowbase.docai.config.DocumentAiProperty;
 import com.stowbase.docai.exception.DocumentAiErrorCode;
 import com.stowbase.docai.index.ChunkHit;
@@ -22,7 +23,6 @@ import com.stowbase.docai.index.SearchScope;
 import com.stowbase.docai.llm.LlmUsage;
 import com.stowbase.docai.repository.DocumentRepository;
 import com.stowbase.docai.tenant.DocumentAiTenantPolicy;
-import com.stowbase.global.exception.ApiRuntimeException;
 import com.stowbase.partition.PartitionKey;
 import java.util.ArrayList;
 import java.util.List;

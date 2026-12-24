@@ -133,7 +133,7 @@ class DefaultAccessAllowedIpRepositoryTest extends RepositoryTest {
         Instant before = Instant.now().truncatedTo(ChronoUnit.SECONDS);
         AccessAllowedIp e = AccessAllowedIp.create(TENANT_A, RoleType.USER, "198.51.100.0", 24, ADMIN);
         java.lang.reflect.Field f =
-                com.stowbase.global.jpa.audit.BaseRegisterTimeEntity.class.getDeclaredField("registerDate");
+                com.stowbase.common.jpa.audit.BaseRegisterTimeEntity.class.getDeclaredField("registerDate");
         f.setAccessible(true);
         f.set(e, null);
         repository.insertAll(List.of(e));

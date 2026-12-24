@@ -1,10 +1,10 @@
 package com.stowbase.superadmin.security;
 
 import com.stowbase.access.exception.AccessErrorCode;
-import com.stowbase.global.exception.ApiRuntimeException;
+import com.stowbase.common.exception.ApiRuntimeException;
+import com.stowbase.common.util.IpMatcherUtil;
+import com.stowbase.common.util.LogSafe;
 import com.stowbase.superadmin.properties.SuperAdminIpProperty;
-import com.stowbase.util.IpMatcherUtil;
-import com.stowbase.util.LogSafe;
 import java.util.List;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.security.web.util.matcher.IpAddressMatcher;

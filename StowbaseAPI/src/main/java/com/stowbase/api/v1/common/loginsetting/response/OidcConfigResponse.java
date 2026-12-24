@@ -1,6 +1,6 @@
 package com.stowbase.api.v1.common.loginsetting.response;
 
-import com.stowbase.global.annotation.StowbaseDateTimeFormat;
+import com.stowbase.common.annotation.StowbaseDateTimeFormat;
 import com.stowbase.sso.provider.enums.SsoProviderStatus;
 import java.time.Instant;
 

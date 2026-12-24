@@ -1,6 +1,6 @@
 package com.stowbase.resource.aspect.exception;
 
-import com.stowbase.global.exception.ErrorCode;
+import com.stowbase.common.exception.ErrorCode;
 import lombok.Getter;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.HttpStatus;
@@ -15,4 +15,9 @@ public enum ResourceLockErrorCode implements ErrorCode {
     private final String errorCode;
 
     private final String message;
+
+    @Override
+    public boolean isRetryable() {
+        return this != RESOURCE_LOCKED;
+    }
 }

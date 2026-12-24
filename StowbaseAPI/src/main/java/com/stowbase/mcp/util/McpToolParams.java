@@ -1,6 +1,6 @@
 package com.stowbase.mcp.util;
 
-import com.stowbase.constants.StowbaseConstants;
+import com.stowbase.common.constants.StowbaseConstants;
 import java.time.Instant;
 import java.time.LocalDate;
 import java.time.LocalDateTime;

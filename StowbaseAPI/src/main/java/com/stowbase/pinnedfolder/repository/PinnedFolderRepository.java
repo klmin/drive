@@ -1,7 +1,11 @@
 package com.stowbase.pinnedfolder.repository;
 
 import com.stowbase.pinnedfolder.entity.PinnedFolder;
-import com.stowbase.pinnedfolder.query.*;
+import com.stowbase.pinnedfolder.query.PinnedFolderCountQuery;
+import com.stowbase.pinnedfolder.query.PinnedFolderDeleteQuery;
+import com.stowbase.pinnedfolder.query.PinnedFolderDeleteResourceQuery;
+import com.stowbase.pinnedfolder.query.PinnedFolderDeleteResourcesQuery;
+import com.stowbase.pinnedfolder.query.PinnedFolderDeleteUserResourcesQuery;
 import java.util.List;
 
 /**

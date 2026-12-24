@@ -1,7 +1,7 @@
 package com.stowbase.oauth2.jwk.entity;
 
 import com.nimbusds.jose.jwk.RSAKey;
-import com.stowbase.global.jpa.audit.BaseRegisterTimeEntity;
+import com.stowbase.common.jpa.audit.BaseRegisterTimeEntity;
 import jakarta.persistence.Entity;
 import jakarta.persistence.Id;
 import jakarta.persistence.PostLoad;

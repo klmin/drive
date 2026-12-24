@@ -25,8 +25,8 @@ import com.stowbase.api.v1.token.usecase.TokenReissueUseCase;
 import com.stowbase.auth.cookie.AuthCookieManager;
 import com.stowbase.auth.cookie.AuthCookieProperty;
 import com.stowbase.auth.properties.JwtProperty;
+import com.stowbase.common.exception.ApiRuntimeException;
 import com.stowbase.global.enums.AuthSource;
-import com.stowbase.global.exception.ApiRuntimeException;
 import com.stowbase.global.filter.TenantPathRequestWrapper;
 import com.stowbase.global.security.CustomUserDetails;
 import com.stowbase.global.security.UserDetailDto;
@@ -64,7 +64,7 @@ class AuthCookieIssueTest {
     void setUp() {
         authUseCase = mock(AuthUseCase.class);
         authController = new AuthController(
-                authUseCase, authCookieManager, mock(com.stowbase.global.ratelimit.LoginRateLimitGuard.class));
+                authUseCase, authCookieManager, mock(com.stowbase.auth.ratelimit.LoginRateLimitGuard.class));
         request = new TenantPathRequestWrapper(
                 new MockHttpServletRequest("POST", "/t/acme/api/v1/auth/login"), "/t/acme");
         response = new MockHttpServletResponse();

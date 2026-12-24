@@ -1,6 +1,5 @@
 package com.stowbase.api.v1.auth.controller;
 
-import com.stowbase.api.response.ApiResponse;
 import com.stowbase.api.v1.auth.request.AnonymousLoginRequest;
 import com.stowbase.api.v1.auth.request.EntryKeyVerifyRequest;
 import com.stowbase.api.v1.auth.request.LoginRequest;
@@ -10,7 +9,8 @@ import com.stowbase.api.v1.auth.response.LoginConfigResponse;
 import com.stowbase.api.v1.auth.response.LoginResponse;
 import com.stowbase.api.v1.auth.usecase.AuthUseCase;
 import com.stowbase.auth.cookie.AuthCookieManager;
-import com.stowbase.global.ratelimit.LoginRateLimitGuard;
+import com.stowbase.auth.ratelimit.LoginRateLimitGuard;
+import com.stowbase.common.response.ApiResponse;
 import com.stowbase.user.enums.RoleType;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.tags.Tag;

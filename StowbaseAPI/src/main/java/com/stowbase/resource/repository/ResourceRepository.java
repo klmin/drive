@@ -1,10 +1,17 @@
 package com.stowbase.resource.repository;
 
-import com.stowbase.global.jpa.audit.UpdateStamp;
+import com.stowbase.common.jpa.audit.UpdateStamp;
 import com.stowbase.resource.data.ResourceCopyNumbers;
 import com.stowbase.resource.data.ResourceDetailData;
 import com.stowbase.resource.entity.Resource;
-import com.stowbase.resource.query.*;
+import com.stowbase.resource.query.ResourceDeleteQuery;
+import com.stowbase.resource.query.ResourceDeleteSeqListQuery;
+import com.stowbase.resource.query.ResourceDeleteStateQuery;
+import com.stowbase.resource.query.ResourceLockExpireQuery;
+import com.stowbase.resource.query.ResourceLockQuery;
+import com.stowbase.resource.query.ResourcePathUpdateQuery;
+import com.stowbase.resource.query.ResourceRestoreChildQuery;
+import com.stowbase.resource.query.ResourcesUserUpdateQuery;
 import java.util.List;
 
 /**

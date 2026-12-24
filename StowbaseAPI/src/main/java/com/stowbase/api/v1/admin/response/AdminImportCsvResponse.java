@@ -1,6 +1,6 @@
 package com.stowbase.api.v1.admin.response;
 
-import com.stowbase.api.response.ByteDownloadResponse;
+import com.stowbase.common.response.ByteDownloadResponse;
 
 public sealed interface AdminImportCsvResponse permits AdminImportCsvResponse.Success, AdminImportCsvResponse.Fail {
 

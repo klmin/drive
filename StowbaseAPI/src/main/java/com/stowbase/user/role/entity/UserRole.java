@@ -1,6 +1,6 @@
 package com.stowbase.user.role.entity;
 
-import com.stowbase.global.jpa.audit.BaseRegisterEntity;
+import com.stowbase.common.jpa.audit.BaseRegisterEntity;
 import com.stowbase.user.enums.RoleType;
 import jakarta.persistence.Entity;
 import jakarta.persistence.EnumType;

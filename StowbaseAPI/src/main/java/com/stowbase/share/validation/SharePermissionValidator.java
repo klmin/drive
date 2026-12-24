@@ -1,6 +1,6 @@
 package com.stowbase.share.validation;
 
-import com.stowbase.global.exception.ApiRuntimeException;
+import com.stowbase.common.exception.ApiRuntimeException;
 import com.stowbase.permission.enums.Permission;
 import com.stowbase.permission.enums.PermissionErrorCode;
 import com.stowbase.permission.model.Permissions;

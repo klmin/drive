@@ -3,12 +3,12 @@ package com.stowbase.api.v1.auth.mfa.controller;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
 import com.stowbase.abstracts.AbstractMvcTest;
-import com.stowbase.api.response.ApiResponse;
 import com.stowbase.api.v1.auth.mfa.request.MfaConfirmRequest;
 import com.stowbase.api.v1.auth.mfa.request.MfaSetupRequest;
 import com.stowbase.api.v1.auth.mfa.request.MfaVerifyRequest;
+import com.stowbase.common.response.ApiResponse;
+import com.stowbase.common.util.StringUtil;
 import com.stowbase.user.enums.MfaMethod;
-import com.stowbase.util.StringUtil;
 import org.junit.jupiter.api.Assertions;
 import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.Disabled;

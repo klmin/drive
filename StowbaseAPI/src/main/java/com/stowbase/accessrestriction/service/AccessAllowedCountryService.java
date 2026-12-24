@@ -6,7 +6,7 @@ import com.stowbase.accessrestriction.component.CountryCodeRegistry;
 import com.stowbase.accessrestriction.entity.AccessAllowedCountry;
 import com.stowbase.accessrestriction.repository.AccessAllowedCountryQueryRepository;
 import com.stowbase.accessrestriction.repository.AccessAllowedCountryRepository;
-import com.stowbase.global.exception.ApiRuntimeException;
+import com.stowbase.common.exception.ApiRuntimeException;
 import java.util.List;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;

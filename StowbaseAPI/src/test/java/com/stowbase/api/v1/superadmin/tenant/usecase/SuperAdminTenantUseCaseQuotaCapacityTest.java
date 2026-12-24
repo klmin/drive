@@ -8,7 +8,7 @@ import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.verifyNoInteractions;
 import static org.mockito.Mockito.when;
 
-import com.stowbase.restclient.exception.ExternalApiException;
+import com.stowbase.common.restclient.exception.ExternalApiException;
 import com.stowbase.storage.enums.CapacityMode;
 import com.stowbase.storage.result.StorageCapacityResult;
 import com.stowbase.storage.service.StorageAdminService;

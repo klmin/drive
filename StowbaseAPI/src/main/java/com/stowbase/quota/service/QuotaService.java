@@ -1,6 +1,6 @@
 package com.stowbase.quota.service;
 
-import com.stowbase.global.exception.ApiRuntimeException;
+import com.stowbase.common.exception.ApiRuntimeException;
 import com.stowbase.notification.dto.NotificationQuotaExceededDto;
 import com.stowbase.notification.service.NotificationRetryService;
 import com.stowbase.quota.exception.QuotaErrorCode;

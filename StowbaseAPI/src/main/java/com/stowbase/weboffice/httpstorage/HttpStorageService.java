@@ -1,12 +1,12 @@
 package com.stowbase.weboffice.httpstorage;
 
-import com.stowbase.api.page.query.CursorPaginationQuery;
 import com.stowbase.auditlog.aspect.annotation.AuditLog;
 import com.stowbase.auditlog.enums.EventName;
 import com.stowbase.auditlog.service.ResourceAuditService;
 import com.stowbase.common.file.model.FileData;
+import com.stowbase.common.page.query.CursorPaginationQuery;
 import com.stowbase.common.search.enums.SortOrder;
-import com.stowbase.global.security.TenantContext;
+import com.stowbase.common.security.TenantContext;
 import com.stowbase.malware.guard.MalwareGuard;
 import com.stowbase.permission.enums.SharePermissionType;
 import com.stowbase.permission.service.ResourcePermissionService;

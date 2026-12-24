@@ -1,10 +1,10 @@
 package com.stowbase.api.v1.resource.summary.usecase;
 
+import com.stowbase.common.exception.ApiRuntimeException;
+import com.stowbase.common.util.MapStructUtil;
 import com.stowbase.docai.exception.DocumentAiErrorCode;
 import com.stowbase.docai.summary.DocumentSummaryService;
 import com.stowbase.docai.summary.SummaryView;
-import com.stowbase.global.exception.ApiRuntimeException;
-import com.stowbase.util.MapStructUtil;
 import lombok.RequiredArgsConstructor;
 import org.springframework.beans.factory.ObjectProvider;
 import org.springframework.stereotype.Service;

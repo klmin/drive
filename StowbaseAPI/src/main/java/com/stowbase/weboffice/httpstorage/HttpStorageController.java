@@ -1,7 +1,7 @@
 package com.stowbase.weboffice.httpstorage;
 
-import com.stowbase.global.exception.ApiException;
-import com.stowbase.global.exception.ApiRuntimeException;
+import com.stowbase.common.exception.ApiException;
+import com.stowbase.common.exception.ApiRuntimeException;
 import jakarta.servlet.http.HttpServletRequest;
 import java.net.URLDecoder;
 import java.nio.charset.StandardCharsets;

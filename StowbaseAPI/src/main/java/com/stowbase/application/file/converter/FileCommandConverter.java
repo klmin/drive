@@ -1,13 +1,13 @@
 package com.stowbase.application.file.converter;
 
 import com.stowbase.application.file.command.FileUploadCommand;
+import com.stowbase.common.util.MapStructUtil;
 import com.stowbase.resource.dto.file.FileUploadDto;
 import com.stowbase.resource.enums.ResourceSaveType;
 import com.stowbase.resource.enums.ResourceType;
 import com.stowbase.resource.query.ResourceFindQuery;
-import com.stowbase.util.MapStructUtil;
-import com.stowbase.util.ResourceUtil;
-import com.stowbase.util.file.FileExtractResult;
+import com.stowbase.resource.util.ResourceUtil;
+import com.stowbase.resource.util.file.FileExtractResult;
 import org.mapstruct.Mapper;
 import org.mapstruct.Mapping;
 import org.springframework.web.multipart.MultipartFile;

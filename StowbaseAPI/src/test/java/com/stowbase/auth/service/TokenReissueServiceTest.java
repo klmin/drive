@@ -11,7 +11,7 @@ import com.stowbase.auth.token.refresh.service.impl.DefaultRefreshTokenService;
 import com.stowbase.auth.utils.JwtProvider;
 import com.stowbase.auth.utils.UuidV7Generator;
 import com.stowbase.common.ServiceTest;
-import com.stowbase.global.exception.ApiRuntimeException;
+import com.stowbase.common.exception.ApiRuntimeException;
 import com.stowbase.user.enums.RoleType;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;

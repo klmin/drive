@@ -3,20 +3,20 @@ package com.stowbase.queryrepository;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.mockito.BDDMockito.given;
 
-import com.stowbase.api.page.query.CursorPaginationQuery;
-import com.stowbase.api.page.query.PaginationQuery;
 import com.stowbase.common.CursorWalk;
 import com.stowbase.common.RepositoryTest;
-import com.stowbase.common.search.enums.FileType;
-import com.stowbase.common.search.enums.SortField;
+import com.stowbase.common.page.CursorType;
+import com.stowbase.common.page.query.CursorPaginationQuery;
+import com.stowbase.common.page.query.PaginationQuery;
 import com.stowbase.common.search.enums.SortOrder;
+import com.stowbase.common.time.StowbaseTime;
 import com.stowbase.global.security.CustomUserDetails;
-import com.stowbase.global.time.StowbaseTime;
 import com.stowbase.recent.data.RecentData;
 import com.stowbase.recent.query.RecentListQuery;
 import com.stowbase.recent.repository.RecentQueryRepository;
 import com.stowbase.resource.data.ResourceUsageSummaryData;
 import com.stowbase.resource.entity.Resource;
+import com.stowbase.resource.enums.FileType;
 import com.stowbase.resource.enums.ResourceSortField;
 import com.stowbase.resource.enums.ResourceType;
 import com.stowbase.resource.global.data.ResourceGlobalData;
@@ -36,6 +36,7 @@ import com.stowbase.share.target.query.ShareTargetResourceUsersQuery;
 import com.stowbase.share.target.query.UnsharedTargetsFindQuery;
 import com.stowbase.share.target.repository.ShareTargetQueryRepository;
 import com.stowbase.starred.data.StarredData;
+import com.stowbase.starred.enums.StarredSortField;
 import com.stowbase.starred.query.StarredListQuery;
 import com.stowbase.starred.repository.StarredQueryRepository;
 import com.stowbase.trash.data.TrashData;
@@ -268,7 +269,7 @@ class CursorListQueryRepositoryTest extends RepositoryTest {
                                     .build()),
                             RecentData::getRecentUpdateDate,
                             RecentData::getResourceSeq,
-                            RecentData::getResourceType,
+                            row -> row.getResourceType().toCursorType(),
                             RecentData::getResourceName,
                             size);
                 }
@@ -300,19 +301,19 @@ class CursorListQueryRepositoryTest extends RepositoryTest {
                 .as("뷰어 기본")
                 .isEqualTo(List.of("deep", "o-root", "root", "c.pdf"));
         soft.assertThat(starredNames(other, null, null)).as("다른 사용자 기본").isEqualTo(List.of("o.txt"));
-        soft.assertThat(starredNames(viewer, SortField.NAME, SortOrder.DESC))
+        soft.assertThat(starredNames(viewer, StarredSortField.NAME, SortOrder.DESC))
                 .as("뷰어 NAME DESC")
                 .isEqualTo(List.of("root", "o-root", "deep", "c.pdf"));
-        soft.assertThat(starredNames(viewer, SortField.SIZE, SortOrder.ASC))
+        soft.assertThat(starredNames(viewer, StarredSortField.SIZE, SortOrder.ASC))
                 .as("뷰어 SIZE ASC")
                 .isEqualTo(List.of("root", "deep", "o-root", "c.pdf"));
-        soft.assertThat(starredNames(viewer, SortField.UPDATE, SortOrder.DESC))
+        soft.assertThat(starredNames(viewer, StarredSortField.UPDATE, SortOrder.DESC))
                 .as("뷰어 UPDATE DESC")
                 .isEqualTo(List.of("o-root", "deep", "root", "c.pdf"));
         soft.assertAll();
 
         for (Integer user : Arrays.asList(ADMIN, viewer, other)) {
-            for (SortField sort : SortField.values()) {
+            for (StarredSortField sort : StarredSortField.values()) {
                 for (SortOrder order : SortOrder.values()) {
                     for (int size : new int[] {1, 2}) {
                         walk(
@@ -326,7 +327,7 @@ class CursorListQueryRepositoryTest extends RepositoryTest {
                                         .build()),
                                 d -> starredCursor(sort, d),
                                 StarredData::getResourceSeq,
-                                StarredData::getResourceType,
+                                row -> row.getResourceType().toCursorType(),
                                 StarredData::getResourceName,
                                 size);
                     }
@@ -334,7 +335,7 @@ class CursorListQueryRepositoryTest extends RepositoryTest {
             }
         }
         for (Filter f : filters()) {
-            for (SortField sort : SortField.values()) {
+            for (StarredSortField sort : StarredSortField.values()) {
                 walk(
                         "starred filter " + f.name() + "/" + sort,
                         p -> starred.findAll(StarredListQuery.builder()
@@ -351,7 +352,7 @@ class CursorListQueryRepositoryTest extends RepositoryTest {
                                 .build()),
                         d -> starredCursor(sort, d),
                         StarredData::getResourceSeq,
-                        StarredData::getResourceType,
+                        row -> row.getResourceType().toCursorType(),
                         StarredData::getResourceName,
                         2);
             }
@@ -359,7 +360,7 @@ class CursorListQueryRepositoryTest extends RepositoryTest {
         assertThat(walked).isGreaterThan(50);
     }
 
-    private List<String> starredNames(int user, SortField sort, SortOrder order) {
+    private List<String> starredNames(int user, StarredSortField sort, SortOrder order) {
         return names(
                 starred.findAll(StarredListQuery.builder()
                         .userSeq(user)
@@ -371,11 +372,11 @@ class CursorListQueryRepositoryTest extends RepositoryTest {
                 StarredData::getResourceName);
     }
 
-    private static Object starredCursor(SortField sort, StarredData d) {
-        if (sort == null || sort == SortField.NAME) {
+    private static Object starredCursor(StarredSortField sort, StarredData d) {
+        if (sort == null || sort == StarredSortField.NAME) {
             return d.getResourceName();
         }
-        return sort == SortField.SIZE ? d.getSizeByte() : d.getResourceUpdateDate();
+        return sort == StarredSortField.SIZE ? d.getSizeByte() : d.getResourceUpdateDate();
     }
 
     // ------------------------------------------------------------------ 휴지통
@@ -420,7 +421,7 @@ class CursorListQueryRepositoryTest extends RepositoryTest {
                                         .build()),
                                 d -> trashCursor(sort, d),
                                 TrashData::getResourceSeq,
-                                TrashData::getResourceType,
+                                TrashData::getCursorType,
                                 TrashData::getResourceName,
                                 size);
                     }
@@ -445,7 +446,7 @@ class CursorListQueryRepositoryTest extends RepositoryTest {
                                     .build()),
                             d -> trashCursor(sort, d),
                             TrashData::getResourceSeq,
-                            TrashData::getResourceType,
+                            TrashData::getCursorType,
                             TrashData::getResourceName,
                             1);
                 }
@@ -520,7 +521,7 @@ class CursorListQueryRepositoryTest extends RepositoryTest {
                                         .build()),
                                 d -> shareTargetCursor(sort, d),
                                 ShareTargetData::getResourceSeq,
-                                ShareTargetData::getResourceType,
+                                row -> row.getResourceType().toCursorType(),
                                 ShareTargetData::getResourceName,
                                 size);
                     }
@@ -545,7 +546,7 @@ class CursorListQueryRepositoryTest extends RepositoryTest {
                                 .build()),
                         d -> shareTargetCursor(sort, d),
                         ShareTargetData::getResourceSeq,
-                        ShareTargetData::getResourceType,
+                        row -> row.getResourceType().toCursorType(),
                         ShareTargetData::getResourceName,
                         1);
             }
@@ -631,7 +632,7 @@ class CursorListQueryRepositoryTest extends RepositoryTest {
                                             d.getUpdateDate(),
                                             d.getRecentUpdateDate()),
                                     ResourceSharedData::getResourceSeq,
-                                    ResourceSharedData::getResourceType,
+                                    row -> row.getResourceType().toCursorType(),
                                     ResourceSharedData::getResourceName,
                                     size);
                         }
@@ -660,7 +661,7 @@ class CursorListQueryRepositoryTest extends RepositoryTest {
                         d -> resourceCursor(
                                 sort, d.getResourceName(), d.getSizeByte(), d.getUpdateDate(), d.getRecentUpdateDate()),
                         ResourceSharedData::getResourceSeq,
-                        ResourceSharedData::getResourceType,
+                        row -> row.getResourceType().toCursorType(),
                         ResourceSharedData::getResourceName,
                         2);
             }
@@ -812,7 +813,7 @@ class CursorListQueryRepositoryTest extends RepositoryTest {
                                         d.getUpdateDate(),
                                         d.getRecentUpdateDate()),
                                 ResourceGlobalData::getResourceSeq,
-                                ResourceGlobalData::getResourceType,
+                                row -> row.getResourceType().toCursorType(),
                                 ResourceGlobalData::getResourceName,
                                 2);
                     }
@@ -838,7 +839,7 @@ class CursorListQueryRepositoryTest extends RepositoryTest {
                         d -> resourceCursor(
                                 sort, d.getResourceName(), d.getSizeByte(), d.getUpdateDate(), d.getRecentUpdateDate()),
                         ResourceGlobalData::getResourceSeq,
-                        ResourceGlobalData::getResourceType,
+                        row -> row.getResourceType().toCursorType(),
                         ResourceGlobalData::getResourceName,
                         2);
             }
@@ -889,7 +890,7 @@ class CursorListQueryRepositoryTest extends RepositoryTest {
                                     .build()),
                             d -> d.getResourceName(),
                             StarredData::getResourceSeq,
-                            StarredData::getResourceType,
+                            row -> row.getResourceType().toCursorType(),
                             StarredData::getResourceName,
                             size);
                     walk(
@@ -902,7 +903,7 @@ class CursorListQueryRepositoryTest extends RepositoryTest {
                                     .build()),
                             ShareTargetData::getShareDate,
                             ShareTargetData::getResourceSeq,
-                            ShareTargetData::getResourceType,
+                            row -> row.getResourceType().toCursorType(),
                             ShareTargetData::getResourceName,
                             size);
                     walk(
@@ -915,7 +916,7 @@ class CursorListQueryRepositoryTest extends RepositoryTest {
                                     .build()),
                             ResourceGlobalData::getResourceName,
                             ResourceGlobalData::getResourceSeq,
-                            ResourceGlobalData::getResourceType,
+                            row -> row.getResourceType().toCursorType(),
                             ResourceGlobalData::getResourceName,
                             size);
                 }
@@ -929,7 +930,7 @@ class CursorListQueryRepositoryTest extends RepositoryTest {
                                     .build()),
                             TrashData::getDeleteDate,
                             TrashData::getResourceSeq,
-                            TrashData::getResourceType,
+                            TrashData::getCursorType,
                             TrashData::getResourceName,
                             size);
                 }
@@ -945,7 +946,7 @@ class CursorListQueryRepositoryTest extends RepositoryTest {
                                 .build()),
                         ResourceSharedData::getResourceName,
                         ResourceSharedData::getResourceSeq,
-                        ResourceSharedData::getResourceType,
+                        row -> row.getResourceType().toCursorType(),
                         ResourceSharedData::getResourceName,
                         size);
             }
@@ -1160,7 +1161,7 @@ class CursorListQueryRepositoryTest extends RepositoryTest {
             Function<CursorPaginationQuery, List<R>> call,
             Function<R, Object> cursorValue,
             Function<R, Long> cursorId,
-            Function<R, ResourceType> cursorType,
+            Function<R, CursorType> cursorType,
             Function<R, String> name,
             int pageSize) {
         List<R> expected = call.apply(CursorWalk.firstPage());

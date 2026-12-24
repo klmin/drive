@@ -1,7 +1,15 @@
 package com.stowbase.share.repository;
 
-import com.stowbase.share.data.*;
-import com.stowbase.share.query.*;
+import com.stowbase.share.data.ShareUserData;
+import com.stowbase.share.data.ShareWithTargetsData;
+import com.stowbase.share.data.SharedResourceData;
+import com.stowbase.share.data.SharedResourceNearestData;
+import com.stowbase.share.data.UnsharedResourceData;
+import com.stowbase.share.query.ShareUsersFindQuery;
+import com.stowbase.share.query.ShareWithTargetsFindQuery;
+import com.stowbase.share.query.SharedResourceFindQuery;
+import com.stowbase.share.query.SharedResourceNearestFindQuery;
+import com.stowbase.share.query.UnsharedResourcesFindQuery;
 import java.util.List;
 
 /**

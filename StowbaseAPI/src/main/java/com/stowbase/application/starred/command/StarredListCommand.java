@@ -1,9 +1,10 @@
 package com.stowbase.application.starred.command;
 
-import com.stowbase.common.search.enums.FileType;
-import com.stowbase.common.search.enums.SortField;
+import com.stowbase.common.page.CursorType;
 import com.stowbase.common.search.enums.SortOrder;
+import com.stowbase.resource.enums.FileType;
 import com.stowbase.resource.enums.ResourceType;
+import com.stowbase.starred.enums.StarredSortField;
 import java.time.LocalDate;
 import lombok.Builder;
 
@@ -18,11 +19,11 @@ public record StarredListCommand(
         LocalDate startDate,
         LocalDate endDate,
         FileType fileType,
-        SortField sortBy,
+        StarredSortField sortBy,
         SortOrder sortOrder,
         Object cursorValue,
         Long cursorId,
-        ResourceType cursorType,
+        CursorType cursorType,
         Integer pageSize) {
     public StarredListCommand {
         sortOrder = SortOrder.withSortBy(sortBy, sortOrder);

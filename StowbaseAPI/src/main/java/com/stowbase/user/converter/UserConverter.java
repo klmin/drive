@@ -2,7 +2,10 @@ package com.stowbase.user.converter;
 
 import com.stowbase.user.enums.RoleType;
 import com.stowbase.user.enums.UserStatus;
-import com.stowbase.user.query.*;
+import com.stowbase.user.query.UserMfaQuery;
+import com.stowbase.user.query.UserSearchQuery;
+import com.stowbase.user.query.UserTenantSearchQuery;
+import com.stowbase.user.query.UserVisibleQuery;
 import java.time.Instant;
 import java.util.List;
 import org.mapstruct.Mapper;

@@ -1,5 +1,6 @@
 package com.stowbase.permission.service;
 
+import com.stowbase.common.valid.StowbaseAssert;
 import com.stowbase.partition.PartitionKey;
 import com.stowbase.permission.converter.PermissionConverter;
 import com.stowbase.permission.data.ResourcePermissionData;
@@ -10,7 +11,6 @@ import com.stowbase.permission.model.ResourcePermission;
 import com.stowbase.permission.model.ResourcePermissionWithFarthest;
 import com.stowbase.permission.model.ResourceShareFarthest;
 import com.stowbase.permission.repository.ResourcePermissionQueryRepository;
-import com.stowbase.valid.StowbaseAssert;
 import java.util.List;
 import java.util.Map;
 import java.util.Objects;

@@ -1,8 +1,8 @@
 package com.stowbase.oauth2.connection.controller;
 
-import com.stowbase.api.response.ApiResponse;
-import com.stowbase.global.annotation.ParameterDoc;
-import com.stowbase.global.config.externalapi.ExternalApi;
+import com.stowbase.common.annotation.ParameterDoc;
+import com.stowbase.common.config.externalapi.ExternalApi;
+import com.stowbase.common.response.ApiResponse;
 import com.stowbase.global.security.CustomUserDetails;
 import com.stowbase.oauth2.connection.response.OAuth2ConnectionResponse;
 import com.stowbase.oauth2.connection.usecase.OAuth2ConnectionUseCase;

@@ -10,8 +10,8 @@ import static org.mockito.Mockito.when;
 
 import com.stowbase.api.v1.admin.pii.usecase.AdminPiiUseCase;
 import com.stowbase.auditlog.service.SettingAuditService;
-import com.stowbase.global.exception.ApiRuntimeException;
-import com.stowbase.global.security.TenantContext;
+import com.stowbase.common.exception.ApiRuntimeException;
+import com.stowbase.common.security.TenantContext;
 import com.stowbase.pii.backfill.PiiBackfillService;
 import com.stowbase.pii.config.PiiProperty;
 import com.stowbase.pii.exception.PiiErrorCode;

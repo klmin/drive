@@ -1,14 +1,14 @@
 package com.stowbase.sso.service;
 
-import com.stowbase.api.v1.auth.enums.LoginType;
 import com.stowbase.auth.service.LoginConfigService;
-import com.stowbase.global.exception.ApiRuntimeException;
+import com.stowbase.common.exception.ApiRuntimeException;
 import com.stowbase.global.security.TenantGuard;
 import com.stowbase.sso.exception.SsoErrorCode;
 import com.stowbase.sso.provider.data.SsoProviderData;
 import com.stowbase.sso.provider.enums.SsoProviderScope;
 import com.stowbase.sso.provider.enums.SsoProviderStatus;
 import com.stowbase.sso.provider.exception.SsoProviderErrorCode;
+import com.stowbase.tenant.enums.LoginType;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Component;

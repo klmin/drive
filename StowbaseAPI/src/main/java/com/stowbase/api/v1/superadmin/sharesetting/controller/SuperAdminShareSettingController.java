@@ -1,11 +1,11 @@
 package com.stowbase.api.v1.superadmin.sharesetting.controller;
 
-import com.stowbase.api.response.ApiResponse;
 import com.stowbase.api.v1.admin.systemconfig.response.ShareExistsResponse;
 import com.stowbase.api.v1.superadmin.sharesetting.request.SuperAdminShareSettingSaveRequest;
 import com.stowbase.api.v1.superadmin.sharesetting.response.SuperAdminShareSettingResponse;
 import com.stowbase.api.v1.superadmin.sharesetting.usecase.SuperAdminShareSettingUseCase;
-import com.stowbase.global.config.externalapi.ExternalApi;
+import com.stowbase.common.config.externalapi.ExternalApi;
+import com.stowbase.common.response.ApiResponse;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import jakarta.validation.Valid;

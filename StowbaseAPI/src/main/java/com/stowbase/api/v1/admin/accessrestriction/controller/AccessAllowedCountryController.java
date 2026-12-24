@@ -1,9 +1,9 @@
 package com.stowbase.api.v1.admin.accessrestriction.controller;
 
-import com.stowbase.api.response.ApiResponse;
 import com.stowbase.api.v1.admin.accessrestriction.request.AllowedCountriesUpdateRequest;
 import com.stowbase.api.v1.admin.accessrestriction.usecase.AccessAllowedCountryUseCase;
-import com.stowbase.global.config.externalapi.ExternalApi;
+import com.stowbase.common.config.externalapi.ExternalApi;
+import com.stowbase.common.response.ApiResponse;
 import com.stowbase.global.security.CustomUserDetails;
 import com.stowbase.tenant.policy.TenantFeature;
 import com.stowbase.tenant.policy.TenantRestriction;

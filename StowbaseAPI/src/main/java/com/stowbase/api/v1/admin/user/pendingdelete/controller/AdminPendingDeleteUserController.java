@@ -1,15 +1,15 @@
 package com.stowbase.api.v1.admin.user.pendingdelete.controller;
 
-import com.stowbase.api.page.request.CursorPagingRequest;
-import com.stowbase.api.response.ApiResponse;
 import com.stowbase.api.v1.admin.user.pendingdelete.converter.AdminPendingDeleteUserRequestConverter;
 import com.stowbase.api.v1.admin.user.pendingdelete.converter.AdminPendingDeleteUserResponseConverter;
 import com.stowbase.api.v1.admin.user.pendingdelete.request.AdminPendingDeletePermanentRequest;
 import com.stowbase.api.v1.admin.user.pendingdelete.request.AdminPendingDeleteUserListRequest;
 import com.stowbase.api.v1.admin.user.pendingdelete.response.AdminPendingDeleteUserListResponse;
 import com.stowbase.application.admin.user.pendingdelete.AdminPendingDeleteUserUseCase;
-import com.stowbase.global.annotation.ParameterDoc;
-import com.stowbase.global.config.externalapi.ExternalApi;
+import com.stowbase.common.annotation.ParameterDoc;
+import com.stowbase.common.config.externalapi.ExternalApi;
+import com.stowbase.common.page.request.CursorPagingRequest;
+import com.stowbase.common.response.ApiResponse;
 import com.stowbase.global.security.CustomUserDetails;
 import com.stowbase.global.security.tenant.annotation.TenantUser;
 import com.stowbase.tenant.policy.TenantFeature;

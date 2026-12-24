@@ -3,7 +3,7 @@ package com.stowbase.systemconfig.repository;
 import static com.stowbase.jooq.Tables.TB_SYSTEM_CONFIG;
 import static org.jooq.impl.DSL.excluded;
 
-import com.stowbase.global.jooq.JooqBatches;
+import com.stowbase.common.jooq.JooqBatches;
 import com.stowbase.systemconfig.entity.SystemConfig;
 import java.util.List;
 import lombok.RequiredArgsConstructor;

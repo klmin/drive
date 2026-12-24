@@ -1,11 +1,11 @@
 package com.stowbase.api.v1.admin.pii.usecase;
 
 import com.stowbase.api.v1.admin.pii.response.PiiStatusResponse;
-import com.stowbase.application.page.CursorPageInfo;
 import com.stowbase.auditlog.aspect.annotation.AuditLog;
 import com.stowbase.auditlog.service.SettingAuditService;
-import com.stowbase.global.exception.ApiRuntimeException;
-import com.stowbase.global.security.TenantContext;
+import com.stowbase.common.exception.ApiRuntimeException;
+import com.stowbase.common.page.info.CursorPageInfo;
+import com.stowbase.common.security.TenantContext;
 import com.stowbase.pii.backfill.PiiBackfillService;
 import com.stowbase.pii.config.PiiProperty;
 import com.stowbase.pii.exception.PiiErrorCode;

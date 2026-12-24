@@ -1,9 +1,9 @@
 package com.stowbase.api.v1.user.apikey.converter;
 
-import com.stowbase.api.page.CursorApiPage;
 import com.stowbase.api.v1.user.apikey.response.ApiKeyListResponse;
 import com.stowbase.application.apikey.info.ApiKeyListInfo;
-import com.stowbase.application.page.CursorPageInfo;
+import com.stowbase.common.page.CursorApiPage;
+import com.stowbase.common.page.info.CursorPageInfo;
 import java.util.List;
 import org.mapstruct.Mapper;
 

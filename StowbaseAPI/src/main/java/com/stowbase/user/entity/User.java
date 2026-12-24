@@ -1,10 +1,15 @@
 package com.stowbase.user.entity;
 
+import com.stowbase.common.jpa.audit.BaseAuditEntity;
 import com.stowbase.global.jpa.DefaultLandingPageConverter;
 import com.stowbase.global.jpa.PasswordConverter;
 import com.stowbase.global.jpa.UserLanguageConverter;
-import com.stowbase.global.jpa.audit.BaseAuditEntity;
-import com.stowbase.user.enums.*;
+import com.stowbase.user.enums.DefaultLandingPage;
+import com.stowbase.user.enums.MfaMethod;
+import com.stowbase.user.enums.MfaStatus;
+import com.stowbase.user.enums.SignupType;
+import com.stowbase.user.enums.UserLanguage;
+import com.stowbase.user.enums.UserStatus;
 import jakarta.persistence.Convert;
 import jakarta.persistence.Entity;
 import jakarta.persistence.EnumType;

@@ -1,10 +1,10 @@
 package com.stowbase.api.v1.admin.sharesetting.controller;
 
-import com.stowbase.api.response.ApiResponse;
 import com.stowbase.api.v1.admin.sharesetting.request.AdminShareSettingSaveRequest;
 import com.stowbase.api.v1.admin.sharesetting.response.AdminShareSettingResponse;
 import com.stowbase.api.v1.admin.sharesetting.usecase.AdminShareSettingUseCase;
-import com.stowbase.global.config.externalapi.ExternalApi;
+import com.stowbase.common.config.externalapi.ExternalApi;
+import com.stowbase.common.response.ApiResponse;
 import com.stowbase.tenant.policy.TenantFeature;
 import com.stowbase.tenant.policy.TenantRestriction;
 import io.swagger.v3.oas.annotations.Operation;

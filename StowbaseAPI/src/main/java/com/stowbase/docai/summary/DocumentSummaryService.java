@@ -1,5 +1,6 @@
 package com.stowbase.docai.summary;
 
+import com.stowbase.common.exception.ApiRuntimeException;
 import com.stowbase.docai.exception.DocumentAiErrorCode;
 import com.stowbase.docai.extract.DocumentChunk;
 import com.stowbase.docai.extract.DocumentExtractionService;
@@ -8,7 +9,6 @@ import com.stowbase.docai.repository.DocumentRepository;
 import com.stowbase.docai.source.DocumentSource;
 import com.stowbase.docai.source.DocumentSourceReader;
 import com.stowbase.docai.source.LiveFileFinder;
-import com.stowbase.global.exception.ApiRuntimeException;
 import java.time.Instant;
 import java.time.temporal.ChronoUnit;
 import java.util.ArrayList;

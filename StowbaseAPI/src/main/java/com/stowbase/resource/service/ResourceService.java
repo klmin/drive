@@ -9,7 +9,13 @@ import com.stowbase.resource.dto.folder.FolderUploadDto;
 import com.stowbase.resource.enums.ResourceType;
 import com.stowbase.resource.query.ResourceDeleteSeqListQuery;
 import com.stowbase.resource.query.ResourceDeleteStateQuery;
-import com.stowbase.resource.result.*;
+import com.stowbase.resource.result.ResourceDeleteResult;
+import com.stowbase.resource.result.ResourceDeleteVersionResult;
+import com.stowbase.resource.result.ResourceFolderCreateResult;
+import com.stowbase.resource.result.ResourceMoveResult;
+import com.stowbase.resource.result.ResourceRenameResult;
+import com.stowbase.resource.result.ResourceSaveResult;
+import com.stowbase.resource.result.ResourceVersionReplaceResult;
 import java.util.List;
 
 public interface ResourceService {

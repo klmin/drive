@@ -2,6 +2,7 @@ package com.stowbase.global.security;
 
 import com.stowbase.apikey.data.ApiKeyRef;
 import com.stowbase.apikey.enums.ApiKeyScope;
+import com.stowbase.common.security.CurrentUser;
 import com.stowbase.global.enums.AuthSource;
 import com.stowbase.user.enums.RoleType;
 import java.util.ArrayList;
@@ -10,7 +11,7 @@ import java.util.Set;
 import org.springframework.security.core.GrantedAuthority;
 import org.springframework.security.core.userdetails.UserDetails;
 
-public class CustomUserDetails implements UserDetails {
+public class CustomUserDetails implements UserDetails, CurrentUser {
     private final UserDetailDto user;
 
     public CustomUserDetails(UserDetailDto user) {
@@ -52,6 +53,7 @@ public class CustomUserDetails implements UserDetails {
         return user.userName();
     }
 
+    @Override
     public Integer getUserSeq() {
         return user.userSeq();
     }

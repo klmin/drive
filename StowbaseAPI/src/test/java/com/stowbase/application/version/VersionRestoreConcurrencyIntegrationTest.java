@@ -8,10 +8,10 @@ import com.stowbase.api.v1.resource.version.controller.ResourceVersionController
 import com.stowbase.api.v1.resource.version.request.ResourceVersionPath;
 import com.stowbase.api.v1.resource.version.request.ResourceVersionRestoreRequest;
 import com.stowbase.auditlog.service.ResourceAuditService;
-import com.stowbase.global.exception.ApiRuntimeException;
-import com.stowbase.global.exception.ErrorCode;
+import com.stowbase.common.exception.ApiRuntimeException;
+import com.stowbase.common.exception.ErrorCode;
+import com.stowbase.common.security.TenantContext;
 import com.stowbase.global.security.CustomUserDetails;
-import com.stowbase.global.security.TenantContext;
 import com.stowbase.mcp.tool.StowbaseVersionTools;
 import com.stowbase.oauth2.enums.OAuth2Scope;
 import com.stowbase.postprocess.orchestrator.PostProcessingOrchestratorRetry;

@@ -3,9 +3,9 @@ package com.stowbase.permission;
 import static org.junit.jupiter.api.Assertions.*;
 
 import com.stowbase.common.StowbaseIntegrationTest;
-import com.stowbase.global.exception.ApiRuntimeException;
-import com.stowbase.global.exception.GlobalErrorCode;
-import com.stowbase.global.security.TenantContext;
+import com.stowbase.common.exception.ApiRuntimeException;
+import com.stowbase.common.exception.GlobalErrorCode;
+import com.stowbase.common.security.TenantContext;
 import com.stowbase.partition.PartitionKey;
 import com.stowbase.permission.enums.SharePermissionType;
 import com.stowbase.permission.model.Permissions;

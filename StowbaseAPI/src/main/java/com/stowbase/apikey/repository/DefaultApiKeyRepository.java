@@ -1,7 +1,7 @@
 package com.stowbase.apikey.repository;
 
 import com.stowbase.apikey.entity.ApiKey;
-import com.stowbase.global.jdbc.JdbcAudit;
+import com.stowbase.common.jdbc.JdbcAudit;
 import java.time.Instant;
 import java.util.List;
 import lombok.RequiredArgsConstructor;

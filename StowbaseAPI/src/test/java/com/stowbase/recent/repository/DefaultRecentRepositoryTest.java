@@ -3,16 +3,20 @@ package com.stowbase.recent.repository;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.mockito.BDDMockito.given;
 
-import com.stowbase.api.page.query.CursorPaginationQuery;
 import com.stowbase.common.RepositoryTest;
-import com.stowbase.common.search.enums.FileType;
+import com.stowbase.common.page.query.CursorPaginationQuery;
+import com.stowbase.common.time.StowbaseTime;
 import com.stowbase.global.security.CustomUserDetails;
-import com.stowbase.global.time.StowbaseTime;
 import com.stowbase.partition.PartitionKey;
 import com.stowbase.recent.data.RecentData;
 import com.stowbase.recent.entity.Recent;
-import com.stowbase.recent.query.*;
+import com.stowbase.recent.query.RecentDeleteResourceQuery;
+import com.stowbase.recent.query.RecentDeleteResourcesQuery;
+import com.stowbase.recent.query.RecentDeleteShareTargetsQuery;
+import com.stowbase.recent.query.RecentDeleteUserResourcesQuery;
+import com.stowbase.recent.query.RecentListQuery;
 import com.stowbase.resource.entity.Resource;
+import com.stowbase.resource.enums.FileType;
 import com.stowbase.resource.enums.ResourceType;
 import com.stowbase.resource.repository.ResourceRepository;
 import com.stowbase.share.entity.Share;
@@ -312,7 +316,10 @@ class DefaultRecentRepositoryTest extends RepositoryTest {
                     .userSeq(ADMIN)
                     .isDelete(false)
                     .page(CursorPaginationQuery.of(
-                            last.getRecentUpdateDate(), last.getResourceSeq(), last.getResourceType(), 2))
+                            last.getRecentUpdateDate(),
+                            last.getResourceSeq(),
+                            last.getResourceType().toCursorType(),
+                            2))
                     .build());
             assertThat(p2).extracting(RecentData::getResourceName).containsExactly("alpha");
             open(ADMIN, gamma, D3);
@@ -322,7 +329,10 @@ class DefaultRecentRepositoryTest extends RepositoryTest {
                     .userSeq(ADMIN)
                     .isDelete(false)
                     .page(CursorPaginationQuery.of(
-                            tieLast.getRecentUpdateDate(), tieLast.getResourceSeq(), tieLast.getResourceType(), 1))
+                            tieLast.getRecentUpdateDate(),
+                            tieLast.getResourceSeq(),
+                            tieLast.getResourceType().toCursorType(),
+                            1))
                     .build());
             assertThat(tie2).as("같은 열람일은 resource_seq DESC tie-break").hasSize(1);
             assertThat(tie2.get(0).getResourceSeq()).isLessThan(tieLast.getResourceSeq());

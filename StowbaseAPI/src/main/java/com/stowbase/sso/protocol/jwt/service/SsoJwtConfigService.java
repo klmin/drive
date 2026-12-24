@@ -1,6 +1,6 @@
 package com.stowbase.sso.protocol.jwt.service;
 
-import com.stowbase.global.exception.ApiRuntimeException;
+import com.stowbase.common.exception.ApiRuntimeException;
 import com.stowbase.sso.protocol.dto.SsoProtocolUpsertDto;
 import com.stowbase.sso.protocol.jwt.converter.JwtConfigConverter;
 import com.stowbase.sso.protocol.jwt.data.SsoJwtConfigData;

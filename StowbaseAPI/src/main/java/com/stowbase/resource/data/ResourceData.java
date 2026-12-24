@@ -1,8 +1,8 @@
 package com.stowbase.resource.data;
 
-import com.stowbase.common.search.support.SortFieldHolder;
 import com.stowbase.partition.PartitionKeyProvider;
 import com.stowbase.resource.enums.ResourceType;
+import com.stowbase.resource.support.SortFieldHolder;
 import com.stowbase.user.enums.UserStatus;
 import java.time.Instant;
 import lombok.AccessLevel;

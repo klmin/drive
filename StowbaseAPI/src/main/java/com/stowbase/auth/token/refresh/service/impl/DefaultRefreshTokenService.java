@@ -7,7 +7,7 @@ import com.stowbase.auth.token.refresh.repository.RefreshTokenRepository;
 import com.stowbase.auth.token.refresh.result.RefreshTokenReissueResult;
 import com.stowbase.auth.token.refresh.service.RefreshTokenService;
 import com.stowbase.auth.utils.JwtProvider;
-import com.stowbase.global.exception.ApiRuntimeException;
+import com.stowbase.common.exception.ApiRuntimeException;
 import com.stowbase.user.enums.RoleType;
 import com.stowbase.user.role.service.UserRoleFindService;
 import io.jsonwebtoken.JwtException;

@@ -1,8 +1,8 @@
 package com.stowbase.api.v1.trash.converter;
 
-import com.stowbase.api.page.request.CursorPagingRequest;
 import com.stowbase.api.v1.trash.request.TrashListRequest;
 import com.stowbase.application.trash.command.TrashListCommand;
+import com.stowbase.common.page.request.CursorPagingRequest;
 import org.mapstruct.Mapper;
 import org.mapstruct.Mapping;
 

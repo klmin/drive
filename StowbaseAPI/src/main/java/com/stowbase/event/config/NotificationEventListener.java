@@ -1,9 +1,9 @@
 package com.stowbase.event.config;
 
+import com.stowbase.common.outbox.model.OutboxEvent;
+import com.stowbase.common.outbox.model.OutboxMessage;
+import com.stowbase.common.outbox.model.OutboxTopics;
 import com.stowbase.email.queue.MailWorker;
-import com.stowbase.outbox.model.OutboxEvent;
-import com.stowbase.outbox.model.OutboxMessage;
-import com.stowbase.outbox.model.OutboxTopics;
 import com.stowbase.postprocess.orchestrator.PostProcessingOrchestrator;
 import com.stowbase.postprocess.orchestrator.dto.PostProcessQuotaChangeDto;
 import java.util.function.Consumer;

@@ -1,8 +1,8 @@
 package com.stowbase.application.document.converter;
 
 import com.stowbase.application.document.command.DocumentCreateCommand;
+import com.stowbase.common.util.MapStructUtil;
 import com.stowbase.document.dto.DocumentCreateDto;
-import com.stowbase.util.MapStructUtil;
 import org.mapstruct.Mapper;
 import org.mapstruct.Mapping;
 

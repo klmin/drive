@@ -1,17 +1,17 @@
 package com.stowbase.application.recent;
 
-import com.stowbase.application.page.CursorPageInfo;
 import com.stowbase.application.recent.command.RecentListCommand;
 import com.stowbase.application.recent.command.RecentSaveCommand;
 import com.stowbase.application.recent.converter.RecentCommandConverter;
 import com.stowbase.application.recent.converter.RecentInfoConverter;
 import com.stowbase.application.recent.info.RecentListInfo;
+import com.stowbase.common.page.info.CursorPageInfo;
+import com.stowbase.common.util.MapStructUtil;
 import com.stowbase.recent.data.RecentResourceShareData;
 import com.stowbase.recent.service.RecentFindService;
 import com.stowbase.recent.service.RecentService;
 import com.stowbase.resource.converter.ResourceConverter;
 import com.stowbase.resource.service.ResourceFindService;
-import com.stowbase.util.MapStructUtil;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 

@@ -4,17 +4,16 @@ import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 import static org.mockito.BDDMockito.given;
 
-import com.stowbase.api.page.query.CursorPaginationQuery;
 import com.stowbase.common.JdbcStatementCounter;
 import com.stowbase.common.RepositoryTest;
-import com.stowbase.common.search.enums.FileType;
-import com.stowbase.common.search.enums.SortField;
+import com.stowbase.common.exception.ApiRuntimeException;
+import com.stowbase.common.page.query.CursorPaginationQuery;
 import com.stowbase.common.search.enums.SortOrder;
-import com.stowbase.global.exception.ApiRuntimeException;
+import com.stowbase.common.time.StowbaseTime;
 import com.stowbase.global.security.CustomUserDetails;
-import com.stowbase.global.time.StowbaseTime;
 import com.stowbase.partition.PartitionKey;
 import com.stowbase.resource.entity.Resource;
+import com.stowbase.resource.enums.FileType;
 import com.stowbase.resource.enums.ResourceType;
 import com.stowbase.resource.repository.ResourceRepository;
 import com.stowbase.share.entity.Share;
@@ -23,8 +22,14 @@ import com.stowbase.share.repository.ShareRepository;
 import com.stowbase.starred.data.StarredData;
 import com.stowbase.starred.dto.StarredSaveDto;
 import com.stowbase.starred.entity.Starred;
+import com.stowbase.starred.enums.StarredSortField;
 import com.stowbase.starred.exception.StarredErrorCode;
-import com.stowbase.starred.query.*;
+import com.stowbase.starred.query.StarredDeleteQuery;
+import com.stowbase.starred.query.StarredDeleteResourceQuery;
+import com.stowbase.starred.query.StarredDeleteResourcesQuery;
+import com.stowbase.starred.query.StarredDeleteShareTargetsQuery;
+import com.stowbase.starred.query.StarredDeleteUserResourcesQuery;
+import com.stowbase.starred.query.StarredListQuery;
 import com.stowbase.starred.service.StarredService;
 import com.stowbase.user.entity.User;
 import com.stowbase.user.enums.SignupType;
@@ -182,7 +187,8 @@ class DefaultStarredRepositoryTest extends RepositoryTest {
     }
 
     private static CursorPaginationQuery cursor(StarredData last, Object value, int pageSize) {
-        return CursorPaginationQuery.of(value, last.getResourceSeq(), last.getResourceType(), pageSize);
+        return CursorPaginationQuery.of(
+                value, last.getResourceSeq(), last.getResourceType().toCursorType(), pageSize);
     }
 
     // ================================================================== JPA INSERT · 목록
@@ -322,7 +328,7 @@ class DefaultStarredRepositoryTest extends RepositoryTest {
             assertThat(p2).extracting(StarredData::getResourceName).containsExactly("gamma.pdf");
 
             List<StarredData> size1 = queryRepository.findAll(list(ADMIN, 2)
-                    .sortBy(SortField.SIZE)
+                    .sortBy(StarredSortField.SIZE)
                     .sortOrder(SortOrder.DESC)
                     .build());
             assertThat(size1).extracting(StarredData::getResourceName).containsExactly("alpha", "gamma.pdf");
@@ -330,14 +336,14 @@ class DefaultStarredRepositoryTest extends RepositoryTest {
             List<StarredData> size2 = queryRepository.findAll(StarredListQuery.builder()
                     .userSeq(ADMIN)
                     .isDelete(false)
-                    .sortBy(SortField.SIZE)
+                    .sortBy(StarredSortField.SIZE)
                     .sortOrder(SortOrder.DESC)
                     .page(cursor(sl, sl.getSizeByte(), 2))
                     .build());
             assertThat(size2).extracting(StarredData::getResourceName).containsExactly("beta.txt");
 
             List<StarredData> up1 = queryRepository.findAll(list(ADMIN, 2)
-                    .sortBy(SortField.UPDATE)
+                    .sortBy(StarredSortField.UPDATE)
                     .sortOrder(SortOrder.ASC)
                     .build());
             assertThat(up1).extracting(StarredData::getResourceName).containsExactly("alpha", "beta.txt");
@@ -345,7 +351,7 @@ class DefaultStarredRepositoryTest extends RepositoryTest {
             List<StarredData> up2 = queryRepository.findAll(StarredListQuery.builder()
                     .userSeq(ADMIN)
                     .isDelete(false)
-                    .sortBy(SortField.UPDATE)
+                    .sortBy(StarredSortField.UPDATE)
                     .sortOrder(SortOrder.ASC)
                     .page(cursor(ul, ul.getResourceUpdateDate(), 2))
                     .build());

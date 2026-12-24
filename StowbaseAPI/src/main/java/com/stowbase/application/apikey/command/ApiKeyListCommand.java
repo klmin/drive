@@ -1,6 +1,6 @@
 package com.stowbase.application.apikey.command;
 
-import com.stowbase.resource.enums.ResourceType;
+import com.stowbase.common.page.CursorType;
 import lombok.Builder;
 
 /**
@@ -16,5 +16,5 @@ public record ApiKeyListCommand(
         Object cursorValue,
         Long cursorId,
         /** API Key 목록은 리소스가 아니라 항상 null — 커서 페이징 공통 규격이라 필드만 유지한다 */
-        ResourceType cursorType,
+        CursorType cursorType,
         Integer pageSize) {}

@@ -1,6 +1,6 @@
 package com.stowbase.tenant.addressing;
 
-import com.stowbase.util.RequestPathUtil;
+import com.stowbase.common.util.RequestPathUtil;
 import lombok.AccessLevel;
 import lombok.NoArgsConstructor;
 

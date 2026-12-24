@@ -1,6 +1,6 @@
 package com.stowbase.external.ceph.dashboard.client.base;
 
-import com.stowbase.constants.StowbaseConstants;
+import com.stowbase.common.constants.StowbaseConstants;
 import org.springframework.http.MediaType;
 import org.springframework.web.service.annotation.HttpExchange;
 

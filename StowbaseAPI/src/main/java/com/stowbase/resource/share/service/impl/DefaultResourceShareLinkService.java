@@ -1,12 +1,12 @@
 package com.stowbase.resource.share.service.impl;
 
+import com.stowbase.common.valid.StowbaseAssert;
 import com.stowbase.resource.exception.ResourceErrorCode;
 import com.stowbase.resource.repository.ResourceQueryRepository;
 import com.stowbase.resource.repository.ResourceRepository;
 import com.stowbase.resource.share.service.ResourceShareLinkService;
 import com.stowbase.resource.share.service.ResourceShareTokenService;
 import com.stowbase.share.service.ShareDomainService;
-import com.stowbase.valid.StowbaseAssert;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;

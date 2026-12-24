@@ -2,7 +2,7 @@ package com.stowbase.api.v1.auth.sso.response;
 
 import com.fasterxml.jackson.annotation.JsonIgnore;
 import com.fasterxml.jackson.annotation.JsonProperty;
-import com.stowbase.global.annotation.StowbaseDateTimeFormat;
+import com.stowbase.common.annotation.StowbaseDateTimeFormat;
 import com.stowbase.sso.enums.SsoSessionStatus;
 import com.stowbase.user.enums.DefaultLandingPage;
 import com.stowbase.user.enums.RoleType;

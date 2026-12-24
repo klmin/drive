@@ -1,6 +1,6 @@
 package com.stowbase.upload.session.service;
 
-import com.stowbase.global.exception.ApiRuntimeException;
+import com.stowbase.common.exception.ApiRuntimeException;
 import com.stowbase.storage.service.StorageService;
 import com.stowbase.upload.session.exception.UploadSessionErrorCode;
 import java.util.Locale;

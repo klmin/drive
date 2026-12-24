@@ -1,6 +1,6 @@
 package com.stowbase.license.auth.support;
 
-import com.stowbase.constants.StowbaseConstants;
+import com.stowbase.common.constants.StowbaseConstants;
 import com.stowbase.systemconfig.data.SystemConfigValueData;
 import com.stowbase.systemconfig.entity.SystemConfig;
 import com.stowbase.systemconfig.enums.SystemConfigKey;

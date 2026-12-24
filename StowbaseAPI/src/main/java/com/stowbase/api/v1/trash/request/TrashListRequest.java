@@ -1,7 +1,7 @@
 package com.stowbase.api.v1.trash.request;
 
-import com.stowbase.common.search.enums.FileType;
 import com.stowbase.common.search.enums.SortOrder;
+import com.stowbase.resource.enums.FileType;
 import com.stowbase.resource.enums.ResourceType;
 import com.stowbase.trash.enums.TrashSortField;
 import io.swagger.v3.oas.annotations.media.Schema;

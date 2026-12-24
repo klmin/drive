@@ -179,7 +179,7 @@ export const startConversation = async (question: string, scope: Scope[] = []) =
 
 1b 전에는 `stowbase-api.json` 의 스키마 300여 개 중 일부에만 `required` 가 있었고, `null` 을 표기한 속성은 없었다. 그래서 생성 타입은 거의 모든 필드가 `?:`(undefined)였고, 서버가 실제로 보내는 `null` 은 타입에 나타나지 않았다. 이것은 `strictNullChecks` 로 얻으려던 이득과 맞지 않는다.
 
-**결정: 전역 규칙 + 예외.** DTO 를 하나씩 표기하지 않고 `global/config/RecordNullabilityCustomizer` 한 곳에서 표기한다. 프론트에서 타입을 덮어쓰지 않는다.
+**결정: 전역 규칙 + 예외.** DTO 를 하나씩 표기하지 않고 `common/config/RecordNullabilityCustomizer` 한 곳에서 표기한다. 프론트에서 타입을 덮어쓰지 않는다.
 - 사실: Jackson 은 record 의 null 컴포넌트도 `"key": null` 로 쓴다(전역 inclusion 설정이 없다). 그래서 응답 record 의 필드는 "항상 오고, 값은 null 일 수 있다".
 - nullable(`ModelConverter`): 아래에 해당하지 않는 record 컴포넌트는 모두 `type: [T, "null"]` 로 표기한다(`$ref` 는 `anyOf: [$ref, null]`, enum 은 허용 값에 null 을 더한다).
   - 예외: primitive, JSpecify `@NonNull`, `@NotNull`·`@NotBlank`·`@NotEmpty`

@@ -2,7 +2,7 @@ package com.stowbase.api.v1.auth.mfa.response;
 
 import com.stowbase.api.v1.auth.response.AuthLoginResponse;
 import com.stowbase.auth.result.AuthLoginResult;
-import com.stowbase.global.annotation.StowbaseDateTimeFormat;
+import com.stowbase.common.annotation.StowbaseDateTimeFormat;
 import com.stowbase.mfa.enums.MfaChallengeType;
 import java.time.Instant;
 import org.springframework.http.HttpStatus;

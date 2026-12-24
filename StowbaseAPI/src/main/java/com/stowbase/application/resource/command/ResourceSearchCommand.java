@@ -1,10 +1,11 @@
 package com.stowbase.application.resource.command;
 
-import com.stowbase.common.search.enums.FileType;
+import com.stowbase.common.page.CursorType;
 import com.stowbase.common.search.enums.SortOrder;
 import com.stowbase.docai.label.DocumentTag;
 import com.stowbase.docai.label.DocumentType;
 import com.stowbase.partition.PartitionKey;
+import com.stowbase.resource.enums.FileType;
 import com.stowbase.resource.enums.ResourceSearchType;
 import com.stowbase.resource.enums.ResourceSortField;
 import com.stowbase.resource.enums.ResourceType;
@@ -32,7 +33,7 @@ public record ResourceSearchCommand(
         SortOrder sortOrder,
         Object cursorValue,
         Long cursorId,
-        ResourceType cursorType,
+        CursorType cursorType,
         Integer pageSize,
         /** 소유자 사용자 ID 여럿(동명이인) — ownerId 와 같은 조건을 IN 으로. 둘 다 있으면 둘 다 만족해야 한다. AI 어시스턴트 검색 전용 */
         List<String> ownerIds,

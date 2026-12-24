@@ -1,8 +1,8 @@
 package com.stowbase.application.file;
 
-import static com.stowbase.messagesource.keys.MessageKeys.FILE_WRITE_CONTENT_REQUIRED;
-import static com.stowbase.messagesource.keys.MessageKeys.FILE_WRITE_INVALID_BASE64;
-import static com.stowbase.messagesource.keys.MessageKeys.FILE_WRITE_SIZE_EXCEEDED;
+import static com.stowbase.common.messagesource.keys.MessageKeys.FILE_WRITE_CONTENT_REQUIRED;
+import static com.stowbase.common.messagesource.keys.MessageKeys.FILE_WRITE_INVALID_BASE64;
+import static com.stowbase.common.messagesource.keys.MessageKeys.FILE_WRITE_SIZE_EXCEEDED;
 
 import com.stowbase.application.file.command.FileContentUploadCommand;
 import com.stowbase.application.file.converter.FileCommandConverter;
@@ -12,9 +12,9 @@ import com.stowbase.auditlog.aspect.annotation.AuditLog;
 import com.stowbase.auditlog.enums.EventName;
 import com.stowbase.auditlog.service.ResourceAuditService;
 import com.stowbase.common.file.multipart.CustomMultipartFile;
+import com.stowbase.common.messagesource.service.MessageSourceService;
+import com.stowbase.common.util.MapStructUtil;
 import com.stowbase.file.write.orchestrator.FileWriteOrchestrator;
-import com.stowbase.messagesource.service.MessageSourceService;
-import com.stowbase.util.MapStructUtil;
 import java.io.ByteArrayInputStream;
 import java.io.IOException;
 import java.io.InputStream;

@@ -2,9 +2,9 @@ package com.stowbase.docai.assistant.search;
 
 import static com.stowbase.jooq.Tables.TB_USER;
 
+import com.stowbase.common.util.SqlUtil;
 import com.stowbase.docai.assistant.search.FileSearchCriteria.Owner;
 import com.stowbase.user.enums.UserStatus;
-import com.stowbase.util.SqlUtil;
 import java.util.Collection;
 import java.util.List;
 import java.util.Optional;

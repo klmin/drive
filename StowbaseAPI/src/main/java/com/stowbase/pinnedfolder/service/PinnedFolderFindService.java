@@ -1,11 +1,11 @@
 package com.stowbase.pinnedfolder.service;
 
+import com.stowbase.common.valid.StowbaseAssert;
 import com.stowbase.pinnedfolder.data.PinnedFolderData;
 import com.stowbase.pinnedfolder.exception.PinnedFolderErrorCode;
 import com.stowbase.pinnedfolder.query.PinnedFolderExistsQuery;
 import com.stowbase.pinnedfolder.query.PinnedFolderListQuery;
 import com.stowbase.pinnedfolder.repository.PinnedFolderQueryRepository;
-import com.stowbase.valid.StowbaseAssert;
 import java.util.List;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;

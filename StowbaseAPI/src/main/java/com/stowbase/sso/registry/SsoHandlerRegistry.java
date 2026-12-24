@@ -1,6 +1,6 @@
 package com.stowbase.sso.registry;
 
-import com.stowbase.global.exception.ApiRuntimeException;
+import com.stowbase.common.exception.ApiRuntimeException;
 import com.stowbase.sso.exception.SsoErrorCode;
 import com.stowbase.sso.handler.SsoAuthHandler;
 import com.stowbase.sso.provider.enums.SsoProviderProtocolType;

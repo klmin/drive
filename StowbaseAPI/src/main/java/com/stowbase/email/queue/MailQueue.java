@@ -1,8 +1,8 @@
 package com.stowbase.email.queue;
 
+import com.stowbase.common.outbox.model.OutboxEvent;
+import com.stowbase.common.outbox.service.OutboxAppender;
 import com.stowbase.email.queue.MailRepository.NewMail;
-import com.stowbase.outbox.model.OutboxEvent;
-import com.stowbase.outbox.service.OutboxAppender;
 import java.time.Duration;
 import java.time.Instant;
 import java.util.LinkedHashMap;

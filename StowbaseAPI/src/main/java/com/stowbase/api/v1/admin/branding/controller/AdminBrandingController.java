@@ -1,14 +1,14 @@
 package com.stowbase.api.v1.admin.branding.controller;
 
-import com.stowbase.api.response.ApiResponse;
 import com.stowbase.api.v1.admin.branding.request.BrandingImageRequest;
 import com.stowbase.api.v1.admin.branding.request.BrandingUpsertRequest;
 import com.stowbase.api.v1.admin.branding.response.BrandingSettingResponse;
 import com.stowbase.api.v1.admin.branding.usecase.AdminBrandingUseCase;
 import com.stowbase.branding.enums.BrandingImageFormat;
 import com.stowbase.branding.enums.BrandingImageType;
-import com.stowbase.global.annotation.ParameterDoc;
-import com.stowbase.global.config.externalapi.ExternalApi;
+import com.stowbase.common.annotation.ParameterDoc;
+import com.stowbase.common.config.externalapi.ExternalApi;
+import com.stowbase.common.response.ApiResponse;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import jakarta.validation.Valid;

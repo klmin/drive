@@ -1,10 +1,10 @@
 package com.stowbase.api.v1.admin.auditlog.usecase;
 
-import com.stowbase.api.page.request.PagingRequest;
-import com.stowbase.api.page.response.PaginationResponse;
 import com.stowbase.api.v1.admin.auditlog.request.AuditLogSearchRequest;
 import com.stowbase.api.v1.admin.auditlog.response.AuditLogCsvExport;
 import com.stowbase.api.v1.admin.auditlog.response.AuditLogItemResponse;
+import com.stowbase.common.page.request.PagingRequest;
+import com.stowbase.common.page.response.PaginationResponse;
 
 /** 감사 로그 조회 — 저장하는 곳(Governance 또는 DB)마다 구현이 하나씩 있다. 언제나 요청한 관리자의 테넌트만 본다 */
 public interface AuditLogQueryUseCase {

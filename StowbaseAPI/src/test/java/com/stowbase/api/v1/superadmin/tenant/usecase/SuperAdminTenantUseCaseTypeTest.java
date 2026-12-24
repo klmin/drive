@@ -19,7 +19,7 @@ import com.stowbase.auditlog.service.SettingAuditService;
 import com.stowbase.basedomain.data.BaseDomainData;
 import com.stowbase.basedomain.service.BaseDomainFindService;
 import com.stowbase.cleanup.tenant.service.TenantDeletionService;
-import com.stowbase.global.exception.ApiRuntimeException;
+import com.stowbase.common.exception.ApiRuntimeException;
 import com.stowbase.quota.service.QuotaService;
 import com.stowbase.share.setting.service.ShareSettingService;
 import com.stowbase.systemconfig.service.SystemConfigFindService;

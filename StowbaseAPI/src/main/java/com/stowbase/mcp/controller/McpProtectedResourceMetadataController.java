@@ -1,10 +1,11 @@
 package com.stowbase.mcp.controller;
 
+import com.stowbase.common.constants.StowbaseConstants;
+import com.stowbase.common.util.LogSafe;
 import com.stowbase.mcp.constants.McpConstants;
 import com.stowbase.mcp.response.McpProtectedResourceMetadataResponse;
 import com.stowbase.mcp.util.McpUrls;
 import com.stowbase.oauth2.enums.OAuth2Scope;
-import com.stowbase.util.LogSafe;
 import jakarta.servlet.http.HttpServletRequest;
 import java.util.List;
 import lombok.extern.slf4j.Slf4j;
@@ -38,6 +39,6 @@ public class McpProtectedResourceMetadataController {
         String baseUrl = McpUrls.baseUrl(request);
         log.info("[McpProtectedResourceMetadata] baseUrl : {}", LogSafe.of(baseUrl));
         return new McpProtectedResourceMetadataResponse(
-                baseUrl + McpConstants.MCP_ENDPOINT, List.of(baseUrl), BEARER_METHODS_SUPPORTED, SCOPES_SUPPORTED);
+                baseUrl + StowbaseConstants.MCP_ENDPOINT, List.of(baseUrl), BEARER_METHODS_SUPPORTED, SCOPES_SUPPORTED);
     }
 }

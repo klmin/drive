@@ -1,6 +1,6 @@
 package com.stowbase.mcp.security;
 
-import com.stowbase.util.LogSafe;
+import com.stowbase.common.util.LogSafe;
 import jakarta.servlet.AsyncEvent;
 import jakarta.servlet.AsyncListener;
 import jakarta.servlet.FilterChain;

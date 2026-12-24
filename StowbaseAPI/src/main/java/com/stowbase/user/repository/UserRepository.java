@@ -2,7 +2,9 @@ package com.stowbase.user.repository;
 
 import com.stowbase.user.data.LoginAttempt;
 import com.stowbase.user.entity.User;
-import com.stowbase.user.query.*;
+import com.stowbase.user.query.AdminUserBulkUpdateQuery;
+import com.stowbase.user.query.UserDeleteMarkQuery;
+import com.stowbase.user.query.UserMfaQuery;
 import java.time.Instant;
 import java.util.List;
 

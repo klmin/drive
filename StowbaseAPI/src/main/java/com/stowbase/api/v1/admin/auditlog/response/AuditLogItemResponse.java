@@ -1,6 +1,6 @@
 package com.stowbase.api.v1.admin.auditlog.response;
 
-import com.stowbase.global.annotation.StowbaseDateTimeFormat;
+import com.stowbase.common.annotation.StowbaseDateTimeFormat;
 import com.thinkfree.governance.sdk.client.EventSummary;
 import java.time.DateTimeException;
 import java.time.Instant;

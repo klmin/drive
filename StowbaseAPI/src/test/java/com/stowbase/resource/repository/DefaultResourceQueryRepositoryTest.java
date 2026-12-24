@@ -5,10 +5,9 @@ import static org.mockito.BDDMockito.given;
 
 import com.stowbase.common.CursorWalk;
 import com.stowbase.common.RepositoryTest;
-import com.stowbase.common.search.enums.FileType;
 import com.stowbase.common.search.enums.SortOrder;
+import com.stowbase.common.time.StowbaseTime;
 import com.stowbase.global.security.CustomUserDetails;
-import com.stowbase.global.time.StowbaseTime;
 import com.stowbase.partition.PartitionKey;
 import com.stowbase.resource.data.ResourceData;
 import com.stowbase.resource.data.ResourceDeleteParentData;
@@ -16,9 +15,16 @@ import com.stowbase.resource.data.ResourceHierarchyData;
 import com.stowbase.resource.data.ResourceTokenAccessData;
 import com.stowbase.resource.data.ResourceUsageSummaryData;
 import com.stowbase.resource.entity.Resource;
+import com.stowbase.resource.enums.FileType;
 import com.stowbase.resource.enums.ResourceSortField;
 import com.stowbase.resource.enums.ResourceType;
-import com.stowbase.resource.query.*;
+import com.stowbase.resource.query.ResourceDeleteParentListQuery;
+import com.stowbase.resource.query.ResourceFindQuery;
+import com.stowbase.resource.query.ResourceHierarchyPartitionKeysQuery;
+import com.stowbase.resource.query.ResourceHierarchyQuery;
+import com.stowbase.resource.query.ResourceListQuery;
+import com.stowbase.resource.query.ResourceLockUnlockQuery;
+import com.stowbase.resource.query.ResourceVersionHierarchyQuery;
 import com.stowbase.user.entity.User;
 import com.stowbase.user.enums.SignupType;
 import com.stowbase.user.enums.UserStatus;
@@ -791,7 +797,7 @@ class DefaultResourceQueryRepositoryTest extends RepositoryTest {
                 p -> query.findAll(b.page(p).build()),
                 d -> cursorValue(one.getSortBy(), d, localCursor),
                 ResourceData::getResourceSeq,
-                ResourceData::getResourceType,
+                ResourceData::getCursorType,
                 pageSize);
         assertThat(names(walked, ResourceData::getResourceName))
                 .as(label)

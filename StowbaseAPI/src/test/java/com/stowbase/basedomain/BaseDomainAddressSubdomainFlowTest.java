@@ -8,7 +8,7 @@ import com.stowbase.api.v1.superadmin.basedomain.request.SuperAdminBaseDomainUps
 import com.stowbase.api.v1.superadmin.basedomain.usecase.SuperAdminBaseDomainUseCase;
 import com.stowbase.basedomain.exception.BaseDomainErrorCode;
 import com.stowbase.common.ServiceTest;
-import com.stowbase.global.exception.ApiRuntimeException;
+import com.stowbase.common.exception.ApiRuntimeException;
 import com.stowbase.global.security.CustomUserDetails;
 import com.stowbase.global.service.ClientDomainService;
 import com.stowbase.tenant.addressing.SubdomainTenantAddressing;

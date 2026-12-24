@@ -1,5 +1,6 @@
 package com.stowbase.tenant.policy;
 
+import com.stowbase.common.valid.StowbaseAssert;
 import com.stowbase.tenant.data.TenantData;
 import com.stowbase.tenant.enums.TenantType;
 import com.stowbase.tenant.enums.TenantUserMode;
@@ -7,7 +8,6 @@ import com.stowbase.tenant.exception.TenantErrorCode;
 import com.stowbase.tenant.service.TenantFindService;
 import com.stowbase.user.exception.UserErrorCode;
 import com.stowbase.user.service.UserFindService;
-import com.stowbase.valid.StowbaseAssert;
 import java.util.EnumSet;
 import java.util.List;
 import java.util.Set;

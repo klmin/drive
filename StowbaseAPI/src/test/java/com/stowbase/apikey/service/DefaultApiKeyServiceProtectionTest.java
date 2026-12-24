@@ -13,7 +13,7 @@ import com.stowbase.apikey.entity.ApiKey;
 import com.stowbase.apikey.enums.ApiKeyStatus;
 import com.stowbase.apikey.exception.ApiKeyErrorCode;
 import com.stowbase.apikey.repository.ApiKeyRepository;
-import com.stowbase.global.exception.ApiRuntimeException;
+import com.stowbase.common.exception.ApiRuntimeException;
 import com.stowbase.tenant.exception.TenantErrorCode;
 import com.stowbase.tenant.policy.TenantFeature;
 import com.stowbase.tenant.policy.TenantPolicy;

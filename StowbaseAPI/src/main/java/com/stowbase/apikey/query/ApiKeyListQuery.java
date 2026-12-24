@@ -1,6 +1,6 @@
 package com.stowbase.apikey.query;
 
-import com.stowbase.api.page.query.CursorPaginationQuery;
+import com.stowbase.common.page.query.CursorPaginationQuery;
 import lombok.Builder;
 import lombok.Getter;
 

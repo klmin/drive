@@ -2,7 +2,7 @@ package com.stowbase.auditlog.config;
 
 import com.stowbase.auditlog.lookup.tenant.TenantNameResolver;
 import com.stowbase.auditlog.sender.impl.AuditLogPayloadToEventInMapper;
-import com.stowbase.userlog.service.IpLocationService;
+import com.stowbase.common.geoip.IpLocationService;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 

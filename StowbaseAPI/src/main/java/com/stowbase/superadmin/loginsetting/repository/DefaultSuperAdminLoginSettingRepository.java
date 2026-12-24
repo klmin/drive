@@ -3,7 +3,7 @@ package com.stowbase.superadmin.loginsetting.repository;
 import static com.stowbase.jooq.Tables.TB_SUPER_ADMIN_LOGIN_SETTING;
 import static org.jooq.impl.DSL.excluded;
 
-import com.stowbase.global.jdbc.JdbcAudit;
+import com.stowbase.common.jdbc.JdbcAudit;
 import com.stowbase.superadmin.loginsetting.entity.SuperAdminLoginSetting;
 import lombok.RequiredArgsConstructor;
 import org.jooq.DSLContext;

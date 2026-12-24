@@ -1,9 +1,9 @@
 package com.stowbase.api.v1.resource.request;
 
-import com.stowbase.common.search.enums.FileType;
 import com.stowbase.common.search.enums.SortOrder;
 import com.stowbase.docai.label.DocumentTag;
 import com.stowbase.docai.label.DocumentType;
+import com.stowbase.resource.enums.FileType;
 import com.stowbase.resource.enums.ResourceSearchType;
 import com.stowbase.resource.enums.ResourceSortField;
 import com.stowbase.resource.enums.ResourceType;

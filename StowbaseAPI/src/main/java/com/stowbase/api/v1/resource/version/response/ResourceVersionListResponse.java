@@ -1,6 +1,6 @@
 package com.stowbase.api.v1.resource.version.response;
 
-import com.stowbase.global.annotation.StowbaseDateTimeFormat;
+import com.stowbase.common.annotation.StowbaseDateTimeFormat;
 import com.stowbase.resource.version.enums.ResourceVersionType;
 import com.stowbase.user.enums.UserStatus;
 import java.time.Instant;

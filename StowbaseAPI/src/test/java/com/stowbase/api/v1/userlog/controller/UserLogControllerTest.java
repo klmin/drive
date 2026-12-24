@@ -5,12 +5,12 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
 import com.stowbase.abstracts.AbstractMvcTest;
-import com.stowbase.api.page.request.CursorPagingRequest;
-import com.stowbase.api.response.ApiResponse;
 import com.stowbase.api.v1.userlog.response.UserLogListResponse;
+import com.stowbase.common.page.CursorType;
+import com.stowbase.common.page.request.CursorPagingRequest;
+import com.stowbase.common.response.ApiResponse;
+import com.stowbase.common.util.StringUtil;
 import com.stowbase.config.security.WithMockUserCustom;
-import com.stowbase.resource.enums.ResourceType;
-import com.stowbase.util.StringUtil;
 import java.util.List;
 import lombok.extern.slf4j.Slf4j;
 import org.junit.jupiter.api.BeforeAll;
@@ -36,7 +36,7 @@ class UserLogControllerTest extends AbstractMvcTest {
 
         Object cv = null;
         Long ci = null;
-        ResourceType ct = null;
+        CursorType ct = null;
         Integer ps = 10;
 
         var cursorPagingRequest = new CursorPagingRequest(cv, ci, ct, ps);

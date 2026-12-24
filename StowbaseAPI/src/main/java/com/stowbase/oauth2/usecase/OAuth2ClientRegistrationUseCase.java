@@ -1,11 +1,11 @@
 package com.stowbase.oauth2.usecase;
 
+import com.stowbase.common.util.LogSafe;
 import com.stowbase.oauth2.exception.InvalidClientRegistrationException;
 import com.stowbase.oauth2.request.OAuth2ClientRegistrationRequest;
 import com.stowbase.oauth2.response.OAuth2ClientRegistrationResponse;
 import com.stowbase.oauth2.service.OAuth2ClientRegistrationResult;
 import com.stowbase.oauth2.service.OAuth2ClientRegistrationService;
-import com.stowbase.util.LogSafe;
 import java.net.URI;
 import java.net.URISyntaxException;
 import java.util.List;

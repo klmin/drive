@@ -8,7 +8,7 @@ import com.stowbase.auth.dto.LoginDto;
 import com.stowbase.auth.exception.AuthErrorCode;
 import com.stowbase.auth.result.AuthLoginResult;
 import com.stowbase.auth.result.LoginResult;
-import com.stowbase.global.exception.ApiRuntimeException;
+import com.stowbase.common.exception.ApiRuntimeException;
 import com.stowbase.user.entity.Password;
 import com.stowbase.user.entity.User;
 import com.stowbase.user.enums.RoleType;

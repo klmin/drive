@@ -1,12 +1,12 @@
 package com.stowbase.api.v1.share.target.controller;
 
-import com.stowbase.api.response.ApiResponse;
 import com.stowbase.api.v1.share.target.converter.ShareTargetRequestConverter;
 import com.stowbase.api.v1.share.target.request.ShareTargetUpsertRequest;
 import com.stowbase.apikey.enums.ApiKeyScope;
 import com.stowbase.application.share.ShareTargetUseCase;
-import com.stowbase.global.annotation.ParameterDoc;
-import com.stowbase.global.config.externalapi.ExternalApi;
+import com.stowbase.common.annotation.ParameterDoc;
+import com.stowbase.common.config.externalapi.ExternalApi;
+import com.stowbase.common.response.ApiResponse;
 import com.stowbase.global.security.CustomUserDetails;
 import com.stowbase.global.security.RequiredApiScope;
 import com.stowbase.permission.aspect.annotation.CheckSharePermission;

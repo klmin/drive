@@ -9,9 +9,9 @@ import static org.mockito.Mockito.never;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 
-import com.stowbase.common.search.enums.FileType;
 import com.stowbase.common.search.enums.SortOrder;
 import com.stowbase.docai.assistant.search.FileSearchCriteria.Owner;
+import com.stowbase.resource.enums.FileType;
 import com.stowbase.resource.enums.ResourceSortField;
 import com.stowbase.resource.enums.ResourceType;
 import java.time.Clock;

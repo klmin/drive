@@ -5,14 +5,14 @@ import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
 import com.stowbase.abstracts.AbstractMvcTest;
-import com.stowbase.api.page.request.CursorPagingRequest;
-import com.stowbase.api.response.ApiResponse;
 import com.stowbase.api.v1.superadmin.tenant.request.SuperAdminTenantCreateRequest;
 import com.stowbase.api.v1.superadmin.tenant.request.SuperAdminTenantUpdateRequest;
 import com.stowbase.api.v1.superadmin.tenant.response.SuperAdminTenantDetailResponse;
 import com.stowbase.api.v1.superadmin.tenant.response.SuperAdminTenantListResponse;
+import com.stowbase.common.page.request.CursorPagingRequest;
+import com.stowbase.common.response.ApiResponse;
+import com.stowbase.common.util.StringUtil;
 import com.stowbase.config.security.WithMockUserCustom;
-import com.stowbase.util.StringUtil;
 import java.util.List;
 import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.Disabled;

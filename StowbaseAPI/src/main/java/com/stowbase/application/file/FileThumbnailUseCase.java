@@ -2,11 +2,11 @@ package com.stowbase.application.file;
 
 import com.stowbase.application.file.command.FileDownloadCommand;
 import com.stowbase.application.file.converter.FileCommandConverter;
+import com.stowbase.common.util.MapStructUtil;
 import com.stowbase.malware.guard.MalwareGuard;
 import com.stowbase.resource.service.ResourceFindService;
 import com.stowbase.thumbnail.model.Thumbnail;
 import com.stowbase.thumbnail.service.ThumbnailService;
-import com.stowbase.util.MapStructUtil;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 

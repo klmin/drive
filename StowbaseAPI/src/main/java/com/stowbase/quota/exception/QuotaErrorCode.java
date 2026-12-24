@@ -1,6 +1,6 @@
 package com.stowbase.quota.exception;
 
-import com.stowbase.global.exception.ErrorCode;
+import com.stowbase.common.exception.ErrorCode;
 import lombok.Getter;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.HttpStatus;
@@ -25,4 +25,9 @@ public enum QuotaErrorCode implements ErrorCode {
     private final HttpStatus status;
     private final String errorCode;
     private final String message;
+
+    @Override
+    public boolean isRetryable() {
+        return this != IS_FULL;
+    }
 }

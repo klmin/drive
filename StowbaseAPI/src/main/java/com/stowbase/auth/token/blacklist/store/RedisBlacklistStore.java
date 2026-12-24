@@ -2,7 +2,7 @@ package com.stowbase.auth.token.blacklist.store;
 
 import com.stowbase.auth.token.blacklist.query.BlacklistEntry;
 import com.stowbase.auth.token.blacklist.repository.BlacklistTokenQueryRepository;
-import com.stowbase.global.redis.StowbaseRedisProperty;
+import com.stowbase.common.redis.StowbaseRedisProperty;
 import io.micrometer.core.instrument.Counter;
 import io.micrometer.core.instrument.MeterRegistry;
 import jakarta.annotation.PreDestroy;

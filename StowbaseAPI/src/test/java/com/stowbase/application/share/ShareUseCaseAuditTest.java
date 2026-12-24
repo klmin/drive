@@ -16,7 +16,7 @@ import com.stowbase.auditlog.lookup.share.ShareAuditLookupService;
 import com.stowbase.auditlog.service.ShareAuditService;
 import com.stowbase.auditlog.support.ShareAuditSupport;
 import com.stowbase.common.AuditMockTest;
-import com.stowbase.global.security.TenantContext;
+import com.stowbase.common.security.TenantContext;
 import com.stowbase.resource.data.ResourceDetailData;
 import com.stowbase.resource.enums.ResourceType;
 import com.stowbase.resource.service.ResourceFindService;

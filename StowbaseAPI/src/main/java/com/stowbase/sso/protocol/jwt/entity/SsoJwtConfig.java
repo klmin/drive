@@ -1,6 +1,6 @@
 package com.stowbase.sso.protocol.jwt.entity;
 
-import com.stowbase.global.jpa.audit.BaseAuditEntity;
+import com.stowbase.common.jpa.audit.BaseAuditEntity;
 import com.stowbase.sso.protocol.jwt.enums.KeySourceType;
 import jakarta.persistence.Entity;
 import jakarta.persistence.EnumType;

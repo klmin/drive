@@ -1,9 +1,9 @@
 package com.stowbase.api.v1.resource.summary.controller;
 
-import com.stowbase.api.response.ApiResponse;
 import com.stowbase.api.v1.resource.summary.request.ResourceSummaryRequest;
 import com.stowbase.api.v1.resource.summary.response.ResourceSummaryResponse;
 import com.stowbase.api.v1.resource.summary.usecase.ResourceSummaryUseCase;
+import com.stowbase.common.response.ApiResponse;
 import com.stowbase.global.security.CustomUserDetails;
 import com.stowbase.permission.aspect.annotation.CheckResourcePermission;
 import com.stowbase.permission.enums.SharePermissionType;

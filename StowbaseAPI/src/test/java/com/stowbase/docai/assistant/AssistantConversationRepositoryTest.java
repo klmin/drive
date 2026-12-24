@@ -5,7 +5,6 @@ import static org.assertj.core.api.Assertions.tuple;
 
 import com.stowbase.common.RepositoryTest;
 import com.stowbase.common.StowbaseFixtures;
-import com.stowbase.common.search.enums.FileType;
 import com.stowbase.common.search.enums.SortOrder;
 import com.stowbase.docai.assistant.search.FileHit;
 import com.stowbase.docai.assistant.search.FileSearchCriteria;
@@ -15,6 +14,7 @@ import com.stowbase.docai.llm.LlmUsage;
 import com.stowbase.docai.qa.QaSource;
 import com.stowbase.docai.qa.QaStatus;
 import com.stowbase.partition.PartitionKey;
+import com.stowbase.resource.enums.FileType;
 import com.stowbase.resource.enums.ResourceSortField;
 import com.stowbase.resource.enums.ResourceType;
 import com.stowbase.user.enums.RoleType;

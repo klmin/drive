@@ -1,10 +1,14 @@
 package com.stowbase.resource.version.repository;
 
-import com.stowbase.global.jdbc.JdbcAudit;
-import com.stowbase.global.jpa.audit.UpdateStamp;
+import com.stowbase.common.jdbc.JdbcAudit;
+import com.stowbase.common.jpa.audit.UpdateStamp;
 import com.stowbase.resource.version.data.ResourceVersionRowData;
 import com.stowbase.resource.version.entity.ResourceVersion;
-import com.stowbase.resource.version.query.*;
+import com.stowbase.resource.version.query.ResourceVersionDeleteQuery;
+import com.stowbase.resource.version.query.ResourceVersionDeleteSeqListQuery;
+import com.stowbase.resource.version.query.ResourceVersionNumberQuery;
+import com.stowbase.resource.version.query.ResourceVersionUserUpdateQuery;
+import com.stowbase.resource.version.query.ResourcesVersionUserUpdateQuery;
 import java.util.List;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Repository;

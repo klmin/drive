@@ -1,14 +1,15 @@
 package com.stowbase.application.version;
 
-import com.stowbase.application.page.OffsetPageInfo;
 import com.stowbase.application.version.command.VersionListCommand;
 import com.stowbase.application.version.converter.VersionCommandConverter;
 import com.stowbase.application.version.converter.VersionInfoConverter;
 import com.stowbase.application.version.info.VersionListInfo;
 import com.stowbase.common.annotation.ApiRetryable;
+import com.stowbase.common.exception.ApiRuntimeException;
+import com.stowbase.common.page.info.OffsetPageInfo;
+import com.stowbase.common.util.MapStructUtil;
 import com.stowbase.event.resource.ResourceDeletedEvent;
 import com.stowbase.file.write.orchestrator.FileWriteOrchestrator;
-import com.stowbase.global.exception.ApiRuntimeException;
 import com.stowbase.malware.exception.MalwareBlockedException;
 import com.stowbase.postprocess.orchestrator.PostProcessingOrchestratorRetry;
 import com.stowbase.postprocess.orchestrator.dto.PostProcessQuotaChangeDto;
@@ -21,7 +22,6 @@ import com.stowbase.resource.version.exception.ResourceVersionErrorCode;
 import com.stowbase.resource.version.service.ResourceVersionFindService;
 import com.stowbase.storage.exception.StorageException;
 import com.stowbase.user.service.UserService;
-import com.stowbase.util.MapStructUtil;
 import java.util.List;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;

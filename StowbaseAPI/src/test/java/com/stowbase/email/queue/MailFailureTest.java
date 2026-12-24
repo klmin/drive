@@ -2,8 +2,8 @@ package com.stowbase.email.queue;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
+import com.stowbase.common.exception.ApiRuntimeException;
 import com.stowbase.email.exception.EmailSendException;
-import com.stowbase.global.exception.ApiRuntimeException;
 import com.stowbase.smtpconfig.exception.SmtpConfigErrorCode;
 import jakarta.mail.MessagingException;
 import java.util.Map;

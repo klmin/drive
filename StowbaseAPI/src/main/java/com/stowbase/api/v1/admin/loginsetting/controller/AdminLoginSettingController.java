@@ -1,11 +1,11 @@
 package com.stowbase.api.v1.admin.loginsetting.controller;
 
-import com.stowbase.api.response.ApiResponse;
 import com.stowbase.api.v1.admin.loginsetting.request.LoginSettingRequest;
 import com.stowbase.api.v1.admin.loginsetting.request.LoginSettingSaveRequest;
 import com.stowbase.api.v1.admin.loginsetting.response.LoginSettingResponse;
 import com.stowbase.api.v1.admin.loginsetting.usecase.AdminLoginSettingUseCase;
-import com.stowbase.global.config.externalapi.ExternalApi;
+import com.stowbase.common.config.externalapi.ExternalApi;
+import com.stowbase.common.response.ApiResponse;
 import com.stowbase.tenant.policy.TenantFeature;
 import com.stowbase.tenant.policy.TenantRestriction;
 import io.swagger.v3.oas.annotations.Operation;

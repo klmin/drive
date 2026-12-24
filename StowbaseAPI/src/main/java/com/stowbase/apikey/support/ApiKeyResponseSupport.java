@@ -1,7 +1,7 @@
 package com.stowbase.apikey.support;
 
 import com.stowbase.apikey.enums.ApiKeyScope;
-import com.stowbase.util.MaskingUtils;
+import com.stowbase.common.util.MaskingUtils;
 import java.util.List;
 import lombok.AccessLevel;
 import lombok.NoArgsConstructor;

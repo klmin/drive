@@ -1,5 +1,6 @@
 package com.stowbase.resource.version.service.impl;
 
+import com.stowbase.common.valid.StowbaseAssert;
 import com.stowbase.resource.data.ResourceStorageKeyData;
 import com.stowbase.resource.data.ResourceUsageSummaryData;
 import com.stowbase.resource.version.data.ResourceVersionData;
@@ -10,7 +11,6 @@ import com.stowbase.resource.version.query.ResourceVersionFindQuery;
 import com.stowbase.resource.version.query.ResourceVersionListQuery;
 import com.stowbase.resource.version.repository.ResourceVersionQueryRepository;
 import com.stowbase.resource.version.service.ResourceVersionFindService;
-import com.stowbase.valid.StowbaseAssert;
 import java.util.List;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;

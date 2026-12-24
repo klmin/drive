@@ -4,7 +4,6 @@ import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 import static org.mockito.BDDMockito.given;
 
-import com.stowbase.api.page.query.CursorPaginationQuery;
 import com.stowbase.apikey.data.ApiKeyData;
 import com.stowbase.apikey.entity.ApiKey;
 import com.stowbase.apikey.enums.ApiKeyStatus;
@@ -12,7 +11,8 @@ import com.stowbase.apikey.exception.ApiKeyErrorCode;
 import com.stowbase.apikey.query.ApiKeyListQuery;
 import com.stowbase.apikey.service.ApiKeyService;
 import com.stowbase.common.RepositoryTest;
-import com.stowbase.global.exception.ApiRuntimeException;
+import com.stowbase.common.exception.ApiRuntimeException;
+import com.stowbase.common.page.query.CursorPaginationQuery;
 import com.stowbase.global.security.CustomUserDetails;
 import com.stowbase.user.enums.RoleType;
 import jakarta.persistence.EntityManager;

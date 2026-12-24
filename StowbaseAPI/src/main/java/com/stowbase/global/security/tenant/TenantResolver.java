@@ -1,6 +1,6 @@
 package com.stowbase.global.security.tenant;
 
-import com.stowbase.global.exception.ErrorCode;
+import com.stowbase.common.exception.ErrorCode;
 import java.util.function.Function;
 
 /**

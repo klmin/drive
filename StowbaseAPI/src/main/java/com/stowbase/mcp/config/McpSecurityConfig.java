@@ -2,10 +2,10 @@ package com.stowbase.mcp.config;
 
 import com.stowbase.apikey.service.ApiKeyFindService;
 import com.stowbase.apikey.service.ApiKeyService;
-import com.stowbase.global.ratelimit.ApiClientRateLimitGuard;
+import com.stowbase.common.constants.StowbaseConstants;
+import com.stowbase.common.ratelimit.ApiClientRateLimitGuard;
 import com.stowbase.global.security.CustomUserDetailsService;
 import com.stowbase.global.security.TenantBoundaryFilter;
-import com.stowbase.mcp.constants.McpConstants;
 import com.stowbase.mcp.security.McpAuthenticationEntryPoint;
 import com.stowbase.mcp.security.McpBearerTokenAuthenticationFilter;
 import com.stowbase.mcp.security.McpRequestLoggingFilter;
@@ -69,7 +69,7 @@ public class McpSecurityConfig {
                 apiKeyService,
                 apiClientRateLimitGuard);
 
-        http.securityMatcher(McpConstants.MCP_ENDPOINT, McpConstants.MCP_ENDPOINT + "/**")
+        http.securityMatcher(StowbaseConstants.MCP_ENDPOINT, StowbaseConstants.MCP_ENDPOINT + "/**")
                 .cors(Customizer.withDefaults())
                 .csrf(AbstractHttpConfigurer::disable)
                 .httpBasic(AbstractHttpConfigurer::disable)

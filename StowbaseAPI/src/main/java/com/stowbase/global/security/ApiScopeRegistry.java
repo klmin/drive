@@ -1,7 +1,7 @@
 package com.stowbase.global.security;
 
 import com.stowbase.apikey.enums.ApiKeyScope;
-import com.stowbase.constants.StowbaseConstants;
+import com.stowbase.common.constants.StowbaseConstants;
 import jakarta.servlet.http.HttpServletRequest;
 import java.util.List;
 import java.util.Map;

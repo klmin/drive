@@ -1,8 +1,8 @@
 package com.stowbase.api.v1.share.converter;
 
-import com.stowbase.api.page.request.CursorPagingRequest;
 import com.stowbase.api.v1.share.request.SharedListRequest;
 import com.stowbase.application.share.command.SharedListCommand;
+import com.stowbase.common.page.request.CursorPagingRequest;
 import org.mapstruct.Mapper;
 import org.mapstruct.Mapping;
 

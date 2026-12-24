@@ -1,12 +1,12 @@
 package com.stowbase.api.v1.admin.auditlog.controller;
 
-import com.stowbase.api.page.request.PagingRequest;
-import com.stowbase.api.response.ApiResponse;
 import com.stowbase.api.v1.admin.auditlog.request.AuditLogSearchRequest;
 import com.stowbase.api.v1.admin.auditlog.response.AuditLogCsvExport;
 import com.stowbase.api.v1.admin.auditlog.response.AuditLogItemResponse;
 import com.stowbase.api.v1.admin.auditlog.usecase.AuditLogQueryUseCase;
-import com.stowbase.global.config.externalapi.ExternalApi;
+import com.stowbase.common.config.externalapi.ExternalApi;
+import com.stowbase.common.page.request.PagingRequest;
+import com.stowbase.common.response.ApiResponse;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import jakarta.servlet.http.HttpServletResponse;

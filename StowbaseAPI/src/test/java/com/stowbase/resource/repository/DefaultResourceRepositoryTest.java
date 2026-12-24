@@ -3,18 +3,45 @@ package com.stowbase.resource.repository;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.mockito.BDDMockito.given;
 
-import com.stowbase.api.page.query.CursorPaginationQuery;
 import com.stowbase.common.RepositoryTest;
-import com.stowbase.common.search.enums.FileType;
+import com.stowbase.common.page.query.CursorPaginationQuery;
 import com.stowbase.common.search.enums.SortOrder;
+import com.stowbase.common.time.StowbaseTime;
 import com.stowbase.global.security.CustomUserDetails;
-import com.stowbase.global.time.StowbaseTime;
 import com.stowbase.partition.PartitionKey;
-import com.stowbase.resource.data.*;
+import com.stowbase.resource.data.ResourceCopyNumbers;
+import com.stowbase.resource.data.ResourceData;
+import com.stowbase.resource.data.ResourceDeleteParentData;
+import com.stowbase.resource.data.ResourceDetailData;
+import com.stowbase.resource.data.ResourceHierarchyData;
+import com.stowbase.resource.data.ResourceLinkTokenData;
+import com.stowbase.resource.data.ResourcePathData;
+import com.stowbase.resource.data.ResourceStorageKeyData;
+import com.stowbase.resource.data.ResourceTokenAccessData;
+import com.stowbase.resource.data.ResourceTreeData;
+import com.stowbase.resource.data.ResourceUsageSummaryData;
+import com.stowbase.resource.data.ResourceVersionHierarchyData;
 import com.stowbase.resource.entity.Resource;
+import com.stowbase.resource.enums.FileType;
 import com.stowbase.resource.enums.ResourceSortField;
 import com.stowbase.resource.enums.ResourceType;
-import com.stowbase.resource.query.*;
+import com.stowbase.resource.query.ResourceDeleteParentListQuery;
+import com.stowbase.resource.query.ResourceDeleteQuery;
+import com.stowbase.resource.query.ResourceDeleteSeqListQuery;
+import com.stowbase.resource.query.ResourceDeleteStateQuery;
+import com.stowbase.resource.query.ResourceExistsQuery;
+import com.stowbase.resource.query.ResourceFindQuery;
+import com.stowbase.resource.query.ResourceHierarchyPartitionKeysQuery;
+import com.stowbase.resource.query.ResourceHierarchyQuery;
+import com.stowbase.resource.query.ResourceListQuery;
+import com.stowbase.resource.query.ResourceLockExpireQuery;
+import com.stowbase.resource.query.ResourceLockQuery;
+import com.stowbase.resource.query.ResourceLockUnlockQuery;
+import com.stowbase.resource.query.ResourcePathQuery;
+import com.stowbase.resource.query.ResourcePathUpdateQuery;
+import com.stowbase.resource.query.ResourceRestoreChildQuery;
+import com.stowbase.resource.query.ResourceVersionHierarchyQuery;
+import com.stowbase.resource.query.ResourcesUserUpdateQuery;
 import com.stowbase.user.entity.User;
 import com.stowbase.user.enums.SignupType;
 import com.stowbase.user.enums.UserStatus;
@@ -141,7 +168,7 @@ class DefaultResourceRepositoryTest extends RepositoryTest {
     }
 
     private static CursorPaginationQuery cursor(ResourceData last, Object value, int pageSize) {
-        return CursorPaginationQuery.of(value, last.getResourceSeq(), last.getResourceType(), pageSize);
+        return CursorPaginationQuery.of(value, last.getResourceSeq(), last.getCursorType(), pageSize);
     }
 
     // ================================================================== INSERT·단건

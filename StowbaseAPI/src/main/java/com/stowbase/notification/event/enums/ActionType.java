@@ -1,7 +1,13 @@
 package com.stowbase.notification.event.enums;
 
 import com.stowbase.notification.payload.NotificationPayload;
-import com.stowbase.notification.payload.impl.*;
+import com.stowbase.notification.payload.impl.FileUploadPayload;
+import com.stowbase.notification.payload.impl.MalwareDetectedPayload;
+import com.stowbase.notification.payload.impl.PiiExposedPayload;
+import com.stowbase.notification.payload.impl.SharedPayload;
+import com.stowbase.notification.payload.impl.StorageExceededPayload;
+import com.stowbase.notification.payload.impl.StorageWarningPayload;
+import com.stowbase.notification.payload.impl.UnsharedPayload;
 import lombok.AccessLevel;
 import lombok.AllArgsConstructor;
 import lombok.Getter;

@@ -1,7 +1,7 @@
 package com.stowbase.email.queue;
 
-import com.stowbase.scheduler.annotation.ConditionalOnBatchScheduler;
-import com.stowbase.scheduler.constants.SchedulerConstant;
+import com.stowbase.common.scheduler.annotation.ConditionalOnBatchScheduler;
+import com.stowbase.common.scheduler.constants.SchedulerConstant;
 import lombok.RequiredArgsConstructor;
 import net.javacrumbs.shedlock.spring.annotation.SchedulerLock;
 import org.springframework.scheduling.annotation.Scheduled;

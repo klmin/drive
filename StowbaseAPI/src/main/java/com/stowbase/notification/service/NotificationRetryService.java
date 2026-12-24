@@ -1,10 +1,10 @@
 package com.stowbase.notification.service;
 
-import com.stowbase.global.exception.ApiRuntimeException;
+import com.stowbase.common.exception.ApiRuntimeException;
+import com.stowbase.common.retry.RetryUtil;
 import com.stowbase.notification.converter.NotificationRetryConverter;
 import com.stowbase.notification.dto.NotificationQuotaExceededDto;
 import com.stowbase.notification.exception.NotificationErrorCode;
-import com.stowbase.retry.RetryUtil;
 import java.time.Instant;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;

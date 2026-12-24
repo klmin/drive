@@ -28,10 +28,10 @@ cd StowbaseAPI && ./gradlew openapiExport
 
 | 클래스 | 하는 일 |
 |---|---|
-| `global/config/SwaggerConfig` | `stowbase`·`public` 그룹 정의, public 의 제외 경로·`servers` 비우기·`x-stowbase` 내부 키 제거 |
-| `global/config/StowbaseOperationExtensionCustomizer` | operation 마다 `x-stowbase` 를 붙이고, `@ParameterDoc` 을 파라미터 설명·title 로 더한다 |
-| `global/config/QueryObjectParameterCustomizer` | `@ModelAttribute` 요청 객체(query 객체 하나)를 필드별 파라미터로 펼친다 — 이름이 URL 템플릿 변수면 path(required), 아니면 query. 선언 안 된 템플릿 변수는 string path 로 추가, 타입 없는 필드(`cv`)는 string, 펼친 뒤 안 쓰이는 요청 스키마 삭제 |
-| `global/config/EmptyDefaultCleanupCustomizer` | springdoc 이 `@Schema` 필드에 붙이는 `default: ""` 를 지운다 |
+| `openapi/SwaggerConfig` | `stowbase`·`public` 그룹 정의, public 의 제외 경로·`servers` 비우기·`x-stowbase` 내부 키 제거 |
+| `openapi/StowbaseOperationExtensionCustomizer` | operation 마다 `x-stowbase` 를 붙이고, `@ParameterDoc` 을 파라미터 설명·title 로 더한다 |
+| `common/config/QueryObjectParameterCustomizer` | `@ModelAttribute` 요청 객체(query 객체 하나)를 필드별 파라미터로 펼친다 — 이름이 URL 템플릿 변수면 path(required), 아니면 query. 선언 안 된 템플릿 변수는 string path 로 추가, 타입 없는 필드(`cv`)는 string, 펼친 뒤 안 쓰이는 요청 스키마 삭제 |
+| `common/config/EmptyDefaultCleanupCustomizer` | springdoc 이 `@Schema` 필드에 붙이는 `default: ""` 를 지운다 |
 | `test/.../OpenApiExportTest` | 두 그룹 문서를 받아 검증하고 파일로 쓴다 |
 
 customizer 는 모두 `Global*Customizer` 다 — 일반 `OperationCustomizer`·`OpenApiCustomizer` 빈은 그룹 문서에 적용되지 않는다.

@@ -1,7 +1,7 @@
 package com.stowbase.api.v1.notification.response;
 
 import com.fasterxml.jackson.annotation.JsonRawValue;
-import com.stowbase.global.annotation.StowbaseDateTimeFormat;
+import com.stowbase.common.annotation.StowbaseDateTimeFormat;
 import com.stowbase.notification.event.enums.ActionType;
 import com.stowbase.resource.enums.ResourceType;
 import java.time.Instant;

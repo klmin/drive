@@ -1,9 +1,9 @@
 package com.stowbase.application.admin.user.converter;
 
-import com.stowbase.api.page.query.CursorPaginationQuery;
 import com.stowbase.application.admin.user.command.AdminUserBulkStatusCommand;
 import com.stowbase.application.admin.user.command.AdminUserBulkUpsertCommand.UserItemCommand;
 import com.stowbase.application.admin.user.command.AdminUserListCommand;
+import com.stowbase.common.page.query.CursorPaginationQuery;
 import com.stowbase.user.admin.dto.AdminUserBulkUpdateDto;
 import com.stowbase.user.admin.dto.AdminUserSaveDto;
 import com.stowbase.user.enums.RoleType;

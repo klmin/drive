@@ -1,7 +1,5 @@
 package com.stowbase.api.v1.recent.controller;
 
-import com.stowbase.api.page.request.CursorPagingRequest;
-import com.stowbase.api.response.ApiResponse;
 import com.stowbase.api.v1.recent.converter.RecentRequestConverter;
 import com.stowbase.api.v1.recent.converter.RecentResponseConverter;
 import com.stowbase.api.v1.recent.request.RecentListRequest;
@@ -9,7 +7,9 @@ import com.stowbase.api.v1.recent.request.RecentSaveRequest;
 import com.stowbase.api.v1.recent.response.RecentListResponse;
 import com.stowbase.apikey.enums.ApiKeyScope;
 import com.stowbase.application.recent.RecentUseCase;
-import com.stowbase.global.config.externalapi.ExternalApi;
+import com.stowbase.common.config.externalapi.ExternalApi;
+import com.stowbase.common.page.request.CursorPagingRequest;
+import com.stowbase.common.response.ApiResponse;
 import com.stowbase.global.security.CustomUserDetails;
 import com.stowbase.global.security.RequiredApiScope;
 import com.stowbase.permission.aspect.annotation.CheckResourcePermission;

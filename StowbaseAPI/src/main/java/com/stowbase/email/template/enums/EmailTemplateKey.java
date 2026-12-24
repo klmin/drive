@@ -1,6 +1,6 @@
 package com.stowbase.email.template.enums;
 
-import static com.stowbase.messagesource.keys.MessageKeys.*;
+import static com.stowbase.common.messagesource.keys.MessageKeys.*;
 
 import lombok.AccessLevel;
 import lombok.AllArgsConstructor;

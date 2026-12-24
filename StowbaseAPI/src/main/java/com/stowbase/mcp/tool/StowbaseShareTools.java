@@ -2,11 +2,19 @@ package com.stowbase.mcp.tool;
 
 import com.stowbase.application.share.ShareTargetUseCase;
 import com.stowbase.application.share.ShareUseCase;
-import com.stowbase.application.share.command.*;
+import com.stowbase.application.share.command.ShareDetailCommand;
+import com.stowbase.application.share.command.ShareSaveCommand;
+import com.stowbase.application.share.command.ShareTargetItemCommand;
+import com.stowbase.application.share.command.ShareTargetReplaceCommand;
+import com.stowbase.application.share.command.ShareTypesCommand;
+import com.stowbase.application.share.command.ShareUpdateCommand;
+import com.stowbase.application.share.command.ShareUserSearchCommand;
+import com.stowbase.application.share.command.SharedListCommand;
 import com.stowbase.application.share.info.ShareDetailInfo;
 import com.stowbase.application.share.info.ShareTypesInfo;
-import com.stowbase.common.search.enums.FileType;
+import com.stowbase.common.page.CursorType;
 import com.stowbase.common.search.enums.SortOrder;
+import com.stowbase.common.util.MapStructUtil;
 import com.stowbase.global.service.ClientDomainService;
 import com.stowbase.mcp.security.McpToolRole;
 import com.stowbase.mcp.security.McpToolScope;
@@ -22,13 +30,13 @@ import com.stowbase.mcp.util.McpToolParams;
 import com.stowbase.oauth2.enums.OAuth2Scope;
 import com.stowbase.permission.enums.SharePermissionType;
 import com.stowbase.permission.service.SharePermissionService;
+import com.stowbase.resource.enums.FileType;
 import com.stowbase.resource.enums.ResourceType;
 import com.stowbase.resource.share.service.ResourceShareLinkService;
 import com.stowbase.share.enums.ShareType;
 import com.stowbase.share.service.ShareFindService;
 import com.stowbase.share.target.enums.ShareTargetSortField;
 import com.stowbase.user.enums.RoleType;
-import com.stowbase.util.MapStructUtil;
 import java.util.ArrayList;
 import java.util.List;
 import lombok.RequiredArgsConstructor;
@@ -155,7 +163,7 @@ public class StowbaseShareTools {
             @ToolParam(
                             description = "다음 페이지 커서 타입 — 직전 응답의 nextCursorType (마지막 항목의 resourceType). 첫 페이지면 생략",
                             required = false)
-                    ResourceType cursorType) {
+                    CursorType cursorType) {
 
         log.info(
                 "[MCP] stowbase_list_shared_resources called. resourceType : {}, ownerId : {}, startDate : {}, endDate : {}, "

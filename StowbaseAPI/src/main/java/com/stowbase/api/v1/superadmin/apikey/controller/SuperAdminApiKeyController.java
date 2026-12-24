@@ -1,7 +1,5 @@
 package com.stowbase.api.v1.superadmin.apikey.controller;
 
-import com.stowbase.api.page.request.CursorPagingRequest;
-import com.stowbase.api.response.ApiResponse;
 import com.stowbase.api.v1.superadmin.apikey.converter.SuperAdminApiKeyRequestConverter;
 import com.stowbase.api.v1.superadmin.apikey.converter.SuperAdminApiKeyResponseConverter;
 import com.stowbase.api.v1.superadmin.apikey.request.SuperAdminApiKeyCreateRequest;
@@ -13,7 +11,9 @@ import com.stowbase.api.v1.superadmin.apikey.response.ApiKeyReissueResponse;
 import com.stowbase.application.apikey.ApiKeyActor;
 import com.stowbase.application.apikey.ApiKeyScope;
 import com.stowbase.application.apikey.ApiKeyUseCase;
-import com.stowbase.global.config.externalapi.ExternalApi;
+import com.stowbase.common.config.externalapi.ExternalApi;
+import com.stowbase.common.page.request.CursorPagingRequest;
+import com.stowbase.common.response.ApiResponse;
 import com.stowbase.global.security.CustomUserDetails;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.tags.Tag;

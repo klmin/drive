@@ -1,6 +1,6 @@
 package com.stowbase.mcp.tool.response;
 
-import com.stowbase.resource.enums.ResourceType;
+import com.stowbase.common.page.CursorType;
 import com.stowbase.user.enums.RoleType;
 import com.stowbase.user.enums.UserStatus;
 import java.util.List;
@@ -16,7 +16,7 @@ public record AdminUserListToolResponse(
         int pageSize,
         Number nextCursor,
         Object nextCursorValue,
-        ResourceType nextCursorType,
+        CursorType nextCursorType,
         boolean hasNext) {
     public record AdminUserItem(
             Integer userSeq,

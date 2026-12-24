@@ -1,7 +1,7 @@
 package com.stowbase.recent.query;
 
-import com.stowbase.api.page.query.CursorPaginationQuery;
-import com.stowbase.common.search.enums.FileType;
+import com.stowbase.common.page.query.CursorPaginationQuery;
+import com.stowbase.resource.enums.FileType;
 import com.stowbase.resource.enums.ResourceType;
 import java.time.Instant;
 import lombok.Builder;

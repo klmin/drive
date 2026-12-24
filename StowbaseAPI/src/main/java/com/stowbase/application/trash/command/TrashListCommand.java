@@ -1,7 +1,8 @@
 package com.stowbase.application.trash.command;
 
-import com.stowbase.common.search.enums.FileType;
+import com.stowbase.common.page.CursorType;
 import com.stowbase.common.search.enums.SortOrder;
+import com.stowbase.resource.enums.FileType;
 import com.stowbase.resource.enums.ResourceType;
 import com.stowbase.trash.enums.TrashSortField;
 import java.time.LocalDate;
@@ -23,7 +24,7 @@ public record TrashListCommand(
         SortOrder sortOrder,
         Object cursorValue,
         Long cursorId,
-        ResourceType cursorType,
+        CursorType cursorType,
         Integer pageSize) {
     public TrashListCommand {
         sortOrder = SortOrder.withSortBy(sortBy, sortOrder);

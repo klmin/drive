@@ -8,7 +8,7 @@ import static org.mockito.BDDMockito.given;
 import static org.mockito.Mockito.never;
 import static org.mockito.Mockito.verify;
 
-import com.stowbase.global.exception.ApiRuntimeException;
+import com.stowbase.common.exception.ApiRuntimeException;
 import com.stowbase.storage.service.StorageService;
 import com.stowbase.upload.session.exception.UploadSessionErrorCode;
 import java.io.ByteArrayOutputStream;

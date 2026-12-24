@@ -1,6 +1,6 @@
 package com.stowbase.api.v1.resource.activitylog.response;
 
-import com.stowbase.global.annotation.StowbaseDateTimeFormat;
+import com.stowbase.common.annotation.StowbaseDateTimeFormat;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
 

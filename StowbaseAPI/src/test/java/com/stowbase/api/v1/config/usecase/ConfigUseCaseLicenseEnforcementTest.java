@@ -6,7 +6,7 @@ import static org.mockito.BDDMockito.then;
 import static org.mockito.Mockito.verifyNoInteractions;
 
 import com.stowbase.api.v1.config.converter.ConfigResponseConverter;
-import com.stowbase.global.security.TenantContext;
+import com.stowbase.common.security.TenantContext;
 import com.stowbase.license.properties.LicenseEnforcementProperty;
 import com.stowbase.license.service.LicenseService;
 import com.stowbase.license.service.SeatLicenseService;

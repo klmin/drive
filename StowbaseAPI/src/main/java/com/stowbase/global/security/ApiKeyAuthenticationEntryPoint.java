@@ -1,7 +1,7 @@
 package com.stowbase.global.security;
 
 import com.stowbase.apikey.exception.ApiKeyErrorCode;
-import com.stowbase.global.FilterResponseWriter;
+import com.stowbase.common.filter.FilterResponseWriter;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
 import java.io.IOException;

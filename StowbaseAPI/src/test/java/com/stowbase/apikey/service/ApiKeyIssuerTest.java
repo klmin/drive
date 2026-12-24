@@ -12,7 +12,7 @@ import com.stowbase.apikey.converter.ApiKeyConverter;
 import com.stowbase.apikey.dto.ApiKeyIssueDto;
 import com.stowbase.apikey.dto.ApiKeySaveDto;
 import com.stowbase.apikey.exception.ApiKeyErrorCode;
-import com.stowbase.global.exception.ApiRuntimeException;
+import com.stowbase.common.exception.ApiRuntimeException;
 import com.stowbase.tenant.data.TenantData;
 import com.stowbase.tenant.service.TenantFindService;
 import com.stowbase.user.data.UserDetailData;

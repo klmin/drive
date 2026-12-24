@@ -3,7 +3,7 @@ package com.stowbase.sso.protocol.oidc.repository;
 import static com.stowbase.jooq.Tables.TB_SSO_OIDC_CONFIG;
 import static org.jooq.impl.DSL.excluded;
 
-import com.stowbase.global.jdbc.JdbcAudit;
+import com.stowbase.common.jdbc.JdbcAudit;
 import com.stowbase.sso.protocol.oidc.entity.SsoOidcConfig;
 import java.util.List;
 import lombok.RequiredArgsConstructor;

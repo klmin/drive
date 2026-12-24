@@ -1,6 +1,6 @@
 package com.stowbase.superadmin.loginsetting.dto;
 
-import com.stowbase.api.v1.auth.enums.LoginType;
+import com.stowbase.tenant.enums.LoginType;
 import lombok.Builder;
 import lombok.Getter;
 

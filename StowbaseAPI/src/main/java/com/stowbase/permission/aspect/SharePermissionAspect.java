@@ -1,10 +1,10 @@
 package com.stowbase.permission.aspect;
 
-import com.stowbase.global.exception.ApiRuntimeException;
+import com.stowbase.common.exception.ApiRuntimeException;
+import com.stowbase.global.security.SecurityUtil;
 import com.stowbase.permission.aspect.annotation.CheckSharePermission;
 import com.stowbase.permission.aspect.exception.PermissionAspectErrorCode;
 import com.stowbase.permission.service.SharePermissionService;
-import com.stowbase.util.SecurityUtil;
 import java.util.stream.Stream;
 import lombok.RequiredArgsConstructor;
 import org.aspectj.lang.JoinPoint;

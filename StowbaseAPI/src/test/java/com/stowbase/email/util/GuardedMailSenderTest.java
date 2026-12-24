@@ -3,8 +3,8 @@ package com.stowbase.email.util;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
-import com.stowbase.httpclient.guard.OutboundAddressGuard;
-import com.stowbase.httpclient.guard.OutboundGuardProperties;
+import com.stowbase.common.httpclient.guard.OutboundAddressGuard;
+import com.stowbase.common.httpclient.guard.OutboundGuardProperties;
 import java.util.List;
 import org.junit.jupiter.api.Test;
 import org.springframework.mail.MailSendException;

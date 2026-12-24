@@ -3,7 +3,7 @@ package com.stowbase.share.setting.repository;
 import static com.stowbase.jooq.Tables.TB_SHARE_SETTING;
 import static org.jooq.impl.DSL.excluded;
 
-import com.stowbase.global.jdbc.JdbcAudit;
+import com.stowbase.common.jdbc.JdbcAudit;
 import com.stowbase.jooq.tables.records.TbShareSettingRecord;
 import com.stowbase.share.setting.entity.ShareSetting;
 import java.time.Instant;

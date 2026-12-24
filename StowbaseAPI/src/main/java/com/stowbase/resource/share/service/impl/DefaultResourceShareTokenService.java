@@ -1,11 +1,11 @@
 package com.stowbase.resource.share.service.impl;
 
-import com.stowbase.global.exception.ApiRuntimeException;
+import com.stowbase.common.exception.ApiRuntimeException;
+import com.stowbase.common.retry.RetryUtil;
+import com.stowbase.common.util.Base62TokenGenerator;
 import com.stowbase.resource.exception.ResourceErrorCode;
 import com.stowbase.resource.service.ResourceFindService;
 import com.stowbase.resource.share.service.ResourceShareTokenService;
-import com.stowbase.retry.RetryUtil;
-import com.stowbase.util.Base62TokenGenerator;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.retry.annotation.Backoff;

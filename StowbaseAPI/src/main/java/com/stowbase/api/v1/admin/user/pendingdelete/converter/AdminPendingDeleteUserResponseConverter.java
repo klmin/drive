@@ -1,9 +1,9 @@
 package com.stowbase.api.v1.admin.user.pendingdelete.converter;
 
-import com.stowbase.api.page.CursorApiPage;
 import com.stowbase.api.v1.admin.user.pendingdelete.response.AdminPendingDeleteUserListResponse;
 import com.stowbase.application.admin.user.pendingdelete.info.AdminPendingDeleteUserListInfo;
-import com.stowbase.application.page.CursorPageInfo;
+import com.stowbase.common.page.CursorApiPage;
+import com.stowbase.common.page.info.CursorPageInfo;
 import java.util.List;
 import org.mapstruct.Mapper;
 

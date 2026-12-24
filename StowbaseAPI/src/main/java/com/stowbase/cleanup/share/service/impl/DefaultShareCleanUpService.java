@@ -4,7 +4,7 @@ import com.stowbase.cleanup.share.dto.ShareCleanUpDto;
 import com.stowbase.cleanup.share.dto.ShareExternalCleanUpDto;
 import com.stowbase.cleanup.share.enums.CleanUpShareErrorCode;
 import com.stowbase.cleanup.share.service.ShareCleanUpService;
-import com.stowbase.global.exception.ApiRuntimeException;
+import com.stowbase.common.exception.ApiRuntimeException;
 import com.stowbase.partition.PartitionKey;
 import com.stowbase.partition.UserResourceGroup;
 import com.stowbase.pinnedfolder.query.PinnedFolderDeleteResourcesQuery;

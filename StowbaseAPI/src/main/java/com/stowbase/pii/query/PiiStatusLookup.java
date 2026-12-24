@@ -1,6 +1,6 @@
 package com.stowbase.pii.query;
 
-import com.stowbase.global.security.TenantContext;
+import com.stowbase.common.security.TenantContext;
 import com.stowbase.partition.PartitionKey;
 import com.stowbase.pii.detect.PiiLevel;
 import com.stowbase.pii.policy.PiiTenantPolicy;

@@ -1,7 +1,5 @@
 package com.stowbase.mcp.tool.converter;
 
-import com.stowbase.api.page.ApiPage;
-import com.stowbase.api.page.response.PaginationResponse;
 import com.stowbase.api.v1.admin.auditlog.response.AuditLogItemResponse;
 import com.stowbase.application.admin.info.AdminUserDetailInfo;
 import com.stowbase.application.admin.user.info.AdminUserBulkStatusInfo;
@@ -10,7 +8,9 @@ import com.stowbase.application.admin.user.info.AdminUserListInfo;
 import com.stowbase.application.admin.user.info.AdminUserSearchInfo;
 import com.stowbase.application.admin.user.info.AdminUserStorageUsageInfo;
 import com.stowbase.application.admin.user.pendingdelete.info.AdminPendingDeleteUserListInfo;
-import com.stowbase.application.page.CursorPageInfo;
+import com.stowbase.common.page.ApiPage;
+import com.stowbase.common.page.info.CursorPageInfo;
+import com.stowbase.common.page.response.PaginationResponse;
 import com.stowbase.mcp.tool.response.AdminAuditLogListToolResponse;
 import com.stowbase.mcp.tool.response.AdminPendingDeleteUserListToolResponse;
 import com.stowbase.mcp.tool.response.AdminUserBulkStatusToolResponse;

@@ -1,6 +1,6 @@
 package com.stowbase.auditlog.lookup.setting;
 
-import com.stowbase.api.v1.auth.enums.LoginType;
+import com.stowbase.tenant.enums.LoginType;
 
 /**
  * 감사 로그(SETTING_UPDATE) 기록에 필요하지만 비즈니스 로직상으로는 조회할 필요가 없는

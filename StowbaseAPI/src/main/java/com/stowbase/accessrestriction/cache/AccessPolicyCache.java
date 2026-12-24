@@ -2,9 +2,9 @@ package com.stowbase.accessrestriction.cache;
 
 import com.github.benmanes.caffeine.cache.Cache;
 import com.github.benmanes.caffeine.cache.Caffeine;
-import com.stowbase.global.cache.CacheInvalidationBroadcaster;
-import com.stowbase.global.cache.LocallyInvalidatable;
-import com.stowbase.global.cache.NoopCacheInvalidationBroadcaster;
+import com.stowbase.common.cache.CacheInvalidationBroadcaster;
+import com.stowbase.common.cache.LocallyInvalidatable;
+import com.stowbase.common.cache.NoopCacheInvalidationBroadcaster;
 import com.stowbase.user.enums.RoleType;
 import java.time.Duration;
 import java.util.List;

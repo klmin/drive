@@ -1,7 +1,7 @@
 package com.stowbase.basedomain.address;
 
 import com.stowbase.basedomain.exception.BaseDomainErrorCode;
-import com.stowbase.global.exception.ApiRuntimeException;
+import com.stowbase.common.exception.ApiRuntimeException;
 import java.util.Locale;
 import java.util.regex.Pattern;
 import org.springframework.util.StringUtils;

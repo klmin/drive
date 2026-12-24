@@ -4,8 +4,6 @@ import static org.junit.jupiter.api.Assertions.*;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
 import com.stowbase.abstracts.AbstractMvcTest;
-import com.stowbase.api.page.request.CursorPagingRequest;
-import com.stowbase.api.response.ApiResponse;
 import com.stowbase.api.v1.admin.user.request.AdminUserBulkStatusRequest;
 import com.stowbase.api.v1.admin.user.request.AdminUserBulkUpsertRequest;
 import com.stowbase.api.v1.admin.user.request.AdminUserBulkUpsertRequest.UserItem;
@@ -15,11 +13,13 @@ import com.stowbase.api.v1.admin.user.response.AdminUserBulkUpsertResponse;
 import com.stowbase.api.v1.admin.user.response.AdminUserListResponse;
 import com.stowbase.api.v1.admin.user.response.AdminUserLogResponse;
 import com.stowbase.api.v1.admin.user.response.AdminUserStorageUsageResponse;
+import com.stowbase.common.page.CursorType;
+import com.stowbase.common.page.request.CursorPagingRequest;
+import com.stowbase.common.response.ApiResponse;
+import com.stowbase.common.util.StringUtil;
 import com.stowbase.config.security.WithMockUserCustom;
-import com.stowbase.resource.enums.ResourceType;
 import com.stowbase.user.enums.RoleType;
 import com.stowbase.user.enums.UserStatus;
-import com.stowbase.util.StringUtil;
 import java.util.Collections;
 import java.util.List;
 import lombok.extern.slf4j.Slf4j;
@@ -46,7 +46,7 @@ class AdminUserControllerTest extends AbstractMvcTest {
 
         Object cv = null;
         Long ci = null;
-        ResourceType ct = null;
+        CursorType ct = null;
         Integer ps = 5;
         UserStatus s = null;
         String u = "test";
@@ -242,7 +242,7 @@ class AdminUserControllerTest extends AbstractMvcTest {
         Integer userSeq = 7;
         Object cv = null;
         Long ci = null;
-        ResourceType ct = null;
+        CursorType ct = null;
         Integer ps = 10;
 
         var cursorPagingRequest = new CursorPagingRequest(cv, ci, ct, ps);

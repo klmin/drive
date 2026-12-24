@@ -13,7 +13,7 @@ import org.springframework.format.annotation.DateTimeFormat;
  * 감사 로그(거버넌스 증적) 목록 조회 필터. 거버넌스 EventQuery로 매핑된다(usecase 참고).
  * 프론트 필터 UI(사용자검색/기간/카테고리/타입/Channel)에 대응.
  *
- * <p>페이징은 공통 {@link com.stowbase.api.page.request.PagingRequest}(pi/ps)를 별도로 받는다.
+ * <p>페이징은 공통 {@link com.stowbase.common.page.request.PagingRequest}(pi/ps)를 별도로 받는다.
  */
 public record AuditLogSearchRequest(
         // 사용자 검색: 프론트 자동완성으로 유저를 "선택"해 확정된 이메일을 넘긴다(actorEmail 정확일치). 행위자 기준.

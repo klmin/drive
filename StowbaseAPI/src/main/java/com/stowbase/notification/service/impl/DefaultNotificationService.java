@@ -1,6 +1,7 @@
 package com.stowbase.notification.service.impl;
 
-import com.stowbase.global.exception.ErrorCode;
+import com.stowbase.common.exception.ErrorCode;
+import com.stowbase.common.valid.StowbaseAssert;
 import com.stowbase.notification.command.EventWithNotifications;
 import com.stowbase.notification.command.NotificationWithEventBatchCommand;
 import com.stowbase.notification.converter.NotificationConverter;
@@ -16,7 +17,6 @@ import com.stowbase.notification.repository.NotificationRepository;
 import com.stowbase.notification.result.NotificationUnreadResult;
 import com.stowbase.notification.service.NotificationFindService;
 import com.stowbase.notification.service.NotificationService;
-import com.stowbase.valid.StowbaseAssert;
 import java.util.ArrayList;
 import java.util.List;
 import lombok.RequiredArgsConstructor;

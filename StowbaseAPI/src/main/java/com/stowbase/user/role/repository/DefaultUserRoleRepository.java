@@ -2,8 +2,8 @@ package com.stowbase.user.role.repository;
 
 import static com.stowbase.jooq.Tables.TB_USER_ROLE;
 
-import com.stowbase.global.jdbc.JdbcAudit;
-import com.stowbase.global.jooq.JooqBatches;
+import com.stowbase.common.jdbc.JdbcAudit;
+import com.stowbase.common.jooq.JooqBatches;
 import com.stowbase.jooq.tables.records.TbUserRoleRecord;
 import com.stowbase.user.enums.RoleType;
 import com.stowbase.user.role.entity.UserRole;

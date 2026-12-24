@@ -1,7 +1,6 @@
 package com.stowbase.notification.entity;
 
-import com.stowbase.global.jpa.audit.*;
-import com.stowbase.global.jpa.audit.BaseAuditEntity;
+import com.stowbase.common.jpa.audit.BaseAuditEntity;
 import jakarta.persistence.*;
 import java.time.Instant;
 import lombok.*;

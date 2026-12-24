@@ -1,8 +1,8 @@
 package com.stowbase.tenant.converter;
 
-import com.stowbase.api.v1.auth.enums.LoginType;
 import com.stowbase.tenant.dto.TenantSaveDto;
 import com.stowbase.tenant.entity.Tenant;
+import com.stowbase.tenant.enums.LoginType;
 import com.stowbase.tenant.enums.TenantStatus;
 import org.mapstruct.Mapper;
 import org.mapstruct.Mapping;

@@ -1,7 +1,7 @@
 package com.stowbase.common;
 
 import com.stowbase.auditlog.context.AuditLogContextHolder;
-import com.stowbase.global.security.TenantContext;
+import com.stowbase.common.security.TenantContext;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.junit.jupiter.MockitoExtension;

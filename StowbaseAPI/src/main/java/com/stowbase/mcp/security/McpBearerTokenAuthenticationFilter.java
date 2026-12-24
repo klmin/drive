@@ -8,12 +8,12 @@ import com.nimbusds.jwt.SignedJWT;
 import com.stowbase.apikey.data.ApiKeyData;
 import com.stowbase.apikey.service.ApiKeyFindService;
 import com.stowbase.apikey.service.ApiKeyService;
-import com.stowbase.constants.StowbaseConstants;
+import com.stowbase.common.constants.StowbaseConstants;
+import com.stowbase.common.ratelimit.ApiClientRateLimitGuard;
+import com.stowbase.common.ratelimit.RateLimitExceededException;
+import com.stowbase.common.security.TenantContext;
 import com.stowbase.global.enums.AuthSource;
-import com.stowbase.global.ratelimit.ApiClientRateLimitGuard;
-import com.stowbase.global.ratelimit.RateLimitExceededException;
 import com.stowbase.global.security.CustomUserDetailsService;
-import com.stowbase.global.security.TenantContext;
 import com.stowbase.mcp.constants.McpConstants;
 import com.stowbase.mcp.util.McpUrls;
 import com.stowbase.oauth2.connection.service.OAuth2ClientConnectionService;
@@ -168,7 +168,7 @@ public class McpBearerTokenAuthenticationFilter extends OncePerRequestFilter {
                     "Unsupported token algorithm: only RS256 OAuth2 tokens are accepted on /mcp");
         }
         String baseUrl = McpUrls.baseUrl(request);
-        return verifyOAuth2Token(signedJwt, baseUrl, baseUrl + McpConstants.MCP_ENDPOINT);
+        return verifyOAuth2Token(signedJwt, baseUrl, baseUrl + StowbaseConstants.MCP_ENDPOINT);
     }
 
     /** JWT(서명 JWS) 형태면 파싱 결과, 아니면 null — API Key(불투명 문자열) 판별 겸용. */

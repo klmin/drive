@@ -1,7 +1,5 @@
 package com.stowbase.api.v1.file.converter;
 
-import com.stowbase.api.response.DownloadLinkResponse;
-import com.stowbase.api.response.StreamingDownloads;
 import com.stowbase.api.v1.file.response.FileCopyResponse;
 import com.stowbase.api.v1.file.response.FileRenameResponse;
 import com.stowbase.api.v1.file.response.FileUploadResponse;
@@ -10,6 +8,8 @@ import com.stowbase.application.file.info.FileStreamInfo;
 import com.stowbase.application.file.info.FileUploadInfo;
 import com.stowbase.application.resource.info.ResourceDownloadLinkInfo;
 import com.stowbase.application.resource.info.ResourceRenameInfo;
+import com.stowbase.common.response.DownloadLinkResponse;
+import com.stowbase.download.StreamingDownloads;
 import com.stowbase.thumbnail.model.Thumbnail;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;

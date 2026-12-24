@@ -1,6 +1,6 @@
 package com.stowbase.notification.repository;
 
-import com.stowbase.global.jpa.audit.UpdateStamp;
+import com.stowbase.common.jpa.audit.UpdateStamp;
 import com.stowbase.notification.data.NotificationData;
 import com.stowbase.notification.entity.Notification;
 import com.stowbase.user.enums.UserStatus;

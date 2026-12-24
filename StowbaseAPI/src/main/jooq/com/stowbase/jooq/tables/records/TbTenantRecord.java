@@ -4,8 +4,8 @@
 package com.stowbase.jooq.tables.records;
 
 
-import com.stowbase.api.v1.auth.enums.LoginType;
 import com.stowbase.jooq.tables.TbTenant;
+import com.stowbase.tenant.enums.LoginType;
 import com.stowbase.tenant.enums.TenantStatus;
 import com.stowbase.tenant.enums.TenantType;
 import com.stowbase.tenant.enums.TenantUserMode;

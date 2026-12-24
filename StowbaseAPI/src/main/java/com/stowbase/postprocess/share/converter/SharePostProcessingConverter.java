@@ -2,7 +2,11 @@ package com.stowbase.postprocess.share.converter;
 
 import com.stowbase.notification.dto.NotificationWithEventSaveDto;
 import com.stowbase.notification.event.enums.ActionType;
-import com.stowbase.postprocess.share.service.dto.*;
+import com.stowbase.postprocess.share.service.dto.DeletedUnshareNotifyDto;
+import com.stowbase.postprocess.share.service.dto.ShareNotifyDto;
+import com.stowbase.postprocess.share.service.dto.ShareTargetChangeNotifyDto;
+import com.stowbase.postprocess.share.service.dto.UnshareLookupNotifyDto;
+import com.stowbase.postprocess.share.service.dto.UnshareNotifyDto;
 import java.util.List;
 import org.mapstruct.Mapper;
 import org.mapstruct.Mapping;

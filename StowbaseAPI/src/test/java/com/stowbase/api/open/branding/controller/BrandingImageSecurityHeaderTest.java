@@ -9,8 +9,8 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 
 import com.stowbase.api.open.branding.response.BrandingImageResponse;
 import com.stowbase.api.open.branding.usecase.BrandingImageUseCase;
-import com.stowbase.common.converter.BrandingImageTypeConverter;
-import com.stowbase.global.filter.FrameAncestorsFilter;
+import com.stowbase.branding.converter.BrandingImageTypeConverter;
+import com.stowbase.common.filter.FrameAncestorsFilter;
 import java.util.List;
 import org.hamcrest.Matchers;
 import org.junit.jupiter.api.Test;

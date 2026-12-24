@@ -1,10 +1,10 @@
 package com.stowbase.starred.query;
 
-import com.stowbase.api.page.query.CursorPaginationQuery;
-import com.stowbase.common.search.enums.FileType;
-import com.stowbase.common.search.enums.SortField;
+import com.stowbase.common.page.query.CursorPaginationQuery;
 import com.stowbase.common.search.enums.SortOrder;
+import com.stowbase.resource.enums.FileType;
 import com.stowbase.resource.enums.ResourceType;
+import com.stowbase.starred.enums.StarredSortField;
 import java.time.Instant;
 import lombok.Builder;
 import lombok.Getter;
@@ -20,7 +20,7 @@ public class StarredListQuery {
     private Instant to; // 기간 끝(제외) — 요청 종료일 다음날 00:00
     private FileType fileType;
     private Boolean isDelete;
-    private SortField sortBy;
+    private StarredSortField sortBy;
     private SortOrder sortOrder;
     private CursorPaginationQuery page;
 }

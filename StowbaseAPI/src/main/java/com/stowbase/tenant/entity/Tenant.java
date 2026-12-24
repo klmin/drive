@@ -1,8 +1,7 @@
 package com.stowbase.tenant.entity;
 
-import com.stowbase.api.v1.auth.enums.LoginType;
-import com.stowbase.global.jpa.audit.*;
-import com.stowbase.global.jpa.audit.BaseAuditEntity;
+import com.stowbase.common.jpa.audit.BaseAuditEntity;
+import com.stowbase.tenant.enums.LoginType;
 import com.stowbase.tenant.enums.TenantStatus;
 import com.stowbase.tenant.enums.TenantType;
 import com.stowbase.tenant.enums.TenantUserMode;

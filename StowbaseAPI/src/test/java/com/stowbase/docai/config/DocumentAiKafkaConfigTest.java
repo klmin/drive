@@ -3,7 +3,7 @@ package com.stowbase.docai.config;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.mockito.Mockito.mock;
 
-import com.stowbase.outbox.model.OutboxTopics;
+import com.stowbase.common.outbox.model.OutboxTopics;
 import java.time.Duration;
 import java.util.Map;
 import java.util.function.Function;

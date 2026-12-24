@@ -2,7 +2,7 @@ package com.stowbase.api.v1.branding.controller;
 
 import com.stowbase.api.v1.branding.response.BrandingMetaResponse;
 import com.stowbase.api.v1.branding.usecase.BrandingUseCase;
-import com.stowbase.global.config.externalapi.ExternalApi;
+import com.stowbase.common.config.externalapi.ExternalApi;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import lombok.RequiredArgsConstructor;

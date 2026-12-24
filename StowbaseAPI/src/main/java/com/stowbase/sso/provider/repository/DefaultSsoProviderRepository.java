@@ -5,7 +5,7 @@ import static org.jooq.impl.DSL.defaultValue;
 import static org.jooq.impl.DSL.excluded;
 import static org.jooq.impl.DSL.val;
 
-import com.stowbase.global.jdbc.JdbcAudit;
+import com.stowbase.common.jdbc.JdbcAudit;
 import com.stowbase.sso.provider.entity.SsoProvider;
 import java.util.List;
 import lombok.RequiredArgsConstructor;

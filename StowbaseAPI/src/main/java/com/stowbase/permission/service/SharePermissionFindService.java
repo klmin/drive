@@ -1,10 +1,10 @@
 package com.stowbase.permission.service;
 
+import com.stowbase.common.valid.StowbaseAssert;
 import com.stowbase.permission.converter.SharePermissionConverter;
 import com.stowbase.permission.enums.PermissionErrorCode;
 import com.stowbase.permission.model.ResourcePermission;
 import com.stowbase.permission.repository.SharePermissionQueryRepository;
-import com.stowbase.valid.StowbaseAssert;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;

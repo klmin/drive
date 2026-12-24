@@ -7,9 +7,9 @@ import static com.stowbase.jooq.Tables.TB_OAUTH2_CLIENT_CONNECTION;
 import static org.jooq.impl.DSL.select;
 import static org.jooq.impl.DSL.selectOne;
 
+import com.stowbase.common.scheduler.annotation.ConditionalOnBatchScheduler;
+import com.stowbase.common.scheduler.constants.SchedulerConstant;
 import com.stowbase.oauth2.properties.OAuth2RegistrationProperty;
-import com.stowbase.scheduler.annotation.ConditionalOnBatchScheduler;
-import com.stowbase.scheduler.constants.SchedulerConstant;
 import java.time.Instant;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;

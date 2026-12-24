@@ -1,6 +1,6 @@
 package com.stowbase.weboffice.httpstorage;
 
-import com.stowbase.global.security.TenantContext;
+import com.stowbase.common.security.TenantContext;
 import com.stowbase.systemconfig.service.SystemConfigFindService;
 import java.nio.charset.StandardCharsets;
 import java.security.MessageDigest;

@@ -1,7 +1,9 @@
 package com.stowbase.smtpconfig.service;
 
+import com.stowbase.common.security.TenantContext;
+import com.stowbase.common.util.MaskingUtils;
+import com.stowbase.common.valid.StowbaseAssert;
 import com.stowbase.email.service.EmailService;
-import com.stowbase.global.security.TenantContext;
 import com.stowbase.smtpconfig.data.SmtpConfigData;
 import com.stowbase.smtpconfig.dto.SmtpConfigSaveDto;
 import com.stowbase.smtpconfig.entity.SmtpConfig;
@@ -12,8 +14,6 @@ import com.stowbase.smtpconfig.result.SmtpConfigDetailResult;
 import com.stowbase.smtpconfig.util.SmtpPasswordEncryptor;
 import com.stowbase.tenant.policy.TenantFeature;
 import com.stowbase.tenant.policy.TenantPolicy;
-import com.stowbase.util.MaskingUtils;
-import com.stowbase.valid.StowbaseAssert;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Service;

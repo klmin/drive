@@ -1,6 +1,6 @@
 package com.stowbase.resource.version.query;
 
-import com.stowbase.api.page.query.PaginationQuery;
+import com.stowbase.common.page.query.PaginationQuery;
 import com.stowbase.resource.version.enums.ResourceVersionStatus;
 import java.util.List;
 import lombok.Builder;

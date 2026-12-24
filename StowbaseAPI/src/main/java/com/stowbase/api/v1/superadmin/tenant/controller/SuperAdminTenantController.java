@@ -1,7 +1,5 @@
 package com.stowbase.api.v1.superadmin.tenant.controller;
 
-import com.stowbase.api.page.request.CursorPagingRequest;
-import com.stowbase.api.response.ApiResponse;
 import com.stowbase.api.v1.admin.systemconfig.response.OfficeResponse;
 import com.stowbase.api.v1.superadmin.tenant.request.SuperAdminTenantCreateRequest;
 import com.stowbase.api.v1.superadmin.tenant.request.SuperAdminTenantUpdateRequest;
@@ -11,8 +9,10 @@ import com.stowbase.api.v1.superadmin.tenant.response.SuperAdminTenantDetailResp
 import com.stowbase.api.v1.superadmin.tenant.response.SuperAdminTenantListResponse;
 import com.stowbase.api.v1.superadmin.tenant.response.SuperAdminTenantQuotaCapacityResponse;
 import com.stowbase.api.v1.superadmin.tenant.usecase.SuperAdminTenantUseCase;
-import com.stowbase.global.config.externalapi.ExternalApi;
-import com.stowbase.global.exception.ApiRuntimeException;
+import com.stowbase.common.config.externalapi.ExternalApi;
+import com.stowbase.common.exception.ApiRuntimeException;
+import com.stowbase.common.page.request.CursorPagingRequest;
+import com.stowbase.common.response.ApiResponse;
 import com.stowbase.global.security.CustomUserDetails;
 import com.stowbase.license.exception.ResultCode;
 import com.stowbase.tenant.enums.TenantType;

@@ -3,8 +3,8 @@ package com.stowbase.accessrestriction.repository;
 import static com.stowbase.jooq.Tables.TB_ACCESS_ALLOWED_COUNTRY;
 
 import com.stowbase.accessrestriction.entity.AccessAllowedCountry;
-import com.stowbase.global.jdbc.JdbcAudit;
-import com.stowbase.global.jooq.JooqBatches;
+import com.stowbase.common.jdbc.JdbcAudit;
+import com.stowbase.common.jooq.JooqBatches;
 import com.stowbase.jooq.tables.records.TbAccessAllowedCountryRecord;
 import java.time.Instant;
 import java.util.List;

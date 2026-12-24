@@ -2,8 +2,7 @@ package com.stowbase.apikey.entity;
 
 import com.stowbase.apikey.enums.ApiKeyScope;
 import com.stowbase.apikey.enums.ApiKeyStatus;
-import com.stowbase.global.jpa.audit.*;
-import com.stowbase.global.jpa.audit.BaseAuditEntity;
+import com.stowbase.common.jpa.audit.BaseAuditEntity;
 import com.stowbase.user.enums.RoleType;
 import jakarta.persistence.*;
 import java.time.Instant;

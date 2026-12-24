@@ -1,12 +1,12 @@
 package com.stowbase.resource.service;
 
-import com.stowbase.global.exception.ApiRuntimeException;
+import com.stowbase.common.exception.ApiRuntimeException;
+import com.stowbase.common.retry.RetryUtil;
 import com.stowbase.resource.dto.folder.FolderUploadDto;
 import com.stowbase.resource.exception.ResourceErrorCode;
 import com.stowbase.resource.result.ResourceDeleteVersionResult;
 import com.stowbase.resource.result.ResourceFolderCreateResult;
 import com.stowbase.resource.version.exception.ResourceVersionErrorCode;
-import com.stowbase.retry.RetryUtil;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.dao.DataAccessException;

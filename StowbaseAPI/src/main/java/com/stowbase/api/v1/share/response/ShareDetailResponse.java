@@ -1,6 +1,6 @@
 package com.stowbase.api.v1.share.response;
 
-import com.stowbase.global.annotation.StowbaseDateFormat;
+import com.stowbase.common.annotation.StowbaseDateFormat;
 import com.stowbase.user.enums.UserStatus;
 import java.time.LocalDate;
 import java.util.List;

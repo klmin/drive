@@ -4,9 +4,9 @@ import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
 import com.stowbase.apikey.data.ApiKeyRef;
+import com.stowbase.common.exception.ApiRuntimeException;
 import com.stowbase.download.token.MultiDownloadPayload;
 import com.stowbase.global.enums.AuthSource;
-import com.stowbase.global.exception.ApiRuntimeException;
 import com.stowbase.global.security.CustomUserDetails;
 import com.stowbase.global.security.UserDetailDto;
 import com.stowbase.resource.exception.ResourceErrorCode;

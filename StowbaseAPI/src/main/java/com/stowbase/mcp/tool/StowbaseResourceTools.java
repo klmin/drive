@@ -5,8 +5,9 @@ import com.stowbase.application.resource.command.ResourceFindCommand;
 import com.stowbase.application.resource.command.ResourceMoveCommand;
 import com.stowbase.application.resource.command.ResourceRenameCommand;
 import com.stowbase.application.resource.command.ResourceSearchCommand;
-import com.stowbase.common.search.enums.FileType;
+import com.stowbase.common.page.CursorType;
 import com.stowbase.common.search.enums.SortOrder;
+import com.stowbase.common.util.MapStructUtil;
 import com.stowbase.global.service.ClientDomainService;
 import com.stowbase.mcp.security.McpToolRole;
 import com.stowbase.mcp.security.McpToolScope;
@@ -21,12 +22,12 @@ import com.stowbase.oauth2.enums.OAuth2Scope;
 import com.stowbase.permission.enums.SharePermissionType;
 import com.stowbase.permission.service.ResourcePermissionService;
 import com.stowbase.permission.support.RequestActor;
+import com.stowbase.resource.enums.FileType;
 import com.stowbase.resource.enums.NameConflictPolicy;
 import com.stowbase.resource.enums.ResourceSearchType;
 import com.stowbase.resource.enums.ResourceSortField;
 import com.stowbase.resource.enums.ResourceType;
 import com.stowbase.user.enums.RoleType;
-import com.stowbase.util.MapStructUtil;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.ai.tool.annotation.Tool;
@@ -126,7 +127,7 @@ public class StowbaseResourceTools {
             @ToolParam(
                             description = "다음 페이지 커서 타입 — 직전 응답의 nextCursorType (마지막 항목의 resourceType). 첫 페이지면 생략",
                             required = false)
-                    ResourceType cursorType) {
+                    CursorType cursorType) {
 
         log.info(
                 "[MCP] stowbase_search_resources called. sharedByUserSeq : {}, keyword : {}, parentFolderSeq : {}, resourceType : {}, searchType : {}, "

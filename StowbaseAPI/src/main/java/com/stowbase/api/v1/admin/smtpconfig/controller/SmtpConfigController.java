@@ -1,11 +1,11 @@
 package com.stowbase.api.v1.admin.smtpconfig.controller;
 
-import com.stowbase.api.response.ApiResponse;
 import com.stowbase.api.v1.admin.smtpconfig.request.SmtpConfigRequest;
 import com.stowbase.api.v1.admin.smtpconfig.request.SmtpConfigTestRequest;
 import com.stowbase.api.v1.admin.smtpconfig.response.SmtpConfigResponse;
-import com.stowbase.global.config.externalapi.ExternalApi;
-import com.stowbase.global.ratelimit.HeavyApiRateLimitGuard;
+import com.stowbase.common.config.externalapi.ExternalApi;
+import com.stowbase.common.ratelimit.HeavyApiRateLimitGuard;
+import com.stowbase.common.response.ApiResponse;
 import com.stowbase.global.security.CustomUserDetails;
 import com.stowbase.smtpconfig.dto.SmtpConfigSaveDto;
 import com.stowbase.smtpconfig.service.SmtpConfigService;

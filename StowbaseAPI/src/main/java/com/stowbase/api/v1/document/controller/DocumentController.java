@@ -1,13 +1,13 @@
 package com.stowbase.api.v1.document.controller;
 
-import com.stowbase.api.response.ApiResponse;
 import com.stowbase.api.v1.document.converter.DocumentRequestConverter;
 import com.stowbase.api.v1.document.converter.DocumentResponseConverter;
 import com.stowbase.api.v1.document.request.DocumentCreateRequest;
 import com.stowbase.api.v1.document.response.DocumentCreateResponse;
 import com.stowbase.apikey.enums.ApiKeyScope;
 import com.stowbase.application.document.DocumentCreateUseCase;
-import com.stowbase.global.config.externalapi.ExternalApi;
+import com.stowbase.common.config.externalapi.ExternalApi;
+import com.stowbase.common.response.ApiResponse;
 import com.stowbase.global.security.CustomUserDetails;
 import com.stowbase.global.security.RequiredApiScope;
 import com.stowbase.permission.aspect.annotation.CheckResourcePermission;

@@ -2,7 +2,7 @@ package com.stowbase.api.v1.superadmin.tenant.converter;
 
 import com.stowbase.api.v1.superadmin.tenant.response.SuperAdminTenantDetailResponse;
 import com.stowbase.api.v1.superadmin.tenant.response.SuperAdminTenantListResponse;
-import com.stowbase.constants.StowbaseConstants;
+import com.stowbase.common.constants.StowbaseConstants;
 import com.stowbase.license.result.LicenseSummary;
 import com.stowbase.tenant.data.TenantData;
 import java.util.List;

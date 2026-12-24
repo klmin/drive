@@ -1,9 +1,9 @@
 package com.stowbase.application.recent.converter;
 
-import com.stowbase.api.page.query.CursorPaginationQuery;
 import com.stowbase.application.recent.command.RecentListCommand;
 import com.stowbase.application.recent.command.RecentSaveCommand;
-import com.stowbase.global.time.StowbaseTime;
+import com.stowbase.common.page.query.CursorPaginationQuery;
+import com.stowbase.common.time.StowbaseTime;
 import com.stowbase.recent.dto.RecentSaveDto;
 import com.stowbase.recent.query.RecentListQuery;
 import java.time.Instant;
