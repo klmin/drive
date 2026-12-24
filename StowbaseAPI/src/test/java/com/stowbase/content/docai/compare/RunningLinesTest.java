@@ -12,6 +12,7 @@ import java.io.IOException;
 import java.nio.file.Path;
 import java.time.Duration;
 import java.util.ArrayList;
+import java.util.Collections;
 import java.util.List;
 import java.util.Random;
 import java.util.Set;
@@ -68,6 +69,7 @@ class RunningLinesTest {
         assertThat(changed(pages("가\n합격", "나\n합격", "다\n합격"), pages("가\n합격", "나\n불합격", "다\n합격")))
                 .containsExactly("-합격\n", "+불합격\n");
         assertChanged(pages("가\n☐", "나\n☐"), pages("가\n☑", "나\n☑"));
+        assertChanged(pages("가\n☐ 1", "나\n☐ 2"), pages("가\n☑ 1", "나\n☑ 2"));
     }
 
     @Test
@@ -99,7 +101,23 @@ class RunningLinesTest {
                 pages("표지", "Article 2\nA", "Article 3\nB", "Article 4\nC"));
     }
 
-    /** 되풀이되는 줄과 본문이 섞인 문서에서 아무 줄이나 하나 지우거나 바꾼다 */
+    @Test
+    void 되풀이되는_줄의_순서가_한_쪽에서만_바뀐_것은_보인다() {
+        String rest = "\n1줄\n2줄\n3줄\n4줄\n5줄\n6줄\n7줄\n8줄\n9줄";
+        assertChanged(pages("제목\n지급\n수령" + rest, "제목\n지급\n수령" + rest), pages("제목\n지급\n수령" + rest, "제목\n수령\n지급" + rest));
+    }
+
+    @Test
+    void 숫자가_많은_긴_줄이나_쪽이_아주_많아도_메모리를_넘지_않는다() {
+        var numbers = pages("1 ".repeat(500_000), "1 ".repeat(500_000));
+        assertThat(changed(numbers, numbers)).isEmpty();
+
+        var many =
+                pages(IntStream.range(0, 200_000).mapToObj(i -> "1 2 3 4\n" + i).toArray(String[]::new));
+        assertThat(changed(many, many)).isEmpty();
+    }
+
+    /** 되풀이되는 줄과 본문이 섞인 문서에서 아무 줄이나 하나 지우거나 바꾸거나 옮긴다 */
     @Test
     void 어느_줄이_바뀌어도_숨기지_않는다() {
         var random = new Random(5);
@@ -117,7 +135,10 @@ class RunningLinesTest {
             before.forEach(lines -> after.add(new ArrayList<>(lines)));
             var target = after.get(random.nextInt(after.size()));
             int at = random.nextInt(target.size());
-            if (random.nextBoolean()) {
+            int other = random.nextInt(target.size());
+            if (random.nextBoolean() && !target.get(at).equals(target.get(other))) {
+                Collections.swap(target, at, other);
+            } else if (random.nextBoolean()) {
                 target.remove(at);
             } else {
                 target.set(at, "바뀐 줄");
