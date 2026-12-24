@@ -1,6 +1,6 @@
 package com.stowbase.notification.email.queue;
 
-import com.stowbase.drive.resource.enums.ResourceType;
+import com.stowbase.notification.resource.NotificationResourceType;
 import java.util.Locale;
 
 /**
@@ -21,7 +21,7 @@ public sealed interface MailMessage {
             String toEmail,
             String requestUserId,
             String requestUserName,
-            ResourceType resourceType,
+            NotificationResourceType resourceType,
             String resourceName)
             implements MailMessage {}
 

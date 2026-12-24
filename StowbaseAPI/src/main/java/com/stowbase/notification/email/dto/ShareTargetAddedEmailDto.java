@@ -1,6 +1,6 @@
 package com.stowbase.notification.email.dto;
 
-import com.stowbase.drive.resource.enums.ResourceType;
+import com.stowbase.notification.resource.NotificationResourceType;
 import java.util.List;
 import java.util.Locale;
 import lombok.Builder;
@@ -12,7 +12,7 @@ public class ShareTargetAddedEmailDto {
     private Integer tenantSeq;
     private String requestUserId;
     private String requestUserName;
-    private ResourceType resourceType;
+    private NotificationResourceType resourceType;
     private String resourceName;
     private List<String> recipientEmails;
     private Locale locale;

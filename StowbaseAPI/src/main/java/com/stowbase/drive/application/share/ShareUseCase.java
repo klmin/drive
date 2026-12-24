@@ -41,7 +41,6 @@ import com.stowbase.drive.share.audit.ShareAuditService;
 import com.stowbase.drive.share.dto.ShareSaveDto;
 import com.stowbase.drive.share.dto.ShareUpdateDto;
 import com.stowbase.drive.share.enums.ShareType;
-import com.stowbase.drive.share.event.target.ShareTargetReplacedEvent;
 import com.stowbase.drive.share.exception.ShareErrorCode;
 import com.stowbase.drive.share.result.ShareDeleteResult;
 import com.stowbase.drive.share.result.ShareUpdateResult;
@@ -57,6 +56,7 @@ import com.stowbase.identity.user.enums.RoleType;
 import com.stowbase.identity.user.enums.UserStatus;
 import com.stowbase.identity.user.service.UserFindService;
 import com.stowbase.identity.user.util.UserUtil;
+import com.stowbase.notification.email.event.ShareTargetReplacedEvent;
 import java.util.*;
 import java.util.stream.Stream;
 import lombok.RequiredArgsConstructor;
@@ -276,7 +276,7 @@ public class ShareUseCase {
                     TenantContext.getOrThrow(),
                     userId,
                     userName,
-                    resource.getResourceType(),
+                    resource.getResourceType().toNotificationType(),
                     resource.getResourceName(),
                     shareTargetUserEmails,
                     locale);
@@ -413,7 +413,7 @@ public class ShareUseCase {
                 actorTenantSeq,
                 userId,
                 userName,
-                sharedResource.getResourceType(),
+                sharedResource.getResourceType().toNotificationType(),
                 sharedResource.getResourceName(),
                 shareTargetUserEmails,
                 locale);

@@ -23,7 +23,6 @@ import com.stowbase.drive.share.audit.ShareAuditLookupService;
 import com.stowbase.drive.share.audit.ShareAuditService;
 import com.stowbase.drive.share.data.ShareWithTargetsData;
 import com.stowbase.drive.share.enums.ShareType;
-import com.stowbase.drive.share.event.target.ShareTargetReplacedEvent;
 import com.stowbase.drive.share.service.ShareFindService;
 import com.stowbase.drive.share.target.data.ShareTargetResourceData;
 import com.stowbase.drive.share.target.dto.ShareTargetUpsertDto;
@@ -37,6 +36,7 @@ import com.stowbase.identity.tenant.policy.TenantFeatureRequired;
 import com.stowbase.identity.user.data.UserData;
 import com.stowbase.identity.user.service.UserFindService;
 import com.stowbase.identity.user.util.UserUtil;
+import com.stowbase.notification.email.event.ShareTargetReplacedEvent;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Set;
@@ -176,7 +176,7 @@ public class ShareTargetUseCase {
                 TenantContext.getOrThrow(),
                 userId,
                 userName,
-                sharedResource.getResourceType(),
+                sharedResource.getResourceType().toNotificationType(),
                 sharedResource.getResourceName(),
                 shareTargetUserEmails,
                 locale);

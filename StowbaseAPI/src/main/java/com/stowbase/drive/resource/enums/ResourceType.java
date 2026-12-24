@@ -2,6 +2,7 @@ package com.stowbase.drive.resource.enums;
 
 import com.fasterxml.jackson.annotation.JsonCreator;
 import com.stowbase.common.page.CursorType;
+import com.stowbase.notification.resource.NotificationResourceType;
 import lombok.AccessLevel;
 import lombok.AllArgsConstructor;
 import lombok.Getter;
@@ -14,6 +15,10 @@ public enum ResourceType {
 
     public CursorType toCursorType() {
         return isFile() ? CursorType.FILE : CursorType.FOLDER;
+    }
+
+    public NotificationResourceType toNotificationType() {
+        return isFile() ? NotificationResourceType.FILE : NotificationResourceType.FOLDER;
     }
 
     public boolean isFile() {

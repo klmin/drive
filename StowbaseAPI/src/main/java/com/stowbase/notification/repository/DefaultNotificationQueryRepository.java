@@ -12,9 +12,9 @@ import org.springframework.data.domain.Limit;
 import org.springframework.stereotype.Repository;
 
 /**
- * tb_notification 읽기 — 전부 JPA(findAll = 이벤트·리소스·사용자 엔티티 조인 JPQL 생성자 식(5차 패스 C), findReadStateData = count). 쓰기는 {@link DefaultNotificationRepository}.
+ * tb_notification 읽기 — 전부 JPA(findAll = 이벤트·사용자 엔티티 조인 JPQL 생성자 식(5차 패스 C), findReadStateData = count). 쓰기는 {@link DefaultNotificationRepository}.
  * <p>
- * findAll(구 NotificationMapper.xml): 이벤트 INNER JOIN, 리소스 LEFT JOIN(resource_seq + 공유자 = 소유자), 공유자 계정이 노출 가능 상태(ACTIVE/INACTIVE)인 행만(구 {@code CommonMapper.resource-visible-by-active-user}),
+ * findAll(구 NotificationMapper.xml): 이벤트 INNER JOIN, 공유자 계정이 노출 가능 상태(ACTIVE/INACTIVE)인 행만(구 {@code CommonMapper.resource-visible-by-active-user}),
  * {@code isRead} 가 있을 때만 필터, {@code page.cursorId} 가 있을 때만 {@code notification_seq < cursorId}, notification_seq DESC, page.pageSize 건(null 이면 제한 없음 — 구 FETCH FIRST NULL 과 같음).
  */
 @Repository

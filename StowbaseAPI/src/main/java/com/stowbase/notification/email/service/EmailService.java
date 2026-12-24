@@ -2,7 +2,6 @@ package com.stowbase.notification.email.service;
 
 import com.stowbase.common.exception.ApiRuntimeException;
 import com.stowbase.common.messagesource.service.MessageSourceService;
-import com.stowbase.drive.resource.enums.ResourceType;
 import com.stowbase.identity.tenant.service.TenantFindService;
 import com.stowbase.identity.user.data.UserData;
 import com.stowbase.identity.user.service.UserFindService;
@@ -17,6 +16,7 @@ import com.stowbase.notification.email.template.enums.EmailTemplateKey;
 import com.stowbase.notification.email.template.service.EmailTemplateFindService;
 import com.stowbase.notification.email.util.MailSenderFactory;
 import com.stowbase.notification.email.util.SendTimeLimit;
+import com.stowbase.notification.resource.NotificationResourceType;
 import com.stowbase.notification.smtpconfig.data.SmtpConfigData;
 import com.stowbase.notification.smtpconfig.exception.SmtpConfigErrorCode;
 import com.stowbase.notification.smtpconfig.service.SmtpConfigFindService;
@@ -104,7 +104,7 @@ public class EmailService {
 
         SmtpConfigData smtpConfig = smtpConfigFindService.findCurrentSmtpConfig(dto.getTenantSeq());
         JavaMailSender mailSender = mailSenderFactory.createDynamicMailSender(smtpConfig);
-        boolean isFile = ResourceType.FILE == dto.getResourceType();
+        boolean isFile = NotificationResourceType.FILE == dto.getResourceType();
         EmailTemplateKey templateKey = isFile ? EmailTemplateKey.SHARE_FILE : EmailTemplateKey.SHARE_FOLDER;
 
         // 같은 주소는 1통

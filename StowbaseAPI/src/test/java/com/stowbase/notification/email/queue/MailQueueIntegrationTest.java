@@ -19,8 +19,6 @@ import com.stowbase.common.TestKafkaContainer;
 import com.stowbase.common.exception.ApiRuntimeException;
 import com.stowbase.common.outbox.model.OutboxEvent;
 import com.stowbase.common.outbox.service.OutboxAppender;
-import com.stowbase.drive.resource.enums.ResourceType;
-import com.stowbase.drive.share.event.target.ShareTargetReplacedEvent;
 import com.stowbase.identity.auth.utils.TokenHasher;
 import com.stowbase.identity.tenant.domain.ClientDomainService;
 import com.stowbase.identity.user.enums.RoleType;
@@ -28,9 +26,11 @@ import com.stowbase.identity.user.event.UserCsvRegisteredEvent;
 import com.stowbase.identity.user.event.UserPasswordResetRequestedEvent;
 import com.stowbase.identity.user.token.entity.PasswordResetToken;
 import com.stowbase.identity.user.token.repository.PasswordResetTokenRepository;
+import com.stowbase.notification.email.event.ShareTargetReplacedEvent;
 import com.stowbase.notification.email.exception.EmailSendException;
 import com.stowbase.notification.email.queue.MailRepository.PendingMail;
 import com.stowbase.notification.email.service.EmailService;
+import com.stowbase.notification.resource.NotificationResourceType;
 import com.stowbase.notification.smtpconfig.exception.SmtpConfigErrorCode;
 import java.time.Duration;
 import java.time.Instant;
@@ -163,7 +163,7 @@ class MailQueueIntegrationTest {
                 TENANT,
                 "me",
                 "나",
-                ResourceType.FILE,
+                NotificationResourceType.FILE,
                 "a.txt",
                 List.of("ok@example.com", "bad@example.com", "ok@example.com"),
                 Locale.KOREAN));

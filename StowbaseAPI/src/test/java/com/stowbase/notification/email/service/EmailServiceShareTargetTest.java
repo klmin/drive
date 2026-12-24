@@ -8,7 +8,6 @@ import static org.mockito.Mockito.times;
 import static org.mockito.Mockito.verify;
 
 import com.stowbase.common.messagesource.service.MessageSourceService;
-import com.stowbase.drive.resource.enums.ResourceType;
 import com.stowbase.identity.tenant.data.TenantData;
 import com.stowbase.identity.tenant.service.TenantFindService;
 import com.stowbase.identity.user.data.UserData;
@@ -16,6 +15,7 @@ import com.stowbase.identity.user.service.UserFindService;
 import com.stowbase.notification.email.dto.ShareTargetAddedEmailDto;
 import com.stowbase.notification.email.template.service.EmailTemplateFindService;
 import com.stowbase.notification.email.util.MailSenderFactory;
+import com.stowbase.notification.resource.NotificationResourceType;
 import com.stowbase.notification.smtpconfig.data.SmtpConfigData;
 import com.stowbase.notification.smtpconfig.service.SmtpConfigFindService;
 import java.util.List;
@@ -72,7 +72,7 @@ class EmailServiceShareTargetTest {
                 .tenantSeq(ACTOR_TENANT)
                 .requestUserId("actor@test.com")
                 .requestUserName("보낸이")
-                .resourceType(ResourceType.FILE)
+                .resourceType(NotificationResourceType.FILE)
                 .resourceName("a.docx")
                 .recipientEmails(recipients)
                 .locale(Locale.KOREAN)

@@ -92,12 +92,6 @@ identity.user.service.impl.DefaultUserService -> drive.quota.exception.QuotaErro
 identity.user.service.impl.DefaultUserService -> drive.storage.exception.StorageException
 identity.user.service.impl.DefaultUserService -> drive.storage.service.StorageService
 identity.user.service.impl.DefaultUserService -> drive.weboffice.support.CursorColors
-notification.adapter.in.web.notification.response.NotificationListResponse -> drive.resource.enums.ResourceType
-notification.data.NotificationData -> drive.resource.enums.ResourceType
-notification.email.dto.ShareTargetAddedEmailDto -> drive.resource.enums.ResourceType
-notification.email.queue.MailEnqueueListener -> drive.share.event.target.ShareTargetReplacedEvent
-notification.email.queue.MailMessage -> drive.resource.enums.ResourceType
-notification.email.service.EmailService -> drive.resource.enums.ResourceType
 platform.adapter.in.web.admin.license.controller.AdminLicenseController -> identity.tenant.policy.TenantFeature
 platform.adapter.in.web.admin.license.controller.AdminLicenseController -> identity.tenant.policy.TenantFeatureRequired
 platform.adapter.in.web.admin.systemconfig.controller.SystemConfigController -> identity.security.CustomUserDetails
