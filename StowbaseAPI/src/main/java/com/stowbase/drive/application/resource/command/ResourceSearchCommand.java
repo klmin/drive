@@ -2,13 +2,13 @@ package com.stowbase.drive.application.resource.command;
 
 import com.stowbase.common.page.CursorType;
 import com.stowbase.common.search.enums.SortOrder;
-import com.stowbase.content.docai.label.DocumentTag;
-import com.stowbase.content.docai.label.DocumentType;
 import com.stowbase.drive.partition.PartitionKey;
 import com.stowbase.drive.resource.enums.FileType;
 import com.stowbase.drive.resource.enums.ResourceSearchType;
 import com.stowbase.drive.resource.enums.ResourceSortField;
 import com.stowbase.drive.resource.enums.ResourceType;
+import com.stowbase.drive.resource.insight.DocumentTag;
+import com.stowbase.drive.resource.insight.DocumentType;
 import java.time.LocalDate;
 import java.util.List;
 import java.util.Set;

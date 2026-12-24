@@ -1,12 +1,8 @@
 package com.stowbase.drive.application.resource.converter;
 
-import com.stowbase.content.docai.label.DocumentLabels;
-import com.stowbase.content.malware.model.MalwareScanStatus;
-import com.stowbase.content.pii.detect.PiiLevel;
 import com.stowbase.drive.application.resource.info.ResourceDetailInfo;
 import com.stowbase.drive.application.resource.info.ResourceExistsInfo;
 import com.stowbase.drive.application.resource.info.ResourceListInfo;
-import com.stowbase.drive.application.resource.info.ResourcePiiInfo;
 import com.stowbase.drive.application.resource.info.ResourceTreeInfo;
 import com.stowbase.drive.permission.model.ResourcePermissionWithFarthest;
 import com.stowbase.drive.resource.data.ResourceData;
@@ -14,6 +10,10 @@ import com.stowbase.drive.resource.data.ResourceExistsData;
 import com.stowbase.drive.resource.data.ResourceTreeData;
 import com.stowbase.drive.resource.enums.ResourceLocation;
 import com.stowbase.drive.resource.global.data.ResourceGlobalListData;
+import com.stowbase.drive.resource.insight.DocumentLabels;
+import com.stowbase.drive.resource.insight.MalwareScanStatus;
+import com.stowbase.drive.resource.insight.PiiFinding;
+import com.stowbase.drive.resource.insight.PiiLevel;
 import com.stowbase.drive.resource.share.data.ResourceSharedListData;
 import java.util.List;
 import org.mapstruct.Mapper;
@@ -81,7 +81,7 @@ public interface ResourceInfoConverter {
     ResourceListInfo withPiiLevel(ResourceListInfo info, PiiLevel level);
 
     @Mapping(target = "pii", source = "pii")
-    ResourceDetailInfo withPii(ResourceDetailInfo info, ResourcePiiInfo pii);
+    ResourceDetailInfo withPii(ResourceDetailInfo info, PiiFinding pii);
 
     /** AI 분류를 붙인다(나머지 필드는 그대로) */
     @Mapping(target = "labels", source = "labels")

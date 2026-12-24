@@ -4,7 +4,7 @@
 package com.stowbase.jooq.tables;
 
 
-import com.stowbase.content.pii.detect.PiiLevel;
+import com.stowbase.drive.resource.insight.PiiLevel;
 import com.stowbase.jooq.DefaultSchema;
 import com.stowbase.jooq.Indexes;
 import com.stowbase.jooq.Keys;

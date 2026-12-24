@@ -8,7 +8,6 @@ import static com.stowbase.jooq.Tables.TB_SHARE;
 import static com.stowbase.jooq.Tables.TB_SHARE_TARGET;
 import static org.jooq.impl.DSL.*;
 
-import com.stowbase.content.docai.label.DocumentLabelJooq;
 import com.stowbase.drive.partition.PartitionKey;
 import com.stowbase.drive.resource.global.data.ResourceGlobalData;
 import com.stowbase.drive.resource.query.ResourceListQuery;
@@ -106,8 +105,8 @@ public class DefaultResourceGlobalQueryRepository implements ResourceGlobalQuery
                             .from(table(name(WITHIN_TREE)).as("w"))));
         }
         Condition sharedFilter = filter;
-        if (q.getLabelFilter() != null) {
-            filter = filter.and(DocumentLabelJooq.matches(q.getLabelFilter(), A.USER_SEQ, A.RESOURCE_SEQ));
+        if (q.getLabelCondition() != null) {
+            filter = filter.and(q.getLabelCondition().matches(A.USER_SEQ, A.RESOURCE_SEQ));
             // 이름과 달리 분류는 내용에서 나온 값이다 — 보기가 막혔거나 만료된 공유의 파일이 필터에 걸리는 것으로 내용이 드러나지 않게 뺀다
             sharedFilter = filter.and(field(name(A.getName(), VIEWABLE), SQLDataType.BOOLEAN));
         }

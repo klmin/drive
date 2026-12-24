@@ -1,10 +1,10 @@
 package com.stowbase.content.pii.query;
 
 import com.stowbase.common.security.TenantContext;
-import com.stowbase.content.pii.detect.PiiLevel;
 import com.stowbase.content.pii.policy.PiiTenantPolicy;
-import com.stowbase.content.pii.query.PiiQueryRepository.Finding;
 import com.stowbase.drive.partition.PartitionKey;
+import com.stowbase.drive.resource.insight.PiiFinding;
+import com.stowbase.drive.resource.insight.PiiLevel;
 import java.util.Collection;
 import java.util.HashMap;
 import java.util.Map;
@@ -32,7 +32,7 @@ public class PiiStatusLookup {
         return levels;
     }
 
-    public Optional<Finding> current(PartitionKey file) {
+    public Optional<PiiFinding> current(PartitionKey file) {
         return active() ? queryRepository.findCurrent(file) : Optional.empty();
     }
 

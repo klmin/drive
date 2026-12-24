@@ -1,5 +1,6 @@
 package com.stowbase.content.pii.detect;
 
+import com.stowbase.drive.resource.insight.PiiType;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Locale;

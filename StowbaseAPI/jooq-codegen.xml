@@ -185,12 +185,12 @@
                     <includeExpression>(?i:(.*\.)?tb_document_index\.status)</includeExpression>
                 </forcedType>
                 <forcedType>
-                    <userType>com.stowbase.content.malware.model.MalwareScanStatus</userType>
+                    <userType>com.stowbase.drive.resource.insight.MalwareScanStatus</userType>
                     <enumConverter>true</enumConverter>
                     <includeExpression>(?i:(.*\.)?tb_malware_scan\.status)</includeExpression>
                 </forcedType>
                 <forcedType>
-                    <userType>com.stowbase.content.pii.detect.PiiLevel</userType>
+                    <userType>com.stowbase.drive.resource.insight.PiiLevel</userType>
                     <enumConverter>true</enumConverter>
                     <includeExpression>(?i:(.*\.)?tb_pii_scan\.level)</includeExpression>
                 </forcedType>

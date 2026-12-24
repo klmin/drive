@@ -1,7 +1,7 @@
 package com.stowbase.content.pii.scan;
 
-import com.stowbase.content.pii.detect.PiiLevel;
-import com.stowbase.content.pii.detect.PiiType;
+import com.stowbase.drive.resource.insight.PiiLevel;
+import com.stowbase.drive.resource.insight.PiiType;
 import io.micrometer.core.instrument.Counter;
 import io.micrometer.core.instrument.MeterRegistry;
 import io.micrometer.core.instrument.Timer;

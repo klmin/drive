@@ -102,11 +102,11 @@ record AskDocumentsArgs(
 
 ### 3-2. 의존 방향
 
-`docai.assistant` 는 `application.resource` 를 직접 부르지 않는다(`ResourceUseCase` 가 이미 `docai.search` 를 쓰므로 순환). 포트를 둔다.
+어시스턴트 서비스는 포트(`FileSearchPort`)만 알고, 어댑터(`ResourceFileSearchAdapter`)만 drive 의 `ResourceUseCase` 를 부른다.
 
 ```
 docai.assistant.search  FileSearchPort.search(requestUserSeq, FileSearchCriteria, within, size) → List<FileHit>
-application.resource    ResourceFileSearchAdapter implements FileSearchPort  (command 조립 + ResourceUseCase.search)
+docai.assistant.search  ResourceFileSearchAdapter implements FileSearchPort  (command 조립 + ResourceUseCase.search)
 ```
 소유자 조회(`AssistantUserDirectory`)는 포트 없이 jOOQ 저장소 하나로 둔다. 대화 저장소처럼 `tb_user` 를 읽기만 하고 순환이 없다.
 
@@ -297,7 +297,8 @@ docai.assistant.search  SearchFilesArgs · Period · FileSearchCriteria · Crite
 docai.assistant         AssistantService.ask — route 를 switch 로 나눠 search / qa, 저장은 지금처럼 한 트랜잭션
                         Turn(+criteria, files) · AssistantViews.FileView(지금 권한)
 docai.qa                QaQuery 에 searchQuestion(라우터가 풀어 쓴 질문 — 있으면 재작성 건너뜀)
-application.resource    ResourceFileSearchAdapter · ResourceSearchCommand/ResourceListQuery(+ownerIds, within)
+docai.assistant.search  ResourceFileSearchAdapter
+application.resource    ResourceSearchCommand/ResourceListQuery(+ownerIds, within)
 ```
 
 ## 12. 구현 단계

@@ -1,9 +1,9 @@
 package com.stowbase.drive.application.resource.info;
 
-import com.stowbase.content.malware.model.MalwareScanStatus;
-import com.stowbase.content.pii.detect.PiiLevel;
 import com.stowbase.drive.resource.enums.ResourceLocation;
 import com.stowbase.drive.resource.enums.ResourceType;
+import com.stowbase.drive.resource.insight.MalwareScanStatus;
+import com.stowbase.drive.resource.insight.PiiLevel;
 import com.stowbase.identity.user.enums.UserStatus;
 import java.time.Instant;
 

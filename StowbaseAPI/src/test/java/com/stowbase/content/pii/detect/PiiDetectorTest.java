@@ -2,6 +2,8 @@ package com.stowbase.content.pii.detect;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
+import com.stowbase.drive.resource.insight.PiiLevel;
+import com.stowbase.drive.resource.insight.PiiType;
 import java.util.List;
 import java.util.Map;
 import org.junit.jupiter.api.Test;

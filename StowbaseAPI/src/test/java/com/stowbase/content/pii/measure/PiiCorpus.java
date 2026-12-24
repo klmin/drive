@@ -1,6 +1,6 @@
 package com.stowbase.content.pii.measure;
 
-import com.stowbase.content.pii.detect.PiiType;
+import com.stowbase.drive.resource.insight.PiiType;
 import java.time.LocalDate;
 import java.util.ArrayList;
 import java.util.List;

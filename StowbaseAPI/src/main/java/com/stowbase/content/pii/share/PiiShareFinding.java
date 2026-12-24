@@ -1,7 +1,7 @@
 package com.stowbase.content.pii.share;
 
-import com.stowbase.content.pii.detect.PiiType;
 import com.stowbase.content.pii.share.PiiExposureRepository.HighRiskFile;
+import com.stowbase.drive.resource.insight.PiiType;
 import java.util.EnumMap;
 import java.util.List;
 import java.util.Map;

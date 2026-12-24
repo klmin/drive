@@ -16,9 +16,9 @@ import static org.jooq.impl.DSL.name;
 import static org.jooq.impl.DSL.selectOne;
 import static org.jooq.impl.DSL.table;
 
-import com.stowbase.content.pii.detect.PiiLevel;
-import com.stowbase.content.pii.detect.PiiType;
 import com.stowbase.drive.resource.enums.ResourceType;
+import com.stowbase.drive.resource.insight.PiiLevel;
+import com.stowbase.drive.resource.insight.PiiType;
 import com.stowbase.drive.share.enums.ShareType;
 import java.util.EnumSet;
 import java.util.List;

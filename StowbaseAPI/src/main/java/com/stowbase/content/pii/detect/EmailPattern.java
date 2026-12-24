@@ -1,5 +1,6 @@
 package com.stowbase.content.pii.detect;
 
+import com.stowbase.drive.resource.insight.PiiType;
 import java.util.regex.Matcher;
 
 final class EmailPattern extends RegexPiiPattern {

@@ -5,11 +5,11 @@ import static org.mockito.BDDMockito.given;
 
 import com.stowbase.common.RepositoryTest;
 import com.stowbase.content.pii.detect.PiiDetector;
-import com.stowbase.content.pii.detect.PiiLevel;
-import com.stowbase.content.pii.detect.PiiType;
 import com.stowbase.content.pii.query.PiiQueryRepository.Cursor;
 import com.stowbase.content.pii.query.PiiQueryRepository.HighFile;
 import com.stowbase.drive.partition.PartitionKey;
+import com.stowbase.drive.resource.insight.PiiLevel;
+import com.stowbase.drive.resource.insight.PiiType;
 import com.stowbase.identity.security.CustomUserDetails;
 import com.stowbase.identity.user.entity.User;
 import com.stowbase.identity.user.enums.SignupType;

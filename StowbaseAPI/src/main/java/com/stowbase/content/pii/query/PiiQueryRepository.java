@@ -9,11 +9,12 @@ import com.stowbase.common.jooq.JooqCursors;
 import com.stowbase.content.docai.model.DocumentIndexState;
 import com.stowbase.content.docai.model.DocumentIndexStatus;
 import com.stowbase.content.pii.detect.PiiDetector;
-import com.stowbase.content.pii.detect.PiiLevel;
-import com.stowbase.content.pii.detect.PiiType;
 import com.stowbase.content.render.PageRenderer;
 import com.stowbase.drive.partition.PartitionKey;
 import com.stowbase.drive.resource.enums.ResourceType;
+import com.stowbase.drive.resource.insight.PiiFinding;
+import com.stowbase.drive.resource.insight.PiiLevel;
+import com.stowbase.drive.resource.insight.PiiType;
 import java.time.Instant;
 import java.util.Collection;
 import java.util.LinkedHashMap;
@@ -69,17 +70,17 @@ public class PiiQueryRepository {
     }
 
     /** 상세 — 유형별 건수·처음 찾은 쪽·일부만 검사 */
-    public Optional<Finding> findCurrent(PartitionKey file) {
+    public Optional<PiiFinding> findCurrent(PartitionKey file) {
         var r = TB_RESOURCE;
         var s = TB_PII_SCAN;
-        return dsl.select(s.LEVEL, s.COUNTS, s.FIRST_PAGE, s.TRUNCATED, s.SCANNED_DATE)
+        return dsl.select(s.LEVEL, s.COUNTS, s.FIRST_PAGE, s.TRUNCATED)
                 .from(r)
                 .join(s)
                 .on(s.CONTENT_KEY.eq(r.RESOURCE_SAVE_NAME))
                 .where(r.USER_SEQ.eq(file.sharedByUserSeq()))
                 .and(r.RESOURCE_SEQ.eq(file.resourceSeq()))
-                .fetchOptional(t -> new Finding(
-                        t.value1(), counts(t.value2()), t.value3(), Boolean.TRUE.equals(t.value4()), t.value5()));
+                .fetchOptional(t ->
+                        new PiiFinding(t.value1(), counts(t.value2()), t.value3(), Boolean.TRUE.equals(t.value4())));
     }
 
     /** 테넌트의 휴지통 밖 파일 수 — 등급별, 결과가 없으면 {@link #UNSCANNED} */
@@ -208,10 +209,6 @@ public class PiiQueryRepository {
     private Map<PiiType, Integer> counts(JSONB json) {
         return json == null ? Map.of() : jsonMapper.readValue(json.data(), COUNTS);
     }
-
-    /** 상세 패널 */
-    public record Finding(
-            PiiLevel level, Map<PiiType, Integer> counts, Integer firstPage, boolean truncated, Instant scannedAt) {}
 
     /** 고위험 목록 커서 — 직전 페이지 마지막 행의 검사 시각(응답 그대로)과 파일 */
     public record Cursor(Object scannedAt, long resourceSeq) {}

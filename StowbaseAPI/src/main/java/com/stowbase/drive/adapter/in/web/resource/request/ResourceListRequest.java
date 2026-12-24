@@ -1,12 +1,12 @@
 package com.stowbase.drive.adapter.in.web.resource.request;
 
 import com.stowbase.common.search.enums.SortOrder;
-import com.stowbase.content.docai.label.DocumentTag;
-import com.stowbase.content.docai.label.DocumentType;
 import com.stowbase.drive.resource.enums.FileType;
 import com.stowbase.drive.resource.enums.ResourceSearchType;
 import com.stowbase.drive.resource.enums.ResourceSortField;
 import com.stowbase.drive.resource.enums.ResourceType;
+import com.stowbase.drive.resource.insight.DocumentTag;
+import com.stowbase.drive.resource.insight.DocumentType;
 import io.swagger.v3.oas.annotations.media.Schema;
 import jakarta.validation.constraints.NotNull;
 import java.time.LocalDate;

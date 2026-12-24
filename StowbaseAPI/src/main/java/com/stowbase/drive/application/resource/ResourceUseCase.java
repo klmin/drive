@@ -5,10 +5,6 @@ import com.stowbase.common.exception.ApiRuntimeException;
 import com.stowbase.common.page.info.CursorPageInfo;
 import com.stowbase.common.security.TenantContext;
 import com.stowbase.common.util.MapStructUtil;
-import com.stowbase.content.docai.label.DocumentLabelLookup;
-import com.stowbase.content.docai.search.DocumentContentSearchService;
-import com.stowbase.content.malware.status.MalwareStatusLookup;
-import com.stowbase.content.pii.query.PiiStatusLookup;
 import com.stowbase.drive.application.resource.command.ResourceExistsCommand;
 import com.stowbase.drive.application.resource.command.ResourceFindCommand;
 import com.stowbase.drive.application.resource.command.ResourceMoveCommand;
@@ -19,7 +15,6 @@ import com.stowbase.drive.application.resource.converter.ResourceInfoConverter;
 import com.stowbase.drive.application.resource.info.ResourceDetailInfo;
 import com.stowbase.drive.application.resource.info.ResourceExistsInfo;
 import com.stowbase.drive.application.resource.info.ResourceListInfo;
-import com.stowbase.drive.application.resource.info.ResourcePiiInfo;
 import com.stowbase.drive.application.resource.info.ResourceRenameInfo;
 import com.stowbase.drive.application.resource.info.ResourceShareLinkInfo;
 import com.stowbase.drive.application.resource.info.ResourceTreeInfo;
@@ -36,6 +31,8 @@ import com.stowbase.drive.resource.enums.ResourceType;
 import com.stowbase.drive.resource.exception.ResourceErrorCode;
 import com.stowbase.drive.resource.global.data.ResourceGlobalListData;
 import com.stowbase.drive.resource.global.service.impl.DefaultResourceGlobalFindService;
+import com.stowbase.drive.resource.insight.ResourceContentSearch;
+import com.stowbase.drive.resource.insight.ResourceInsights;
 import com.stowbase.drive.resource.service.ResourceFindService;
 import com.stowbase.drive.resource.service.ResourceLockUnlockService;
 import com.stowbase.drive.resource.service.ResourceService;
@@ -82,10 +79,8 @@ public class ResourceUseCase {
     private final ShareService shareService;
     private final PostProcessingOrchestratorRetry postProcessingOrchestratorRetry;
     private final UserService userService;
-    private final DocumentContentSearchService contentSearchService;
-    private final MalwareStatusLookup malwareStatusLookup;
-    private final PiiStatusLookup piiStatusLookup;
-    private final DocumentLabelLookup documentLabelLookup;
+    private final ResourceContentSearch resourceContentSearch;
+    private final ResourceInsights resourceInsights;
 
     /** 트랜잭션을 열지 않는다 — 전체 검색이 OpenSearch 응답을 기다리는 동안 DB 연결을 쥐고 있지 않게 */
     public CursorPageInfo<ResourceListInfo> search(ResourceSearchCommand command, int requestUserSeq) {
@@ -122,14 +117,14 @@ public class ResourceUseCase {
 
         var query = resourceCommandConverter.toListQuery(command, requestUserSeq);
         if (command.filtersLabels()) {
-            var filter = documentLabelLookup.filter(command.documentType(), command.tags());
-            if (filter.isEmpty()) {
+            var condition = resourceContentSearch.labelCondition(command.documentType(), command.tags());
+            if (condition.isEmpty()) {
                 return new CursorPageInfo<>(List.of(), command.pageSize(), null, null, null, false);
             }
-            query.setLabelFilter(filter.get());
+            query.setLabelCondition(condition.get());
         }
         // 문서 AI 전체 검색이 켜져 있으면 본문이 맞은 파일을 이름 검색에 더한다(꺼져 있으면 빈 맵 — 기존 DB 검색 그대로)
-        Map<Long, String> contentMatches = contentSearch(requestUserSeq, command.searchKeyword());
+        Map<Long, String> contentMatches = resourceContentSearch.matchContent(requestUserSeq, command.searchKeyword());
         query.setContentMatchSeqs(contentMatches.keySet());
         var list = resourceGlobalFindService.findAll(requestUserSeq, query);
         var infos = resourceInfoConverter.toListInfosFromGlobal(list);
@@ -154,8 +149,8 @@ public class ResourceUseCase {
                 .filter(i -> i.resourceType() == ResourceType.FILE)
                 .map(i -> new PartitionKey(i.userSeq(), i.resourceSeq()))
                 .toList();
-        var statuses = malwareStatusLookup.currentStatuses(files);
-        var levels = piiStatusLookup.currentLevels(files);
+        var statuses = resourceInsights.malwareStatuses(files);
+        var levels = resourceInsights.piiLevels(files);
         if (statuses.isEmpty() && levels.isEmpty()) {
             return infos;
         }
@@ -168,10 +163,6 @@ public class ResourceUseCase {
                     return level == null ? withStatus : resourceInfoConverter.withPiiLevel(withStatus, level);
                 })
                 .toList();
-    }
-
-    private Map<Long, String> contentSearch(int requestUserSeq, String keyword) {
-        return contentSearchService.search(requestUserSeq, keyword);
     }
 
     public ResourceExistsInfo exists(ResourceExistsCommand command, int requestUserSeq) {
@@ -192,15 +183,14 @@ public class ResourceUseCase {
             return info;
         }
         var file = new PartitionKey(info.userSeq(), info.resourceSeq());
-        var status = malwareStatusLookup.currentStatuses(List.of(file)).get(file);
+        var status = resourceInsights.malwareStatuses(List.of(file)).get(file);
         var withStatus = status == null ? info : resourceInfoConverter.withMalwareStatus(info, status);
-        var withPii = piiStatusLookup
-                .current(file)
-                .map(f -> resourceInfoConverter.withPii(
-                        withStatus, new ResourcePiiInfo(f.level(), f.counts(), f.firstPage(), f.truncated())))
+        var withPii = resourceInsights
+                .piiFinding(file)
+                .map(pii -> resourceInfoConverter.withPii(withStatus, pii))
                 .orElse(withStatus);
-        return documentLabelLookup
-                .current(file)
+        return resourceInsights
+                .labels(file)
                 .map(labels -> resourceInfoConverter.withLabels(withPii, labels))
                 .orElse(withPii);
     }

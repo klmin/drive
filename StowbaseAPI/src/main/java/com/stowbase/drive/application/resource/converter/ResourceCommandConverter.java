@@ -36,7 +36,7 @@ public interface ResourceCommandConverter {
     @Mapping(target = "from", expression = "java(StowbaseTime.startOfDay(command.startDate()))")
     @Mapping(target = "to", expression = "java(StowbaseTime.endExclusive(command.endDate()))")
     @Mapping(target = "contentMatchSeqs", ignore = true)
-    @Mapping(target = "labelFilter", ignore = true)
+    @Mapping(target = "labelCondition", ignore = true)
     ResourceListQuery toListQuery(ResourceSearchCommand command, int userSeq);
 
     @Mapping(target = "isDelete", constant = "false")
