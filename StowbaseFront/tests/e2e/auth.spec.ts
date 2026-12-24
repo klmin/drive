@@ -1,4 +1,4 @@
-import { confirmDialog, expect, fillLogin, login, test } from './support/app';
+import { confirmDialog, expect, fillLogin, login, newButton, test } from './support/app';
 import { accounts, PASSWORD, TENANT, tenantBase } from './support/accounts';
 import { createOrgLink } from './support/signIn';
 
@@ -21,7 +21,7 @@ test('비로그인으로 보호 화면에 들어가면 로그인 후 쓸 수 있
     await expect(page).toHaveURL(/\/login/);
     await fillLogin(page, accounts.bob.id, PASSWORD);
     await expect(page).not.toHaveURL(/\/login/);
-    await expect(page.getByRole('button', { name: 'New' })).toBeVisible();
+    await expect(newButton(page)).toBeVisible();
 });
 
 test('redirect 로 돌아가고 외부 주소는 무시한다', async ({ page }) => {
@@ -70,7 +70,7 @@ test.describe('다른 테넌트 주소', () => {
         const page = await openAs('alice');
         await page.goto(`${acme}/drive/`);
         await expect(page).toHaveURL(new RegExp(`^${acme}/(login|error-page)`));
-        await expect(page.getByRole('button', { name: 'New' })).toBeHidden();
+        await expect(newButton(page)).toBeHidden();
     });
 
     test('다른 테넌트의 계정으로는 로그인할 수 없다', async ({ page }) => {

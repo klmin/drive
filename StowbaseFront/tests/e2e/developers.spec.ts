@@ -1,7 +1,7 @@
 import { once } from 'node:events';
 import { createServer } from 'node:http';
 import type { AddressInfo } from 'node:net';
-import { expect, fillLogin, test } from './support/app';
+import { expect, fillLogin, newButton, test } from './support/app';
 import { adminLogin, tenantWithUser } from './support/signIn';
 import { PASSWORD } from './support/accounts';
 import type { Page } from '@playwright/test';
@@ -49,7 +49,7 @@ test('developers — 사용자 API Key 로 iframe 에서 드라이브를 연다'
         `${prefix}/login/api-key/?redirect=/drive`,
         key
     );
-    await expect(drive.getByRole('button', { name: 'New' })).toBeVisible();
+    await expect(newButton(drive)).toBeVisible();
     await expect(drive.getByRole('navigation').getByText('휴지통', { exact: true })).toBeVisible();
     close();
 });

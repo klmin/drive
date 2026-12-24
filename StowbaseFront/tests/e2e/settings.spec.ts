@@ -173,6 +173,8 @@ test('개인 설정 — 첫 화면과 언어', async ({ page }) => {
     await expect(main.getByRole('button', { name: 'Save', exact: true })).toBeVisible();
     await page.reload();
     await expect(main.getByRole('button', { name: 'Save', exact: true })).toBeVisible();
+    // 열린 화면이 401 을 받아 스스로 로그인으로 가면 아래 이동과 겹친다
+    await page.goto('about:blank');
     await page.context().clearCookies();
     await page.goto(`${prefix}/login/`);
     const inputs = page.locator('input');

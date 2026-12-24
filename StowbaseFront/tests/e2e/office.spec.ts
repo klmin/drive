@@ -1,5 +1,5 @@
 import type { Page } from '@playwright/test';
-import { expect, openWorkspace, row, unique } from './support/app';
+import { expect, newButton, openWorkspace, row, unique } from './support/app';
 import { stateOf, tenantBase } from './support/accounts';
 import { openEditor, savedText, test } from './support/office';
 
@@ -23,7 +23,7 @@ for (const { menu, edit } of documents)
         test.setTimeout(3 * 60_000);
         const text = unique('office');
         await openWorkspace(page, tenantBase('acme'));
-        await page.getByRole('button', { name: 'New' }).click();
+        await newButton(page).click();
         const editor = await openEditor(page, () =>
             page.getByRole('menuitem', { name: menu }).click()
         );

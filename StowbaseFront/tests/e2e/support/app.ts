@@ -1,5 +1,5 @@
 import { expect, test as base } from '@playwright/test';
-import type { BrowserContext, Page } from '@playwright/test';
+import type { BrowserContext, FrameLocator, Page } from '@playwright/test';
 import { accounts, PASSWORD, stateOf } from './accounts';
 import type { AccountName } from './accounts';
 
@@ -73,6 +73,10 @@ export async function fillLogin(page: Page, id: string, password: string): Promi
     await page.getByRole('button', { name: '로그인', exact: true }).click();
 }
 
+/** 왼쪽 위 New 버튼 — 부분 일치로 찾으면 이름에 new 가 든 폴더(시간으로 만든 임의 이름)가 함께 잡힌다 */
+export const newButton = (page: Page | FrameLocator) =>
+    page.getByRole('button', { name: /\bNew$/ });
+
 /** 목록 행 */
 export const row = (page: Page, name: string) => page.getByRole('row').filter({ hasText: name });
 
@@ -101,7 +105,7 @@ export async function confirmDialog(page: Page, button: string | RegExp = '확�
 export type UploadFile = { name: string; mimeType: string; buffer: Buffer };
 
 export async function upload(page: Page, ...files: UploadFile[]): Promise<void> {
-    await page.getByRole('button', { name: 'New' }).click();
+    await newButton(page).click();
     const chooser = page.waitForEvent('filechooser');
     await page.getByRole('menuitem', { name: '파일 업로드' }).click();
     // 큰 파일은 브라우저로 넘기는 데만 10초 가까이 걸린다
@@ -119,7 +123,7 @@ export const textFile = (name: string, text: string): UploadFile => ({
 });
 
 export async function createFolder(page: Page, name: string): Promise<void> {
-    await page.getByRole('button', { name: 'New' }).click();
+    await newButton(page).click();
     await page.getByRole('menuitem', { name: '새 폴더' }).click();
     const dialog = page.getByRole('dialog');
     await dialog.getByRole('textbox').fill(name);
@@ -139,7 +143,7 @@ export async function openWorkspace(page: Page, prefix = ''): Promise<string> {
     expect(res.status(), await res.text()).toBe(201);
     const url = `${prefix}/drive/?pfs=${(await res.json()).data.resourceSeq}`;
     await page.goto(url);
-    await expect(page.getByRole('button', { name: 'New' })).toBeVisible();
+    await expect(newButton(page)).toBeVisible();
     return url;
 }
 
@@ -155,6 +159,8 @@ export async function copyLink(page: Page, name: string, access: RegExp): Promis
     await page.getByRole('menuitem', { name: access }).click();
     await confirmDialog(page);
     await openShare(page, name);
+    // 설정을 받아 오면 창이 커진다 — 그 순간에 누르면 버튼을 빗나간다
+    await expect(dialog.getByPlaceholder('이메일 주소 또는 이름 입력')).toBeVisible();
     // 클립보드는 브라우저 전체가 함께 쓴다 — 앞 테스트의 링크를 읽지 않게 비운다
     await page.evaluate(() => navigator.clipboard.writeText(''));
     await dialog.getByRole('button', { name: '링크 복사' }).click();
