@@ -1,9 +1,12 @@
 package com.stowbase.mcp.tool;
 
-import com.stowbase.application.admin.command.AdminRegisterUserCommand;
-import com.stowbase.application.admin.command.AdminUpdateUserCommand;
-import com.stowbase.application.admin.user.AdminUserQueryUseCase;
-import com.stowbase.application.admin.user.AdminUserUseCase;
+import com.stowbase.identity.application.admin.command.AdminRegisterUserCommand;
+import com.stowbase.identity.application.admin.command.AdminUpdateUserCommand;
+import com.stowbase.identity.application.admin.user.AdminUserQueryUseCase;
+import com.stowbase.identity.application.admin.user.AdminUserUseCase;
+import com.stowbase.identity.oauth2.enums.OAuth2Scope;
+import com.stowbase.identity.user.entity.User;
+import com.stowbase.identity.user.enums.RoleType;
 import com.stowbase.mcp.security.McpToolRole;
 import com.stowbase.mcp.security.McpToolScope;
 import com.stowbase.mcp.security.McpToolTenantUser;
@@ -12,9 +15,6 @@ import com.stowbase.mcp.tool.converter.AdminUserToolConverter;
 import com.stowbase.mcp.tool.response.AdminUserDetailToolResponse;
 import com.stowbase.mcp.tool.response.AdminUserRegisterToolResponse;
 import com.stowbase.mcp.util.McpToolParams;
-import com.stowbase.oauth2.enums.OAuth2Scope;
-import com.stowbase.user.entity.User;
-import com.stowbase.user.enums.RoleType;
 import java.util.HashSet;
 import java.util.List;
 import lombok.RequiredArgsConstructor;

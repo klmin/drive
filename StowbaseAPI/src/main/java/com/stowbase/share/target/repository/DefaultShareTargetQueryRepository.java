@@ -11,6 +11,7 @@ import static org.jooq.impl.DSL.*;
 
 import com.stowbase.common.page.query.CursorPaginationQuery;
 import com.stowbase.common.search.enums.SortOrder;
+import com.stowbase.identity.user.enums.UserStatus;
 import com.stowbase.jooq.tables.TbRecent;
 import com.stowbase.jooq.tables.TbResource;
 import com.stowbase.jooq.tables.TbShare;
@@ -34,7 +35,6 @@ import com.stowbase.share.target.query.ShareTargetListQuery;
 import com.stowbase.share.target.query.ShareTargetResourceUsersQuery;
 import com.stowbase.share.target.query.ShareTargetUsersQuery;
 import com.stowbase.share.target.query.UnsharedTargetsFindQuery;
-import com.stowbase.user.enums.UserStatus;
 import java.time.Instant;
 import java.util.ArrayList;
 import java.util.LinkedHashMap;

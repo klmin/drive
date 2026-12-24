@@ -1,7 +1,7 @@
 package com.stowbase.config.security;
 
-import com.stowbase.apikey.enums.ApiKeyScope;
-import com.stowbase.global.enums.AuthSource;
+import com.stowbase.identity.apikey.enums.ApiKeyScope;
+import com.stowbase.identity.security.enums.AuthSource;
 import java.lang.annotation.Retention;
 import java.lang.annotation.RetentionPolicy;
 import org.springframework.security.test.context.support.WithSecurityContext;

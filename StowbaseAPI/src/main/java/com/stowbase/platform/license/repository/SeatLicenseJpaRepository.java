@@ -1,7 +1,7 @@
 package com.stowbase.platform.license.repository;
 
-import com.stowbase.user.entity.User;
-import com.stowbase.user.enums.UserStatus;
+import com.stowbase.identity.user.entity.User;
+import com.stowbase.identity.user.enums.UserStatus;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.query.Param;

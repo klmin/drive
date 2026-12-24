@@ -4,7 +4,7 @@ import static com.stowbase.jooq.Tables.TB_USER;
 
 import com.stowbase.common.util.SqlUtil;
 import com.stowbase.content.docai.assistant.search.FileSearchCriteria.Owner;
-import com.stowbase.user.enums.UserStatus;
+import com.stowbase.identity.user.enums.UserStatus;
 import java.util.Collection;
 import java.util.List;
 import java.util.Optional;

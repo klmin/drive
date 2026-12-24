@@ -8,7 +8,7 @@ import com.stowbase.api.v1.upload.response.UploadSessionResponse;
 import com.stowbase.application.upload.UploadSessionUseCase;
 import com.stowbase.application.upload.command.UploadSessionStartCommand;
 import com.stowbase.common.response.ApiResponse;
-import com.stowbase.global.security.CustomUserDetails;
+import com.stowbase.identity.security.CustomUserDetails;
 import com.stowbase.upload.session.data.UploadSessionData;
 import com.stowbase.upload.session.enums.UploadSessionStatus;
 import com.stowbase.upload.session.properties.UploadSessionProperty;

@@ -5,10 +5,10 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 
 import com.stowbase.common.StowbaseIntegrationTest;
 import com.stowbase.common.util.StringUtil;
-import com.stowbase.tenant.addressing.TenantPathMarker;
-import com.stowbase.tenant.enums.TenantResolutionMode;
-import com.stowbase.tenant.properties.TenantProperty;
-import com.stowbase.tenant.service.TenantFindService;
+import com.stowbase.identity.tenant.addressing.TenantPathMarker;
+import com.stowbase.identity.tenant.enums.TenantResolutionMode;
+import com.stowbase.identity.tenant.properties.TenantProperty;
+import com.stowbase.identity.tenant.service.TenantFindService;
 import java.net.URLDecoder;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;

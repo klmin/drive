@@ -2,6 +2,7 @@ package com.stowbase.upload.session.service;
 
 import com.stowbase.common.exception.ApiRuntimeException;
 import com.stowbase.common.file.model.FileData;
+import com.stowbase.identity.user.service.UserFindService;
 import com.stowbase.permission.enums.PermissionErrorCode;
 import com.stowbase.permission.support.RequestActor;
 import com.stowbase.quota.exception.QuotaErrorCode;
@@ -27,7 +28,6 @@ import com.stowbase.upload.session.properties.UploadSessionProperty;
 import com.stowbase.upload.session.query.UploadSessionCreateQuery;
 import com.stowbase.upload.session.repository.UploadLockRepository;
 import com.stowbase.upload.session.service.UploadSessionTxService.CleanupPhase;
-import com.stowbase.user.service.UserFindService;
 import java.io.IOException;
 import java.io.InputStream;
 import java.time.Instant;

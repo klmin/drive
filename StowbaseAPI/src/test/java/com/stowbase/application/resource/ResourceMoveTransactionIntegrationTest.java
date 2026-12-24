@@ -14,7 +14,7 @@ import static org.mockito.Mockito.verify;
 import com.stowbase.application.resource.command.ResourceMoveCommand;
 import com.stowbase.common.exception.ApiRuntimeException;
 import com.stowbase.common.security.TenantContext;
-import com.stowbase.global.security.CustomUserDetails;
+import com.stowbase.identity.security.CustomUserDetails;
 import com.stowbase.notification.service.NotificationRetryService;
 import com.stowbase.postprocess.orchestrator.PostProcessingOrchestrator;
 import com.stowbase.postprocess.orchestrator.exception.PostProcessingErrorCode;

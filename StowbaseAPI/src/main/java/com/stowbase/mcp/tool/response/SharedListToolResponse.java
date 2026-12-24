@@ -2,8 +2,8 @@ package com.stowbase.mcp.tool.response;
 
 import com.fasterxml.jackson.annotation.JsonInclude;
 import com.stowbase.common.page.CursorType;
+import com.stowbase.identity.user.enums.UserStatus;
 import com.stowbase.resource.enums.ResourceType;
-import com.stowbase.user.enums.UserStatus;
 import java.util.List;
 
 /**

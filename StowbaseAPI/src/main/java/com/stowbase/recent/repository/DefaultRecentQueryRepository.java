@@ -11,6 +11,7 @@ import static org.jooq.impl.DSL.*;
 
 import com.stowbase.common.jooq.JooqCursors;
 import com.stowbase.common.page.query.CursorPaginationQuery;
+import com.stowbase.identity.user.enums.UserStatus;
 import com.stowbase.jooq.tables.TbRecent;
 import com.stowbase.jooq.tables.TbResource;
 import com.stowbase.jooq.tables.TbStarred;
@@ -21,7 +22,6 @@ import com.stowbase.recent.query.RecentListQuery;
 import com.stowbase.resource.enums.ResourceType;
 import com.stowbase.resource.repository.ResourceCursorJooq;
 import com.stowbase.resource.repository.ResourceJooq;
-import com.stowbase.user.enums.UserStatus;
 import java.time.Instant;
 import java.util.List;
 import lombok.RequiredArgsConstructor;

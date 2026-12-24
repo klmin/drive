@@ -1,13 +1,13 @@
 package com.stowbase.common;
 
 import com.stowbase.audit.context.AuditLogContextHolder;
-import com.stowbase.auth.token.refresh.repository.RefreshTokenRepository;
-import com.stowbase.user.entity.User;
-import com.stowbase.user.enums.RoleType;
-import com.stowbase.user.repository.UserQueryRepository;
-import com.stowbase.user.repository.UserRepository;
-import com.stowbase.user.role.entity.UserRole;
-import com.stowbase.user.role.repository.UserRoleRepository;
+import com.stowbase.identity.auth.token.refresh.repository.RefreshTokenRepository;
+import com.stowbase.identity.user.entity.User;
+import com.stowbase.identity.user.enums.RoleType;
+import com.stowbase.identity.user.repository.UserQueryRepository;
+import com.stowbase.identity.user.repository.UserRepository;
+import com.stowbase.identity.user.role.entity.UserRole;
+import com.stowbase.identity.user.role.repository.UserRoleRepository;
 import jakarta.persistence.EntityManager;
 import org.junit.jupiter.api.AfterEach;
 import org.springframework.beans.factory.annotation.Autowired;

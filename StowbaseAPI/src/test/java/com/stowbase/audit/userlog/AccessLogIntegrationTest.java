@@ -1,15 +1,11 @@
 package com.stowbase.audit.userlog;
 
-import static com.stowbase.global.utils.PasswordEncoderUtils.ENCODER;
+import static com.stowbase.identity.security.util.PasswordEncoderUtils.ENCODER;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 import static org.assertj.core.api.Assertions.tuple;
 import static org.mockito.BDDMockito.given;
 
-import com.stowbase.api.v1.auth.request.LoginRequest;
-import com.stowbase.api.v1.auth.response.LoginResponse;
-import com.stowbase.api.v1.auth.usecase.AuthUseCase;
-import com.stowbase.application.admin.user.AdminUserUseCase;
 import com.stowbase.audit.context.AuditLogContextHolder;
 import com.stowbase.audit.userlog.data.UserLogData;
 import com.stowbase.audit.userlog.service.UserLogFindService;
@@ -19,11 +15,15 @@ import com.stowbase.common.exception.ApiRuntimeException;
 import com.stowbase.common.page.request.CursorPagingRequest;
 import com.stowbase.common.page.response.CursorPaginationResponse;
 import com.stowbase.common.security.TenantContext;
-import com.stowbase.global.security.CustomUserDetails;
-import com.stowbase.superadmin.token.service.TenantAccessTokenService;
-import com.stowbase.user.enums.RoleType;
-import com.stowbase.user.service.UserFindService;
-import com.stowbase.user.service.UserService;
+import com.stowbase.identity.adapter.in.web.auth.request.LoginRequest;
+import com.stowbase.identity.adapter.in.web.auth.response.LoginResponse;
+import com.stowbase.identity.adapter.in.web.auth.usecase.AuthUseCase;
+import com.stowbase.identity.application.admin.user.AdminUserUseCase;
+import com.stowbase.identity.security.CustomUserDetails;
+import com.stowbase.identity.superadmin.token.service.TenantAccessTokenService;
+import com.stowbase.identity.user.enums.RoleType;
+import com.stowbase.identity.user.service.UserFindService;
+import com.stowbase.identity.user.service.UserService;
 import java.util.List;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;

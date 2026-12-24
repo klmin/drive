@@ -3,9 +3,9 @@ package com.stowbase.audit.support;
 import static org.assertj.core.api.Assertions.assertThat;
 
 import com.stowbase.audit.enums.AccessMethod;
-import com.stowbase.global.enums.AuthSource;
-import com.stowbase.global.security.CustomUserDetails;
-import com.stowbase.global.security.UserDetailDto;
+import com.stowbase.identity.security.CustomUserDetails;
+import com.stowbase.identity.security.UserDetailDto;
+import com.stowbase.identity.security.enums.AuthSource;
 import java.util.List;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.DisplayName;

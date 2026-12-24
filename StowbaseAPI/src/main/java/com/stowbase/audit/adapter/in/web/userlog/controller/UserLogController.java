@@ -5,7 +5,7 @@ import com.stowbase.audit.userlog.service.UserLogFindService;
 import com.stowbase.common.config.externalapi.ExternalApi;
 import com.stowbase.common.page.request.CursorPagingRequest;
 import com.stowbase.common.response.ApiResponse;
-import com.stowbase.global.security.CustomUserDetails;
+import com.stowbase.identity.security.CustomUserDetails;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import jakarta.validation.Valid;

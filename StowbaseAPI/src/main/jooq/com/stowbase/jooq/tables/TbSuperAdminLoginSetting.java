@@ -5,10 +5,10 @@ package com.stowbase.jooq.tables;
 
 
 import com.stowbase.common.jooq.YnBooleanConverter;
+import com.stowbase.identity.tenant.enums.LoginType;
 import com.stowbase.jooq.DefaultSchema;
 import com.stowbase.jooq.Keys;
 import com.stowbase.jooq.tables.records.TbSuperAdminLoginSettingRecord;
-import com.stowbase.tenant.enums.LoginType;
 
 import java.time.Instant;
 import java.util.Arrays;

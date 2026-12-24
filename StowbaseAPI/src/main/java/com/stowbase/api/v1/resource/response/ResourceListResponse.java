@@ -3,9 +3,9 @@ package com.stowbase.api.v1.resource.response;
 import com.stowbase.common.annotation.StowbaseDateTimeFormat;
 import com.stowbase.content.malware.model.MalwareScanStatus;
 import com.stowbase.content.pii.detect.PiiLevel;
+import com.stowbase.identity.user.enums.UserStatus;
 import com.stowbase.resource.enums.ResourceLocation;
 import com.stowbase.resource.enums.ResourceType;
-import com.stowbase.user.enums.UserStatus;
 import io.swagger.v3.oas.annotations.media.Schema;
 import java.time.Instant;
 

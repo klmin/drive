@@ -10,6 +10,7 @@ import static org.jooq.impl.DSL.*;
 
 import com.stowbase.common.page.query.CursorPaginationQuery;
 import com.stowbase.common.search.enums.SortOrder;
+import com.stowbase.identity.user.enums.UserStatus;
 import com.stowbase.jooq.tables.TbResource;
 import com.stowbase.jooq.tables.TbStarred;
 import com.stowbase.jooq.tables.TbTenant;
@@ -20,7 +21,6 @@ import com.stowbase.resource.repository.ResourceJooq;
 import com.stowbase.starred.data.StarredData;
 import com.stowbase.starred.enums.StarredSortField;
 import com.stowbase.starred.query.StarredListQuery;
-import com.stowbase.user.enums.UserStatus;
 import java.time.Instant;
 import java.util.ArrayList;
 import java.util.List;

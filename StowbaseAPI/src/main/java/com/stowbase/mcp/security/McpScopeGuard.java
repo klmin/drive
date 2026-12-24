@@ -1,6 +1,6 @@
 package com.stowbase.mcp.security;
 
-import com.stowbase.oauth2.enums.OAuth2Scope;
+import com.stowbase.identity.oauth2.enums.OAuth2Scope;
 import java.util.List;
 import lombok.AccessLevel;
 import lombok.NoArgsConstructor;

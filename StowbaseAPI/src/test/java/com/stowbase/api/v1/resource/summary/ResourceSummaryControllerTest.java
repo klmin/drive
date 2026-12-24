@@ -6,7 +6,7 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 import com.stowbase.abstracts.AbstractMvcTest;
 import com.stowbase.common.StowbaseFixtures;
 import com.stowbase.config.security.WithMockUserCustom;
-import com.stowbase.user.enums.RoleType;
+import com.stowbase.identity.user.enums.RoleType;
 import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;

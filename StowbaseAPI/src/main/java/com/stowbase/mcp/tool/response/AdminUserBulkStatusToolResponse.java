@@ -1,6 +1,6 @@
 package com.stowbase.mcp.tool.response;
 
-import com.stowbase.user.enums.UserStatus;
+import com.stowbase.identity.user.enums.UserStatus;
 
 /**
  * 내부 관리자 사용자 상태 일괄 조회 API(POST /admins/users/bulk-status) 명세와 동형 계약 — 필드는 웹 응답(AdminUserBulkStatusResponse)과 동일하다.

@@ -5,9 +5,9 @@ import static org.assertj.core.api.Assertions.assertThatCode;
 import static org.assertj.core.api.Assertions.catchThrowableOfType;
 
 import com.stowbase.common.exception.ApiRuntimeException;
+import com.stowbase.identity.user.enums.RoleType;
+import com.stowbase.identity.user.exception.UserErrorCode;
 import com.stowbase.quota.exception.QuotaErrorCode;
-import com.stowbase.user.enums.RoleType;
-import com.stowbase.user.exception.UserErrorCode;
 import java.util.Set;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;

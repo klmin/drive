@@ -1,8 +1,8 @@
 package com.stowbase.permission.aspect;
 
 import com.stowbase.common.exception.ApiRuntimeException;
-import com.stowbase.global.security.CustomUserDetails;
-import com.stowbase.global.security.SecurityUtil;
+import com.stowbase.identity.security.CustomUserDetails;
+import com.stowbase.identity.security.SecurityUtil;
 import com.stowbase.permission.aspect.annotation.CheckResourcePermission;
 import com.stowbase.permission.aspect.annotation.CheckResourcePermissions;
 import com.stowbase.permission.aspect.exception.PermissionAspectErrorCode;

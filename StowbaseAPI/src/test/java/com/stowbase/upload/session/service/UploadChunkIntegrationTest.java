@@ -17,7 +17,7 @@ import com.stowbase.application.upload.UploadSessionUseCase;
 import com.stowbase.application.upload.command.UploadSessionStartCommand;
 import com.stowbase.cleanup.storage.service.StorageDeletionProcessor;
 import com.stowbase.common.exception.ApiRuntimeException;
-import com.stowbase.global.security.CustomUserDetails;
+import com.stowbase.identity.security.CustomUserDetails;
 import com.stowbase.notification.service.NotificationRetryService;
 import com.stowbase.permission.enums.PermissionErrorCode;
 import com.stowbase.postprocess.orchestrator.PostProcessingOrchestratorRetry;

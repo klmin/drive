@@ -1,9 +1,9 @@
 package com.stowbase.metrics.user.service;
 
+import com.stowbase.identity.user.service.UserFindService;
 import com.stowbase.metrics.user.result.UserStorageUsageMetricsResult;
 import com.stowbase.resource.service.ResourceFindService;
 import com.stowbase.resource.version.service.ResourceVersionFindService;
-import com.stowbase.user.service.UserFindService;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Service;

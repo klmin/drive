@@ -1,7 +1,7 @@
 package com.stowbase.mcp.tool.converter;
 
-import com.stowbase.application.apikey.info.ApiKeyListInfo;
 import com.stowbase.common.page.info.CursorPageInfo;
+import com.stowbase.identity.application.apikey.info.ApiKeyListInfo;
 import com.stowbase.mcp.tool.response.AdminApiKeyListToolResponse;
 import java.util.List;
 import org.mapstruct.Mapper;

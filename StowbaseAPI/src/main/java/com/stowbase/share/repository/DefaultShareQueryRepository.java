@@ -7,6 +7,7 @@ import static com.stowbase.share.repository.ShareTreeJooq.RESOURCE_RECURSIVE;
 import static com.stowbase.share.repository.ShareTreeJooq.col;
 import static org.jooq.impl.DSL.*;
 
+import com.stowbase.identity.user.enums.UserStatus;
 import com.stowbase.jooq.tables.TbResource;
 import com.stowbase.jooq.tables.TbShare;
 import com.stowbase.jooq.tables.TbShareTarget;
@@ -26,7 +27,6 @@ import com.stowbase.share.query.ShareWithTargetsFindQuery;
 import com.stowbase.share.query.SharedResourceFindQuery;
 import com.stowbase.share.query.SharedResourceNearestFindQuery;
 import com.stowbase.share.query.UnsharedResourcesFindQuery;
-import com.stowbase.user.enums.UserStatus;
 import java.util.ArrayList;
 import java.util.List;
 import lombok.RequiredArgsConstructor;

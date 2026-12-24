@@ -6,10 +6,10 @@ import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.never;
 import static org.mockito.Mockito.verify;
 
-import com.stowbase.global.enums.AuthSource;
-import com.stowbase.global.security.CustomUserDetails;
-import com.stowbase.global.security.UserDetailDto;
-import com.stowbase.user.enums.RoleType;
+import com.stowbase.identity.security.CustomUserDetails;
+import com.stowbase.identity.security.UserDetailDto;
+import com.stowbase.identity.security.enums.AuthSource;
+import com.stowbase.identity.user.enums.RoleType;
 import java.lang.reflect.Method;
 import java.util.Set;
 import org.aspectj.lang.ProceedingJoinPoint;

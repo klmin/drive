@@ -4,8 +4,8 @@ import static org.assertj.core.api.Assertions.assertThat;
 
 import com.stowbase.common.StowbaseFixtures;
 import com.stowbase.common.StowbaseIntegrationTest;
+import com.stowbase.identity.user.enums.RoleType;
 import com.stowbase.partition.PartitionKey;
-import com.stowbase.user.enums.RoleType;
 import java.util.List;
 import lombok.extern.slf4j.Slf4j;
 import org.junit.jupiter.api.Disabled;

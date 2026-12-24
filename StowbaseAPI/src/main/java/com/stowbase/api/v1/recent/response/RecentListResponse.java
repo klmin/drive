@@ -1,9 +1,9 @@
 package com.stowbase.api.v1.recent.response;
 
 import com.stowbase.common.annotation.StowbaseDateTimeFormat;
+import com.stowbase.identity.user.enums.UserStatus;
 import com.stowbase.resource.enums.ResourceLocation;
 import com.stowbase.resource.enums.ResourceType;
-import com.stowbase.user.enums.UserStatus;
 import java.time.Instant;
 
 public record RecentListResponse(

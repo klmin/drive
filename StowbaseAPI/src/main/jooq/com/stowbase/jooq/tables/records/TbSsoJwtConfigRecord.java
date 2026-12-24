@@ -4,8 +4,8 @@
 package com.stowbase.jooq.tables.records;
 
 
+import com.stowbase.identity.sso.protocol.jwt.enums.KeySourceType;
 import com.stowbase.jooq.tables.TbSsoJwtConfig;
-import com.stowbase.sso.protocol.jwt.enums.KeySourceType;
 
 import java.time.Instant;
 

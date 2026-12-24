@@ -1,6 +1,6 @@
 package com.stowbase.api.v1.share.response;
 
-import com.stowbase.user.enums.UserStatus;
+import com.stowbase.identity.user.enums.UserStatus;
 import java.util.List;
 
 public record ShareUserSearchResponse(List<UserSearchItem> items) {

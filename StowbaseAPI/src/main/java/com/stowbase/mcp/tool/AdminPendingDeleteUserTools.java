@@ -1,7 +1,9 @@
 package com.stowbase.mcp.tool;
 
-import com.stowbase.application.admin.user.pendingdelete.AdminPendingDeleteUserUseCase;
-import com.stowbase.application.admin.user.pendingdelete.command.AdminPendingDeleteUserListCommand;
+import com.stowbase.identity.application.admin.user.pendingdelete.AdminPendingDeleteUserUseCase;
+import com.stowbase.identity.application.admin.user.pendingdelete.command.AdminPendingDeleteUserListCommand;
+import com.stowbase.identity.oauth2.enums.OAuth2Scope;
+import com.stowbase.identity.user.enums.RoleType;
 import com.stowbase.mcp.security.McpToolRole;
 import com.stowbase.mcp.security.McpToolScope;
 import com.stowbase.mcp.security.McpToolTenantUser;
@@ -9,8 +11,6 @@ import com.stowbase.mcp.support.McpToolResult;
 import com.stowbase.mcp.tool.converter.AdminUserToolConverter;
 import com.stowbase.mcp.tool.response.AdminPendingDeleteUserListToolResponse;
 import com.stowbase.mcp.util.McpToolParams;
-import com.stowbase.oauth2.enums.OAuth2Scope;
-import com.stowbase.user.enums.RoleType;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.ai.tool.annotation.Tool;

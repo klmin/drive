@@ -1,7 +1,7 @@
 package com.stowbase.openapi;
 
 import com.stowbase.common.constants.StowbaseConstants;
-import com.stowbase.global.security.ExternalApiRoleRules;
+import com.stowbase.identity.security.ExternalApiRoleRules;
 import io.swagger.v3.oas.annotations.OpenAPIDefinition;
 import io.swagger.v3.oas.annotations.info.Info;
 import io.swagger.v3.oas.models.Components;

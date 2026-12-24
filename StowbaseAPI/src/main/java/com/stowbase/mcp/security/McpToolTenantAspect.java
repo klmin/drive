@@ -1,13 +1,13 @@
 package com.stowbase.mcp.security;
 
-import com.stowbase.apikey.exception.ApiKeyErrorCode;
-import com.stowbase.apikey.service.ApiKeyFindService;
 import com.stowbase.common.exception.ApiRuntimeException;
-import com.stowbase.global.security.tenant.TenantBoundarySupport;
-import com.stowbase.global.security.tenant.TenantResolver;
+import com.stowbase.identity.apikey.exception.ApiKeyErrorCode;
+import com.stowbase.identity.apikey.service.ApiKeyFindService;
+import com.stowbase.identity.security.tenant.TenantBoundarySupport;
+import com.stowbase.identity.security.tenant.TenantResolver;
+import com.stowbase.identity.user.exception.UserErrorCode;
+import com.stowbase.identity.user.service.UserFindService;
 import com.stowbase.mcp.support.McpToolResult;
-import com.stowbase.user.exception.UserErrorCode;
-import com.stowbase.user.service.UserFindService;
 import java.lang.annotation.Annotation;
 import java.lang.reflect.Parameter;
 import java.util.Map;
@@ -20,7 +20,7 @@ import org.springframework.core.annotation.Order;
 import org.springframework.stereotype.Component;
 
 /**
- * MCP 툴 tenant 경계 검증 어스펙트 — 웹의 {@link com.stowbase.global.security.tenant.TenantBoundaryAspect}와
+ * MCP 툴 tenant 경계 검증 어스펙트 — 웹의 {@link com.stowbase.identity.security.tenant.TenantBoundaryAspect}와
  * 동형. 웹 어스펙트는 포인트컷이 api.v1.admin 컨트롤러에 묶여 있어 MCP 툴에서는 발화하지 않으므로,
  * 툴 파라미터에 붙은 {@link McpToolTenantUser}·{@link McpToolTenantApiKey}를 여기서 동일 규칙으로 검증한다
  * (검증 로직·에러 코드는 {@link TenantBoundarySupport} 공유 — 타테넌트·미존재 모두 NOT_FOUND로 숨김).

@@ -1,12 +1,12 @@
 package com.stowbase.fixture;
 
-import static com.stowbase.global.utils.PasswordEncoderUtils.ENCODER;
+import static com.stowbase.identity.security.util.PasswordEncoderUtils.ENCODER;
 
-import com.stowbase.user.entity.Password;
-import com.stowbase.user.entity.User;
-import com.stowbase.user.enums.RoleType;
-import com.stowbase.user.enums.SignupType;
-import com.stowbase.user.enums.UserStatus;
+import com.stowbase.identity.user.entity.Password;
+import com.stowbase.identity.user.entity.User;
+import com.stowbase.identity.user.enums.RoleType;
+import com.stowbase.identity.user.enums.SignupType;
+import com.stowbase.identity.user.enums.UserStatus;
 import lombok.Getter;
 import lombok.RequiredArgsConstructor;
 

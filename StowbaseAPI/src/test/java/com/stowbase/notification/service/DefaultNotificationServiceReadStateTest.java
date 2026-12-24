@@ -6,7 +6,7 @@ import static org.mockito.BDDMockito.given;
 
 import com.stowbase.common.RepositoryTest;
 import com.stowbase.common.exception.ApiRuntimeException;
-import com.stowbase.global.security.CustomUserDetails;
+import com.stowbase.identity.security.CustomUserDetails;
 import com.stowbase.notification.dto.NotificationAllReadDto;
 import com.stowbase.notification.dto.NotificationReadDto;
 import com.stowbase.notification.entity.Notification;

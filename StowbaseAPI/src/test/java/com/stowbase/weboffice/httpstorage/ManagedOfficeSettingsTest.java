@@ -27,7 +27,7 @@ class ManagedOfficeSettingsTest {
     SystemConfigResponseConverter converter;
 
     @Mock
-    com.stowbase.tenant.policy.TenantPolicy policy;
+    com.stowbase.identity.tenant.policy.TenantPolicy policy;
 
     @InjectMocks
     AdminSystemConfigUseCase usecase;
@@ -45,7 +45,7 @@ class ManagedOfficeSettingsTest {
     @Test
     void managedCredentialsCannotBeReadByTenantAdministrator() {
         when(find.isOfficeServiceManaged(42)).thenReturn(true);
-        when(policy.allows(42, com.stowbase.tenant.policy.TenantFeature.OFFICE_INFO_VIEW))
+        when(policy.allows(42, com.stowbase.identity.tenant.policy.TenantFeature.OFFICE_INFO_VIEW))
                 .thenReturn(true);
         when(converter.toOfficeResponse(null))
                 .thenReturn(new OfficeResponse(

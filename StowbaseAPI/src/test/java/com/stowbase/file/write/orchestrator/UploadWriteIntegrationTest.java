@@ -13,7 +13,7 @@ import static org.mockito.Mockito.verify;
 import com.stowbase.application.file.FileUseCase;
 import com.stowbase.application.file.command.FileUploadCommand;
 import com.stowbase.common.exception.ApiRuntimeException;
-import com.stowbase.global.security.CustomUserDetails;
+import com.stowbase.identity.security.CustomUserDetails;
 import com.stowbase.notification.service.NotificationRetryService;
 import com.stowbase.postprocess.orchestrator.PostProcessingOrchestratorRetry;
 import com.stowbase.quota.exception.QuotaErrorCode;

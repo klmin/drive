@@ -3,7 +3,7 @@ package com.stowbase.weboffice.service;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.mockito.BDDMockito.given;
 
-import com.stowbase.global.security.CustomUserDetails;
+import com.stowbase.identity.security.CustomUserDetails;
 import com.stowbase.postprocess.orchestrator.PostProcessingOrchestratorRetry;
 import com.stowbase.resource.audit.ResourceAuditService;
 import com.stowbase.resource.entity.Resource;

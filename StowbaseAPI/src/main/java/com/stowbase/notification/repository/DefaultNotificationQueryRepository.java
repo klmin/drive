@@ -1,11 +1,11 @@
 package com.stowbase.notification.repository;
 
 import com.stowbase.common.page.query.CursorPaginationQuery;
+import com.stowbase.identity.user.enums.UserStatus;
 import com.stowbase.notification.data.NotificationData;
 import com.stowbase.notification.data.NotificationReadStateData;
 import com.stowbase.notification.query.NotificationListQuery;
 import com.stowbase.notification.query.NotificationReadStateFindQuery;
-import com.stowbase.user.enums.UserStatus;
 import java.util.List;
 import lombok.RequiredArgsConstructor;
 import org.springframework.data.domain.Limit;

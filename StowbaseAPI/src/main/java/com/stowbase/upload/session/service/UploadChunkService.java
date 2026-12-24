@@ -1,6 +1,7 @@
 package com.stowbase.upload.session.service;
 
 import com.stowbase.common.exception.ApiRuntimeException;
+import com.stowbase.identity.user.service.UserFindService;
 import com.stowbase.permission.support.RequestActor;
 import com.stowbase.platform.systemconfig.exception.SystemConfigErrorCode;
 import com.stowbase.platform.systemconfig.service.SystemConfigFindService;
@@ -23,7 +24,6 @@ import com.stowbase.upload.session.repository.UploadLockRepository;
 import com.stowbase.upload.session.repository.UploadSessionRepository;
 import com.stowbase.upload.session.service.UploadSessionTxService.CleanupPhase;
 import com.stowbase.upload.session.service.UploadSessionWriter.OpenedSession;
-import com.stowbase.user.service.UserFindService;
 import java.io.InputStream;
 import java.util.List;
 import java.util.UUID;

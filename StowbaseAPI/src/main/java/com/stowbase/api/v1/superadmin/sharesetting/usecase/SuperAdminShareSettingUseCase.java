@@ -5,7 +5,8 @@ import com.stowbase.api.v1.superadmin.sharesetting.request.SuperAdminShareSettin
 import com.stowbase.api.v1.superadmin.sharesetting.response.SuperAdminShareSettingResponse;
 import com.stowbase.audit.aspect.annotation.AuditLog;
 import com.stowbase.cleanup.share.global.service.GlobalShareReconcileService;
-import com.stowbase.global.security.SecurityUtil;
+import com.stowbase.identity.security.SecurityUtil;
+import com.stowbase.identity.tenant.service.TenantFindService;
 import com.stowbase.platform.adapter.in.web.admin.systemconfig.response.ShareExistsResponse;
 import com.stowbase.platform.systemconfig.audit.SettingAuditLookupService;
 import com.stowbase.platform.systemconfig.audit.SettingAuditService;
@@ -17,7 +18,6 @@ import com.stowbase.share.setting.facade.ShareSettingFacade;
 import com.stowbase.share.setting.result.EffectiveShareSetting;
 import com.stowbase.share.setting.service.ShareSettingFindService;
 import com.stowbase.share.setting.service.ShareSettingService;
-import com.stowbase.tenant.service.TenantFindService;
 import java.util.LinkedHashMap;
 import java.util.Map;
 import lombok.RequiredArgsConstructor;

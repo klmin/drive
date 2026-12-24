@@ -4,15 +4,15 @@ import static org.junit.jupiter.api.Assertions.*;
 import static org.mockito.ArgumentMatchers.*;
 import static org.mockito.Mockito.*;
 
+import com.stowbase.identity.tenant.enums.TenantStatus;
+import com.stowbase.identity.user.enums.RoleType;
+import com.stowbase.identity.user.enums.UserStatus;
 import com.stowbase.permission.enums.SharePermissionType;
 import com.stowbase.permission.support.RequestActor;
 import com.stowbase.resource.data.ResourceData;
 import com.stowbase.resource.data.ResourceExistsData;
 import com.stowbase.resource.enums.ResourceType;
 import com.stowbase.resource.query.ResourceExistsQuery;
-import com.stowbase.tenant.enums.TenantStatus;
-import com.stowbase.user.enums.RoleType;
-import com.stowbase.user.enums.UserStatus;
 import java.nio.charset.StandardCharsets;
 import java.time.Instant;
 import java.util.*;

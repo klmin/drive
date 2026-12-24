@@ -1,9 +1,9 @@
 package com.stowbase.common;
 
-import com.stowbase.apikey.enums.ApiKeyScope;
+import com.stowbase.identity.apikey.enums.ApiKeyScope;
+import com.stowbase.identity.tenant.cache.HostTenantCache;
+import com.stowbase.identity.user.enums.RoleType;
 import com.stowbase.share.enums.ShareType;
-import com.stowbase.tenant.cache.HostTenantCache;
-import com.stowbase.user.enums.RoleType;
 import java.io.IOException;
 import java.io.UncheckedIOException;
 import java.security.SecureRandom;

@@ -4,7 +4,7 @@ import com.stowbase.common.annotation.ParameterDoc;
 import com.stowbase.common.config.externalapi.ExternalApi;
 import com.stowbase.common.page.request.CursorPagingRequest;
 import com.stowbase.common.response.ApiResponse;
-import com.stowbase.global.security.CustomUserDetails;
+import com.stowbase.identity.security.CustomUserDetails;
 import com.stowbase.notification.adapter.in.web.notification.request.NotificationListRequest;
 import com.stowbase.notification.adapter.in.web.notification.response.NotificationListResponse;
 import com.stowbase.notification.adapter.in.web.notification.response.NotificationReadResponse;

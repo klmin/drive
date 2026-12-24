@@ -4,7 +4,7 @@ import com.stowbase.common.response.ApiResponse;
 import com.stowbase.content.adapter.in.web.admin.documentai.request.DocumentAiSettingRequest;
 import com.stowbase.content.adapter.in.web.admin.documentai.response.DocumentAiStatusResponse;
 import com.stowbase.content.adapter.in.web.admin.documentai.usecase.AdminDocumentAiUseCase;
-import com.stowbase.global.security.CustomUserDetails;
+import com.stowbase.identity.security.CustomUserDetails;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import jakarta.validation.Valid;

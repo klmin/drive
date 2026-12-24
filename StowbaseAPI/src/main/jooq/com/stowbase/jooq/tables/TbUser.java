@@ -5,19 +5,19 @@ package com.stowbase.jooq.tables;
 
 
 import com.stowbase.common.jooq.YnBooleanConverter;
-import com.stowbase.global.jooq.DefaultLandingPageJooqConverter;
-import com.stowbase.global.jooq.UserLanguageJooqConverter;
+import com.stowbase.identity.user.converter.DefaultLandingPageJooqConverter;
+import com.stowbase.identity.user.converter.UserLanguageJooqConverter;
+import com.stowbase.identity.user.enums.DefaultLandingPage;
+import com.stowbase.identity.user.enums.MfaMethod;
+import com.stowbase.identity.user.enums.MfaStatus;
+import com.stowbase.identity.user.enums.SignupType;
+import com.stowbase.identity.user.enums.UserLanguage;
+import com.stowbase.identity.user.enums.UserStatus;
 import com.stowbase.jooq.DefaultSchema;
 import com.stowbase.jooq.Indexes;
 import com.stowbase.jooq.Keys;
 import com.stowbase.jooq.tables.TbSystemConfig.TbSystemConfigPath;
 import com.stowbase.jooq.tables.records.TbUserRecord;
-import com.stowbase.user.enums.DefaultLandingPage;
-import com.stowbase.user.enums.MfaMethod;
-import com.stowbase.user.enums.MfaStatus;
-import com.stowbase.user.enums.SignupType;
-import com.stowbase.user.enums.UserLanguage;
-import com.stowbase.user.enums.UserStatus;
 
 import java.time.Instant;
 import java.util.Arrays;

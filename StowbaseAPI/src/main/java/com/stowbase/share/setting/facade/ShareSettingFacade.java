@@ -1,13 +1,13 @@
 package com.stowbase.share.setting.facade;
 
+import com.stowbase.identity.tenant.policy.TenantFeature;
+import com.stowbase.identity.tenant.policy.TenantPolicy;
+import com.stowbase.identity.user.service.UserFindService;
 import com.stowbase.platform.systemconfig.service.SystemConfigFindService;
 import com.stowbase.share.setting.data.ShareSettingData;
 import com.stowbase.share.setting.result.EffectiveShareSetting;
 import com.stowbase.share.setting.result.ResolvedShareSetting;
 import com.stowbase.share.setting.service.ShareSettingFindService;
-import com.stowbase.tenant.policy.TenantFeature;
-import com.stowbase.tenant.policy.TenantPolicy;
-import com.stowbase.user.service.UserFindService;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;

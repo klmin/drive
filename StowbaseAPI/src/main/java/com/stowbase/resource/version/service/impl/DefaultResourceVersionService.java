@@ -2,6 +2,7 @@ package com.stowbase.resource.version.service.impl;
 
 import com.stowbase.common.exception.ApiRuntimeException;
 import com.stowbase.common.valid.StowbaseAssert;
+import com.stowbase.identity.user.service.UserService;
 import com.stowbase.resource.version.converter.ResourceVersionConverter;
 import com.stowbase.resource.version.data.ResourceVersionRowData;
 import com.stowbase.resource.version.dto.ResourceVersionSaveDto;
@@ -17,7 +18,6 @@ import com.stowbase.resource.version.result.ResourceVersionPushResult;
 import com.stowbase.resource.version.result.ResourceVersionStatsResult;
 import com.stowbase.resource.version.service.ResourceVersionFindService;
 import com.stowbase.resource.version.service.ResourceVersionService;
-import com.stowbase.user.service.UserService;
 import java.util.ArrayList;
 import java.util.Collection;
 import java.util.List;

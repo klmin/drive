@@ -5,7 +5,7 @@ import static org.assertj.core.api.Assertions.assertThatThrownBy;
 import static org.mockito.BDDMockito.given;
 
 import com.stowbase.common.RepositoryTest;
-import com.stowbase.global.security.CustomUserDetails;
+import com.stowbase.identity.security.CustomUserDetails;
 import com.stowbase.share.setting.data.ShareSettingData;
 import com.stowbase.share.setting.entity.ShareSetting;
 import java.time.Instant;

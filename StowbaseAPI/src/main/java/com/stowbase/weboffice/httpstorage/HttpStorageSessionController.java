@@ -4,7 +4,7 @@ import com.stowbase.common.annotation.AnonymousAccessible;
 import com.stowbase.common.exception.ApiRuntimeException;
 import com.stowbase.common.response.ApiResponse;
 import com.stowbase.common.security.TenantContext;
-import com.stowbase.global.security.CustomUserDetails;
+import com.stowbase.identity.security.CustomUserDetails;
 import com.stowbase.permission.enums.SharePermissionType;
 import com.stowbase.permission.service.ResourcePermissionService;
 import com.stowbase.permission.support.RequestActor;
@@ -68,7 +68,7 @@ public class HttpStorageSessionController {
     public record OpenResponse(String url, Long expiresAt) {}
 
     @com.stowbase.common.config.externalapi.ExternalApi
-    @com.stowbase.global.security.RequiredApiScope(com.stowbase.apikey.enums.ApiKeyScope.WRITE)
+    @com.stowbase.identity.security.RequiredApiScope(com.stowbase.identity.apikey.enums.ApiKeyScope.WRITE)
     @PostMapping("/api/v1/office/client-sessions")
     @AnonymousAccessible
     public ResponseEntity<ApiResponse<OpenResponse>> open(

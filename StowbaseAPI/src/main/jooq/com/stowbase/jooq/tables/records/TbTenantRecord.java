@@ -4,11 +4,11 @@
 package com.stowbase.jooq.tables.records;
 
 
+import com.stowbase.identity.tenant.enums.LoginType;
+import com.stowbase.identity.tenant.enums.TenantStatus;
+import com.stowbase.identity.tenant.enums.TenantType;
+import com.stowbase.identity.tenant.enums.TenantUserMode;
 import com.stowbase.jooq.tables.TbTenant;
-import com.stowbase.tenant.enums.LoginType;
-import com.stowbase.tenant.enums.TenantStatus;
-import com.stowbase.tenant.enums.TenantType;
-import com.stowbase.tenant.enums.TenantUserMode;
 
 import java.time.Instant;
 

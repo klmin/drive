@@ -1,11 +1,11 @@
 package com.stowbase.download.service;
 
-import com.stowbase.apikey.data.ApiKeyRef;
 import com.stowbase.common.exception.ApiRuntimeException;
 import com.stowbase.download.token.DownloadPayload;
 import com.stowbase.download.token.MultiDownloadPayload;
 import com.stowbase.download.token.VersionDownloadPayload;
-import com.stowbase.global.security.SecurityUtil;
+import com.stowbase.identity.apikey.data.ApiKeyRef;
+import com.stowbase.identity.security.SecurityUtil;
 import com.stowbase.resource.exception.ResourceErrorCode;
 import jakarta.annotation.PostConstruct;
 import java.nio.charset.StandardCharsets;

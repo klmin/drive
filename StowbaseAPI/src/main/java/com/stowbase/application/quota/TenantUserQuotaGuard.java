@@ -1,11 +1,11 @@
 package com.stowbase.application.quota;
 
 import com.stowbase.common.exception.ApiRuntimeException;
+import com.stowbase.identity.tenant.service.TenantService;
+import com.stowbase.identity.user.service.UserFindService;
 import com.stowbase.platform.systemconfig.service.SystemConfigFindService;
 import com.stowbase.quota.exception.QuotaErrorCode;
 import com.stowbase.quota.policy.TenantQuotaPolicy;
-import com.stowbase.tenant.service.TenantService;
-import com.stowbase.user.service.UserFindService;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Component;
 import org.springframework.transaction.annotation.Propagation;

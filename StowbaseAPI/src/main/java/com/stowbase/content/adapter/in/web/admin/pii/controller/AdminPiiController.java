@@ -7,7 +7,7 @@ import com.stowbase.content.adapter.in.web.admin.pii.request.PiiSettingRequest;
 import com.stowbase.content.adapter.in.web.admin.pii.response.PiiHighFileResponse;
 import com.stowbase.content.adapter.in.web.admin.pii.response.PiiStatusResponse;
 import com.stowbase.content.adapter.in.web.admin.pii.usecase.AdminPiiUseCase;
-import com.stowbase.global.security.CustomUserDetails;
+import com.stowbase.identity.security.CustomUserDetails;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import jakarta.validation.Valid;

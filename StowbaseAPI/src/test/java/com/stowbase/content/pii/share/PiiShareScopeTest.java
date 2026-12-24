@@ -3,8 +3,8 @@ package com.stowbase.content.pii.share;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.mockito.BDDMockito.given;
 
+import com.stowbase.identity.user.data.UserData;
 import com.stowbase.share.enums.ShareType;
-import com.stowbase.user.data.UserData;
 import java.util.List;
 import java.util.Set;
 import org.junit.jupiter.api.Test;

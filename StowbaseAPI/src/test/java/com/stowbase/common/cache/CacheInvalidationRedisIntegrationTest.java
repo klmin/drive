@@ -2,9 +2,9 @@ package com.stowbase.common.cache;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
-import com.stowbase.accessrestriction.cache.AccessPolicyCache;
 import com.stowbase.common.redis.StowbaseRedisProperty;
-import com.stowbase.user.enums.RoleType;
+import com.stowbase.identity.accessrestriction.cache.AccessPolicyCache;
+import com.stowbase.identity.user.enums.RoleType;
 import io.micrometer.core.instrument.MeterRegistry;
 import io.micrometer.core.instrument.simple.SimpleMeterRegistry;
 import java.time.Duration;

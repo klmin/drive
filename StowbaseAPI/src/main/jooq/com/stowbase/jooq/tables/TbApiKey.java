@@ -4,13 +4,13 @@
 package com.stowbase.jooq.tables;
 
 
-import com.stowbase.apikey.enums.ApiKeyStatus;
 import com.stowbase.common.jooq.YnBooleanConverter;
+import com.stowbase.identity.apikey.enums.ApiKeyStatus;
+import com.stowbase.identity.user.enums.RoleType;
 import com.stowbase.jooq.DefaultSchema;
 import com.stowbase.jooq.Indexes;
 import com.stowbase.jooq.Keys;
 import com.stowbase.jooq.tables.records.TbApiKeyRecord;
-import com.stowbase.user.enums.RoleType;
 
 import java.time.Instant;
 import java.util.Arrays;

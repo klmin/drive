@@ -3,7 +3,7 @@ package com.stowbase.audit.support;
 import com.stowbase.audit.enums.AccessMethod;
 import com.stowbase.common.constants.StowbaseConstants;
 import com.stowbase.common.util.RequestPathUtil;
-import com.stowbase.global.security.CustomUserDetails;
+import com.stowbase.identity.security.CustomUserDetails;
 import jakarta.servlet.http.HttpServletRequest;
 import lombok.AccessLevel;
 import lombok.NoArgsConstructor;

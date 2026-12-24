@@ -1,12 +1,12 @@
 package com.stowbase.platform.basedomain.service;
 
 import com.stowbase.common.exception.ApiRuntimeException;
+import com.stowbase.identity.tenant.addressing.TenantAddressingStrategy;
 import com.stowbase.platform.basedomain.address.BaseDomainAddress;
 import com.stowbase.platform.basedomain.converter.BaseDomainConverter;
 import com.stowbase.platform.basedomain.exception.BaseDomainErrorCode;
 import com.stowbase.platform.basedomain.repository.BaseDomainRepository;
 import com.stowbase.platform.basedomain.result.BaseDomainUpsertResult;
-import com.stowbase.tenant.addressing.TenantAddressingStrategy;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;

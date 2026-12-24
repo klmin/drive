@@ -3,9 +3,9 @@ package com.stowbase.resource.audit;
 import com.stowbase.audit.context.AuditLogContext;
 import com.stowbase.audit.context.AuditLogContextHolder;
 import com.stowbase.audit.enums.EventName;
+import com.stowbase.identity.user.data.UserIdentity;
 import com.stowbase.resource.data.ResourceHierarchyData;
 import com.stowbase.resource.data.ResourceIdentity;
-import com.stowbase.user.data.UserIdentity;
 import lombok.AccessLevel;
 import lombok.NoArgsConstructor;
 

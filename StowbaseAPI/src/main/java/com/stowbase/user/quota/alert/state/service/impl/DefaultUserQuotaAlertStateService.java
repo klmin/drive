@@ -1,6 +1,7 @@
 package com.stowbase.user.quota.alert.state.service.impl;
 
 import com.stowbase.common.valid.StowbaseAssert;
+import com.stowbase.identity.user.service.UserFindService;
 import com.stowbase.user.quota.alert.state.converter.UserQuotaAlertStateConverter;
 import com.stowbase.user.quota.alert.state.dto.UserQuotaAlertStateEvaluateDto;
 import com.stowbase.user.quota.alert.state.entity.UserQuotaAlertState;
@@ -10,7 +11,6 @@ import com.stowbase.user.quota.alert.state.model.UserQuotaUsage;
 import com.stowbase.user.quota.alert.state.repository.UserQuotaAlertStateRepository;
 import com.stowbase.user.quota.alert.state.result.UserQuotaAlertStateUpsertResult;
 import com.stowbase.user.quota.alert.state.service.UserQuotaAlertStateService;
-import com.stowbase.user.service.UserFindService;
 import java.time.Instant;
 import java.util.List;
 import lombok.RequiredArgsConstructor;

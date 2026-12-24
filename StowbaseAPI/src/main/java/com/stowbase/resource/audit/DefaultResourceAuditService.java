@@ -2,7 +2,8 @@ package com.stowbase.resource.audit;
 
 import com.stowbase.audit.enums.EventName;
 import com.stowbase.common.objectmapper.util.ObjectMapperUtil;
-import com.stowbase.global.security.SecurityUtil;
+import com.stowbase.identity.security.SecurityUtil;
+import com.stowbase.identity.user.data.UserIdentity;
 import com.stowbase.partition.PartitionKey;
 import com.stowbase.permission.model.ResourceShareFarthest;
 import com.stowbase.permission.service.ResourcePermissionFindService;
@@ -13,7 +14,6 @@ import com.stowbase.resource.data.ResourceIdentity;
 import com.stowbase.resource.enums.ResourceLocation;
 import com.stowbase.resource.enums.ResourceType;
 import com.stowbase.resource.service.ResourceFindService;
-import com.stowbase.user.data.UserIdentity;
 import java.util.HashMap;
 import java.util.LinkedHashMap;
 import java.util.List;

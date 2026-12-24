@@ -5,8 +5,8 @@ import com.stowbase.api.v1.admin.sharesetting.response.AdminShareSettingResponse
 import com.stowbase.api.v1.admin.sharesetting.usecase.AdminShareSettingUseCase;
 import com.stowbase.common.config.externalapi.ExternalApi;
 import com.stowbase.common.response.ApiResponse;
-import com.stowbase.tenant.policy.TenantFeature;
-import com.stowbase.tenant.policy.TenantRestriction;
+import com.stowbase.identity.tenant.policy.TenantFeature;
+import com.stowbase.identity.tenant.policy.TenantRestriction;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import jakarta.validation.Valid;

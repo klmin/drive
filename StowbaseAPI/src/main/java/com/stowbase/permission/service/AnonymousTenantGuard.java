@@ -3,7 +3,7 @@ package com.stowbase.permission.service;
 import com.stowbase.common.exception.GlobalErrorCode;
 import com.stowbase.common.security.TenantContext;
 import com.stowbase.common.valid.StowbaseAssert;
-import com.stowbase.user.service.UserFindService;
+import com.stowbase.identity.user.service.UserFindService;
 import java.util.List;
 import java.util.Objects;
 import lombok.RequiredArgsConstructor;

@@ -13,6 +13,7 @@ import static org.jooq.impl.DSL.*;
 
 import com.stowbase.common.page.query.CursorPaginationQuery;
 import com.stowbase.common.search.enums.SortOrder;
+import com.stowbase.identity.user.enums.UserStatus;
 import com.stowbase.jooq.tables.TbResource;
 import com.stowbase.jooq.tables.TbTenant;
 import com.stowbase.jooq.tables.TbTrash;
@@ -22,7 +23,6 @@ import com.stowbase.resource.repository.ResourceCursorJooq;
 import com.stowbase.trash.data.TrashData;
 import com.stowbase.trash.enums.TrashSortField;
 import com.stowbase.trash.query.TrashListQuery;
-import com.stowbase.user.enums.UserStatus;
 import java.time.Instant;
 import java.util.ArrayList;
 import java.util.List;

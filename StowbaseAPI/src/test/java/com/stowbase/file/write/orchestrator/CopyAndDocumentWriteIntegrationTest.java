@@ -14,7 +14,7 @@ import com.stowbase.application.file.command.FileCopyCommand;
 import com.stowbase.document.dto.DocumentCreateDto;
 import com.stowbase.document.enums.DocumentTemplateType;
 import com.stowbase.document.service.DocumentService;
-import com.stowbase.global.security.CustomUserDetails;
+import com.stowbase.identity.security.CustomUserDetails;
 import com.stowbase.postprocess.orchestrator.PostProcessingOrchestratorRetry;
 import com.stowbase.resource.audit.ResourceAuditService;
 import com.stowbase.resource.entity.Resource;

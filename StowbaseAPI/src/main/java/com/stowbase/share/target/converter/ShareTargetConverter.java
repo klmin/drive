@@ -1,6 +1,6 @@
 package com.stowbase.share.target.converter;
 
-import com.stowbase.global.security.SecurityUtil;
+import com.stowbase.identity.security.SecurityUtil;
 import com.stowbase.partition.ShareTargetPartitionKey;
 import com.stowbase.permission.model.Permissions;
 import com.stowbase.permission.model.ResourcePermissionWithFarthest;
