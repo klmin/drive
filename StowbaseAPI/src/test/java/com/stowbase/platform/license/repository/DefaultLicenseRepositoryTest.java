@@ -17,13 +17,13 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.jdbc.core.JdbcTemplate;
 
 /**
- * License 어노테이션 매퍼 2개 이관 회귀 — {@link DefaultLicenseRepository}(JdbcClient upsert)·{@link DefaultLicenseQueryRepository}(JPA 읽기 3 + JdbcClient DB 시각)·{@link DefaultSeatLicenseRepository}(JPA count).
+ * License 어노테이션 매퍼 2개 이관 회귀 — {@link DefaultLicenseRepository}(JdbcClient upsert)·{@link DefaultLicenseQueryRepository}(JPA 읽기 3 + JdbcClient DB 시각)·{@link SeatLicenseRepository}(JPA count).
  * tb_license 는 FK 없음(tenant_seq 임의 값, UNIQUE tenant_seq). 트랜잭션 롤백.
  * 검증 포인트 = upsert INSERT(1, created_at/updated_at NOW()) → 충돌 UPDATE(1, data 교체·updated_at 갱신·created_at 유지), findLicense Map 4키(byte[]·Instant)·없는 테넌트 null,
  * findUpdatedAt 과 Map 의 updated_at 동등(서비스 캐시 check 3), 등록 테넌트 목록, DB 시각 ≈ now, ACTIVE 사용자 수(INACTIVE·다른 테넌트 제외).
  */
 @DisplayName(
-        "DefaultLicenseRepository / DefaultLicenseQueryRepository / DefaultSeatLicenseRepository — JdbcClient upsert + JPA(PostgreSQL Testcontainers)")
+        "DefaultLicenseRepository / DefaultLicenseQueryRepository / SeatLicenseRepository — JdbcClient upsert + JPA(PostgreSQL Testcontainers)")
 class DefaultLicenseRepositoryTest extends RepositoryTest {
 
     private static final int SUPER_ADMIN = 1;

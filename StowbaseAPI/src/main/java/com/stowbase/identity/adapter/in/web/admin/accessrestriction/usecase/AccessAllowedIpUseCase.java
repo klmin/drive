@@ -4,10 +4,10 @@ import com.stowbase.audit.aspect.annotation.AuditLog;
 import com.stowbase.common.security.TenantContext;
 import com.stowbase.identity.accessrestriction.service.AccessAllowedIpService;
 import com.stowbase.identity.adapter.in.web.admin.accessrestriction.request.AllowedIpsUpdateRequest;
+import com.stowbase.identity.setting.audit.SettingAuditService;
 import com.stowbase.identity.tenant.policy.TenantFeature;
 import com.stowbase.identity.tenant.policy.TenantFeatureRequired;
 import com.stowbase.identity.user.enums.RoleType;
-import com.stowbase.platform.systemconfig.audit.SettingAuditService;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 

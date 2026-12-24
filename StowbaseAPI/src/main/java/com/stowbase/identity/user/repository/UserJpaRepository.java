@@ -23,7 +23,7 @@ import org.springframework.data.repository.query.Param;
 import org.springframework.transaction.annotation.Transactional;
 
 /**
- * tb_user Spring Data JPA 선언 인터페이스 — **패키지 전용**. {@link DefaultUserQueryRepository}(DTO 단건·스칼라 조회 — 엔티티 반환 없음)·{@link DefaultUserRepository}(고칠 행 로드·잠금·유지 예외 UPDATE) 만 주입받아 위임한다.
+ * tb_user Spring Data JPA 선언 인터페이스 — **패키지 전용**. {@link DefaultUserQueryRepository}(DTO 단건·스칼라 조회 — 엔티티 반환 없음)·{@link DefaultUserRepository}(고칠 행 로드·잠금·유지 예외 UPDATE)·{@link DefaultSeatLicenseRepository}(좌석 수) 만 주입받아 위임한다.
  * 서비스에 노출하지 않는다. 시트 검사 INSERT…SELECT 는 jOOQ({@link DefaultUserRepository}).
  * 조회 결과가 2건 이상이면 Spring Data 가 {@code IncorrectResultSizeDataAccessException} 을 던진다(MyBatis TooManyResultsException 과 동일 의미).
  * <p>
@@ -127,6 +127,10 @@ interface UserJpaRepository extends JpaRepository<User, Integer> {
     @Query("select u.tenantSeq from User u where u.userSeq = :userSeq and u.isProtected = :isProtected")
     Optional<Integer> findTenantSeqByUserSeqAndIsProtected(
             @Param("userSeq") Integer userSeq, @Param("isProtected") Boolean isProtected);
+
+    @Transactional(readOnly = true)
+    @Query("select count(u) from User u where u.tenantSeq = :tenantSeq and u.status = :status")
+    long countByTenantSeqAndStatus(@Param("tenantSeq") Integer tenantSeq, @Param("status") UserStatus status);
 
     @Transactional(readOnly = true)
     @Query("select count(u) from User u where u.tenantSeq = :tenantSeq and u.userSeq in :userSeqList")

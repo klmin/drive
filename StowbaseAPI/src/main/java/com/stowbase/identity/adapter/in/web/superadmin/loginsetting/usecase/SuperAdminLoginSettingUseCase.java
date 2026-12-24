@@ -6,6 +6,8 @@ import com.stowbase.identity.adapter.in.web.superadmin.loginsetting.converter.Su
 import com.stowbase.identity.adapter.in.web.superadmin.loginsetting.request.SuperAdminLoginSettingRequest;
 import com.stowbase.identity.adapter.in.web.superadmin.loginsetting.request.SuperAdminLoginSettingSaveRequest;
 import com.stowbase.identity.adapter.in.web.superadmin.loginsetting.response.SuperAdminLoginSettingResponse;
+import com.stowbase.identity.setting.audit.SettingAuditLookupService;
+import com.stowbase.identity.setting.audit.SettingAuditService;
 import com.stowbase.identity.sso.protocol.exception.SsoProtocolErrorCode;
 import com.stowbase.identity.sso.provider.enums.SsoProviderScope;
 import com.stowbase.identity.sso.provider.service.SsoProviderFindService;
@@ -14,8 +16,6 @@ import com.stowbase.identity.superadmin.loginsetting.data.SuperAdminLoginSetting
 import com.stowbase.identity.superadmin.loginsetting.service.SuperAdminLoginSettingFindService;
 import com.stowbase.identity.superadmin.loginsetting.service.SuperAdminLoginSettingService;
 import com.stowbase.identity.tenant.enums.LoginType;
-import com.stowbase.platform.systemconfig.audit.SettingAuditLookupService;
-import com.stowbase.platform.systemconfig.audit.SettingAuditService;
 import java.util.List;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;

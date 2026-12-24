@@ -13,7 +13,7 @@ import com.stowbase.content.pii.policy.PiiTenantPolicy;
 import com.stowbase.content.pii.query.PiiQueryRepository;
 import com.stowbase.content.pii.query.PiiQueryRepository.Cursor;
 import com.stowbase.content.pii.query.PiiQueryRepository.HighFile;
-import com.stowbase.platform.systemconfig.audit.SettingAuditService;
+import com.stowbase.identity.setting.audit.SettingAuditService;
 import com.stowbase.platform.systemconfig.service.SystemConfigFindService;
 import com.stowbase.platform.systemconfig.service.SystemConfigService;
 import lombok.RequiredArgsConstructor;
@@ -41,7 +41,7 @@ public class AdminPiiUseCase {
         int tenantSeq = TenantContext.getOrThrow();
         return new PiiStatusResponse(
                 settings.isPiiScanEnabled(tenantSeq),
-                settings.findPiiSharePolicy(tenantSeq),
+                PiiSharePolicy.parse(settings.findPiiSharePolicy(tenantSeq)),
                 property.lowThreshold(),
                 queryRepository.countByLevelOfTenant(tenantSeq));
     }
@@ -52,9 +52,9 @@ public class AdminPiiUseCase {
     public void update(boolean scanEnabled, PiiSharePolicy sharePolicy, int requestUserSeq) {
         int tenantSeq = TenantContext.getOrThrow();
         boolean scanBefore = settings.isPiiScanEnabled(tenantSeq);
-        PiiSharePolicy policyBefore = settings.findPiiSharePolicy(tenantSeq);
+        PiiSharePolicy policyBefore = PiiSharePolicy.parse(settings.findPiiSharePolicy(tenantSeq));
         systemConfigService.upsertPiiScanStatus(tenantSeq, scanEnabled, requestUserSeq);
-        systemConfigService.upsertPiiSharePolicy(tenantSeq, sharePolicy, requestUserSeq);
+        systemConfigService.upsertPiiSharePolicy(tenantSeq, sharePolicy.name(), requestUserSeq);
         tenantPolicy.evict(tenantSeq);
         settingAuditService.recordSwitchChangeIfNeeded(SCAN_SETTING, scanBefore, scanEnabled);
         settingAuditService.recordChoiceChangeIfNeeded(SHARE_POLICY_SETTING, policyBefore, sharePolicy);

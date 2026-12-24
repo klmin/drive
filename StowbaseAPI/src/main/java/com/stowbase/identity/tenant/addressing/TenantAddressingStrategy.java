@@ -2,6 +2,7 @@ package com.stowbase.identity.tenant.addressing;
 
 import com.stowbase.identity.tenant.data.TenantData;
 import com.stowbase.identity.user.validation.DomainValidator;
+import com.stowbase.platform.basedomain.address.BaseDomainHostPolicy;
 import com.stowbase.platform.basedomain.data.BaseDomainData;
 import jakarta.servlet.http.HttpServletRequest;
 
@@ -15,7 +16,7 @@ import jakarta.servlet.http.HttpServletRequest;
  * 공통 규칙(시스템 공개 경로 스킵, INACTIVE·NOT_FOUND 404, 단일 테넌트/dev fallback, 404)은
  * {@link com.stowbase.identity.security.filter.TenantFilter} 가 담당하고, 전략은 "주소 → 테넌트 특정" 과 "origin 조립" 만 맡는다.
  */
-public interface TenantAddressingStrategy {
+public interface TenantAddressingStrategy extends BaseDomainHostPolicy {
 
     /**
      * 요청 주소(Host 또는 경로 마커)로 테넌트를 특정한다.
@@ -44,6 +45,7 @@ public interface TenantAddressingStrategy {
      * ({@code acme.192.168.0.10} 은 DNS 로 풀리지 않는다). PATH 모드는 베이스 도메인이 곧 공개 호스트라
      * IPv4 도 허용한다({@link PathTenantAddressing}).
      */
+    @Override
     default boolean isAcceptableBaseDomain(String host) {
         return DomainValidator.isValid(host) || DomainValidator.isLocalhost(host);
     }

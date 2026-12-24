@@ -47,7 +47,7 @@ public class PiiTenantPolicy implements TextDemand {
                 tenantSeq == null ? GLOBAL : tenantSeq,
                 k -> new Settings(
                         systemConfigFindService.isPiiScanEnabled(tenantSeq),
-                        systemConfigFindService.findPiiSharePolicy(tenantSeq)));
+                        PiiSharePolicy.parse(systemConfigFindService.findPiiSharePolicy(tenantSeq))));
     }
 
     private record Settings(boolean scanEnabled, PiiSharePolicy sharePolicy) {}
