@@ -2,16 +2,16 @@
 import { Stack, Typography } from '@mui/material';
 import Box from '@mui/material/Box';
 import { useEffect, useMemo, useState } from 'react';
-import api from '@/utils/api';
+import api from '@/shared/utils/api';
 import ApiKeyTable, { ADMIN_API_KEY_COLUMNS, HEAD_HEIGHT } from './ApiKeyTable';
 import type { ApiKeyColumn, ApiKeyRow } from './ApiKeyRowCells';
-import type { ApiKeyListPatch } from '@/components/common/ApiKeyContextMenu';
+import type { ApiKeyListPatch } from '@/shared/components/api-keys/ApiKeyContextMenu';
 import { ROW_HEIGHT } from './ApiKeyRowCells';
-import { parseApiKeysFiltersFromParams } from '@/utils/queryString';
-import type { Query } from '@/utils/queryString';
-import { isApiError } from '@/utils/apiResponse';
+import { parseApiKeysFiltersFromParams } from '@/shared/utils/queryString';
+import type { Query } from '@/shared/utils/queryString';
+import { isApiError } from '@/shared/utils/apiResponse';
 import type { Schemas } from '@/types/api';
-import { useRouter } from '@/hooks/useRouter';
+import { useRouter } from '@/shared/hooks/useRouter';
 
 /** 사용자·관리자·슈퍼관리자 목록 응답 — 목록 URL 에 따라 하나가 온다 */
 type ApiKeyListBody =

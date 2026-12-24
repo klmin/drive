@@ -1,8 +1,8 @@
 import { createContext, useContext, useEffect, useState, type ReactNode } from 'react';
 import type { Schemas } from '@/types/api';
-import api from '@/utils/api';
-import { isApiError } from '@/utils/apiResponse';
-import { LICENSE_PLAN } from '@/utils/license';
+import api from '@/shared/utils/api';
+import { isApiError } from '@/shared/utils/apiResponse';
+import { LICENSE_PLAN } from '@/shared/utils/license';
 
 export type BrandingConfig = {
     tabTitle: string | null;

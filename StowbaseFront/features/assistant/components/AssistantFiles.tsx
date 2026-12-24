@@ -1,14 +1,14 @@
-import Image from '@/components/common/Image';
+import Image from '@/shared/components/Image';
 import dayjs from 'dayjs';
 import { ButtonBase, Link, Stack, Typography } from '@mui/material';
 import { useTranslations } from 'use-intl';
-import palette from '@/theme/palette';
-import { useRouter } from '@/hooks/useRouter';
-import { getFileByFileType } from '@/constants/FILES';
-import convertBytesToReadableSize from '@/utils/math';
-import { toSearchPageQuery } from '@/utils/assistantCriteria';
-import ContentHighlight from '@/components/views/drive/ContentHighlight';
-import type { AssistantCriteria } from '@/utils/assistantCriteria';
+import palette from '@/shared/theme/palette';
+import { useRouter } from '@/shared/hooks/useRouter';
+import { getFileByFileType } from '@/shared/constants/FILES';
+import convertBytesToReadableSize from '@/shared/utils/math';
+import { toSearchPageQuery } from '@/features/assistant/utils/assistantCriteria';
+import ContentHighlight from '@/shared/components/ContentHighlight';
+import type { AssistantCriteria } from '@/features/assistant/utils/assistantCriteria';
 import type { Schemas } from '@/types/api';
 
 export type AssistantFile = Schemas['File'];

@@ -3,7 +3,7 @@ import type { ReactNode } from 'react';
 import { Box, Typography } from '@mui/material';
 import type { TypographyProps } from '@mui/material';
 import type { SystemStyleObject, Theme } from '@mui/system';
-import { BaseTooltip } from '@/components/common/tooltip/BaseTooltip';
+import { BaseTooltip } from '@/shared/components/tooltip/BaseTooltip';
 
 type EllipsisTextProps = {
     children?: ReactNode;

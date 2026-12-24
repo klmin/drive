@@ -10,12 +10,12 @@ import {
     Typography,
 } from '@mui/material';
 import CloseIcon from '@mui/icons-material/Close';
-import StyledButton from '@/components/common/button/StyledButton';
-import StyledTextField from '@/components/common/input/StyledTextField';
-import palette from '@/theme/palette';
-import { useSnackbarContext } from '@/provider/SnackbarProvider';
+import StyledButton from '@/shared/components/button/StyledButton';
+import StyledTextField from '@/shared/components/input/StyledTextField';
+import palette from '@/shared/theme/palette';
+import { useSnackbarContext } from '@/shared/provider/SnackbarProvider';
 import { useTranslations } from 'use-intl';
-import { copyTextToClipboard } from '@/utils/clipboard';
+import { copyTextToClipboard } from '@/shared/utils/clipboard';
 
 type ReissueApiKeyCompleteDialogProps = {
     open: boolean;

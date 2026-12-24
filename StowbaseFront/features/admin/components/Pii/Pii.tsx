@@ -3,15 +3,15 @@ import Box from '@mui/material/Box';
 import dayjs from 'dayjs';
 import { useCallback, useEffect, useState } from 'react';
 import { useTranslations } from 'use-intl';
-import palette from '@/theme/palette';
-import api from '@/utils/api';
-import { body, isApiError } from '@/utils/apiResponse';
+import palette from '@/shared/theme/palette';
+import api from '@/shared/utils/api';
+import { body, isApiError } from '@/shared/utils/apiResponse';
 import type { Schemas } from '@/types/api';
-import StyledButton from '@/components/common/button/StyledButton';
-import { CardTitle, Choice, OnOff, card } from '@/components/views/admin/common/SettingControls';
-import { useDialog } from '@/provider/DialogProvider';
-import { useSnackbarContext } from '@/provider/SnackbarProvider';
-import { piiCountsText, piiFindingNote } from '@/utils/pii';
+import StyledButton from '@/shared/components/button/StyledButton';
+import { CardTitle, Choice, OnOff, card } from '@/features/admin/components/common/SettingControls';
+import { useDialog } from '@/shared/provider/DialogProvider';
+import { useSnackbarContext } from '@/shared/provider/SnackbarProvider';
+import { piiCountsText, piiFindingNote } from '@/shared/utils/pii';
 
 /** 등급별 파일 수 표시 순서 — 백엔드 PiiLevel + 결과 없음 */
 const LEVELS = ['HIGH', 'LOW', 'NONE', 'UNSCANNED'];

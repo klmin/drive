@@ -1,21 +1,21 @@
 import { Stack, Typography, FormControl, RadioGroup, FormControlLabel } from '@mui/material';
 import Box from '@mui/material/Box';
-import palette from '@/theme/palette';
+import palette from '@/shared/theme/palette';
 import { useEffect, useRef, useState } from 'react';
 import type { ChangeEvent } from 'react';
-import api from '@/utils/api';
-import { isApiError } from '@/utils/apiResponse';
+import api from '@/shared/utils/api';
+import { isApiError } from '@/shared/utils/apiResponse';
 import type { Schemas } from '@/types/api';
 import { useTranslations } from 'use-intl';
-import { useUser } from '@/context/UserContext';
-import StyledButton from '@/components/common/button/StyledButton';
-import { useDialog } from '@/provider/DialogProvider';
-import { useSnackbarContext } from '@/provider/SnackbarProvider';
-import StyledTextField from '@/components/common/input/StyledTextField';
-import typography from '@/theme/typography';
-import StyledRadioButton from '@/components/common/button/StyledRadioButton';
+import { useUser } from '@/shared/context/UserContext';
+import StyledButton from '@/shared/components/button/StyledButton';
+import { useDialog } from '@/shared/provider/DialogProvider';
+import { useSnackbarContext } from '@/shared/provider/SnackbarProvider';
+import StyledTextField from '@/shared/components/input/StyledTextField';
+import typography from '@/shared/theme/typography';
+import StyledRadioButton from '@/shared/components/button/StyledRadioButton';
 import BrandingImageUploadRow, { BRANDING_IMAGE_TYPE } from './BrandingImageUploadRow';
-import { useRouter } from '@/hooks/useRouter';
+import { useRouter } from '@/shared/hooks/useRouter';
 
 export { BRANDING_IMAGE_TYPE };
 

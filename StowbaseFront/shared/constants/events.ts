@@ -1,4 +1,4 @@
-/** window 이벤트 — `utils/api` 가 응답마다 발행해 공유 상태(클라이언트 설정 등)를 다시 읽게 한다 */
+/** window 이벤트 — `shared/utils/api` 가 응답마다 발행해 공유 상태(클라이언트 설정 등)를 다시 읽게 한다 */
 export const APP_EVENT = {
     API_RESPONSE: 'api-response',
 } as const;

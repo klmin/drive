@@ -1,19 +1,19 @@
 import { useEffect } from 'react';
 import { CircularProgress } from '@mui/material';
-import api from '@/utils/api';
-import palette from '@/theme/palette';
-import { useRouter } from '@/hooks/useRouter';
-import { isLoggedIn, saveAuth, clearAuth, saveShareLinkToast } from '@/utils/authTokens';
-import { ROUTES } from '@/constants/routes';
-import { getResourceDetail } from '@/apis/resourceApi';
-import { getItemExt, isOfficePreviewable, isIntellectFile } from '@/constants/FILES';
-import { withRedirect } from '@/utils/safeRedirect';
-import { getOfficeEditUrl, getOfficeViewUrl } from '@/apis/webOfficeApi';
-import { getIntellectUrl } from '@/apis/intellectApi';
-import { body, errorCodeOf, isApiError, isAxiosResponse } from '@/utils/apiResponse';
+import api from '@/shared/utils/api';
+import palette from '@/shared/theme/palette';
+import { useRouter } from '@/shared/hooks/useRouter';
+import { isLoggedIn, saveAuth, clearAuth, saveShareLinkToast } from '@/shared/utils/authTokens';
+import { ROUTES } from '@/shared/constants/routes';
+import { getResourceDetail } from '@/features/drive/apis/resourceApi';
+import { getItemExt, isOfficePreviewable, isIntellectFile } from '@/shared/constants/FILES';
+import { withRedirect } from '@/shared/utils/safeRedirect';
+import { getOfficeEditUrl, getOfficeViewUrl } from '@/features/drive/apis/webOfficeApi';
+import { getIntellectUrl } from '@/features/drive/apis/intellectApi';
+import { body, errorCodeOf, isApiError, isAxiosResponse } from '@/shared/utils/apiResponse';
 import type { Schemas } from '@/types/api';
-import type { OfficeItem } from '@/apis/webOfficeApi';
-import PageHead from '@/components/common/PageHead';
+import type { OfficeItem } from '@/features/drive/apis/webOfficeApi';
+import PageHead from '@/shared/components/PageHead';
 
 type CurrentUser = Schemas['UserResponse'];
 

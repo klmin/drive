@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { getThumbnail } from '@/apis/resourceApi';
+import { getThumbnail } from '@/features/drive/apis/resourceApi';
 
 /** 서버가 만드는 동안 다시 묻는 간격 — 다 쓰면 그만두고, 다음에 고를 때 다시 묻는다 */
 const RETRY_DELAYS_MS = [1000, 2000, 4000, 8000];

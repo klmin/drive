@@ -10,15 +10,15 @@ import {
     Box,
     CircularProgress,
 } from '@mui/material';
-import Image from '@/components/common/Image';
+import Image from '@/shared/components/Image';
 import dayjs from 'dayjs';
-import palette from '@/theme/palette';
+import palette from '@/shared/theme/palette';
 import { useCallback, useEffect, useRef, useState } from 'react';
-import api from '@/utils/api';
+import api from '@/shared/utils/api';
 import { styled } from '@mui/material/styles';
-import typography from '@/theme/typography';
+import typography from '@/shared/theme/typography';
 import { useTranslations } from 'use-intl';
-import { isApiError } from '@/utils/apiResponse';
+import { isApiError } from '@/shared/utils/apiResponse';
 import type { Schemas } from '@/types/api';
 
 type UserLog = Schemas['AdminUserLogResponse'];

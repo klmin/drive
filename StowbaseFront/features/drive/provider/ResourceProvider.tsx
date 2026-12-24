@@ -1,11 +1,11 @@
 import { createContext, useContext, useEffect, useState, type ReactNode } from 'react';
-import { WINDOW_MESSAGE } from '@/constants/events';
-import { useUser } from '@/context/UserContext';
-import useWindowMessage from '@/hooks/useWindowMessage';
+import { WINDOW_MESSAGE } from '@/shared/constants/events';
+import { useUser } from '@/shared/context/UserContext';
+import useWindowMessage from '@/shared/hooks/useWindowMessage';
 import type { Schemas } from '@/types/api';
-import api from '@/utils/api';
-import { isApiError } from '@/utils/apiResponse';
-import { isLoggedIn, isAdminArea } from '@/utils/authTokens';
+import api from '@/shared/utils/api';
+import { isApiError } from '@/shared/utils/apiResponse';
+import { isLoggedIn, isAdminArea } from '@/shared/utils/authTokens';
 
 /** 폴더 트리(이동·복사 대상 고르기) */
 export type ResourceTreeNode = Schemas['ResourceTreeResponse'];

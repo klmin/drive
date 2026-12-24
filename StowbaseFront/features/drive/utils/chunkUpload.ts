@@ -1,7 +1,7 @@
 import type { AxiosResponse } from 'axios';
 import type { Schemas } from '@/types/api';
-import api from '@/utils/api';
-import type { ApiFailure } from '@/utils/apiResponse';
+import api from '@/shared/utils/api';
+import type { ApiFailure } from '@/shared/utils/apiResponse';
 
 /**
  * 청크 업로드(서버 경유 멀티파트) — 백엔드 /api/v1/uploads (docs/design/upload-session-as-built.md §3.5).

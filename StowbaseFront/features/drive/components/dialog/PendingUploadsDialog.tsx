@@ -10,11 +10,11 @@ import {
 } from '@mui/material';
 import { useTranslations } from 'use-intl';
 import dayjs from 'dayjs';
-import StyledButton from '@/components/common/button/StyledButton';
-import convertBytesToReadableSize from '@/utils/math';
-import { cancelPendingUpload, listPendingUploads } from '@/utils/chunkUpload';
-import type { UploadSession } from '@/utils/chunkUpload';
-import { useSnackbarContext } from '@/provider/SnackbarProvider';
+import StyledButton from '@/shared/components/button/StyledButton';
+import convertBytesToReadableSize from '@/shared/utils/math';
+import { cancelPendingUpload, listPendingUploads } from '@/features/drive/utils/chunkUpload';
+import type { UploadSession } from '@/features/drive/utils/chunkUpload';
+import { useSnackbarContext } from '@/shared/provider/SnackbarProvider';
 
 /**
  * 진행 중(PENDING) 청크 업로드 목록과 취소.

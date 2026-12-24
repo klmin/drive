@@ -1,9 +1,9 @@
 import { FormControl, FormLabel, MenuItem, Stack, Typography } from '@mui/material';
 import Box from '@mui/material/Box';
-import palette from '@/theme/palette';
+import palette from '@/shared/theme/palette';
 import { useTranslations } from 'use-intl';
-import StyledTextField from '@/components/common/input/StyledTextField';
-import StyledSelect from '@/components/common/input/StyledSelect';
+import StyledTextField from '@/shared/components/input/StyledTextField';
+import StyledSelect from '@/shared/components/input/StyledSelect';
 import type { ChangeEvent } from 'react';
 import type { Schemas } from '@/types/api';
 

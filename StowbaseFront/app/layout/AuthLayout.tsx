@@ -18,49 +18,53 @@ import {
     Typography,
 } from '@mui/material';
 import { styled } from '@mui/material/styles';
-import Image from '@/components/common/Image';
-import StyledTextField from '@/components/common/input/StyledTextField';
-import Menus from '@/components/views/Menus';
-import StyledButton from '@/components/common/button/StyledButton';
-import { useRouter } from '@/hooks/useRouter';
+import Image from '@/shared/components/Image';
+import StyledTextField from '@/shared/components/input/StyledTextField';
+import Menus from '@/app/layout/Menus';
+import StyledButton from '@/shared/components/button/StyledButton';
+import { useRouter } from '@/shared/hooks/useRouter';
 import { useTranslations } from 'use-intl';
-import palette from '@/theme/palette';
-import { getFile } from '@/constants/FILES';
-import api from '@/utils/api';
-import { isApiError, isAxiosResponse } from '@/utils/apiResponse';
+import palette from '@/shared/theme/palette';
+import { getFile } from '@/shared/constants/FILES';
+import api from '@/shared/utils/api';
+import { isApiError, isAxiosResponse } from '@/shared/utils/apiResponse';
 import type { Schemas } from '@/types/api';
-import NotificationsPopover from '@/components/views/NotificationsPopover';
-import { useDialog } from '@/provider/DialogProvider';
-import convertBytesToReadableSize from '@/utils/math';
-import { useUser } from '@/context/UserContext';
-import typography from '@/theme/typography';
-import { createDocument, getOfficeEditUrl } from '@/apis/webOfficeApi';
-import type { OfficeItem } from '@/apis/webOfficeApi';
-import useOfficeFeature from '@/hooks/useOfficeFeature';
-import type { OfficeCreateType } from '@/hooks/useOfficeFeature';
-import { useSnackbarContext } from '@/provider/SnackbarProvider';
-import useDevice from '@/hooks/useDevice';
-import useNavigate from '@/hooks/useNavigate';
-import useDragDrop from '@/hooks/useDragDrop';
-import { registerRecent } from '@/apis/recentApi';
-import { getResourceDetail } from '@/apis/resourceApi';
-import { useQuota } from '@/provider/QuotaProvider';
-import ProfileImage from '@/components/common/input/ProfileImage';
-import { clearAuth, isApiKeyLogin } from '@/utils/authTokens';
-import checkDevice from '@/utils/etc';
-import { getIntellectUrl } from '@/apis/intellectApi';
-import { closePendingPopup, openDocumentWindow, openPendingPopup } from '@/utils/documentWindow';
-import { BaseTooltip } from '../tooltip/BaseTooltip';
-import { ROUTES } from '@/constants/routes';
-import useLoginConfig from '@/hooks/useLoginConfig';
-import useClientConfig from '@/hooks/useClientConfig';
-import { tenantHref } from '@/utils/tenantPrefix';
-import LicenseWatermark from '@/components/common/LicenseWatermark';
-import PlaygroundBanner from '@/components/common/PlaygroundBanner';
-import useBrandingConfig from '@/hooks/useBrandingConfig';
-import { isPoweredByPlan } from '@/utils/license';
-import type { UploadNode } from '@/components/common/dialog/UploadDialog';
-import type { NotificationRow } from '@/components/views/setting/Notifications';
+import NotificationsPopover from '@/features/drive/components/NotificationsPopover';
+import { useDialog } from '@/shared/provider/DialogProvider';
+import convertBytesToReadableSize from '@/shared/utils/math';
+import { useUser } from '@/shared/context/UserContext';
+import typography from '@/shared/theme/typography';
+import { createDocument, getOfficeEditUrl } from '@/features/drive/apis/webOfficeApi';
+import type { OfficeItem } from '@/features/drive/apis/webOfficeApi';
+import useOfficeFeature from '@/features/drive/hooks/useOfficeFeature';
+import type { OfficeCreateType } from '@/features/drive/hooks/useOfficeFeature';
+import { useSnackbarContext } from '@/shared/provider/SnackbarProvider';
+import useDevice from '@/shared/hooks/useDevice';
+import useNavigate from '@/shared/hooks/useNavigate';
+import useDragDrop from '@/features/drive/hooks/useDragDrop';
+import { registerRecent } from '@/features/drive/apis/recentApi';
+import { getResourceDetail } from '@/features/drive/apis/resourceApi';
+import { useQuota } from '@/features/drive/provider/QuotaProvider';
+import ProfileImage from '@/shared/components/input/ProfileImage';
+import { clearAuth, isApiKeyLogin } from '@/shared/utils/authTokens';
+import checkDevice from '@/shared/utils/etc';
+import { getIntellectUrl } from '@/features/drive/apis/intellectApi';
+import {
+    closePendingPopup,
+    openDocumentWindow,
+    openPendingPopup,
+} from '@/features/drive/utils/documentWindow';
+import { BaseTooltip } from '@/shared/components/tooltip/BaseTooltip';
+import { ROUTES } from '@/shared/constants/routes';
+import useLoginConfig from '@/features/identity/hooks/useLoginConfig';
+import useClientConfig from '@/shared/hooks/useClientConfig';
+import { tenantHref } from '@/shared/utils/tenantPrefix';
+import LicenseWatermark from '@/shared/components/LicenseWatermark';
+import PlaygroundBanner from '@/app/layout/PlaygroundBanner';
+import useBrandingConfig from '@/shared/hooks/useBrandingConfig';
+import { isPoweredByPlan } from '@/shared/utils/license';
+import type { UploadNode } from '@/features/drive/components/dialog/UploadDialog';
+import type { NotificationRow } from '@/features/drive/components/Notifications';
 
 const Main = styled('main')(() => ({
     flexGrow: 1,

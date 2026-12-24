@@ -16,18 +16,18 @@ import {
     Stack,
     Typography,
 } from '@mui/material';
-import Image from '@/components/common/Image';
-import StyledTextField from '@/components/common/input/StyledTextField';
-import palette from '@/theme/palette';
-import typography from '@/theme/typography';
-import StyledCheckbox from '@/components/common/button/StyledCheckbox';
-import StyledButton from '@/components/common/button/StyledButton';
+import Image from '@/shared/components/Image';
+import StyledTextField from '@/shared/components/input/StyledTextField';
+import palette from '@/shared/theme/palette';
+import typography from '@/shared/theme/typography';
+import StyledCheckbox from '@/shared/components/button/StyledCheckbox';
+import StyledButton from '@/shared/components/button/StyledButton';
 import { useTranslations } from 'use-intl';
-import api from '@/utils/api';
-import { isApiError } from '@/utils/apiResponse';
+import api from '@/shared/utils/api';
+import { isApiError } from '@/shared/utils/apiResponse';
 import type { Schemas } from '@/types/api';
 import debounce from 'just-debounce-it';
-import ProfileImage from '@/components/common/input/ProfileImage';
+import ProfileImage from '@/shared/components/input/ProfileImage';
 
 type InviteUser = Schemas['UserSearchItem'];
 

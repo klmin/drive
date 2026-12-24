@@ -3,7 +3,7 @@ import type { ReactNode } from 'react';
 import { Typography } from '@mui/material';
 import type { TypographyProps } from '@mui/material';
 import type { SystemStyleObject, Theme } from '@mui/system';
-import { BaseTooltip } from '@/components/common/tooltip/BaseTooltip';
+import { BaseTooltip } from '@/shared/components/tooltip/BaseTooltip';
 import auditLogTokens from './auditLogTokens';
 
 const ellipsisSx: SystemStyleObject<Theme> = {

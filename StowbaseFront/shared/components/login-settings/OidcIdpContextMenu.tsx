@@ -1,10 +1,10 @@
 import { useState } from 'react';
 import { Menu, MenuItem, Typography } from '@mui/material';
 import { useTranslations } from 'use-intl';
-import palette from '@/theme/palette';
-import { useDialog } from '@/provider/DialogProvider';
-import UpdateIdpDialog from '@/components/common/dialog/UpdateIdpDialog';
-import type { OidcProviderItem } from '@/components/common/dialog/oidcProvider';
+import palette from '@/shared/theme/palette';
+import { useDialog } from '@/shared/provider/DialogProvider';
+import UpdateIdpDialog from '@/shared/components/login-settings/UpdateIdpDialog';
+import type { OidcProviderItem } from '@/shared/components/login-settings/oidcProvider';
 
 type OidcProvider = OidcProviderItem;
 

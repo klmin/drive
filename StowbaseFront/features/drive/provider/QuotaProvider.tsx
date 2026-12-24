@@ -1,10 +1,10 @@
 import { createContext, useContext, useEffect, useState, type ReactNode } from 'react';
-import { WINDOW_MESSAGE } from '@/constants/events';
-import useWindowMessage from '@/hooks/useWindowMessage';
+import { WINDOW_MESSAGE } from '@/shared/constants/events';
+import useWindowMessage from '@/shared/hooks/useWindowMessage';
 import type { Schemas } from '@/types/api';
-import api from '@/utils/api';
-import { isApiError } from '@/utils/apiResponse';
-import { isLoggedIn, isAdminArea } from '@/utils/authTokens';
+import api from '@/shared/utils/api';
+import { isApiError } from '@/shared/utils/apiResponse';
+import { isLoggedIn, isAdminArea } from '@/shared/utils/authTokens';
 
 export type Quota = Schemas['UserQuotaResponse'];
 

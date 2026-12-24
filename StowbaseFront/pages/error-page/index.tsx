@@ -1,9 +1,9 @@
 import Box from '@mui/material/Box';
 import { Typography } from '@mui/material';
-import { useRouter } from '@/hooks/useRouter';
+import { useRouter } from '@/shared/hooks/useRouter';
 import { useTranslations } from 'use-intl';
-import PageHead from '@/components/common/PageHead';
-import Image from '@/components/common/Image';
+import PageHead from '@/shared/components/PageHead';
+import Image from '@/shared/components/Image';
 
 export default function ErrorPage() {
     const router = useRouter();

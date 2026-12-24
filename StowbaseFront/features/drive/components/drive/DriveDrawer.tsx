@@ -1,19 +1,19 @@
 import { Box, Drawer, IconButton, Stack, Typography } from '@mui/material';
-import Image from '@/components/common/Image';
-import palette from '@/theme/palette';
-import { getFileByFileType, getItemExt } from '@/constants/FILES';
+import Image from '@/shared/components/Image';
+import palette from '@/shared/theme/palette';
+import { getFileByFileType, getItemExt } from '@/shared/constants/FILES';
 import { useEffect, useMemo, useState } from 'react';
 import type { Dispatch, SetStateAction } from 'react';
-import StyledToggle from '@/components/common/button/StyledToggle';
+import StyledToggle from '@/shared/components/button/StyledToggle';
 import { useTranslations } from 'use-intl';
-import Details from '@/components/views/drive/Details';
-import AiSummary from '@/components/views/drive/AiSummary';
-import AiSimilar from '@/components/views/drive/AiSimilar';
-import useClientConfig from '@/hooks/useClientConfig';
-import { useRouter } from '@/hooks/useRouter';
-import { BaseTooltip } from '@/components/common/tooltip/BaseTooltip';
-import type { DriveRow } from '@/components/views/drive/DriveRowCells';
-import type { User } from '@/context/UserContext';
+import Details from '@/features/drive/components/drive/Details';
+import AiSummary from '@/features/drive/components/drive/AiSummary';
+import AiSimilar from '@/features/drive/components/drive/AiSimilar';
+import useClientConfig from '@/shared/hooks/useClientConfig';
+import { useRouter } from '@/shared/hooks/useRouter';
+import { BaseTooltip } from '@/shared/components/tooltip/BaseTooltip';
+import type { DriveRow } from '@/features/drive/components/drive/DriveRowCells';
+import type { User } from '@/shared/context/UserContext';
 
 const PAGE_LABEL_KEYS = [
     { path: '/drive', key: 'common.label.myDrive' },

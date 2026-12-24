@@ -1,42 +1,43 @@
 import { ThemeProvider, createTheme } from '@mui/material/styles';
 import CssBaseline from '@mui/material/CssBaseline';
-import theme from '@/theme';
-import { calendarHeaderFormatOf } from '@/constants/dateFormats';
+import theme from '@/shared/theme';
+import { calendarHeaderFormatOf } from '@/shared/constants/dateFormats';
 import { CacheProvider } from '@emotion/react';
 import createCache from '@emotion/cache';
 import { useState, useEffect, useMemo } from 'react';
 import type { AbstractIntlMessages } from 'use-intl';
 import { Outlet } from 'react-router';
 import { CookiesProvider } from 'react-cookie';
-import { SnackbarProvider } from '@/provider/SnackbarProvider';
-import { DialogProvider } from '@/provider/DialogProvider';
+import { SnackbarProvider } from '@/shared/provider/SnackbarProvider';
+import { DialogProvider } from '@/shared/provider/DialogProvider';
 import { IntlProvider } from 'use-intl';
-import useAuth from '@/hooks/useAuth';
-import { UserContext } from '@/context/UserContext';
-import { ResourcesProvider } from '@/provider/ResourceProvider';
-import { AppProvider } from '@/provider/AppConfigProvider';
-import { TenantProvider } from '@/provider/TenantProvider';
-import { QuotaProvider } from '@/provider/QuotaProvider';
-import { UserProfileProvider } from '@/provider/UserProfileProvider';
-import DraggableImageBlocker from '@/hooks/draggableImageBlocker';
-import AuthLayout from '@/components/common/layout/AuthLayout';
-import AdminAuthLayout from '@/components/common/layout/AdminAuthLayout';
-import AnonymousAuthLayout from '@/components/common/layout/AnonymousAuthLayout';
-import { useRouter } from '@/hooks/useRouter';
-import { ClipboardProvider } from '@/provider/ClipboardProvider';
-import { isLoggedIn, getLanguage } from '@/utils/authTokens';
-import type { Role } from '@/utils/authTokens';
-import { BrandingConfigProvider } from '@/provider/BrandingConfigProvider';
-import RouteAnnouncer from '@/components/common/RouteAnnouncer';
-import LoginSuccessToast from '@/components/common/LoginSuccessToast';
-import api from '@/utils/api';
-import { LoginConfigProvider } from '@/provider/LoginConfigProvider';
-import { LicenseProvider } from '@/provider/LicenseProvider';
-import { ClientConfigProvider } from '@/provider/ClientConfigProvider';
-import SuperAdminAuthLayout from '@/components/common/layout/SuperAdminAuthLayout';
-import { ROUTES } from '@/constants/routes';
-import { getTenantPrefix } from '@/utils/tenantPrefix';
-import { listenIntellectApiKeyRequest } from '@/utils/apiKeySession';
+import useAuth from '@/shared/hooks/useAuth';
+import { UserContext } from '@/shared/context/UserContext';
+import { ResourcesProvider } from '@/features/drive/provider/ResourceProvider';
+import { AppProvider } from '@/app/AppConfigProvider';
+import { TenantProvider } from '@/shared/provider/TenantProvider';
+import { QuotaProvider } from '@/features/drive/provider/QuotaProvider';
+import { UserProfileProvider } from '@/features/identity/provider/UserProfileProvider';
+import DraggableImageBlocker from '@/app/draggableImageBlocker';
+import GlobalDialog from '@/app/GlobalDialog';
+import AuthLayout from '@/app/layout/AuthLayout';
+import AdminAuthLayout from '@/app/layout/AdminAuthLayout';
+import AnonymousAuthLayout from '@/app/layout/AnonymousAuthLayout';
+import { useRouter } from '@/shared/hooks/useRouter';
+import { ClipboardProvider } from '@/features/drive/provider/ClipboardProvider';
+import { isLoggedIn, getLanguage } from '@/shared/utils/authTokens';
+import type { Role } from '@/shared/utils/authTokens';
+import { BrandingConfigProvider } from '@/shared/provider/BrandingConfigProvider';
+import RouteAnnouncer from '@/app/RouteAnnouncer';
+import LoginSuccessToast from '@/app/LoginSuccessToast';
+import api from '@/shared/utils/api';
+import { LoginConfigProvider } from '@/features/identity/provider/LoginConfigProvider';
+import { LicenseProvider } from '@/features/admin/provider/LicenseProvider';
+import { ClientConfigProvider } from '@/shared/provider/ClientConfigProvider';
+import SuperAdminAuthLayout from '@/app/layout/SuperAdminAuthLayout';
+import { ROUTES } from '@/shared/constants/routes';
+import { getTenantPrefix } from '@/shared/utils/tenantPrefix';
+import { listenIntellectApiKeyRequest } from '@/shared/utils/apiKeySession';
 
 const emotionCache = createCache({ key: 'muicss', prepend: true });
 
@@ -95,7 +96,7 @@ export default function App() {
 
         const loadMessages = async () => {
             try {
-                const msgs: AbstractIntlMessages = (await import(`./messages/${lang}.json`))
+                const msgs: AbstractIntlMessages = (await import(`../messages/${lang}.json`))
                     .default;
                 setMessages(msgs);
             } catch (e) {
@@ -138,7 +139,7 @@ export default function App() {
                                     <RouteAnnouncer />
                                     <SnackbarProvider>
                                         <ClipboardProvider>
-                                            <DialogProvider>
+                                            <DialogProvider Dialogs={GlobalDialog}>
                                                 {isErrorPage ? (
                                                     <Outlet />
                                                 ) : isLoginPage ? (
@@ -291,7 +292,7 @@ function AppWithUser() {
             <UserContext.Provider value={memoUser}>
                 <ClientConfigProvider>
                     <ResourcesProvider>
-                        <DialogProvider>
+                        <DialogProvider Dialogs={GlobalDialog}>
                             {router.pathname === ROUTES.SHARE_PUBLIC_FOLDER ? (
                                 <AnonymousAuthLayout>
                                     <Outlet />
@@ -316,7 +317,7 @@ function AppWithUser() {
         return (
             <ClientConfigProvider>
                 <ResourcesProvider>
-                    <DialogProvider>
+                    <DialogProvider Dialogs={GlobalDialog}>
                         <Outlet />
                     </DialogProvider>
                 </ResourcesProvider>
@@ -367,7 +368,9 @@ function AppWithUser() {
                 <ResourcesProvider>
                     <QuotaProvider>
                         <UserProfileProvider>
-                            <DialogProvider>{renderWithLayout()}</DialogProvider>
+                            <DialogProvider Dialogs={GlobalDialog}>
+                                {renderWithLayout()}
+                            </DialogProvider>
                         </UserProfileProvider>
                     </QuotaProvider>
                 </ResourcesProvider>

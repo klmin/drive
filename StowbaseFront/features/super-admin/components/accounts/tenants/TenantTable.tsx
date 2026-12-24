@@ -23,11 +23,11 @@ import type {
 } from 'react-virtuoso';
 import type { TableCellProps } from '@mui/material';
 import { useTranslations } from 'use-intl';
-import palette from '@/theme/palette';
+import palette from '@/shared/theme/palette';
 import { TenantRowCells } from './TenantRowCells';
 import type { TenantContextMenuOpen, TenantListRow } from './TenantRowCells';
-import TenantContextMenu from '@/components/common/TenantContextMenu';
-import type { TenantContextMenuProps } from '@/components/common/TenantContextMenu';
+import TenantContextMenu from '@/features/super-admin/components/TenantContextMenu';
+import type { TenantContextMenuProps } from '@/features/super-admin/components/TenantContextMenu';
 
 type TenantColumn = {
     field: string;

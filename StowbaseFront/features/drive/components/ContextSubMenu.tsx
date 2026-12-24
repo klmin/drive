@@ -2,7 +2,7 @@ import { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import type { CSSProperties, HTMLAttributes, MouseEvent, ReactNode } from 'react';
 import { Box, Menu, MenuItem, Stack, Typography } from '@mui/material';
 import type { MenuItemProps } from '@mui/material';
-import palette from '@/theme/palette';
+import palette from '@/shared/theme/palette';
 
 /**
  * 하위 메뉴 자리 — 지금은 시험용 항목만 그린다(ContextMenu 의 하위 메뉴 항목에 마우스를 올리면 뜬다).

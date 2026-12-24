@@ -1,16 +1,16 @@
-import StyledTextField from '@/components/common/input/StyledTextField';
+import StyledTextField from '@/shared/components/input/StyledTextField';
 import { Container, Box, Typography } from '@mui/material';
 import { useEffect, useState } from 'react';
 import type { KeyboardEvent } from 'react';
 import { isAxiosError } from 'axios';
-import StyledButton from '@/components/common/button/StyledButton';
-import palette from '@/theme/palette';
-import PageHead from '@/components/common/PageHead';
+import StyledButton from '@/shared/components/button/StyledButton';
+import palette from '@/shared/theme/palette';
+import PageHead from '@/shared/components/PageHead';
 import { useTranslations } from 'use-intl';
-import typography from '@/theme/typography';
-import { useRouter } from '@/hooks/useRouter';
-import { useSnackbarContext } from '@/provider/SnackbarProvider';
-import api from '@/utils/api';
+import typography from '@/shared/theme/typography';
+import { useRouter } from '@/shared/hooks/useRouter';
+import { useSnackbarContext } from '@/shared/provider/SnackbarProvider';
+import api from '@/shared/utils/api';
 import {
     getMfaVerify,
     removeMfaVerify,
@@ -19,10 +19,10 @@ import {
     takeLoginRedirect,
     getOAuth2LoginPending,
     removeOAuth2LoginPending,
-} from '@/utils/authTokens';
-import useLoginConfig from '@/hooks/useLoginConfig';
-import { ROUTES } from '@/constants/routes';
-import { body, errorCodeOf, isApiError } from '@/utils/apiResponse';
+} from '@/shared/utils/authTokens';
+import useLoginConfig from '@/features/identity/hooks/useLoginConfig';
+import { ROUTES } from '@/shared/constants/routes';
+import { body, errorCodeOf, isApiError } from '@/shared/utils/apiResponse';
 import type { Schemas } from '@/types/api';
 
 /** MFA 검증 실패 본문 — Spring 기본 오류 본문의 HTTP status 로 분기한다 */

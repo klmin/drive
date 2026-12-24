@@ -1,7 +1,7 @@
 import { FormControlLabel, FormHelperText, Stack, Typography } from '@mui/material';
 import { useTranslations } from 'use-intl';
-import StyledCheckbox from '@/components/common/button/StyledCheckbox';
-import { FieldErrorMessage } from '@/components/common/input/StyledTextField';
+import StyledCheckbox from '@/shared/components/button/StyledCheckbox';
+import { FieldErrorMessage } from '@/shared/components/input/StyledTextField';
 
 // 계정에 부여할 수 있는 역할(서버 RoleType.isRegistrable 과 같은 범위) — 화면 표시 순서
 export const ASSIGNABLE_ROLES: string[] = ['USER', 'ADMIN'];

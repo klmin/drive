@@ -1,7 +1,7 @@
 import { Typography } from '@mui/material';
 import type { TypographyProps } from '@mui/material';
 import type { SystemStyleObject, Theme } from '@mui/system';
-import { isMaskedValue } from '@/utils/masking';
+import { isMaskedValue } from '@/shared/utils/masking';
 
 /** 숨긴 값 자리에 블러로 깔아 두는 글자 — 실제 값과 무관한 고정 문구 */
 const DEFAULT_DUMMY = 'xxxxxxxxxx@xxxxxxxx.xxx';

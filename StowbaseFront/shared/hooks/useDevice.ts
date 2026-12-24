@@ -1,5 +1,5 @@
 import { useState, useEffect } from 'react';
-import checkDevice from '@/utils/etc';
+import checkDevice from '@/shared/utils/etc';
 
 export type DeviceState = {
     isMobile: boolean;

@@ -22,27 +22,27 @@ import type {
     TableVirtuosoHandle,
 } from 'react-virtuoso';
 import type { TableHeadProps } from '@mui/material';
-import palette from '@/theme/palette';
-import typography from '@/theme/typography';
-import Image from '@/components/common/Image';
+import palette from '@/shared/theme/palette';
+import typography from '@/shared/theme/typography';
+import Image from '@/shared/components/Image';
 import { forwardRef, useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import type { Dispatch, MouseEvent, MutableRefObject, SetStateAction } from 'react';
 import { useTranslations } from 'use-intl';
-import { useRouter } from '@/hooks/useRouter';
-import api from '@/utils/api';
-import { useDialog } from '@/provider/DialogProvider';
-import useOfficeViewer from '@/hooks/useOfficeViewer';
-import { buildSortedQuery } from '@/utils/queryString';
-import { BaseTooltip } from '@/components/common/tooltip/BaseTooltip';
-import StyledCheckbox from '@/components/common/button/StyledCheckbox';
-import { useDriveDownload } from '@/hooks/useDriveDownload';
-import useDevice from '@/hooks/useDevice';
+import { useRouter } from '@/shared/hooks/useRouter';
+import api from '@/shared/utils/api';
+import { useDialog } from '@/shared/provider/DialogProvider';
+import useOfficeViewer from '@/features/drive/hooks/useOfficeViewer';
+import { buildSortedQuery } from '@/shared/utils/queryString';
+import { BaseTooltip } from '@/shared/components/tooltip/BaseTooltip';
+import StyledCheckbox from '@/shared/components/button/StyledCheckbox';
+import { useDriveDownload } from '@/features/drive/hooks/useDriveDownload';
+import useDevice from '@/shared/hooks/useDevice';
 import { ShareRowCells } from './ShareRowCells';
 import type { ShareRow } from './ShareRowCells';
-import ShareContextMenu from '@/components/common/ShareContextMenu';
-import type { ShareContextMenuState } from '@/components/common/ShareContextMenu';
-import { useUser } from '@/context/UserContext';
-import type { DrivePreviewOptions } from '@/components/views/drive/DriveRowCells';
+import ShareContextMenu from '@/features/drive/components/ShareContextMenu';
+import type { ShareContextMenuState } from '@/features/drive/components/ShareContextMenu';
+import { useUser } from '@/shared/context/UserContext';
+import type { DrivePreviewOptions } from '@/features/drive/components/drive/DriveRowCells';
 
 type ResourceSeq = ShareRow['resourceSeq'];
 

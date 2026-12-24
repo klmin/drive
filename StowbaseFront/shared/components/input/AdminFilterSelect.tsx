@@ -2,9 +2,9 @@ import { useState } from 'react';
 import { TextField } from '@mui/material';
 import type { TextFieldProps } from '@mui/material';
 import type { SystemStyleObject, Theme } from '@mui/system';
-import palette from '@/theme/palette';
-import typography from '@/theme/typography';
-import ArrowIcon from '@/components/common/icons/ArrowIcon';
+import palette from '@/shared/theme/palette';
+import typography from '@/shared/theme/typography';
+import ArrowIcon from '@/shared/components/icons/ArrowIcon';
 
 /**
  * 관리자 필터 바 입력 공통 스타일 — 높이 32 / radius 6.

@@ -1,10 +1,10 @@
 import type { ChangeEvent } from 'react';
 import { Box, FormControl, FormLabel, Typography } from '@mui/material';
 import { useTranslations } from 'use-intl';
-import StyledTextField from '@/components/common/input/StyledTextField';
-import palette from '@/theme/palette';
-import typography from '@/theme/typography';
-import { splitTenantAddress } from '@/utils/tenantPrefix';
+import StyledTextField from '@/shared/components/input/StyledTextField';
+import palette from '@/shared/theme/palette';
+import typography from '@/shared/theme/typography';
+import { splitTenantAddress } from '@/shared/utils/tenantPrefix';
 
 type FixedPartProps = { text: string; side: 'before' | 'after' };
 

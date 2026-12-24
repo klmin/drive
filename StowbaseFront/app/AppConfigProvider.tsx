@@ -1,5 +1,5 @@
 import { createContext, useEffect, useState, type ReactNode } from 'react';
-import { loadConfig, type AppConfig } from '@/provider/configLoader';
+import { loadConfig, type AppConfig } from '@/shared/provider/configLoader';
 
 export const AppConfigContext = createContext<AppConfig | null>(null);
 

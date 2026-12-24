@@ -1,11 +1,11 @@
 import { useState } from 'react';
 import { Box, ButtonBase, Collapse, Typography } from '@mui/material';
-import { useRouter } from '@/hooks/useRouter';
+import { useRouter } from '@/shared/hooks/useRouter';
 import { useTranslations } from 'use-intl';
-import palette from '@/theme/palette';
-import useNavigate from '@/hooks/useNavigate';
-import ArrowIcon from '@/components/common/icons/ArrowIcon';
-import { ADMIN_MENU_PATHS } from '@/constants/routes';
+import palette from '@/shared/theme/palette';
+import useNavigate from '@/shared/hooks/useNavigate';
+import ArrowIcon from '@/shared/components/icons/ArrowIcon';
+import { ADMIN_MENU_PATHS } from '@/shared/constants/routes';
 
 type MenuGroupKey = 'accounts' | 'system-settings' | 'security' | 'service';
 

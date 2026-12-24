@@ -2,17 +2,17 @@
 import { useState } from 'react';
 import { Stack, Typography } from '@mui/material';
 import { useTranslations } from 'use-intl';
-import { useDialog } from '@/provider/DialogProvider';
-import ApiKeyCreateButton from '@/components/common/button/ApiKeyCreateButton';
-import ApiKeys from '@/components/views/admin/security/api-keys/ApiKeys';
+import { useDialog } from '@/shared/provider/DialogProvider';
+import ApiKeyCreateButton from '@/shared/components/api-keys/ApiKeyCreateButton';
+import ApiKeys from '@/shared/components/api-keys/ApiKeys';
 import {
     ADMIN_API_KEY_COLUMNS,
     MY_API_KEY_COLUMNS,
     SUPER_ADMIN_API_KEY_COLUMNS,
-} from '@/components/views/admin/security/api-keys/ApiKeyTable';
-import useClientConfig from '@/hooks/useClientConfig';
-import type { ApiKeyColumn } from '@/components/views/admin/security/api-keys/ApiKeyRowCells';
-import type { Query } from '@/utils/queryString';
+} from '@/shared/components/api-keys/ApiKeyTable';
+import useClientConfig from '@/shared/hooks/useClientConfig';
+import type { ApiKeyColumn } from '@/shared/components/api-keys/ApiKeyRowCells';
+import type { Query } from '@/shared/utils/queryString';
 
 /** 키를 다루는 역할 — 역할마다 API 경로·발급 다이얼로그·컬럼이 다르다 */
 export type ApiKeyRoleType = 'USER' | 'ADMIN' | 'SUPER_ADMIN';

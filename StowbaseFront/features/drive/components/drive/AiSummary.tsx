@@ -2,12 +2,12 @@ import { Box, CircularProgress, Stack, Typography } from '@mui/material';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { useTranslations } from 'use-intl';
 import dayjs from 'dayjs';
-import api from '@/utils/api';
-import palette from '@/theme/palette';
-import StyledButton from '@/components/common/button/StyledButton';
-import { body } from '@/utils/apiResponse';
+import api from '@/shared/utils/api';
+import palette from '@/shared/theme/palette';
+import StyledButton from '@/shared/components/button/StyledButton';
+import { body } from '@/shared/utils/apiResponse';
 import type { Schemas } from '@/types/api';
-import type { DriveRow } from '@/components/views/drive/DriveRowCells';
+import type { DriveRow } from '@/features/drive/components/drive/DriveRowCells';
 
 type Summary = Schemas['ResourceSummaryResponse'];
 type SummaryEnvelope = Schemas['ApiResponseResourceSummaryResponse'];

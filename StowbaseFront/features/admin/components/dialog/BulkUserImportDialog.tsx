@@ -20,15 +20,15 @@ import {
     Typography,
     Link,
 } from '@mui/material';
-import StyledButton from '@/components/common/button/StyledButton';
+import StyledButton from '@/shared/components/button/StyledButton';
 import { useTranslations } from 'use-intl';
-import { useSnackbarContext } from '@/provider/SnackbarProvider';
-import palette from '@/theme/palette';
-import StyledCheckbox from '../button/StyledCheckbox';
-import api from '@/utils/api';
-import { isAxiosResponse } from '@/utils/apiResponse';
-import { download, downloadCsvText } from '@/utils/file';
-import useClientConfig from '@/hooks/useClientConfig';
+import { useSnackbarContext } from '@/shared/provider/SnackbarProvider';
+import palette from '@/shared/theme/palette';
+import StyledCheckbox from '@/shared/components/button/StyledCheckbox';
+import api from '@/shared/utils/api';
+import { isAxiosResponse } from '@/shared/utils/apiResponse';
+import { download, downloadCsvText } from '@/shared/utils/file';
+import useClientConfig from '@/shared/hooks/useClientConfig';
 
 type BulkUserImportDialogProps = {
     open: boolean;

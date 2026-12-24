@@ -1,22 +1,22 @@
 import { Box, Chip, Stack, Typography } from '@mui/material';
-import { getItemExt } from '@/constants/FILES';
+import { getItemExt } from '@/shared/constants/FILES';
 import { useEffect, useState } from 'react';
-import convertBytesToReadableSize from '@/utils/math';
+import convertBytesToReadableSize from '@/shared/utils/math';
 import dayjs from 'dayjs';
 import { useTranslations } from 'use-intl';
-import api from '@/utils/api';
-import { useRouter } from '@/hooks/useRouter';
-import Image from '@/components/common/Image';
-import ProfileImage from '@/components/common/input/ProfileImage';
-import useClientConfig from '@/hooks/useClientConfig';
-import useThumbnail from '@/hooks/useThumbnail';
-import palette from '@/theme/palette';
-import { useUser } from '@/context/UserContext';
-import { getResourceDetail } from '@/apis/resourceApi';
-import { piiCountsText, piiFindingNote } from '@/utils/pii';
-import { body, isApiError } from '@/utils/apiResponse';
+import api from '@/shared/utils/api';
+import { useRouter } from '@/shared/hooks/useRouter';
+import Image from '@/shared/components/Image';
+import ProfileImage from '@/shared/components/input/ProfileImage';
+import useClientConfig from '@/shared/hooks/useClientConfig';
+import useThumbnail from '@/features/drive/hooks/useThumbnail';
+import palette from '@/shared/theme/palette';
+import { useUser } from '@/shared/context/UserContext';
+import { getResourceDetail } from '@/features/drive/apis/resourceApi';
+import { piiCountsText, piiFindingNote } from '@/shared/utils/pii';
+import { body, isApiError } from '@/shared/utils/apiResponse';
 import type { Schemas } from '@/types/api';
-import type { DriveRow } from '@/components/views/drive/DriveRowCells';
+import type { DriveRow } from '@/features/drive/components/drive/DriveRowCells';
 
 type DetailsProps = {
     selectedDrive: DriveRow;

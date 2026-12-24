@@ -9,8 +9,8 @@ import {
     isDefaultSort,
     withOwner,
     withoutChip,
-} from '@/utils/assistantCriteria';
-import type { AssistantCriteria, CriteriaChip } from '@/utils/assistantCriteria';
+} from '@/features/assistant/utils/assistantCriteria';
+import type { AssistantCriteria, CriteriaChip } from '@/features/assistant/utils/assistantCriteria';
 
 type CriteriaChipsProps = {
     criteria: AssistantCriteria;

@@ -10,8 +10,8 @@ import {
 import CloseIcon from '@mui/icons-material/Close';
 import { useTranslations } from 'use-intl';
 import dayjs from 'dayjs';
-import palette from '@/theme/palette';
-import StyledButton from '@/components/common/button/StyledButton';
+import palette from '@/shared/theme/palette';
+import StyledButton from '@/shared/components/button/StyledButton';
 import type { Schemas } from '@/types/api';
 
 type ConversationListProps = {

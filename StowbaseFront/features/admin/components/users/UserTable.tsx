@@ -1,4 +1,4 @@
-import StyledCheckbox from '@/components/common/button/StyledCheckbox';
+import StyledCheckbox from '@/shared/components/button/StyledCheckbox';
 import {
     Box,
     Stack,
@@ -11,8 +11,8 @@ import {
     Typography,
 } from '@mui/material';
 import { styled } from '@mui/material/styles';
-import palette from '@/theme/palette';
-import typography from '@/theme/typography';
+import palette from '@/shared/theme/palette';
+import typography from '@/shared/theme/typography';
 import { forwardRef, useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import type {
     ComponentProps,
@@ -23,13 +23,16 @@ import type {
     SetStateAction,
 } from 'react';
 import { useTranslations } from 'use-intl';
-import { useUser } from '@/context/UserContext';
-import StyledContextMenu from '@/components/common/AdminContextMenu';
-import type { AdminMenuState, AdminUserListPatch } from '@/components/common/AdminContextMenu';
-import { useRouter } from '@/hooks/useRouter';
-import { useUserDelete } from '@/hooks/useUserDelete';
-import { useLicense } from '@/provider/LicenseProvider';
-import { BaseTooltip } from '@/components/common/tooltip/BaseTooltip';
+import { useUser } from '@/shared/context/UserContext';
+import StyledContextMenu from '@/features/admin/components/AdminContextMenu';
+import type {
+    AdminMenuState,
+    AdminUserListPatch,
+} from '@/features/admin/components/AdminContextMenu';
+import { useRouter } from '@/shared/hooks/useRouter';
+import { useUserDelete } from '@/features/admin/hooks/useUserDelete';
+import { useLicense } from '@/features/admin/provider/LicenseProvider';
+import { BaseTooltip } from '@/shared/components/tooltip/BaseTooltip';
 import { PerfProfiler } from '@/tests/perf/PerfProfiler';
 import { TableVirtuoso } from 'react-virtuoso';
 import type {
@@ -44,8 +47,8 @@ import type {
 import { UserRowCells } from './UserRowCells';
 import type { UserContextMenuOpen, UserListRow } from './UserRowCells';
 import UserLogTable from './UserLogTable';
-import useDevice from '@/hooks/useDevice';
-import useMarqueeSelection from '@/hooks/useMarqueeSelection';
+import useDevice from '@/shared/hooks/useDevice';
+import useMarqueeSelection from '@/shared/hooks/useMarqueeSelection';
 
 const Root = styled('div')(({ theme }) => ({
     width: '100%',

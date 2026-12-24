@@ -1,8 +1,8 @@
 import { forwardRef } from 'react';
 import { Box, Typography } from '@mui/material';
-import Image from '@/components/common/Image';
+import Image from '@/shared/components/Image';
 import { useTranslations } from 'use-intl';
-import palette from '@/theme/palette';
+import palette from '@/shared/theme/palette';
 
 /** developers 플레이그라운드 접속 표시 상단 배너 */
 const PlaygroundBanner = forwardRef<HTMLDivElement>(function PlaygroundBanner(_props, ref) {

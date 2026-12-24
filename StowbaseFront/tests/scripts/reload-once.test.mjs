@@ -3,7 +3,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 
 register('./support/hooks.mjs', import.meta.url);
-const { clearReload, reloadOnce } = await import('@/utils/reloadOnce');
+const { clearReload, reloadOnce } = await import('@/shared/utils/reloadOnce');
 
 function browser(href) {
     const store = new Map();

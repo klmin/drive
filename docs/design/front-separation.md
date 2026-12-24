@@ -204,7 +204,7 @@ client_body_timeout 60s;          # 본문 수신이 멈춘 연결 정리. 읽�
 
 | 상황 | 지금 | 옮긴 뒤 |
 |---|---|---|
-| 없는·비활성 테넌트 `/t/nope/drive/` | 서버가 `/error-page?reason=tenant` 로 302 | 화면 HTML 이 먼저 뜬다. 오류 페이지 이동은 `api` 래퍼(`utils/api.ts` `handleAuthError`)가 TENANT_004 를 받았을 때 한다 |
+| 없는·비활성 테넌트 `/t/nope/drive/` | 서버가 `/error-page?reason=tenant` 로 302 | 화면 HTML 이 먼저 뜬다. 오류 페이지 이동은 `api` 래퍼(`shared/utils/api.ts` `handleAuthError`)가 TENANT_004 를 받았을 때 한다 |
 | 없는 화면 경로 | `/error-page` 로 302 | nginx `404.html` |
 | 본문을 아주 느리게 보내는 업로드 연결 | Apache `mod_reqtimeout`(최소 500B/s)이 끊는다 | nginx `client_body_timeout`(읽기 간격 60초)만 있다. 60초 안에 조금씩 보내면 백엔드 연결·업로드 허가를 오래 잡는다. 백엔드 `STOWBASE_TOMCAT_CONNECTION_TIMEOUT`(20초)도 읽기 한 번 기준이라 같다. 운영에서 문제가 되면 nginx 앞 LB·WAF 의 최소 속도나 `limit_conn` 으로 막는다 |
 

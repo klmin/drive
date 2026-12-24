@@ -1,6 +1,6 @@
 import type { Body, Ok, Schemas } from '@/types/api';
-import api from '@/utils/api';
-import { body } from '@/utils/apiResponse';
+import api from '@/shared/utils/api';
+import { body } from '@/shared/utils/apiResponse';
 
 const BASE = 'assistant/conversations';
 

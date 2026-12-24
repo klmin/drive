@@ -1,6 +1,6 @@
 import type { Components, Theme } from '@mui/material/styles';
-import palette from '@/theme/palette';
-import breakpoints from '@/theme/breakpoints';
+import palette from '@/shared/theme/palette';
+import breakpoints from '@/shared/theme/breakpoints';
 
 //list-button - 36px (AuthLayout New Drop Menu)
 const menuListItemButton: Components<Theme>['MuiListItemButton'] = {

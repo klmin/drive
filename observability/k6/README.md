@@ -112,7 +112,7 @@ docker compose --profile loadtest run --rm k6 run -e PROFILE=smoke /scripts/down
 docker compose --profile loadtest run --rm k6 run -e LARGE_MB=80 /scripts/download.js    # 큰 파일 크기(32MB 이상)
 ```
 
-- 프론트(`StowbaseFront/hooks/useDriveDownload.ts`)와 같은 순서 — 다운로드 토큰 발급 → 받은 `linkUrl` 로 GET. `linkUrl` 은 API 기준 상대경로(`/files/download?dt=…`)라 `/api/v1` 뒤에 붙인다.
+- 프론트(`StowbaseFront/features/drive/hooks/useDriveDownload.ts`)와 같은 순서 — 다운로드 토큰 발급 → 받은 `linkUrl` 로 GET. `linkUrl` 은 API 기준 상대경로(`/files/download?dt=…`)라 `/api/v1` 뒤에 붙인다.
 - 작은 파일은 seed 파일, zip 은 seed 폴더(파일 20개). 큰 파일은 VU 마다 처음 한 번 `k6-download-large-<MB>mb.txt` 를 청크 업로드로 올려 두고 재사용한다(크기를 바꾸면 이전 것은 지운다 — 사용자 용량 100MB).
 - 본문은 k6 메모리에 담지 않고(`responseType: none`) `Content-Length` 로 크기만 확인한다. 받은 양은 `data_received`.
 - 리다이렉트는 따라가지 않는다 — 잘못된 경로·만료 토큰은 302 → 에러 페이지(200)라 따라가면 실패가 성공으로 보인다.
@@ -520,7 +520,7 @@ bash observability/k6/results/2026-11-22-s3-pool/run-k6.sh after-abuse abuse-par
 - WAS 인스턴스 단위 `java.util.concurrent.Semaphore`(JVM 안의 카운터, OS 세마포어 아님) 50 안팎:
   `tryAcquire()`(기다리지 않음) 실패 → 본문을 읽기 전에 503 + `Retry-After: 1`, 성공하면 처리 후 `finally` 에서 반납. 업로드가 없을 때는 Tomcat 200 을 다른 API 가 다 쓴다 — 미리 떼어 두는 게 아니라 최대치만 묶는다.
 - 세션 단위·Redis 로 세지 않는 이유: 한 세션의 파트가 여러 WAS 로 흩어지고, Redis 카운터는 WAS 가 죽으면 반납되지 않는다. 지키려는 것은 그 WAS 의 Tomcat 스레드와 S3 풀이다. WAS 가 여러 대면 전체 상한 = 50 × 대수.
-- 프론트(`StowbaseFront/utils/chunkUpload.ts`)는 파트 5xx·네트워크 오류를 1·2·4초 간격으로 3번, 서버가 바쁘다는 503·429 는 1·2·4·8·15·15·15초 간격으로 7번(약 1분) 재시도한다.
+- 프론트(`StowbaseFront/features/drive/utils/chunkUpload.ts`)는 파트 5xx·네트워크 오류를 1·2·4초 간격으로 3번, 서버가 바쁘다는 503·429 는 1·2·4·8·15·15·15초 간격으로 7번(약 1분) 재시도한다.
   간격에는 지터(50~100%)를 섞고 `Retry-After` 보다 짧게 기다리지 않는다 — 같은 순간 거절된 파트들이 같은 순간 다시 몰리지 않게.
   본문을 다 읽지 않고 거절하면 Tomcat 이 연결을 끊어 네트워크 오류로 보일 수 있는데 이것도 재시도 대상이다. 그래도 실패하면 올린 파트는 남아 이어 올릴 수 있다.
 - WebOffice 저장(`PUT /api/v1/tfo-http-storage/**`)은 대상에서 뺐다 — 서명된 서버 간 요청이고 503 을 받았을 때 WebOffice 가 다시 보내는지 확인되지 않았다.

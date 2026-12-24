@@ -10,17 +10,17 @@ import {
 } from '@mui/material';
 import Box from '@mui/material/Box';
 import { styled } from '@mui/material/styles';
-import palette from '@/theme/palette';
+import palette from '@/shared/theme/palette';
 import { useState } from 'react';
 import type { Dispatch, SetStateAction } from 'react';
-import type { OidcProviderItem } from '@/components/common/dialog/oidcProvider';
+import type { OidcProviderItem } from '@/shared/components/login-settings/oidcProvider';
 import { useTranslations } from 'use-intl';
-import { useDialog } from '@/provider/DialogProvider';
-import OidcIdpContextMenu from '@/components/common/OidcIdpContextMenu';
-import AddIdpDialog from '@/components/common/dialog/AddIdpDialog';
+import { useDialog } from '@/shared/provider/DialogProvider';
+import OidcIdpContextMenu from '@/shared/components/login-settings/OidcIdpContextMenu';
+import AddIdpDialog from '@/shared/components/login-settings/AddIdpDialog';
 import AddIcon from '@mui/icons-material/Add';
 import MoreHorizIcon from '@mui/icons-material/MoreHoriz';
-import StyledBadge from '@/components/common/button/StyledBadge';
+import StyledBadge from '@/shared/components/button/StyledBadge';
 import dayjs from 'dayjs';
 
 const STATUS_BADGE = {

@@ -13,7 +13,7 @@ import {
     Typography,
 } from '@mui/material';
 import type { SvgIconProps } from '@mui/material';
-import Image from '@/components/common/Image';
+import Image from '@/shared/components/Image';
 import dayjs from 'dayjs';
 import type { Dayjs } from 'dayjs';
 import { useLocale, useTranslations } from 'use-intl';
@@ -22,11 +22,11 @@ import { AdapterDayjs } from '@mui/x-date-pickers/AdapterDayjs';
 import { LocalizationProvider } from '@mui/x-date-pickers/LocalizationProvider';
 import { PickersCalendarHeader } from '@mui/x-date-pickers/PickersCalendarHeader';
 import type { PickersCalendarHeaderProps } from '@mui/x-date-pickers/PickersCalendarHeader';
-import { calendarYearFormatOf, pickerLocaleTextOf } from '@/constants/dateFormats';
-import palette from '@/theme/palette';
-import typography from '@/theme/typography';
-import AdminFilterSelect, { filterControlSx } from '@/components/common/input/AdminFilterSelect';
-import type { AuditLogFilters } from '@/utils/queryString';
+import { calendarYearFormatOf, pickerLocaleTextOf } from '@/shared/constants/dateFormats';
+import palette from '@/shared/theme/palette';
+import typography from '@/shared/theme/typography';
+import AdminFilterSelect, { filterControlSx } from '@/shared/components/input/AdminFilterSelect';
+import type { AuditLogFilters } from '@/shared/utils/queryString';
 import auditLogTokens from './auditLogTokens';
 import AuditLogEllipsisText from './AuditLogEllipsisText';
 import AuditLogUserSearchField from './AuditLogUserSearchField';

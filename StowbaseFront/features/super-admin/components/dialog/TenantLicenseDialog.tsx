@@ -11,14 +11,14 @@ import {
     Typography,
 } from '@mui/material';
 import CloseIcon from '@mui/icons-material/Close';
-import StyledButton from '@/components/common/button/StyledButton';
-import palette from '@/theme/palette';
-import api from '@/utils/api';
-import { useSnackbarContext } from '@/provider/SnackbarProvider';
+import StyledButton from '@/shared/components/button/StyledButton';
+import palette from '@/shared/theme/palette';
+import api from '@/shared/utils/api';
+import { useSnackbarContext } from '@/shared/provider/SnackbarProvider';
 import { useTranslations } from 'use-intl';
-import { getLicenseStatus } from '@/utils/license';
-import type { License, LicenseStatus } from '@/utils/license';
-import { isApiError } from '@/utils/apiResponse';
+import { getLicenseStatus } from '@/shared/utils/license';
+import type { License, LicenseStatus } from '@/shared/utils/license';
+import { isApiError } from '@/shared/utils/apiResponse';
 import type { Schemas } from '@/types/api';
 
 /** 목록 상태 칸과 같은 문구 */

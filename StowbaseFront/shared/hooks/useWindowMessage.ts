@@ -1,5 +1,5 @@
 import { useEffect } from 'react';
-import type { WindowMessage } from '@/constants/events';
+import type { WindowMessage } from '@/shared/constants/events';
 
 /**
  * 같은 창이 `window.postMessage` 로 보낸 신호를 받는다. expectedMessage 가 없으면 모든 메시지.

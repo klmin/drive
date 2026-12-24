@@ -1,5 +1,5 @@
 import { useTranslations } from 'use-intl';
-import useBrandingConfig from '@/hooks/useBrandingConfig';
+import useBrandingConfig from '@/shared/hooks/useBrandingConfig';
 
 type PageHeadProps = {
     /** 메시지 `meta.{section}` — 탭 제목 문구 */

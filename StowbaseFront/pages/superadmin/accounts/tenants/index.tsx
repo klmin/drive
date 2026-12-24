@@ -1,7 +1,7 @@
-import PageHead from '@/components/common/PageHead';
+import PageHead from '@/shared/components/PageHead';
 import { Box } from '@mui/material';
-import SuperAdminTenants from '@/components/views/super-admin/accounts/tenants/Tenants';
-import palette from '@/theme/palette';
+import SuperAdminTenants from '@/features/super-admin/components/accounts/tenants/Tenants';
+import palette from '@/shared/theme/palette';
 
 export default function Tenants() {
     return (

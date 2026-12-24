@@ -1,6 +1,6 @@
-import PageHead from '@/components/common/PageHead';
+import PageHead from '@/shared/components/PageHead';
 import { Box } from '@mui/material';
-import SuperAdminShareFeature from '@/components/views/super-admin/service/share/SuperAdminShareFeature';
+import SuperAdminShareFeature from '@/features/super-admin/components/service/share/SuperAdminShareFeature';
 
 export default function Share() {
     return (

@@ -11,35 +11,35 @@ import {
     MenuItem,
     Typography,
 } from '@mui/material';
-import StyledButton from '@/components/common/button/StyledButton';
-import StyledTextField from '@/components/common/input/StyledTextField';
-import StyledSelect from '@/components/common/input/StyledSelect';
-import TenantAddressField from '@/components/common/dialog/TenantAddressField';
-import QuotaInput from '@/components/common/input/QuotaInput';
-import palette from '@/theme/palette';
-import typography from '@/theme/typography';
-import api from '@/utils/api';
+import StyledButton from '@/shared/components/button/StyledButton';
+import StyledTextField from '@/shared/components/input/StyledTextField';
+import StyledSelect from '@/shared/components/input/StyledSelect';
+import TenantAddressField from '@/features/super-admin/components/dialog/TenantAddressField';
+import QuotaInput from '@/shared/components/input/QuotaInput';
+import palette from '@/shared/theme/palette';
+import typography from '@/shared/theme/typography';
+import api from '@/shared/utils/api';
 import {
     emptyCheck,
     validateEmailPattern,
     validatePassword,
     validateUserNameMaxLength,
-} from '@/utils/userUtils';
-import { convertSizeToBytes } from '@/utils/math';
+} from '@/shared/utils/userUtils';
+import { convertSizeToBytes } from '@/shared/utils/math';
 import {
     quotaErrorMessage,
     validateTenantQuotaCapacity,
     validateTenantTotalQuota,
-} from '@/utils/quota';
-import type { TenantQuotaCapacity } from '@/utils/quota';
-import { errorCodeOf, isApiError, isAxiosResponse } from '@/utils/apiResponse';
+} from '@/shared/utils/quota';
+import type { TenantQuotaCapacity } from '@/shared/utils/quota';
+import { errorCodeOf, isApiError, isAxiosResponse } from '@/shared/utils/apiResponse';
 import type { Schemas } from '@/types/api';
-import { useSnackbarContext } from '@/provider/SnackbarProvider';
-import { useDialog } from '@/provider/DialogProvider';
+import { useSnackbarContext } from '@/shared/provider/SnackbarProvider';
+import { useDialog } from '@/shared/provider/DialogProvider';
 import { useTranslations } from 'use-intl';
-import { useRouter } from '@/hooks/useRouter';
-import Image from '@/components/common/Image';
-import { ROUTES } from '@/constants/routes';
+import { useRouter } from '@/shared/hooks/useRouter';
+import Image from '@/shared/components/Image';
+import { ROUTES } from '@/shared/constants/routes';
 
 /** 테넌트 유형(tt)·사용자 모드(um) — 생성 후 바꿀 수 없다. SINGLE 은 SYSTEM_MANAGED 만(서버 TENANT_009) */
 const TENANT_TYPES = ['SELF_MANAGED', 'SYSTEM_MANAGED'];

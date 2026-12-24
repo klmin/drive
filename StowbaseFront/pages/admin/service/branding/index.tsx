@@ -1,9 +1,9 @@
 ﻿import Box from '@mui/material/Box';
 import { useTranslations } from 'use-intl';
 import { Stack, Typography } from '@mui/material';
-import palette from '@/theme/palette';
-import PageHead from '@/components/common/PageHead';
-import Branding from '@/components/views/admin/service/branding/Branding';
+import palette from '@/shared/theme/palette';
+import PageHead from '@/shared/components/PageHead';
+import Branding from '@/features/admin/components/service/branding/Branding';
 
 export default function AdminService() {
     const t = useTranslations();

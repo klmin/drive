@@ -12,33 +12,33 @@ import {
     Typography,
 } from '@mui/material';
 import { styled } from '@mui/material/styles';
-import Image from '@/components/common/Image';
-import { useRouter } from '@/hooks/useRouter';
+import Image from '@/shared/components/Image';
+import { useRouter } from '@/shared/hooks/useRouter';
 import { useTranslations } from 'use-intl';
-import palette from '@/theme/palette';
-import { useDialog } from '@/provider/DialogProvider';
-import { useUser } from '@/context/UserContext';
-import api from '@/utils/api';
-import ProfileImage from '@/components/common/input/ProfileImage';
-import ArrowIcon from '@/components/common/icons/ArrowIcon';
-import AdminMenus, { findBreadcrumb } from '@/components/views/AdminMenus';
+import palette from '@/shared/theme/palette';
+import { useDialog } from '@/shared/provider/DialogProvider';
+import { useUser } from '@/shared/context/UserContext';
+import api from '@/shared/utils/api';
+import ProfileImage from '@/shared/components/input/ProfileImage';
+import ArrowIcon from '@/shared/components/icons/ArrowIcon';
+import AdminMenus, { findBreadcrumb } from '@/app/layout/AdminMenus';
 import {
     clearAuth,
     getPasswordChangeRequired,
     isApiKeyLogin,
     removePasswordChangeRequired,
-} from '@/utils/authTokens';
-import { useLicense } from '@/provider/LicenseProvider';
-import { ROUTES } from '@/constants/routes';
-import { BaseTooltip } from '../tooltip/BaseTooltip';
-import { tenantHref } from '@/utils/tenantPrefix';
-import LicenseWatermark from '@/components/common/LicenseWatermark';
-import PlaygroundBanner from '@/components/common/PlaygroundBanner';
-import useBrandingConfig from '@/hooks/useBrandingConfig';
-import { isPoweredByPlan } from '@/utils/license';
-import { isAxiosResponse } from '@/utils/apiResponse';
+} from '@/shared/utils/authTokens';
+import { useLicense } from '@/features/admin/provider/LicenseProvider';
+import { ROUTES } from '@/shared/constants/routes';
+import { BaseTooltip } from '@/shared/components/tooltip/BaseTooltip';
+import { tenantHref } from '@/shared/utils/tenantPrefix';
+import LicenseWatermark from '@/shared/components/LicenseWatermark';
+import PlaygroundBanner from '@/app/layout/PlaygroundBanner';
+import useBrandingConfig from '@/shared/hooks/useBrandingConfig';
+import { isPoweredByPlan } from '@/shared/utils/license';
+import { isAxiosResponse } from '@/shared/utils/apiResponse';
 import type { Schemas } from '@/types/api';
-import type { LicenseBanner } from '@/utils/license';
+import type { LicenseBanner } from '@/shared/utils/license';
 
 const SIDEBAR_WIDTH = 260;
 // 캔버스 바깥 여백·사이드바와 본문 카드 사이 간격

@@ -1,6 +1,6 @@
 import type { Translate } from '@/types/i18n';
-import api from '@/utils/api';
-import { isApiError } from '@/utils/apiResponse';
+import api from '@/shared/utils/api';
+import { isApiError } from '@/shared/utils/apiResponse';
 
 // 빈 값인 경우
 export const emptyCheck = (value: unknown, t: Translate): void => {

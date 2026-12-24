@@ -23,10 +23,13 @@ import type {
     TableVirtuosoHandle,
 } from 'react-virtuoso';
 import { useTranslations } from 'use-intl';
-import palette from '@/theme/palette';
-import ApiKeyContextMenu from '@/components/common/ApiKeyContextMenu';
-import type { ApiKeyListPatch, ApiKeyMenuState } from '@/components/common/ApiKeyContextMenu';
-import EllipsisText from '@/components/common/tooltip/EllipsisText';
+import palette from '@/shared/theme/palette';
+import ApiKeyContextMenu from '@/shared/components/api-keys/ApiKeyContextMenu';
+import type {
+    ApiKeyListPatch,
+    ApiKeyMenuState,
+} from '@/shared/components/api-keys/ApiKeyContextMenu';
+import EllipsisText from '@/shared/components/tooltip/EllipsisText';
 import { ApiKeyRowCells } from './ApiKeyRowCells';
 import type { ApiKeyColumn, ApiKeyContextMenuOpen, ApiKeyRow } from './ApiKeyRowCells';
 

@@ -1,10 +1,10 @@
 /** API Key 생성 버튼 — 관리자 API Key 관리 화면과 설정 화면의 본인 키 목록이 같이 쓴다. */
 import type { MouseEventHandler } from 'react';
-import Image from '@/components/common/Image';
+import Image from '@/shared/components/Image';
 import { Typography } from '@mui/material';
 import { useTranslations } from 'use-intl';
-import palette from '@/theme/palette';
-import StyledButton from '@/components/common/button/StyledButton';
+import palette from '@/shared/theme/palette';
+import StyledButton from '@/shared/components/button/StyledButton';
 
 // 시안: 높이 28 / 좌 6·우 8 패딩. 테두리를 안쪽에 둬야(outline) 높이·폭에 1px씩 더해지지 않는다.
 const createButtonSx = {

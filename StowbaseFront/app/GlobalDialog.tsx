@@ -1,42 +1,37 @@
-import AlertDialog from '@/components/common/dialog/AlertDialog';
-import AddUserGroupDialog from '@/components/common/dialog/AddUserGroupDialog';
-import FileCopyDialog from '@/components/common/dialog/FileCopyDialog';
-import FileMoveDialog from '@/components/common/dialog/FileMoveDialog';
-import FolderNameDialog from '@/components/common/dialog/FolderNameDialog';
-import FindPassword from '@/components/common/dialog/FindPassword';
-import FileNameDialog from '@/components/common/dialog/FileNameDialog';
-import FolderFixDialog from '@/components/common/dialog/FolderFixDialog';
-import FolderCreateDialog from '@/components/common/dialog/FolderCreateDialog';
-import UploadDialog from '@/components/common/dialog/UploadDialog';
-import PendingUploadsDialog from '@/components/common/dialog/PendingUploadsDialog';
-import ChangePassword from '@/components/common/dialog/ChangePassword';
-import InitialPasswordChangeDialog from '@/components/common/dialog/InitialPasswordChangeDialog';
-import PreviewDialog from '@/components/common/dialog/PreviewDialog';
-import VersionDialog from '@/components/common/dialog/Version';
-import { useRouter } from '@/hooks/useRouter';
-import UpdateUserDialog from '@/components/common/dialog/UpdateUserDialog';
-import RegisterUserDialog from '@/components/common/dialog/RegisterUserDialog';
-import BulkUserImportDialog from './BulkUserImportDialog';
-import FileDuplicateDialog from './FileDuplicateDialog';
-import AddAdminApiKeyDialog from './AddAdminApiKeyDialog';
-import AddUserApiKeyDialog from './AddUserApiKeyDialog';
-import AddSuperAdminApiKeyDialog from './AddSuperAdminApiKeyDialog';
-import AddTenantApiKeyDialog from './AddTenantApiKeyDialog';
-import TenantLicenseDialog from './TenantLicenseDialog';
-import TenantOfficeDialog from './TenantOfficeDialog';
-import ReissueApiKeyCompleteDialog from './ReissueApiKeyCompleteDialog';
-import UpdateApiKeyExpireDateDialog from './UpdateApiKeyExpireDateDialog';
-import FileShareDialog from './FileShareDialog';
-import AddTenantDialog from './AddTenantDialog';
-import UpdateTenantDialog from './UpdateTenantDialog';
-import { ROUTES } from '@/constants/routes';
+import AlertDialog from '@/shared/components/dialog/AlertDialog';
+import AddUserGroupDialog from '@/features/drive/components/dialog/AddUserGroupDialog';
+import FileCopyDialog from '@/features/drive/components/dialog/FileCopyDialog';
+import FileMoveDialog from '@/features/drive/components/dialog/FileMoveDialog';
+import FolderNameDialog from '@/features/drive/components/dialog/FolderNameDialog';
+import FindPassword from '@/features/identity/components/dialog/FindPassword';
+import FileNameDialog from '@/features/drive/components/dialog/FileNameDialog';
+import FolderFixDialog from '@/features/drive/components/dialog/FolderFixDialog';
+import FolderCreateDialog from '@/features/drive/components/dialog/FolderCreateDialog';
+import UploadDialog from '@/features/drive/components/dialog/UploadDialog';
+import PendingUploadsDialog from '@/features/drive/components/dialog/PendingUploadsDialog';
+import ChangePassword from '@/features/identity/components/dialog/ChangePassword';
+import InitialPasswordChangeDialog from '@/features/identity/components/dialog/InitialPasswordChangeDialog';
+import PreviewDialog from '@/features/drive/components/dialog/PreviewDialog';
+import VersionDialog from '@/features/drive/components/dialog/Version';
+import { useRouter } from '@/shared/hooks/useRouter';
+import UpdateUserDialog from '@/features/admin/components/dialog/UpdateUserDialog';
+import RegisterUserDialog from '@/features/admin/components/dialog/RegisterUserDialog';
+import BulkUserImportDialog from '@/features/admin/components/dialog/BulkUserImportDialog';
+import FileDuplicateDialog from '@/features/drive/components/dialog/FileDuplicateDialog';
+import AddAdminApiKeyDialog from '@/features/admin/components/dialog/AddAdminApiKeyDialog';
+import AddUserApiKeyDialog from '@/features/identity/components/dialog/AddUserApiKeyDialog';
+import AddSuperAdminApiKeyDialog from '@/features/super-admin/components/dialog/AddSuperAdminApiKeyDialog';
+import AddTenantApiKeyDialog from '@/features/super-admin/components/dialog/AddTenantApiKeyDialog';
+import TenantLicenseDialog from '@/features/super-admin/components/dialog/TenantLicenseDialog';
+import TenantOfficeDialog from '@/features/super-admin/components/dialog/TenantOfficeDialog';
+import ReissueApiKeyCompleteDialog from '@/shared/components/dialog/ReissueApiKeyCompleteDialog';
+import UpdateApiKeyExpireDateDialog from '@/shared/components/dialog/UpdateApiKeyExpireDateDialog';
+import FileShareDialog from '@/features/drive/components/dialog/FileShareDialog';
+import AddTenantDialog from '@/features/super-admin/components/dialog/AddTenantDialog';
+import UpdateTenantDialog from '@/features/super-admin/components/dialog/UpdateTenantDialog';
+import { ROUTES } from '@/shared/constants/routes';
 import type { ComponentType } from 'react';
-import type { Dialog } from '@/provider/DialogProvider';
-
-type GlobalDialogProps = {
-    dialogs: Dialog[];
-    onClose: (id: number) => void;
-};
+import type { DialogsProps } from '@/shared/provider/DialogProvider';
 
 /**
  * 종류 이름 → 다이얼로그. 열 때 넘기는 props 는 종류마다 다르고(DialogProvider 의 DialogProps 는 느슨한 맵),
@@ -46,7 +41,7 @@ type GlobalDialogProps = {
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
 type DialogComponent = ComponentType<any>;
 
-export default function GlobalDialog({ dialogs }: GlobalDialogProps) {
+export default function GlobalDialog({ dialogs }: DialogsProps) {
     const router = useRouter();
 
     if (!dialogs || dialogs.length === 0) {

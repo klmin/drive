@@ -1,4 +1,4 @@
-import { useClientConfigContext, type ClientConfig } from '@/provider/ClientConfigProvider';
+import { useClientConfigContext, type ClientConfig } from '@/shared/provider/ClientConfigProvider';
 
 export type ClientConfigState = ClientConfig & {
     isSystemManaged: boolean;

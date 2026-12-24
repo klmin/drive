@@ -1,12 +1,12 @@
 import { Box, MenuItem, Stack, Menu, Typography } from '@mui/material';
-import StyledButton from '@/components/common/button/StyledButton';
-import Image from '@/components/common/Image';
-import { getFile } from '@/constants/FILES';
+import StyledButton from '@/shared/components/button/StyledButton';
+import Image from '@/shared/components/Image';
+import { getFile } from '@/shared/constants/FILES';
 import { useEffect, useRef, useState } from 'react';
 import type { ReactNode } from 'react';
 import { useTranslations } from 'use-intl';
-import palette from '@/theme/palette';
-import { BaseTooltip } from '@/components/common/tooltip/BaseTooltip';
+import palette from '@/shared/theme/palette';
+import { BaseTooltip } from '@/shared/components/tooltip/BaseTooltip';
 
 const FOLDER_ICON = getFile('folder')?.src ?? '';
 

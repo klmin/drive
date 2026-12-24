@@ -1,12 +1,12 @@
-import { useUser } from '@/context/UserContext';
-import { useDialog } from '@/provider/DialogProvider';
-import { useSnackbarContext } from '@/provider/SnackbarProvider';
-import { getResourceDetail } from '@/apis/resourceApi';
-import { useRouter } from '@/hooks/useRouter';
-import useOfficeViewer from '@/hooks/useOfficeViewer';
+import { useUser } from '@/shared/context/UserContext';
+import { useDialog } from '@/shared/provider/DialogProvider';
+import { useSnackbarContext } from '@/shared/provider/SnackbarProvider';
+import { getResourceDetail } from '@/features/drive/apis/resourceApi';
+import { useRouter } from '@/shared/hooks/useRouter';
+import useOfficeViewer from '@/features/drive/hooks/useOfficeViewer';
 import type { Translate } from '@/types/i18n';
 import type { ResourceItem } from '@/types/resource';
-import { isInfected } from '@/utils/malware';
+import { isInfected } from '@/features/drive/utils/malware';
 
 /** 업로드 다이얼로그 행 — 올린 위치(pfs)와 그때의 쿼리 */
 type UploadedEntry = { pfs?: number | string | null; query?: { ss?: number | string | null } };

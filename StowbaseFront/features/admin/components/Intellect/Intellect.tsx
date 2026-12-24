@@ -1,17 +1,17 @@
 import { FormControl, FormControlLabel, RadioGroup, Stack, Typography } from '@mui/material';
 import Box from '@mui/material/Box';
-import palette from '@/theme/palette';
+import palette from '@/shared/theme/palette';
 import { useCallback, useEffect, useState } from 'react';
 import type { ChangeEvent, ReactNode } from 'react';
-import StyledRadioButton from '@/components/common/button/StyledRadioButton';
-import api from '@/utils/api';
+import StyledRadioButton from '@/shared/components/button/StyledRadioButton';
+import api from '@/shared/utils/api';
 import { useTranslations } from 'use-intl';
-import { useUser } from '@/context/UserContext';
-import StyledButton from '@/components/common/button/StyledButton';
-import { useDialog } from '@/provider/DialogProvider';
-import { useSnackbarContext } from '@/provider/SnackbarProvider';
-import useClientConfig from '@/hooks/useClientConfig';
-import { isApiError } from '@/utils/apiResponse';
+import { useUser } from '@/shared/context/UserContext';
+import StyledButton from '@/shared/components/button/StyledButton';
+import { useDialog } from '@/shared/provider/DialogProvider';
+import { useSnackbarContext } from '@/shared/provider/SnackbarProvider';
+import useClientConfig from '@/shared/hooks/useClientConfig';
+import { isApiError } from '@/shared/utils/apiResponse';
 import type { Schemas } from '@/types/api';
 
 type UserInfoStackProps = {

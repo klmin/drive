@@ -1,7 +1,7 @@
 import { createContext, useContext, useEffect, useState, type ReactNode } from 'react';
 import type { Schemas } from '@/types/api';
-import api from '@/utils/api';
-import { isApiError } from '@/utils/apiResponse';
+import api from '@/shared/utils/api';
+import { isApiError } from '@/shared/utils/apiResponse';
 
 export type LoginConfig = Schemas['LoginConfigResponse'];
 

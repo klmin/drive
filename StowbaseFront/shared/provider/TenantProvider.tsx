@@ -1,6 +1,6 @@
 import { createContext, useContext, useEffect, useMemo, type ReactNode } from 'react';
-import { getTenantPrefix, getTenantSlug, isInvalidTenantPath } from '@/utils/tenantPrefix';
-import { ROUTES } from '@/constants/routes';
+import { getTenantPrefix, getTenantSlug, isInvalidTenantPath } from '@/shared/utils/tenantPrefix';
+import { ROUTES } from '@/shared/constants/routes';
 
 /** prefix: '' 또는 '/t/{slug}', slug: 없으면 null */
 export type Tenant = { prefix: string; slug: string | null };

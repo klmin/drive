@@ -1,6 +1,6 @@
 // 테넌트 총 용량·사용자 할당 용량 — GB/MB 로 입력하고 서버에는 byte 로 보낸다
 import type { Translate } from '@/types/i18n';
-import { convertSizeToBytes } from '@/utils/math';
+import { convertSizeToBytes } from '@/shared/utils/math';
 
 export const QUOTA_UNITS = ['GB', 'MB'] as const;
 export type QuotaUnit = (typeof QUOTA_UNITS)[number];

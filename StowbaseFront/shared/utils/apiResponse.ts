@@ -2,7 +2,7 @@ import type { AxiosResponse } from 'axios';
 
 /**
  * 실패 응답 본문(`ApiExceptionResponse`) — OpenAPI 에 오류 스키마가 없어 손으로 정의한다.
- * `utils/api` 는 실패 때 이 본문을 돌려준다(예외를 던지지 않는다).
+ * `shared/utils/api` 는 실패 때 이 본문을 돌려준다(예외를 던지지 않는다).
  */
 export type ApiError = {
     result: false;
@@ -13,7 +13,7 @@ export type ApiError = {
 };
 
 /**
- * `utils/api` 의 실패 값: 오류 본문, `null`(접근 차단 화면으로 이동), `undefined`(응답 없음 — 네트워크 오류 등).
+ * `shared/utils/api` 의 실패 값: 오류 본문, `null`(접근 차단 화면으로 이동), `undefined`(응답 없음 — 네트워크 오류 등).
  * 로그인 화면 등으로 이동할 때는 끝나지 않는 Promise 라 값이 오지 않는다.
  *
  * 주의: 실패 때 응답 본문을 가리지 않고 돌려주므로 `ApiError` 모양이 아닌 값도 온다(프록시 502 의 HTML,

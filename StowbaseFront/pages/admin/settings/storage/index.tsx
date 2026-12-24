@@ -3,9 +3,9 @@ import { useEffect, useRef } from 'react';
 import { useState } from 'react';
 import { useTranslations } from 'use-intl';
 import { Stack, Typography } from '@mui/material';
-import palette from '@/theme/palette';
-import PageHead from '@/components/common/PageHead';
-import Storage from '@/components/views/admin/storage/Storage';
+import palette from '@/shared/theme/palette';
+import PageHead from '@/shared/components/PageHead';
+import Storage from '@/features/admin/components/storage/Storage';
 
 export default function AdminStorage() {
     const t = useTranslations();

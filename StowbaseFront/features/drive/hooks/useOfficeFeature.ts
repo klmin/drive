@@ -1,6 +1,6 @@
 import { useMemo } from 'react';
-import useClientConfig from '@/hooks/useClientConfig';
-import { isOfficeEditable, isOfficePreviewable } from '@/constants/FILES';
+import useClientConfig from '@/shared/hooks/useClientConfig';
+import { isOfficeEditable, isOfficePreviewable } from '@/shared/constants/FILES';
 
 /** 오피스 새 문서 메뉴 — New+·빈 공간 우클릭·홈 빠른 메뉴 공용. */
 export const OFFICE_CREATE_MENUS = [

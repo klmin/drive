@@ -20,35 +20,35 @@ import {
     useMediaQuery,
     useTheme,
 } from '@mui/material';
-import Image from '@/components/common/Image';
-import StyledButton from '@/components/common/button/StyledButton';
-import ProfileImage from '@/components/common/input/ProfileImage';
-import ShareTypeIcon from '@/components/common/share/ShareTypeIcon';
-import palette from '@/theme/palette';
-import { useRouter } from '@/hooks/useRouter';
+import Image from '@/shared/components/Image';
+import StyledButton from '@/shared/components/button/StyledButton';
+import ProfileImage from '@/shared/components/input/ProfileImage';
+import ShareTypeIcon from '@/shared/components/share/ShareTypeIcon';
+import palette from '@/shared/theme/palette';
+import { useRouter } from '@/shared/hooks/useRouter';
 import { useTranslations } from 'use-intl';
-import { useDialog } from '@/provider/DialogProvider';
-import { useSnackbarContext } from '@/provider/SnackbarProvider';
-import { useUser } from '@/context/UserContext';
-import api from '@/utils/api';
-import { getResourceDetail } from '@/apis/resourceApi';
+import { useDialog } from '@/shared/provider/DialogProvider';
+import { useSnackbarContext } from '@/shared/provider/SnackbarProvider';
+import { useUser } from '@/shared/context/UserContext';
+import api from '@/shared/utils/api';
+import { getResourceDetail } from '@/features/drive/apis/resourceApi';
 import debounce from 'just-debounce-it';
-import { ArrowFilledDown } from '@/icon/Arrow';
-import { copyTextToClipboard } from '@/utils/clipboard';
+import { ArrowFilledDown } from '@/shared/icon/Arrow';
+import { copyTextToClipboard } from '@/shared/utils/clipboard';
 import { ExpandMore } from '@mui/icons-material';
-import typography from '@/theme/typography';
+import typography from '@/shared/theme/typography';
 import {
     PII_SHARE_BLOCKED,
     PII_SHARE_CONFIRM,
     piiShareBlockedMessage,
     piiShareConfirmMessage,
-} from '@/utils/pii';
-import type { PiiFinding } from '@/utils/pii';
-import { body, errorCodeOf, isApiError } from '@/utils/apiResponse';
+} from '@/shared/utils/pii';
+import type { PiiFinding } from '@/shared/utils/pii';
+import { body, errorCodeOf, isApiError } from '@/shared/utils/apiResponse';
 import type { Schemas } from '@/types/api';
 import type { ResourceItem } from '@/types/resource';
-import type { ListPatch } from '@/hooks/useResourceListPatch';
-import type { ShareIconType } from '@/components/common/share/ShareTypeIcon';
+import type { ListPatch } from '@/features/drive/hooks/useResourceListPatch';
+import type { ShareIconType } from '@/shared/components/share/ShareTypeIcon';
 
 /** 공유 권한 키 — 보기·편집·다운로드·업로드·공유 */
 type PermKey = 'cv' | 'ce' | 'cd' | 'cu' | 'cs';

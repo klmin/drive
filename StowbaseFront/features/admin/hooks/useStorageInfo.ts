@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react';
 import type { Schemas } from '@/types/api';
-import api from '@/utils/api';
-import { isApiError } from '@/utils/apiResponse';
+import api from '@/shared/utils/api';
+import { isApiError } from '@/shared/utils/apiResponse';
 
 /** 관리자 시스템 설정의 스토리지 연결 정보(화면 표시용) */
 export type StorageInfo = {

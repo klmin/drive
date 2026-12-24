@@ -1,5 +1,5 @@
 import type { Components, Theme } from '@mui/material/styles';
-import palette from '@/theme/palette';
+import palette from '@/shared/theme/palette';
 
 const button: Components<Theme>['MuiButton'] = {
     styleOverrides: {

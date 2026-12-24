@@ -1,6 +1,6 @@
 import type { Schemas } from '@/types/api';
-import api from '@/utils/api';
-import { isAxiosResponse } from '@/utils/apiResponse';
+import api from '@/shared/utils/api';
+import { isAxiosResponse } from '@/shared/utils/apiResponse';
 
 /** 이름 중복을 확인할 항목 — 공유받은 위치면 ss 또는 sharedByUserSeq */
 export type ExistsItem = {

@@ -1,16 +1,19 @@
-import StyledCheckbox from '@/components/common/button/StyledCheckbox';
-import { BaseTooltip } from '@/components/common/tooltip/BaseTooltip';
-import ActionIconButton from '@/components/common/tooltip/ActionIconButton';
-import { getFileByFileType, getItemExt } from '@/constants/FILES';
-import convertBytesToReadableSize from '@/utils/math';
+import StyledCheckbox from '@/shared/components/button/StyledCheckbox';
+import { BaseTooltip } from '@/shared/components/tooltip/BaseTooltip';
+import ActionIconButton from '@/shared/components/tooltip/ActionIconButton';
+import { getFileByFileType, getItemExt } from '@/shared/constants/FILES';
+import convertBytesToReadableSize from '@/shared/utils/math';
 import { IconButton, Stack, TableCell, Typography } from '@mui/material';
-import ProfileImage from '@/components/common/input/ProfileImage';
+import ProfileImage from '@/shared/components/input/ProfileImage';
 import dayjs from 'dayjs';
-import Image from '@/components/common/Image';
+import Image from '@/shared/components/Image';
 import { memo } from 'react';
 import type { MouseEvent } from 'react';
-import { useUser } from '@/context/UserContext';
-import type { DrivePreviewOptions, DriveRow } from '@/components/views/drive/DriveRowCells';
+import { useUser } from '@/shared/context/UserContext';
+import type {
+    DrivePreviewOptions,
+    DriveRow,
+} from '@/features/drive/components/drive/DriveRowCells';
 import type { Translate } from '@/types/i18n';
 
 /** 공유 링크 폴더 목록의 한 행 — 리소스 목록 응답 행과 같다 */

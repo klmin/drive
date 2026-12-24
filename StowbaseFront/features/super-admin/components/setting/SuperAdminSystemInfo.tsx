@@ -1,17 +1,17 @@
 import { Box, Stack, Typography } from '@mui/material';
-import Image from '@/components/common/Image';
-import palette from '@/theme/palette';
-import StyledTextField from '@/components/common/input/StyledTextField';
-import StyledButton from '@/components/common/button/StyledButton';
+import Image from '@/shared/components/Image';
+import palette from '@/shared/theme/palette';
+import StyledTextField from '@/shared/components/input/StyledTextField';
+import StyledButton from '@/shared/components/button/StyledButton';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import type { ReactNode } from 'react';
-import api from '@/utils/api';
+import api from '@/shared/utils/api';
 import { useTranslations } from 'use-intl';
-import typography from '@/theme/typography';
-import { useSnackbarContext } from '@/provider/SnackbarProvider';
-import { useDialog } from '@/provider/DialogProvider';
+import typography from '@/shared/theme/typography';
+import { useSnackbarContext } from '@/shared/provider/SnackbarProvider';
+import { useDialog } from '@/shared/provider/DialogProvider';
 import type { Schemas } from '@/types/api';
-import { isApiError } from '@/utils/apiResponse';
+import { isApiError } from '@/shared/utils/apiResponse';
 
 type UserInfoStackProps = {
     title: ReactNode;

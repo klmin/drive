@@ -11,32 +11,32 @@ import {
     TableRow,
     Typography,
 } from '@mui/material';
-import Image from '@/components/common/Image';
-import palette from '@/theme/palette';
-import convertBytesToReadableSize from '@/utils/math';
-import StyledTextField, { FieldErrorMessage } from '@/components/common/input/StyledTextField';
-import StyledButton from '@/components/common/button/StyledButton';
+import Image from '@/shared/components/Image';
+import palette from '@/shared/theme/palette';
+import convertBytesToReadableSize from '@/shared/utils/math';
+import StyledTextField, { FieldErrorMessage } from '@/shared/components/input/StyledTextField';
+import StyledButton from '@/shared/components/button/StyledButton';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import type { MouseEvent, ReactNode } from 'react';
-import api from '@/utils/api';
+import api from '@/shared/utils/api';
 import { useTranslations } from 'use-intl';
 import { styled } from '@mui/material/styles';
-import typography from '@/theme/typography';
-import { useSnackbarContext } from '@/provider/SnackbarProvider';
-import { getDialCodeDigits } from '@/utils/format';
-import { useRouter } from '@/hooks/useRouter';
-import { useDialog } from '@/provider/DialogProvider';
-import { ArrowFilledDown, ArrowFilledUp } from '@/icon/Arrow';
-import ProfileImageEditor from '@/components/common/input/ProfileImageEditor';
+import typography from '@/shared/theme/typography';
+import { useSnackbarContext } from '@/shared/provider/SnackbarProvider';
+import { getDialCodeDigits } from '@/shared/utils/format';
+import { useRouter } from '@/shared/hooks/useRouter';
+import { useDialog } from '@/shared/provider/DialogProvider';
+import { ArrowFilledDown, ArrowFilledUp } from '@/shared/icon/Arrow';
+import ProfileImageEditor from '@/shared/components/input/ProfileImageEditor';
 import dayjs from 'dayjs';
-import CountrySelect from '@/components/common/input/CountrySelect';
-import type { CountryCode } from '@/components/common/input/CountrySelect';
-import { trimEdgeSpaces, validatePhoneAndCountry } from '@/utils/userUtils';
-import { setLanguage } from '@/utils/authTokens';
-import { useUser } from '@/context/UserContext';
-import MyApiKeySection from '@/components/common/MyApiKeySection';
+import CountrySelect from '@/shared/components/input/CountrySelect';
+import type { CountryCode } from '@/shared/components/input/CountrySelect';
+import { trimEdgeSpaces, validatePhoneAndCountry } from '@/shared/utils/userUtils';
+import { setLanguage } from '@/shared/utils/authTokens';
+import { useUser } from '@/shared/context/UserContext';
+import MyApiKeySection from '@/shared/components/api-keys/MyApiKeySection';
 import type { Schemas } from '@/types/api';
-import { isAxiosResponse } from '@/utils/apiResponse';
+import { isAxiosResponse } from '@/shared/utils/apiResponse';
 
 const Root = styled('div')(({ theme }) => ({
     table: {

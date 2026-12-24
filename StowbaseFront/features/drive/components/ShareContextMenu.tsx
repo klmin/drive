@@ -3,26 +3,30 @@ import type { CSSProperties, Dispatch, ReactNode, SetStateAction } from 'react';
 import { MenuItem, Stack, Typography } from '@mui/material';
 import type { MenuItemProps } from '@mui/material';
 import { useTranslations } from 'use-intl';
-import { useDialog } from '@/provider/DialogProvider';
-import palette from '@/theme/palette';
-import { useRouter } from '@/hooks/useRouter';
-import { useSnackbarContext } from '@/provider/SnackbarProvider';
-import { getItemExt, isIntellectFile } from '@/constants/FILES';
-import { getOfficeEditUrl } from '@/apis/webOfficeApi';
-import { getResourceDetail } from '@/apis/resourceApi';
-import { registerRecent } from '@/apis/recentApi';
-import checkDevice from '@/utils/etc';
-import { hasLockedFile } from '@/utils/resourceUtils';
-import { useDriveDownload } from '@/hooks/useDriveDownload';
-import { getIntellectUrl } from '@/apis/intellectApi';
-import { closePendingPopup, openDocumentWindow, openPendingPopup } from '@/utils/documentWindow';
-import useClientConfig from '@/hooks/useClientConfig';
-import useOfficeFeature from '@/hooks/useOfficeFeature';
-import useOfficeViewer from '@/hooks/useOfficeViewer';
-import { useUser } from '@/context/UserContext';
-import { formatShortcut } from '@/utils/platform';
+import { useDialog } from '@/shared/provider/DialogProvider';
+import palette from '@/shared/theme/palette';
+import { useRouter } from '@/shared/hooks/useRouter';
+import { useSnackbarContext } from '@/shared/provider/SnackbarProvider';
+import { getItemExt, isIntellectFile } from '@/shared/constants/FILES';
+import { getOfficeEditUrl } from '@/features/drive/apis/webOfficeApi';
+import { getResourceDetail } from '@/features/drive/apis/resourceApi';
+import { registerRecent } from '@/features/drive/apis/recentApi';
+import checkDevice from '@/shared/utils/etc';
+import { hasLockedFile } from '@/features/drive/utils/resourceUtils';
+import { useDriveDownload } from '@/features/drive/hooks/useDriveDownload';
+import { getIntellectUrl } from '@/features/drive/apis/intellectApi';
+import {
+    closePendingPopup,
+    openDocumentWindow,
+    openPendingPopup,
+} from '@/features/drive/utils/documentWindow';
+import useClientConfig from '@/shared/hooks/useClientConfig';
+import useOfficeFeature from '@/features/drive/hooks/useOfficeFeature';
+import useOfficeViewer from '@/features/drive/hooks/useOfficeViewer';
+import { useUser } from '@/shared/context/UserContext';
+import { formatShortcut } from '@/shared/utils/platform';
 import type { Schemas } from '@/types/api';
-import type { ShareRow } from '@/components/views/s/ShareRowCells';
+import type { ShareRow } from '@/features/drive/components/s/ShareRowCells';
 
 /** 공유 링크 목록의 우클릭 메뉴 위치와 우클릭한 행 */
 export type ShareContextMenuState = {

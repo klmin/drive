@@ -1,16 +1,16 @@
 import { AdapterDayjs } from '@mui/x-date-pickers/AdapterDayjs';
 import { LocalizationProvider } from '@mui/x-date-pickers/LocalizationProvider';
 import { IconButton, InputAdornment, TextField } from '@mui/material';
-import Image from '@/components/common/Image';
+import Image from '@/shared/components/Image';
 import { useState } from 'react';
 import type { Dayjs } from 'dayjs';
 import { styled } from '@mui/material/styles';
-import palette from '@/theme/palette';
-import typography from '@/theme/typography';
-import checkDevice from '@/utils/etc';
+import palette from '@/shared/theme/palette';
+import typography from '@/shared/theme/typography';
+import checkDevice from '@/shared/utils/etc';
 import { DesktopDatePicker, MobileDatePicker } from '@mui/x-date-pickers';
 import { useLocale } from 'use-intl';
-import { pickerLocaleTextOf } from '@/constants/dateFormats';
+import { pickerLocaleTextOf } from '@/shared/constants/dateFormats';
 
 /** 높이·모서리는 slotProps.textField.sx 로 넘긴다(slot props 타입에 사용자 정의 prop 을 더할 수 없다) */
 const CustomStyledDateTextField = styled(TextField)(() => ({

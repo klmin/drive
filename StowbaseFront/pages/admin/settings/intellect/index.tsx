@@ -3,9 +3,9 @@ import { useEffect, useRef } from 'react';
 import { useState } from 'react';
 import { useTranslations } from 'use-intl';
 import { Stack, Typography } from '@mui/material';
-import palette from '@/theme/palette';
-import PageHead from '@/components/common/PageHead';
-import Intellect from '@/components/views/admin/Intellect/Intellect';
+import palette from '@/shared/theme/palette';
+import PageHead from '@/shared/components/PageHead';
+import Intellect from '@/features/admin/components/Intellect/Intellect';
 
 export default function AdminIntellect() {
     const t = useTranslations();

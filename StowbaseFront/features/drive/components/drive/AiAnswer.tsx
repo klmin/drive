@@ -1,9 +1,9 @@
 import { Box, Stack, Typography } from '@mui/material';
 import { useTranslations } from 'use-intl';
-import palette from '@/theme/palette';
-import StyledButton from '@/components/common/button/StyledButton';
-import { useRouter } from '@/hooks/useRouter';
-import { ROUTES } from '@/constants/routes';
+import palette from '@/shared/theme/palette';
+import StyledButton from '@/shared/components/button/StyledButton';
+import { useRouter } from '@/shared/hooks/useRouter';
+import { ROUTES } from '@/shared/constants/routes';
 
 /**
  * 검색 결과 위 "AI 에게 묻기" — 검색어를 들고 AI 어시스턴트로 가서 바로 묻는다(이어 묻기·범위 지정은 거기서).

@@ -7,11 +7,11 @@ import {
     useState,
     type ReactNode,
 } from 'react';
-import { APP_EVENT } from '@/constants/events';
+import { APP_EVENT } from '@/shared/constants/events';
 import type { Schemas } from '@/types/api';
-import api from '@/utils/api';
-import { isApiError } from '@/utils/apiResponse';
-import { isLoggedIn, inferRoleFromPath } from '@/utils/authTokens';
+import api from '@/shared/utils/api';
+import { isApiError } from '@/shared/utils/apiResponse';
+import { isLoggedIn, inferRoleFromPath } from '@/shared/utils/authTokens';
 
 type TenantConfig = Schemas['TenantConfigResponse'];
 

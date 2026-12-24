@@ -2,16 +2,16 @@ import { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import type { ReactNode } from 'react';
 import { AppBar, Box, Stack, Toolbar, Typography } from '@mui/material';
 import { styled } from '@mui/material/styles';
-import Image from '@/components/common/Image';
-import { useRouter } from '@/hooks/useRouter';
+import Image from '@/shared/components/Image';
+import { useRouter } from '@/shared/hooks/useRouter';
 import { useTranslations } from 'use-intl';
-import palette from '@/theme/palette';
-import api from '@/utils/api';
-import useNavigate from '@/hooks/useNavigate';
-import { clearAuth } from '@/utils/authTokens';
-import useLoginConfig from '@/hooks/useLoginConfig';
-import { ROUTES } from '@/constants/routes';
-import LicenseWatermark from '@/components/common/LicenseWatermark';
+import palette from '@/shared/theme/palette';
+import api from '@/shared/utils/api';
+import useNavigate from '@/shared/hooks/useNavigate';
+import { clearAuth } from '@/shared/utils/authTokens';
+import useLoginConfig from '@/features/identity/hooks/useLoginConfig';
+import { ROUTES } from '@/shared/constants/routes';
+import LicenseWatermark from '@/shared/components/LicenseWatermark';
 
 // const Main = styled('main')(({ theme }) => ({
 //     flexGrow: 1,

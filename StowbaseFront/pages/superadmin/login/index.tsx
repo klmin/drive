@@ -1,31 +1,31 @@
-import Image from '@/components/common/Image';
-import StyledTextField from '@/components/common/input/StyledTextField';
+import Image from '@/shared/components/Image';
+import StyledTextField from '@/shared/components/input/StyledTextField';
 import Box from '@mui/material/Box';
 import { Container, Typography, IconButton, InputAdornment } from '@mui/material';
 import { useCallback, useEffect, useState } from 'react';
 import type { KeyboardEvent } from 'react';
 import { isAxiosError } from 'axios';
-import StyledButton from '@/components/common/button/StyledButton';
+import StyledButton from '@/shared/components/button/StyledButton';
 import VisibilityOutlinedIcon from '@mui/icons-material/VisibilityOutlined';
 import VisibilityOffOutlinedIcon from '@mui/icons-material/VisibilityOffOutlined';
-import typography from '@/theme/typography';
-import palette from '@/theme/palette';
-import api from '@/utils/api';
-import { useRouter } from '@/hooks/useRouter';
-import { useSnackbarContext } from '@/provider/SnackbarProvider';
+import typography from '@/shared/theme/typography';
+import palette from '@/shared/theme/palette';
+import api from '@/shared/utils/api';
+import { useRouter } from '@/shared/hooks/useRouter';
+import { useSnackbarContext } from '@/shared/provider/SnackbarProvider';
 import { useTranslations } from 'use-intl';
-import PageHead from '@/components/common/PageHead';
+import PageHead from '@/shared/components/PageHead';
 import {
     saveAuth,
     isLoggedIn,
     setLoginSuccessSession,
     savePasswordChangeRequired,
     removePasswordChangeRequired,
-} from '@/utils/authTokens';
-import useBrandingConfig from '@/hooks/useBrandingConfig';
-import { ROUTES } from '@/constants/routes';
-import { safeRedirectPath } from '@/utils/safeRedirect';
-import { body, errorCodeOf, isApiError } from '@/utils/apiResponse';
+} from '@/shared/utils/authTokens';
+import useBrandingConfig from '@/shared/hooks/useBrandingConfig';
+import { ROUTES } from '@/shared/constants/routes';
+import { safeRedirectPath } from '@/shared/utils/safeRedirect';
+import { body, errorCodeOf, isApiError } from '@/shared/utils/apiResponse';
 import type { Schemas } from '@/types/api';
 
 /** 실패 값의 HTTP status — 오류 본문(Spring 기본 오류 등)에 status 가 있으면 읽는다 */

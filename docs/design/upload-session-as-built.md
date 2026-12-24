@@ -196,7 +196,7 @@ FileWriteOrchestrator.write          테넌트 파일 크기 정책 확인 후 �
 | 쓰기 흐름 | `drive/upload/session/service/UploadSessionWriter`(`open`·`finishClaimed` 는 청크 API 와 공유) |
 | 매직바이트 검사 | `drive/upload/session/service/UploadContentInspector` |
 | 청크 업로드 API | `drive/adapter/in/web/upload/controller/UploadSessionController`, `drive/application/upload/UploadSessionUseCase`, `drive/upload/session/service/UploadChunkService` |
-| 청크 업로드 프론트 | `StowbaseFront/utils/chunkUpload.ts`(업로더), `components/common/dialog/UploadDialog.js`(32MB 이상만 청크), `PendingUploadsDialog.js`(IS_FULL 때 진행 중 업로드 목록·취소) |
+| 청크 업로드 프론트 | `StowbaseFront/features/drive/utils/chunkUpload.ts`(업로더), `features/drive/components/dialog/UploadDialog.tsx`(32MB 이상만 청크), `PendingUploadsDialog.js`(IS_FULL 때 진행 중 업로드 목록·취소) |
 | 사용량 `uploadingByte` | `identity/adapter/in/web/user/usecase/UserUseCase.getCurrentQuota` → `UploadSessionTxService.sumUploadingByte` |
 | 세션 상태 tx | `drive/upload/session/service/UploadSessionTxService` |
 | 커밋 tx | `drive/upload/session/service/UploadCommitService` |

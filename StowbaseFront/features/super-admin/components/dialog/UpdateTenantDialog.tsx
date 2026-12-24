@@ -10,14 +10,14 @@ import {
     FormLabel,
     Typography,
 } from '@mui/material';
-import StyledButton from '@/components/common/button/StyledButton';
-import StyledTextField from '@/components/common/input/StyledTextField';
-import TenantAddressField from '@/components/common/dialog/TenantAddressField';
-import QuotaInput from '@/components/common/input/QuotaInput';
-import palette from '@/theme/palette';
-import typography from '@/theme/typography';
-import api from '@/utils/api';
-import { emptyCheck } from '@/utils/userUtils';
+import StyledButton from '@/shared/components/button/StyledButton';
+import StyledTextField from '@/shared/components/input/StyledTextField';
+import TenantAddressField from '@/features/super-admin/components/dialog/TenantAddressField';
+import QuotaInput from '@/shared/components/input/QuotaInput';
+import palette from '@/shared/theme/palette';
+import typography from '@/shared/theme/typography';
+import api from '@/shared/utils/api';
+import { emptyCheck } from '@/shared/utils/userUtils';
 import {
     bytesToGbNumber,
     bytesToQuotaInput,
@@ -27,13 +27,13 @@ import {
     resolveQuotaBytes,
     validateTenantQuotaCapacity,
     validateTenantTotalQuota,
-} from '@/utils/quota';
-import type { TenantQuotaCapacity } from '@/utils/quota';
-import { errorCodeOf, isApiError, isAxiosResponse } from '@/utils/apiResponse';
+} from '@/shared/utils/quota';
+import type { TenantQuotaCapacity } from '@/shared/utils/quota';
+import { errorCodeOf, isApiError, isAxiosResponse } from '@/shared/utils/apiResponse';
 import type { Schemas } from '@/types/api';
-import { useSnackbarContext } from '@/provider/SnackbarProvider';
+import { useSnackbarContext } from '@/shared/provider/SnackbarProvider';
 import { useTranslations } from 'use-intl';
-import Image from '@/components/common/Image';
+import Image from '@/shared/components/Image';
 
 const fieldSx = {
     width: '100%',

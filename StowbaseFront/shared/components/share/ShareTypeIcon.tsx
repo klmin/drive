@@ -1,6 +1,6 @@
 import { Box } from '@mui/material';
-import Image from '@/components/common/Image';
-import palette from '@/theme/palette';
+import Image from '@/shared/components/Image';
+import palette from '@/shared/theme/palette';
 
 /** 공유 유형 아이콘의 종류 */
 export type ShareIconType = 'restricted' | 'internal' | 'public';

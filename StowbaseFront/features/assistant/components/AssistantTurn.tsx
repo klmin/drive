@@ -1,12 +1,12 @@
 import { Box, Stack, Typography } from '@mui/material';
 import { useTranslations } from 'use-intl';
-import palette from '@/theme/palette';
-import AssistantSources from '@/components/views/assistant/AssistantSources';
-import AssistantFiles from '@/components/views/assistant/AssistantFiles';
-import CriteriaChips from '@/components/views/assistant/CriteriaChips';
-import type { AssistantSource } from '@/components/views/assistant/AssistantSources';
-import type { AssistantFile } from '@/components/views/assistant/AssistantFiles';
-import type { AssistantCriteria } from '@/utils/assistantCriteria';
+import palette from '@/shared/theme/palette';
+import AssistantSources from '@/features/assistant/components/AssistantSources';
+import AssistantFiles from '@/features/assistant/components/AssistantFiles';
+import CriteriaChips from '@/features/assistant/components/CriteriaChips';
+import type { AssistantSource } from '@/features/assistant/components/AssistantSources';
+import type { AssistantFile } from '@/features/assistant/components/AssistantFiles';
+import type { AssistantCriteria } from '@/features/assistant/utils/assistantCriteria';
 import type { Schemas } from '@/types/api';
 
 export type AssistantTurnItem = Schemas['AssistantTurnResponse'];

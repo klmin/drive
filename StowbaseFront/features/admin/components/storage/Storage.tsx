@@ -1,28 +1,28 @@
 import { MenuItem, Stack, Typography } from '@mui/material';
 import Box from '@mui/material/Box';
-import Image from '@/components/common/Image';
-import palette from '@/theme/palette';
-import StyledTextField from '@/components/common/input/StyledTextField';
-import StyledSelect from '@/components/common/input/StyledSelect';
+import Image from '@/shared/components/Image';
+import palette from '@/shared/theme/palette';
+import StyledTextField from '@/shared/components/input/StyledTextField';
+import StyledSelect from '@/shared/components/input/StyledSelect';
 import { useEffect, useRef, useState } from 'react';
 import type { ReactNode } from 'react';
 import { useTranslations } from 'use-intl';
-import useAuth from '@/hooks/useAuth';
-import { useStorageInfo } from '@/hooks/useStorageInfo';
-import StyledButton from '@/components/common/button/StyledButton';
-import MaskedValue from '@/components/common/MaskedValue';
-import useClientConfig from '@/hooks/useClientConfig';
-import { MASKED_PLACEHOLDER } from '@/utils/masking';
-import api from '@/utils/api';
-import { isApiError } from '@/utils/apiResponse';
+import useAuth from '@/shared/hooks/useAuth';
+import { useStorageInfo } from '@/features/admin/hooks/useStorageInfo';
+import StyledButton from '@/shared/components/button/StyledButton';
+import MaskedValue from '@/shared/components/MaskedValue';
+import useClientConfig from '@/shared/hooks/useClientConfig';
+import { MASKED_PLACEHOLDER } from '@/shared/utils/masking';
+import api from '@/shared/utils/api';
+import { isApiError } from '@/shared/utils/apiResponse';
 import type { Schemas } from '@/types/api';
-import { useSnackbarContext } from '@/provider/SnackbarProvider';
+import { useSnackbarContext } from '@/shared/provider/SnackbarProvider';
 import {
     bytesToQuotaInput,
     formatQuotaLabel,
     quotaValueForUnit,
     resolveQuotaBytes,
-} from '@/utils/quota';
+} from '@/shared/utils/quota';
 
 const UPLOAD_SIZE_UNITS = ['GB', 'MB'];
 

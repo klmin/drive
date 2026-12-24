@@ -7,23 +7,23 @@ import {
     Stack,
     Typography,
 } from '@mui/material';
-import palette from '@/theme/palette';
+import palette from '@/shared/theme/palette';
 import { useCallback, useEffect, useState } from 'react';
 import type { ChangeEvent } from 'react';
-import api from '@/utils/api';
+import api from '@/shared/utils/api';
 import { useTranslations } from 'use-intl';
-import { emptyCheck } from '@/utils/userUtils';
-import { safeExternalUrl } from '@/utils/safeRedirect';
-import StyledButton from '@/components/common/button/StyledButton';
-import { useDialog } from '@/provider/DialogProvider';
-import { useSnackbarContext } from '@/provider/SnackbarProvider';
-import StyledRadioButton from '@/components/common/button/StyledRadioButton';
+import { emptyCheck } from '@/shared/utils/userUtils';
+import { safeExternalUrl } from '@/shared/utils/safeRedirect';
+import StyledButton from '@/shared/components/button/StyledButton';
+import { useDialog } from '@/shared/provider/DialogProvider';
+import { useSnackbarContext } from '@/shared/provider/SnackbarProvider';
+import StyledRadioButton from '@/shared/components/button/StyledRadioButton';
 import SuperAdminJwtSettings from './SuperAdminJwtSettings';
 import SuperAdminOidcSettings from './SuperAdminOidcSettings';
-import { isApiError } from '@/utils/apiResponse';
+import { isApiError } from '@/shared/utils/apiResponse';
 import type { Schemas } from '@/types/api';
-import type { JwtForm } from '@/components/views/admin/security/authentication/JwtSettings';
-import type { OidcProviderItem } from '@/components/common/dialog/oidcProvider';
+import type { JwtForm } from '@/shared/components/login-settings/JwtSettings';
+import type { OidcProviderItem } from '@/shared/components/login-settings/oidcProvider';
 
 type LoginType = NonNullable<Schemas['SuperAdminLoginSettingResponse']['loginType']>;
 

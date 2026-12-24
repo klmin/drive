@@ -2,22 +2,22 @@ import { useEffect, useState } from 'react';
 import type { FormEvent } from 'react';
 import { Alert, Box, Stack, Typography } from '@mui/material';
 import { useTranslations } from 'use-intl';
-import api from '@/utils/api';
+import api from '@/shared/utils/api';
 import {
     OFFICE_SETTINGS_PATH,
     officeSettingsErrors,
     officeSettingsPayload,
-} from '@/utils/officeSettings';
-import type { OfficeSettingsValues } from '@/utils/officeSettings';
-import { isAxiosResponse } from '@/utils/apiResponse';
+} from '@/shared/utils/officeSettings';
+import type { OfficeSettingsValues } from '@/shared/utils/officeSettings';
+import { isAxiosResponse } from '@/shared/utils/apiResponse';
 import type { Schemas } from '@/types/api';
-import { useSnackbarContext } from '@/provider/SnackbarProvider';
-import StyledButton from '@/components/common/button/StyledButton';
-import useClientConfig from '@/hooks/useClientConfig';
+import { useSnackbarContext } from '@/shared/provider/SnackbarProvider';
+import StyledButton from '@/shared/components/button/StyledButton';
+import useClientConfig from '@/shared/hooks/useClientConfig';
 import OfficeSettingsFields, {
     InfoNote,
     LabeledField,
-} from '@/components/common/office/OfficeSettingsFields';
+} from '@/shared/components/office/OfficeSettingsFields';
 
 /** 화면 값 — 서비스가 관리하는 연결이면 읽기 전용으로만 보인다 */
 type OfficeFormValues = OfficeSettingsValues & { serviceManaged?: boolean };

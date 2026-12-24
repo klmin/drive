@@ -1,17 +1,17 @@
 import { Stack, Typography } from '@mui/material';
 import Box from '@mui/material/Box';
-import palette from '@/theme/palette';
-import StyledButton from '@/components/common/button/StyledButton';
+import palette from '@/shared/theme/palette';
+import StyledButton from '@/shared/components/button/StyledButton';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import type { ChangeEvent, ReactNode } from 'react';
-import api from '@/utils/api';
-import { body, isApiError, isAxiosResponse } from '@/utils/apiResponse';
+import api from '@/shared/utils/api';
+import { body, isApiError, isAxiosResponse } from '@/shared/utils/apiResponse';
 import type { Schemas } from '@/types/api';
 import { useTranslations } from 'use-intl';
-import { useSnackbarContext } from '@/provider/SnackbarProvider';
-import { useRouter } from '@/hooks/useRouter';
-import useAuth from '@/hooks/useAuth';
-import { useDialog } from '@/provider/DialogProvider';
+import { useSnackbarContext } from '@/shared/provider/SnackbarProvider';
+import { useRouter } from '@/shared/hooks/useRouter';
+import useAuth from '@/shared/hooks/useAuth';
+import { useDialog } from '@/shared/provider/DialogProvider';
 import dayjs from 'dayjs';
 import {
     getDaysOver,
@@ -20,9 +20,9 @@ import {
     type License as LicenseResponse,
     type LicenseBlockStatus,
     type LicenseStatusResponse,
-} from '@/utils/license';
-import { useLicense } from '@/provider/LicenseProvider';
-import useClientConfig from '@/hooks/useClientConfig';
+} from '@/shared/utils/license';
+import { useLicense } from '@/features/admin/provider/LicenseProvider';
+import useClientConfig from '@/shared/hooks/useClientConfig';
 
 /** admins/license 응답 — OpenAPI 에 형태가 없다(Map). 라이선스 파일 키는 대문자로 온다 */
 type AdminLicense = NonNullable<LicenseResponse> & {

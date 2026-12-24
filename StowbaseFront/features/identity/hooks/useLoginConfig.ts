@@ -1,5 +1,8 @@
-import { useLoginConfigContext, type LoginConfig } from '@/provider/LoginConfigProvider';
-import { safeExternalUrl } from '@/utils/safeRedirect';
+import {
+    useLoginConfigContext,
+    type LoginConfig,
+} from '@/features/identity/provider/LoginConfigProvider';
+import { safeExternalUrl } from '@/shared/utils/safeRedirect';
 
 export type LoginConfigState = {
     loginConfig: LoginConfig | null | undefined;

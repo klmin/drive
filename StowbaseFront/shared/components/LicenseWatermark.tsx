@@ -1,7 +1,7 @@
 import Box from '@mui/material/Box';
-import Image from '@/components/common/Image';
-import useBrandingConfig from '@/hooks/useBrandingConfig';
-import { LICENSE_PLAN } from '@/utils/license';
+import Image from '@/shared/components/Image';
+import useBrandingConfig from '@/shared/hooks/useBrandingConfig';
+import { LICENSE_PLAN } from '@/shared/utils/license';
 
 /** px(숫자) 또는 CSS 값(문자열) */
 type Length = number | string;

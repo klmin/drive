@@ -1,8 +1,8 @@
 import type { ReactNode } from 'react';
 import { FormControl, FormControlLabel, RadioGroup, Stack, Typography } from '@mui/material';
 import { useTranslations } from 'use-intl';
-import palette from '@/theme/palette';
-import StyledRadioButton from '@/components/common/button/StyledRadioButton';
+import palette from '@/shared/theme/palette';
+import StyledRadioButton from '@/shared/components/button/StyledRadioButton';
 
 /** 보안 설정 화면(악성코드 검사·민감정보 탐지)이 같이 쓰는 카드·제목·라디오 */
 

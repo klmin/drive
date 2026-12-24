@@ -1,11 +1,11 @@
 import { FormControl, FormLabel, MenuItem, Stack, Typography } from '@mui/material';
 import Box from '@mui/material/Box';
-import palette from '@/theme/palette';
+import palette from '@/shared/theme/palette';
 import { useTranslations } from 'use-intl';
-import StyledTextField from '@/components/common/input/StyledTextField';
-import StyledSelect from '@/components/common/input/StyledSelect';
+import StyledTextField from '@/shared/components/input/StyledTextField';
+import StyledSelect from '@/shared/components/input/StyledSelect';
 import type { ChangeEvent } from 'react';
-import type { JwtForm } from '@/components/views/admin/security/authentication/JwtSettings';
+import type { JwtForm } from '@/shared/components/login-settings/JwtSettings';
 
 const KEY_SOURCE_TYPE_OPTIONS = ['public_key', 'jwks'];
 

@@ -15,33 +15,33 @@ import {
     TableContainer,
     Stack,
 } from '@mui/material';
-import Image from '@/components/common/Image';
+import Image from '@/shared/components/Image';
 import { useEffect, useRef, useState } from 'react';
 import type { MouseEvent } from 'react';
 import type { TypographyProps } from '@mui/material';
-import StyledButton from '@/components/common/button/StyledButton';
+import StyledButton from '@/shared/components/button/StyledButton';
 import { styled } from '@mui/material/styles';
-import palette from '@/theme/palette';
-import typography from '@/theme/typography';
+import palette from '@/shared/theme/palette';
+import typography from '@/shared/theme/typography';
 import { useTranslations } from 'use-intl';
-import api from '@/utils/api';
-import { body, isApiError } from '@/utils/apiResponse';
+import api from '@/shared/utils/api';
+import { body, isApiError } from '@/shared/utils/apiResponse';
 import type { Schemas } from '@/types/api';
 import type { ResourceItem } from '@/types/resource';
 import { FOLDER_ICON_SRC } from './folderPicker';
 import type { FolderListResponse, FolderRow, FolderSeq } from './folderPicker';
-import { useSnackbarContext } from '@/provider/SnackbarProvider';
-import { useDialog } from '@/provider/DialogProvider';
-import FolderCreateDialog from '@/components/common/dialog/FolderCreateDialog';
-import checkExists from '@/utils/checkExists';
-import { useRouter } from '@/hooks/useRouter';
-import DialogPath from '@/components/views/DialogPath';
-import { registerRecent } from '@/apis/recentApi';
+import { useSnackbarContext } from '@/shared/provider/SnackbarProvider';
+import { useDialog } from '@/shared/provider/DialogProvider';
+import FolderCreateDialog from '@/features/drive/components/dialog/FolderCreateDialog';
+import checkExists from '@/features/drive/utils/checkExists';
+import { useRouter } from '@/shared/hooks/useRouter';
+import DialogPath from '@/features/drive/components/DialogPath';
+import { registerRecent } from '@/features/drive/apis/recentApi';
 import dayjs from 'dayjs';
-import { getParentFolderInfoList } from '@/apis/resourceApi';
-import { useUser } from '@/context/UserContext';
-import { BaseTooltip } from '../tooltip/BaseTooltip';
-import { getLanguage } from '@/utils/authTokens';
+import { getParentFolderInfoList } from '@/features/drive/apis/resourceApi';
+import { useUser } from '@/shared/context/UserContext';
+import { BaseTooltip } from '@/shared/components/tooltip/BaseTooltip';
+import { getLanguage } from '@/shared/utils/authTokens';
 
 const Root = styled('div')(({ theme }) => ({
     border: `1px solid ${palette.table_divider_hover}`,

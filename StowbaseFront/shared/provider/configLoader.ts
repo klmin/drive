@@ -1,6 +1,6 @@
-import { setAppConfig } from '@/utils/api';
-import { getTenantPrefix } from '@/utils/tenantPrefix';
-import { getApiKeySession } from '@/utils/apiKeySession';
+import { setAppConfig } from '@/shared/utils/api';
+import { getTenantPrefix } from '@/shared/utils/tenantPrefix';
+import { getApiKeySession } from '@/shared/utils/apiKeySession';
 
 export type AppConfig = {
     apiUrl: string;

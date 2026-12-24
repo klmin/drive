@@ -2,13 +2,13 @@ import { FormControl, FormControlLabel, RadioGroup, Stack, Typography } from '@m
 import Box from '@mui/material/Box';
 import { useCallback, useEffect, useState } from 'react';
 import { useTranslations } from 'use-intl';
-import palette from '@/theme/palette';
-import api from '@/utils/api';
-import StyledButton from '@/components/common/button/StyledButton';
-import StyledRadioButton from '@/components/common/button/StyledRadioButton';
-import { useDialog } from '@/provider/DialogProvider';
-import { useSnackbarContext } from '@/provider/SnackbarProvider';
-import { body, isApiError } from '@/utils/apiResponse';
+import palette from '@/shared/theme/palette';
+import api from '@/shared/utils/api';
+import StyledButton from '@/shared/components/button/StyledButton';
+import StyledRadioButton from '@/shared/components/button/StyledRadioButton';
+import { useDialog } from '@/shared/provider/DialogProvider';
+import { useSnackbarContext } from '@/shared/provider/SnackbarProvider';
+import { body, isApiError } from '@/shared/utils/apiResponse';
 import type { Schemas } from '@/types/api';
 
 /** 상태별 파일 수 표시 순서 */

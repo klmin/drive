@@ -1,7 +1,7 @@
-import PageHead from '@/components/common/PageHead';
+import PageHead from '@/shared/components/PageHead';
 import { Box } from '@mui/material';
-import SuperAdminApiKeys from '@/components/views/super-admin/accounts/api-keys/SuperAdminApiKeys';
-import palette from '@/theme/palette';
+import SuperAdminApiKeys from '@/features/super-admin/components/accounts/api-keys/SuperAdminApiKeys';
+import palette from '@/shared/theme/palette';
 
 export default function ApiKeysPage() {
     return (

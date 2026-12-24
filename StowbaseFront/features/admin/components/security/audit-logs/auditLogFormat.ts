@@ -3,11 +3,11 @@
  * 라벨 사전은 코드 → 스트링 리소스 키 매핑이고, 실제 문구는 호출부에서 받은 t로 만든다.
  */
 import dayjs from 'dayjs';
-import convertBytesToReadableSize from '@/utils/math';
-import { buildAuditLogQuery } from '@/utils/queryString';
-import type { AuditLogFilters } from '@/utils/queryString';
+import convertBytesToReadableSize from '@/shared/utils/math';
+import { buildAuditLogQuery } from '@/shared/utils/queryString';
+import type { AuditLogFilters } from '@/shared/utils/queryString';
 import auditLogTokens from './auditLogTokens';
-import { piiCountsText } from '@/utils/pii';
+import { piiCountsText } from '@/shared/utils/pii';
 import type { Schemas } from '@/types/api';
 import type { Translate } from '@/types/i18n';
 

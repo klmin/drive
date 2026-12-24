@@ -25,8 +25,8 @@ import type {
     TableVirtuosoHandle,
 } from 'react-virtuoso';
 import type { TableHeadProps } from '@mui/material';
-import palette from '@/theme/palette';
-import Image from '@/components/common/Image';
+import palette from '@/shared/theme/palette';
+import Image from '@/shared/components/Image';
 import { forwardRef, useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import type {
     Dispatch,
@@ -36,41 +36,41 @@ import type {
     MutableRefObject,
     SetStateAction,
 } from 'react';
-import StyledCheckbox from '@/components/common/button/StyledCheckbox';
+import StyledCheckbox from '@/shared/components/button/StyledCheckbox';
 import { useTranslations } from 'use-intl';
-import typography from '@/theme/typography';
-import { useDialog } from '@/provider/DialogProvider';
-import { useRouter } from '@/hooks/useRouter';
-import api from '@/utils/api';
-import { useSnackbarContext } from '@/provider/SnackbarProvider';
-import { useUser } from '@/context/UserContext';
-import StyledContextMenu from '@/components/common/ContextMenu';
-import checkExists from '@/utils/checkExists';
-import { ArrowFilledDown } from '@/icon/Arrow';
-import { useResources } from '@/provider/ResourceProvider';
-import UploadBox from '@/components/views/UploadBox';
-import { buildSortedQuery } from '@/utils/queryString';
-import { useClipboard } from '@/provider/ClipboardProvider';
-import { copyTextToClipboard } from '@/utils/clipboard';
+import typography from '@/shared/theme/typography';
+import { useDialog } from '@/shared/provider/DialogProvider';
+import { useRouter } from '@/shared/hooks/useRouter';
+import api from '@/shared/utils/api';
+import { useSnackbarContext } from '@/shared/provider/SnackbarProvider';
+import { useUser } from '@/shared/context/UserContext';
+import StyledContextMenu from '@/features/drive/components/ContextMenu';
+import checkExists from '@/features/drive/utils/checkExists';
+import { ArrowFilledDown } from '@/shared/icon/Arrow';
+import { useResources } from '@/features/drive/provider/ResourceProvider';
+import UploadBox from '@/features/drive/components/UploadBox';
+import { buildSortedQuery } from '@/shared/utils/queryString';
+import { useClipboard } from '@/features/drive/provider/ClipboardProvider';
+import { copyTextToClipboard } from '@/shared/utils/clipboard';
 import {
     getResourceActionDisabled,
     hasMyDriveResource,
     hasSharedRootResource,
-} from '@/utils/resourceUtils';
-import { useDriveDownload } from '@/hooks/useDriveDownload';
-import { useDrivePreview } from '@/hooks/useDrivePreview';
-import { BaseTooltip } from '@/components/common/tooltip/BaseTooltip';
+} from '@/features/drive/utils/resourceUtils';
+import { useDriveDownload } from '@/features/drive/hooks/useDriveDownload';
+import { useDrivePreview } from '@/features/drive/hooks/useDrivePreview';
+import { BaseTooltip } from '@/shared/components/tooltip/BaseTooltip';
 import { PerfProfiler } from '@/tests/perf/PerfProfiler';
 import { DriveRowCells } from './DriveRowCells';
 import type { DrivePreviewOptions, DriveRow } from './DriveRowCells';
-import type { ContextMenuState } from '@/components/common/ContextMenu';
-import type { ListPatch } from '@/hooks/useResourceListPatch';
+import type { ContextMenuState } from '@/features/drive/components/ContextMenu';
+import type { ListPatch } from '@/features/drive/hooks/useResourceListPatch';
 import type { Schemas } from '@/types/api';
-import { body, isApiError, isAxiosResponse } from '@/utils/apiResponse';
-import useDevice from '@/hooks/useDevice';
-import useMarqueeSelection from '@/hooks/useMarqueeSelection';
-import useStarredToggle from '@/hooks/useStarredToggle';
-import useTrashRestore from '@/hooks/useTrashRestore';
+import { body, isApiError, isAxiosResponse } from '@/shared/utils/apiResponse';
+import useDevice from '@/shared/hooks/useDevice';
+import useMarqueeSelection from '@/shared/hooks/useMarqueeSelection';
+import useStarredToggle from '@/features/drive/hooks/useStarredToggle';
+import useTrashRestore from '@/features/drive/hooks/useTrashRestore';
 
 type ResourceSeq = DriveRow['resourceSeq'];
 

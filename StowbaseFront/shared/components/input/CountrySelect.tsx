@@ -1,7 +1,7 @@
 import { Autocomplete, Typography } from '@mui/material';
-import { CountryCodes } from '@/constants/COUNTRY_CODES';
+import { CountryCodes } from '@/shared/constants/COUNTRY_CODES';
 import StyledTextField from './StyledTextField';
-import typography from '@/theme/typography';
+import typography from '@/shared/theme/typography';
 
 export type CountryCode = (typeof CountryCodes)[number];
 

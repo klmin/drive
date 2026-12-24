@@ -1,16 +1,16 @@
 import { useCallback, type Dispatch, type SetStateAction } from 'react';
-import { registerRecent } from '@/apis/recentApi';
-import type { User } from '@/context/UserContext';
-import type { Router } from '@/hooks/useRouter';
-import type { ClipboardState } from '@/provider/ClipboardProvider';
-import type { DialogProps } from '@/provider/DialogProvider';
+import { registerRecent } from '@/features/drive/apis/recentApi';
+import type { User } from '@/shared/context/UserContext';
+import type { Router } from '@/shared/hooks/useRouter';
+import type { ClipboardState } from '@/features/drive/provider/ClipboardProvider';
+import type { DialogProps } from '@/shared/provider/DialogProvider';
 import type { Schemas } from '@/types/api';
 import type { Translate } from '@/types/i18n';
 import type { ResourceItem } from '@/types/resource';
-import api from '@/utils/api';
-import { body, errorCodeOf, isApiError } from '@/utils/apiResponse';
-import checkExists from '@/utils/checkExists';
-import { malwareErrorMessage } from '@/utils/malware';
+import api from '@/shared/utils/api';
+import { body, errorCodeOf, isApiError } from '@/shared/utils/apiResponse';
+import checkExists from '@/features/drive/utils/checkExists';
+import { malwareErrorMessage } from '@/features/drive/utils/malware';
 
 /** 화면이 이미 가진 것들을 받는다(라우터·클립보드·목록 재조회·선택·스낵바·다이얼로그) */
 export type DrivePasteDeps = {

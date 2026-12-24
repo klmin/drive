@@ -1,16 +1,20 @@
 import { useMemo } from 'react';
 import type { Dispatch, Ref, SetStateAction } from 'react';
 import { IconButton, Stack, Typography } from '@mui/material';
-import Image from '@/components/common/Image';
-import { hasLockedFile, hasMyDriveResource, hasSharedRootResource } from '@/utils/resourceUtils';
-import { BaseTooltip } from './tooltip/BaseTooltip';
-import useClientConfig from '@/hooks/useClientConfig';
+import Image from '@/shared/components/Image';
+import {
+    hasLockedFile,
+    hasMyDriveResource,
+    hasSharedRootResource,
+} from '@/features/drive/utils/resourceUtils';
+import { BaseTooltip } from '@/shared/components/tooltip/BaseTooltip';
+import useClientConfig from '@/shared/hooks/useClientConfig';
 import type { useTranslations } from 'use-intl';
 import type { ResponsiveStyleValue } from '@mui/system';
-import type { Router } from '@/hooks/useRouter';
-import type { DialogProps } from '@/provider/DialogProvider';
-import type { ListPatch } from '@/hooks/useResourceListPatch';
-import type { ResourceItem as ActionTarget } from '@/utils/resourceUtils';
+import type { Router } from '@/shared/hooks/useRouter';
+import type { DialogProps } from '@/shared/provider/DialogProvider';
+import type { ListPatch } from '@/features/drive/hooks/useResourceListPatch';
+import type { ResourceItem as ActionTarget } from '@/features/drive/utils/resourceUtils';
 
 /** 선택 막대가 읽는 행 필드 — 권한·잠금·위치 판정용 */
 export type SelectedResource = ActionTarget & {

@@ -1,6 +1,6 @@
 import type { Ok, Schemas } from '@/types/api';
-import api from '@/utils/api';
-import { isApiError, isAxiosResponse } from '@/utils/apiResponse';
+import api from '@/shared/utils/api';
+import { isApiError, isAxiosResponse } from '@/shared/utils/apiResponse';
 
 type ResourceDetail = '/api/v1/resources/{resourceSeq}';
 

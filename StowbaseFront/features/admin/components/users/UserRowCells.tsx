@@ -1,14 +1,14 @@
 import React from 'react';
 import type { MouseEvent } from 'react';
 import { TableCell, Stack, Typography, IconButton, Chip } from '@mui/material';
-import Image from '@/components/common/Image';
+import Image from '@/shared/components/Image';
 import dayjs from 'dayjs';
 import ExpandLess from '@mui/icons-material/ExpandLess';
 import ExpandMore from '@mui/icons-material/ExpandMore';
 
-import StyledCheckbox from '@/components/common/button/StyledCheckbox';
-import { BaseTooltip } from '@/components/common/tooltip/BaseTooltip';
-import { getUserByUserType } from '@/constants/USERS';
+import StyledCheckbox from '@/shared/components/button/StyledCheckbox';
+import { BaseTooltip } from '@/shared/components/tooltip/BaseTooltip';
+import { getUserByUserType } from '@/features/admin/constants/USERS';
 import type { Schemas } from '@/types/api';
 import type { Translate } from '@/types/i18n';
 

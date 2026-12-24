@@ -1,6 +1,6 @@
-import type { Role } from '@/utils/authTokens';
+import type { Role } from '@/shared/utils/authTokens';
 
-/** `utils/api` 가 요청 config 에 싣는 값 — axios 는 모르는 키라 그대로 err.config 로 돌아온다 */
+/** `shared/utils/api` 가 요청 config 에 싣는 값 — axios 는 모르는 키라 그대로 err.config 로 돌아온다 */
 declare module 'axios' {
     interface AxiosRequestConfig {
         /** 쓸 로그인 역할(`X-Stowbase-Role`). 없으면 현재 경로 기준 */

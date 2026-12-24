@@ -1,7 +1,7 @@
 import { createContext, useState, useCallback, useContext, useEffect, type ReactNode } from 'react';
-import api from '@/utils/api';
-import { isAxiosResponse } from '@/utils/apiResponse';
-import { isAdminArea } from '@/utils/authTokens';
+import api from '@/shared/utils/api';
+import { isAxiosResponse } from '@/shared/utils/apiResponse';
+import { isAdminArea } from '@/shared/utils/authTokens';
 
 type UserProfileContextValue = {
     /** 프로필 이미지 주소 — 없으면 기본 아바타, 있으면 blob: URL */

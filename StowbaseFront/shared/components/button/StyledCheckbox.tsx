@@ -1,8 +1,8 @@
 import { Checkbox } from '@mui/material';
 import type { CheckboxProps } from '@mui/material';
 import { styled } from '@mui/material/styles';
-import Image from '@/components/common/Image';
-import palette from '@/theme/palette';
+import Image from '@/shared/components/Image';
+import palette from '@/shared/theme/palette';
 
 const CustomCheckbox = styled(Checkbox)(() => ({
     width: 24,

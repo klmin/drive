@@ -13,11 +13,11 @@ import {
 import Box from '@mui/material/Box';
 import VisibilityOutlinedIcon from '@mui/icons-material/VisibilityOutlined';
 import VisibilityOffOutlinedIcon from '@mui/icons-material/VisibilityOffOutlined';
-import StyledButton from '@/components/common/button/StyledButton';
-import StyledTextField from '@/components/common/input/StyledTextField';
-import palette from '@/theme/palette';
+import StyledButton from '@/shared/components/button/StyledButton';
+import StyledTextField from '@/shared/components/input/StyledTextField';
+import palette from '@/shared/theme/palette';
 import { useTranslations } from 'use-intl';
-import { emptyCheck } from '@/utils/userUtils';
+import { emptyCheck } from '@/shared/utils/userUtils';
 import type { OidcProviderItem } from './oidcProvider';
 
 const formLabelSx = {

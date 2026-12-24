@@ -1,13 +1,13 @@
 import { Box, MenuItem, Stack, Menu, Typography } from '@mui/material';
-import StyledButton from '@/components/common/button/StyledButton';
-import Image from '@/components/common/Image';
+import StyledButton from '@/shared/components/button/StyledButton';
+import Image from '@/shared/components/Image';
 import { useMemo, useState, useRef, useEffect } from 'react';
 import type { Dispatch, SetStateAction } from 'react';
 import { useTranslations } from 'use-intl';
-import palette from '@/theme/palette';
-import { BaseTooltip } from '../common/tooltip/BaseTooltip';
-import { FOLDER_ICON_SRC } from '@/components/common/dialog/folderPicker';
-import type { FolderRow, FolderSeq } from '@/components/common/dialog/folderPicker';
+import palette from '@/shared/theme/palette';
+import { BaseTooltip } from '@/shared/components/tooltip/BaseTooltip';
+import { FOLDER_ICON_SRC } from '@/features/drive/components/dialog/folderPicker';
+import type { FolderRow, FolderSeq } from '@/features/drive/components/dialog/folderPicker';
 
 type PathItemProps = {
     item: FolderRow;

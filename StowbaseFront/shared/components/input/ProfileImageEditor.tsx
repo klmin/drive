@@ -1,11 +1,11 @@
 import { Box, IconButton, Menu, MenuItem } from '@mui/material';
-import Image from '@/components/common/Image';
+import Image from '@/shared/components/Image';
 import { useRef, useState } from 'react';
 import { useTranslations } from 'use-intl';
-import palette from '@/theme/palette';
-import typography from '@/theme/typography';
-import ProfileImage from '@/components/common/input/ProfileImage';
-import { PROFILE_IMAGE_ACCEPT, validateProfileImage } from '@/utils/userUtils';
+import palette from '@/shared/theme/palette';
+import typography from '@/shared/theme/typography';
+import ProfileImage from '@/shared/components/input/ProfileImage';
+import { PROFILE_IMAGE_ACCEPT, validateProfileImage } from '@/shared/utils/userUtils';
 
 /** 드롭다운 행 — 시안 규격 160×36 / 상하 패딩 6 (기본 menuItem.js는 md 미만 40이라 눌러준다) */
 const menuItemSx = {

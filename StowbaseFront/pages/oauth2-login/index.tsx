@@ -1,16 +1,16 @@
-import Image from '@/components/common/Image';
-import StyledTextField from '@/components/common/input/StyledTextField';
+import Image from '@/shared/components/Image';
+import StyledTextField from '@/shared/components/input/StyledTextField';
 import Box from '@mui/material/Box';
 import { CircularProgress, Container, Typography, IconButton, InputAdornment } from '@mui/material';
 import { useCallback, useEffect, useState } from 'react';
 import type { KeyboardEvent } from 'react';
-import StyledButton from '@/components/common/button/StyledButton';
+import StyledButton from '@/shared/components/button/StyledButton';
 import VisibilityOutlinedIcon from '@mui/icons-material/VisibilityOutlined';
 import VisibilityOffOutlinedIcon from '@mui/icons-material/VisibilityOffOutlined';
-import typography from '@/theme/typography';
-import palette from '@/theme/palette';
+import typography from '@/shared/theme/typography';
+import palette from '@/shared/theme/palette';
 import axios, { isAxiosError } from 'axios';
-import api, { getBaseURL, getDomain } from '@/utils/api';
+import api, { getBaseURL, getDomain } from '@/shared/utils/api';
 import {
     saveAuth,
     isLoggedIn,
@@ -18,17 +18,17 @@ import {
     saveMfaVerify,
     saveOAuth2LoginPending,
     removeOAuth2LoginPending,
-} from '@/utils/authTokens';
-import { useRouter } from '@/hooks/useRouter';
-import { useSnackbarContext } from '@/provider/SnackbarProvider';
+} from '@/shared/utils/authTokens';
+import { useRouter } from '@/shared/hooks/useRouter';
+import { useSnackbarContext } from '@/shared/provider/SnackbarProvider';
 import { useTranslations } from 'use-intl';
-import { useDialog } from '@/provider/DialogProvider';
-import PageHead from '@/components/common/PageHead';
-import useBrandingConfig from '@/hooks/useBrandingConfig';
-import useLoginConfig from '@/hooks/useLoginConfig';
-import { ROUTES } from '@/constants/routes';
-import { tenantHref } from '@/utils/tenantPrefix';
-import { body, errorCodeOf, isApiError } from '@/utils/apiResponse';
+import { useDialog } from '@/shared/provider/DialogProvider';
+import PageHead from '@/shared/components/PageHead';
+import useBrandingConfig from '@/shared/hooks/useBrandingConfig';
+import useLoginConfig from '@/features/identity/hooks/useLoginConfig';
+import { ROUTES } from '@/shared/constants/routes';
+import { tenantHref } from '@/shared/utils/tenantPrefix';
+import { body, errorCodeOf, isApiError } from '@/shared/utils/apiResponse';
 import type { Schemas } from '@/types/api';
 
 /**

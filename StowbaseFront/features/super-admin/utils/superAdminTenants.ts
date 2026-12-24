@@ -1,6 +1,6 @@
 import type { Schemas } from '@/types/api';
-import api from '@/utils/api';
-import { isAxiosResponse } from '@/utils/apiResponse';
+import api from '@/shared/utils/api';
+import { isAxiosResponse } from '@/shared/utils/apiResponse';
 
 type Tenants = Schemas['ApiResponseListSuperAdminTenantListResponse'];
 export type SuperAdminTenant = Schemas['SuperAdminTenantListResponse'];

@@ -1,10 +1,10 @@
 import { useEffect } from 'react';
-import { useRouter } from '@/hooks/useRouter';
+import { useRouter } from '@/shared/hooks/useRouter';
 import { Box, CircularProgress } from '@mui/material';
-import api from '@/utils/api';
-import { saveAuth } from '@/utils/authTokens';
-import { ROUTES } from '@/constants/routes';
-import { body, isApiError } from '@/utils/apiResponse';
+import api from '@/shared/utils/api';
+import { saveAuth } from '@/shared/utils/authTokens';
+import { ROUTES } from '@/shared/constants/routes';
+import { body, isApiError } from '@/shared/utils/apiResponse';
 import type { Schemas } from '@/types/api';
 
 export default function AdminAuthEntry() {

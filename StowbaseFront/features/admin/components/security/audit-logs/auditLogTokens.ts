@@ -1,4 +1,4 @@
-import palette from '@/theme/palette';
+import palette from '@/shared/theme/palette';
 
 /**
  * 감사 로그 화면 색상 — 색은 모두 palette를 참조하고, 그림자 등 조합 값만 여기서 정의한다.

@@ -4,8 +4,8 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 
 register('./support/hooks.mjs', import.meta.url);
-const { DocumentTags, DocumentTypes } = await import('@/constants/FILTER');
-const { buildClearQuery, buildFilterQuery } = await import('@/utils/queryString');
+const { DocumentTags, DocumentTypes } = await import('@/shared/constants/FILTER');
+const { buildClearQuery, buildFilterQuery } = await import('@/shared/utils/queryString');
 
 const json = path => JSON.parse(readFileSync(new URL(path, import.meta.url), 'utf8'));
 const labels = json('../../../docs/openapi/stowbase-api.json').components.schemas.Labels.properties;

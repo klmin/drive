@@ -1,5 +1,5 @@
 import { useCallback, useMemo, type Dispatch, type SetStateAction } from 'react';
-import { getResourceDetail } from '@/apis/resourceApi';
+import { getResourceDetail } from '@/features/drive/apis/resourceApi';
 import type { ResourceItem } from '@/types/resource';
 
 type Seq = NonNullable<ResourceItem['resourceSeq']>;

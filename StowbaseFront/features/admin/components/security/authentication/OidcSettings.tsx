@@ -10,20 +10,20 @@ import {
 } from '@mui/material';
 import Box from '@mui/material/Box';
 import { styled } from '@mui/material/styles';
-import palette from '@/theme/palette';
+import palette from '@/shared/theme/palette';
 import { useState } from 'react';
 import type { Dispatch, SetStateAction } from 'react';
 import { useTranslations } from 'use-intl';
-import { useDialog } from '@/provider/DialogProvider';
-import OidcIdpContextMenu from '@/components/common/OidcIdpContextMenu';
-import AddIdpDialog from '@/components/common/dialog/AddIdpDialog';
+import { useDialog } from '@/shared/provider/DialogProvider';
+import OidcIdpContextMenu from '@/shared/components/login-settings/OidcIdpContextMenu';
+import AddIdpDialog from '@/shared/components/login-settings/AddIdpDialog';
 import AddIcon from '@mui/icons-material/Add';
 import MoreHorizIcon from '@mui/icons-material/MoreHoriz';
 import ContentCopyIcon from '@mui/icons-material/ContentCopy';
 import dayjs from 'dayjs';
-import { copyTextToClipboard } from '@/utils/clipboard';
-import { useSnackbarContext } from '@/provider/SnackbarProvider';
-import type { OidcProviderItem } from '@/components/common/dialog/oidcProvider';
+import { copyTextToClipboard } from '@/shared/utils/clipboard';
+import { useSnackbarContext } from '@/shared/provider/SnackbarProvider';
+import type { OidcProviderItem } from '@/shared/components/login-settings/oidcProvider';
 
 const STATUS_BADGE = {
     connected: {

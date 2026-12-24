@@ -1,7 +1,7 @@
 import { Radio } from '@mui/material';
 import type { RadioProps } from '@mui/material';
 import { styled } from '@mui/material/styles';
-import palette from '@/theme/palette';
+import palette from '@/shared/theme/palette';
 
 const CustomRadio = styled((props: RadioProps) => <Radio disableRipple {...props} />)(() => ({
     padding: 2,

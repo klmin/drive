@@ -2,7 +2,7 @@ import { Box, ToggleButton, ToggleButtonGroup } from '@mui/material';
 import { styled } from '@mui/material/styles';
 import type { SxProps, Theme } from '@mui/material/styles';
 import type { ReactNode } from 'react';
-import palette from '@/theme/palette';
+import palette from '@/shared/theme/palette';
 
 const StyledToggleGroup = styled(ToggleButtonGroup)(() => ({
     backgroundColor: '#ffffff',

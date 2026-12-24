@@ -14,10 +14,10 @@ import {
 } from '@mui/material';
 import type { TypographyProps } from '@mui/material';
 import type { SystemStyleObject, Theme } from '@mui/system';
-import Image from '@/components/common/Image';
+import Image from '@/shared/components/Image';
 import { useTranslations } from 'use-intl';
-import palette from '@/theme/palette';
-import { BaseTooltip } from '@/components/common/tooltip/BaseTooltip';
+import palette from '@/shared/theme/palette';
+import { BaseTooltip } from '@/shared/components/tooltip/BaseTooltip';
 import auditLogTokens from './auditLogTokens';
 import {
     badgeColorOf,

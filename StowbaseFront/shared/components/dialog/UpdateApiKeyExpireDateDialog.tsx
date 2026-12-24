@@ -15,13 +15,13 @@ import CloseIcon from '@mui/icons-material/Close';
 import dayjs from 'dayjs';
 import type { Dayjs } from 'dayjs';
 import { useTranslations } from 'use-intl';
-import StyledButton from '@/components/common/button/StyledButton';
-import StyledDatePicker from '@/components/common/input/StyledDatePicker';
-import palette from '@/theme/palette';
-import typography from '@/theme/typography';
-import api from '@/utils/api';
-import { useSnackbarContext } from '@/provider/SnackbarProvider';
-import { isAxiosResponse } from '@/utils/apiResponse';
+import StyledButton from '@/shared/components/button/StyledButton';
+import StyledDatePicker from '@/shared/components/input/StyledDatePicker';
+import palette from '@/shared/theme/palette';
+import typography from '@/shared/theme/typography';
+import api from '@/shared/utils/api';
+import { useSnackbarContext } from '@/shared/provider/SnackbarProvider';
+import { isAxiosResponse } from '@/shared/utils/apiResponse';
 
 const formLabelSx = {
     ...typography.body5,

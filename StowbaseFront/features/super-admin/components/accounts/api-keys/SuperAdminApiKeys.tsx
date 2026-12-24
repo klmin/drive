@@ -3,15 +3,15 @@ import { useEffect, useLayoutEffect, useState } from 'react';
 import type { ChangeEvent } from 'react';
 import { Box, MenuItem, Stack, Typography } from '@mui/material';
 import { useTranslations } from 'use-intl';
-import palette from '@/theme/palette';
-import { fetchAllSuperAdminTenants } from '@/utils/superAdminTenants';
-import type { SuperAdminTenant } from '@/utils/superAdminTenants';
-import { useRouter } from '@/hooks/useRouter';
-import { useDialog } from '@/provider/DialogProvider';
-import AdminFilterSelect from '@/components/common/input/AdminFilterSelect';
-import ApiKeyCreateButton from '@/components/common/button/ApiKeyCreateButton';
-import ApiKeys from '@/components/views/admin/security/api-keys/ApiKeys';
-import { SUPER_ADMIN_API_KEY_COLUMNS } from '@/components/views/admin/security/api-keys/ApiKeyTable';
+import palette from '@/shared/theme/palette';
+import { fetchAllSuperAdminTenants } from '@/features/super-admin/utils/superAdminTenants';
+import type { SuperAdminTenant } from '@/features/super-admin/utils/superAdminTenants';
+import { useRouter } from '@/shared/hooks/useRouter';
+import { useDialog } from '@/shared/provider/DialogProvider';
+import AdminFilterSelect from '@/shared/components/input/AdminFilterSelect';
+import ApiKeyCreateButton from '@/shared/components/api-keys/ApiKeyCreateButton';
+import ApiKeys from '@/shared/components/api-keys/ApiKeys';
+import { SUPER_ADMIN_API_KEY_COLUMNS } from '@/shared/components/api-keys/ApiKeyTable';
 
 export default function SuperAdminApiKeys() {
     const t = useTranslations();

@@ -1,5 +1,5 @@
 import type { Components, Theme } from '@mui/material/styles';
-import breakpoints from '@/theme/breakpoints';
+import breakpoints from '@/shared/theme/breakpoints';
 
 const dialogActions: Components<Theme>['MuiDialogActions'] = {
     styleOverrides: {

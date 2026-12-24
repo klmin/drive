@@ -1,10 +1,10 @@
 import { useMemo } from 'react';
 import { useLocation, useNavigate } from 'react-router';
-import { matchPage, NOT_FOUND } from '@/routing/pages';
-import { stripTenantPrefix, tenantHref } from '@/utils/tenantPrefix';
-import { parseQuery, resolveUrl } from '@/utils/routeUrl';
-import type { Url } from '@/utils/routeUrl';
-import type { Query } from '@/utils/queryString';
+import { matchPage, NOT_FOUND } from '@/shared/routing/pages';
+import { stripTenantPrefix, tenantHref } from '@/shared/utils/tenantPrefix';
+import { parseQuery, resolveUrl } from '@/shared/utils/routeUrl';
+import type { Url } from '@/shared/utils/routeUrl';
+import type { Query } from '@/shared/utils/queryString';
 
 type NavigateOptions = { shallow?: boolean };
 type Navigate = (url: Url, as?: undefined, options?: NavigateOptions) => Promise<boolean>;

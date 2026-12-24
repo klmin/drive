@@ -1,7 +1,7 @@
 import type { Ok } from '@/types/api';
-import api from '@/utils/api';
-import { body } from '@/utils/apiResponse';
-import { inferRoleFromPath } from '@/utils/authTokens';
+import api from '@/shared/utils/api';
+import { body } from '@/shared/utils/apiResponse';
+import { inferRoleFromPath } from '@/shared/utils/authTokens';
 
 /** 최근 문서함 등록 — 성공 여부를 돌려준다(익명은 등록하지 않고 성공 처리) */
 export const registerRecent = async (

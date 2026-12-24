@@ -1,4 +1,4 @@
-import { useTenantContext, type Tenant } from '@/provider/TenantProvider';
+import { useTenantContext, type Tenant } from '@/shared/provider/TenantProvider';
 
 export default function useTenant(): Tenant {
     const { prefix, slug } = useTenantContext();

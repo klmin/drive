@@ -1,4 +1,4 @@
-import { isDevelopersEmbed } from '@/utils/apiKeySession';
+import { isDevelopersEmbed } from '@/shared/utils/apiKeySession';
 
 /** developers iframe 안에서 문서(오피스·인텔릭트)를 여는 팝업 창 옵션 */
 const POPUP_FEATURES = 'popup';

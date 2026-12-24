@@ -1,4 +1,4 @@
-import { getFile } from '@/constants/FILES';
+import { getFile } from '@/shared/constants/FILES';
 import type { Schemas } from '@/types/api';
 
 /**

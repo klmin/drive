@@ -1,13 +1,13 @@
 import { Box, MenuItem, Stack, Menu, Typography } from '@mui/material';
-import StyledButton from '@/components/common/button/StyledButton';
-import Image from '@/components/common/Image';
-import { getFile } from '@/constants/FILES';
+import StyledButton from '@/shared/components/button/StyledButton';
+import Image from '@/shared/components/Image';
+import { getFile } from '@/shared/constants/FILES';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import type { ReactNode, Ref } from 'react';
 import { useTranslations } from 'use-intl';
-import palette from '@/theme/palette';
-import { useRouter } from '@/hooks/useRouter';
-import { BaseTooltip } from '../common/tooltip/BaseTooltip';
+import palette from '@/shared/theme/palette';
+import { useRouter } from '@/shared/hooks/useRouter';
+import { BaseTooltip } from '@/shared/components/tooltip/BaseTooltip';
 import type { Schemas } from '@/types/api';
 
 /** 지금 연 폴더 — 상세 응답의 경로 필드만 읽는다(최상위면 빈 객체) */

@@ -1,13 +1,13 @@
 import { createContext, useContext, useEffect, useState, type ReactNode } from 'react';
-import { useRouter } from '@/hooks/useRouter';
-import api from '@/utils/api';
-import { isAxiosResponse } from '@/utils/apiResponse';
+import { useRouter } from '@/shared/hooks/useRouter';
+import api from '@/shared/utils/api';
+import { isAxiosResponse } from '@/shared/utils/apiResponse';
 import {
     toLicenseBanner,
     type AdminLicense,
     type LicenseBanner,
     type LicenseStatusResponse,
-} from '@/utils/license';
+} from '@/shared/utils/license';
 
 type LicenseContextValue = {
     banner: LicenseBanner | null;

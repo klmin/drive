@@ -1,5 +1,4 @@
-import { createContext, useContext, useState, type ReactNode } from 'react';
-import GlobalDialog from '@/components/common/dialog/GlobalDialog';
+import { createContext, useContext, useState, type ComponentType, type ReactNode } from 'react';
 
 /** 다이얼로그마다 다른 props — 다이얼로그 컴포넌트를 옮길 때(3단계) 종류별로 좁힌다 */
 export type DialogProps = Record<string, unknown> & {
@@ -28,7 +27,15 @@ export const useDialog = (): DialogContextValue => {
     return context;
 };
 
-export const DialogProvider = ({ children }: { children: ReactNode }) => {
+export type DialogsProps = { dialogs: Dialog[]; onClose: (id: number) => void };
+
+type DialogProviderProps = {
+    children: ReactNode;
+    /** 열린 다이얼로그를 그리는 컴포넌트 — 모든 기능의 다이얼로그를 알아야 해서 app 이 넘긴다 */
+    Dialogs: ComponentType<DialogsProps>;
+};
+
+export const DialogProvider = ({ children, Dialogs }: DialogProviderProps) => {
     const [dialogs, setDialogs] = useState<Dialog[]>([]);
 
     const openDialog: DialogContextValue['openDialog'] = (type, props = {}) => {
@@ -108,7 +115,7 @@ export const DialogProvider = ({ children }: { children: ReactNode }) => {
     return (
         <DialogContext.Provider value={value}>
             {children}
-            <GlobalDialog dialogs={dialogs} onClose={closeDialog} />
+            <Dialogs dialogs={dialogs} onClose={closeDialog} />
         </DialogContext.Provider>
     );
 };

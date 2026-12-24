@@ -1,10 +1,16 @@
 import { useEffect, useRef, useState } from 'react';
-import type { User } from '@/context/UserContext';
-import { useRouter } from '@/hooks/useRouter';
+import type { User } from '@/shared/context/UserContext';
+import { useRouter } from '@/shared/hooks/useRouter';
 import type { Schemas } from '@/types/api';
-import api from '@/utils/api';
-import { isAxiosResponse } from '@/utils/apiResponse';
-import { isLoggedIn, clearAuth, inferRoleFromPath, saveAuth, type Role } from '@/utils/authTokens';
+import api from '@/shared/utils/api';
+import { isAxiosResponse } from '@/shared/utils/apiResponse';
+import {
+    isLoggedIn,
+    clearAuth,
+    inferRoleFromPath,
+    saveAuth,
+    type Role,
+} from '@/shared/utils/authTokens';
 
 /** undefined = 확인 중, null = 로그인 안 됨 */
 type AuthUser = User | null | undefined;

@@ -1,7 +1,7 @@
 // 로그인 전후 이동 대상 검증 — 요청·설정값을 그대로 location 에 넣지 않도록 허용할 모양만 통과시킨다.
 // 판정은 브라우저와 같은 WHATWG URL 파서에 맡긴다: 탭·개행 제거, `\` → `/` 처리 뒤의 실제 이동 대상을 본다.
 
-import { detectTenantPrefix } from '@/utils/tenantPrefix';
+import { detectTenantPrefix } from '@/shared/utils/tenantPrefix';
 
 const SAME_ORIGIN_BASE = 'http://same.invalid';
 

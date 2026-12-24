@@ -1,15 +1,18 @@
-import useClientConfig from '@/hooks/useClientConfig';
-import { getFileByFileType, getItemExt } from '@/constants/FILES';
+import useClientConfig from '@/shared/hooks/useClientConfig';
+import { getFileByFileType, getItemExt } from '@/shared/constants/FILES';
 import { memo } from 'react';
 import type { MouseEvent } from 'react';
-import Image from '@/components/common/Image';
+import Image from '@/shared/components/Image';
 import { IconButton, Stack, TableCell, TableRow, Typography } from '@mui/material';
-import palette from '@/theme/palette';
-import StyledCheckbox from '@/components/common/button/StyledCheckbox';
-import { BaseTooltip } from '@/components/common/tooltip/BaseTooltip';
-import { ResourceActionButtons } from '@/components/common/resource/ResourceActionButtons';
-import type { DrivePreviewOptions, DriveRow } from '@/components/views/drive/DriveRowCells';
-import type { useDialog } from '@/provider/DialogProvider';
+import palette from '@/shared/theme/palette';
+import StyledCheckbox from '@/shared/components/button/StyledCheckbox';
+import { BaseTooltip } from '@/shared/components/tooltip/BaseTooltip';
+import { ResourceActionButtons } from '@/features/drive/components/ResourceActionButtons';
+import type {
+    DrivePreviewOptions,
+    DriveRow,
+} from '@/features/drive/components/drive/DriveRowCells';
+import type { useDialog } from '@/shared/provider/DialogProvider';
 import type { Translate } from '@/types/i18n';
 
 export type HomeRowProps = {

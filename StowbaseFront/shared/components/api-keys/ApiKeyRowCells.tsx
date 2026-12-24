@@ -1,14 +1,14 @@
 import { memo } from 'react';
 import type { MouseEvent, ReactElement } from 'react';
-import Image from '@/components/common/Image';
+import Image from '@/shared/components/Image';
 import { Box, IconButton, Stack, TableCell } from '@mui/material';
 import { useTranslations } from 'use-intl';
 import dayjs from 'dayjs';
-import palette from '@/theme/palette';
-import { BaseTooltip } from '@/components/common/tooltip/BaseTooltip';
-import EllipsisText from '@/components/common/tooltip/EllipsisText';
-import MaskedValue from '@/components/common/MaskedValue';
-import { isMaskedValue } from '@/utils/masking';
+import palette from '@/shared/theme/palette';
+import { BaseTooltip } from '@/shared/components/tooltip/BaseTooltip';
+import EllipsisText from '@/shared/components/tooltip/EllipsisText';
+import MaskedValue from '@/shared/components/MaskedValue';
+import { isMaskedValue } from '@/shared/utils/masking';
 import type { Schemas } from '@/types/api';
 import type { Translate } from '@/types/i18n';
 

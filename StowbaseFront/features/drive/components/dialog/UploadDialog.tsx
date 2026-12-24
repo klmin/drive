@@ -1,21 +1,21 @@
 import { useEffect, useMemo, useState, useRef } from 'react';
 import type { MouseEvent, ReactElement } from 'react';
 import { useTranslations } from 'use-intl';
-import api from '@/utils/api';
-import { useSnackbarContext } from '@/provider/SnackbarProvider';
-import { useRouter } from '@/hooks/useRouter';
+import api from '@/shared/utils/api';
+import { useSnackbarContext } from '@/shared/provider/SnackbarProvider';
+import { useRouter } from '@/shared/hooks/useRouter';
 import { Box, Collapse, List, ListItemText, Paper, Stack, Typography } from '@mui/material';
-import Image from '@/components/common/Image';
-import { getFileByFileType, getFileExtension } from '@/constants/FILES';
-import palette from '@/theme/palette';
-import checkExists from '@/utils/checkExists';
-import { useDialog } from '@/provider/DialogProvider';
-import { registerRecent } from '@/apis/recentApi';
-import StyledButton from '@/components/common/button/StyledButton';
-import { useUser } from '@/context/UserContext';
+import Image from '@/shared/components/Image';
+import { getFileByFileType, getFileExtension } from '@/shared/constants/FILES';
+import palette from '@/shared/theme/palette';
+import checkExists from '@/features/drive/utils/checkExists';
+import { useDialog } from '@/shared/provider/DialogProvider';
+import { registerRecent } from '@/features/drive/apis/recentApi';
+import StyledButton from '@/shared/components/button/StyledButton';
+import { useUser } from '@/shared/context/UserContext';
 import { v4 as uuidv4 } from 'uuid';
-import { useDrivePreview } from '@/hooks/useDrivePreview';
-import { BaseTooltip } from '../tooltip/BaseTooltip';
+import { useDrivePreview } from '@/features/drive/hooks/useDrivePreview';
+import { BaseTooltip } from '@/shared/components/tooltip/BaseTooltip';
 import {
     CHUNK_UPLOAD_THRESHOLD,
     ChunkUploadError,
@@ -24,9 +24,14 @@ import {
     listPendingUploads,
     UPLOAD_PAUSED,
     uploadInChunks,
-} from '@/utils/chunkUpload';
-import type { UploadOptions, UploadPhase, UploadResult, UploadTarget } from '@/utils/chunkUpload';
-import { body, errorCodeOf, isApiError } from '@/utils/apiResponse';
+} from '@/features/drive/utils/chunkUpload';
+import type {
+    UploadOptions,
+    UploadPhase,
+    UploadResult,
+    UploadTarget,
+} from '@/features/drive/utils/chunkUpload';
+import { body, errorCodeOf, isApiError } from '@/shared/utils/apiResponse';
 import type { Schemas } from '@/types/api';
 import type { Translate } from '@/types/i18n';
 

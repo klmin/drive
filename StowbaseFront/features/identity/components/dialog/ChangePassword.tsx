@@ -11,17 +11,17 @@ import {
 } from '@mui/material';
 import VisibilityOutlinedIcon from '@mui/icons-material/VisibilityOutlined';
 import VisibilityOffOutlinedIcon from '@mui/icons-material/VisibilityOffOutlined';
-import StyledTextField from '@/components/common/input/StyledTextField';
-import StyledButton from '@/components/common/button/StyledButton';
+import StyledTextField from '@/shared/components/input/StyledTextField';
+import StyledButton from '@/shared/components/button/StyledButton';
 import { useTranslations } from 'use-intl';
-import { useSnackbarContext } from '@/provider/SnackbarProvider';
-import api from '@/utils/api';
-import { body, errorCodeOf, isApiError } from '@/utils/apiResponse';
+import { useSnackbarContext } from '@/shared/provider/SnackbarProvider';
+import api from '@/shared/utils/api';
+import { body, errorCodeOf, isApiError } from '@/shared/utils/apiResponse';
 import type { Schemas } from '@/types/api';
-import { useRouter } from '@/hooks/useRouter';
-import { useDialog } from '@/provider/DialogProvider';
-import { clearAuth } from '@/utils/authTokens';
-import { ROUTES } from '@/constants/routes';
+import { useRouter } from '@/shared/hooks/useRouter';
+import { useDialog } from '@/shared/provider/DialogProvider';
+import { clearAuth } from '@/shared/utils/authTokens';
+import { ROUTES } from '@/shared/constants/routes';
 
 type ChangePasswordProps = {
     open: boolean;

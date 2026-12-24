@@ -16,15 +16,15 @@ import {
 import VisibilityOutlinedIcon from '@mui/icons-material/VisibilityOutlined';
 import VisibilityOffOutlinedIcon from '@mui/icons-material/VisibilityOffOutlined';
 import { useTranslations } from 'use-intl';
-import StyledRadioButton from '@/components/common/button/StyledRadioButton';
-import StyledBadge from '@/components/common/button/StyledBadge';
-import StyledTextField from '@/components/common/input/StyledTextField';
-import ArrowIcon from '@/components/common/icons/ArrowIcon';
-import { OFFICE_SIGNING_KEY_MIN_LENGTH, officeSettingsErrors } from '@/utils/officeSettings';
-import type { OfficeSettingsErrors, OfficeSettingsValues } from '@/utils/officeSettings';
-import palette from '@/theme/palette';
-import typography from '@/theme/typography';
-import { isMaskedValue } from '@/utils/masking';
+import StyledRadioButton from '@/shared/components/button/StyledRadioButton';
+import StyledBadge from '@/shared/components/button/StyledBadge';
+import StyledTextField from '@/shared/components/input/StyledTextField';
+import ArrowIcon from '@/shared/components/icons/ArrowIcon';
+import { OFFICE_SIGNING_KEY_MIN_LENGTH, officeSettingsErrors } from '@/shared/utils/officeSettings';
+import type { OfficeSettingsErrors, OfficeSettingsValues } from '@/shared/utils/officeSettings';
+import palette from '@/shared/theme/palette';
+import typography from '@/shared/theme/typography';
+import { isMaskedValue } from '@/shared/utils/masking';
 
 const BADGE = {
     recommended: {

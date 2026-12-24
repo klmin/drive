@@ -1,8 +1,8 @@
 import { IconButton } from '@mui/material';
 import type { SxProps, Theme } from '@mui/material';
 import type { MouseEventHandler, ReactNode } from 'react';
-import Image from '@/components/common/Image';
-import { ActionIconTooltip } from '@/components/common/tooltip/ActionIconTooltip';
+import Image from '@/shared/components/Image';
+import { ActionIconTooltip } from '@/shared/components/tooltip/ActionIconTooltip';
 
 export type ActionIconButtonProps = {
     title: ReactNode;

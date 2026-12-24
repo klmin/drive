@@ -1,5 +1,5 @@
 import type { ComponentType } from 'react';
-import { clearReload } from '@/utils/reloadOnce';
+import { clearReload } from '@/shared/utils/reloadOnce';
 
 type PageModule = { default: ComponentType };
 
@@ -8,7 +8,7 @@ export class PageLoadError extends Error {}
 
 export const NOT_FOUND = '/404';
 
-const modules = import.meta.glob<PageModule>('../pages/**/*.tsx');
+const modules = import.meta.glob<PageModule>('../../pages/**/*.tsx');
 
 /** 화면 경로(끝 슬래시 없음) → 화면 파일. `pages/drive/index.tsx` 가 `/drive` 다 */
 export const PAGES = new Map(
@@ -16,7 +16,7 @@ export const PAGES = new Map(
 );
 
 function toRoutePath(file: string): string {
-    return file.replace(/^\.\.\/pages/, '').replace(/(\/index)?\.tsx$/, '') || '/';
+    return file.replace(/^\.\.\/\.\.\/pages/, '').replace(/(\/index)?\.tsx$/, '') || '/';
 }
 
 /** 주소의 pathname 에 해당하는 화면 경로. 없는 화면이면 `/404` */

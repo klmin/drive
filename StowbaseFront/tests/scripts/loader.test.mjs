@@ -11,7 +11,7 @@ test('.ts 모듈을 @/ 로 import 한다(타입 표기·import type 제거)', as
 });
 
 test('.js 모듈은 그대로 import 한다', async () => {
-    const { officeSettingsPayload } = await import('@/utils/officeSettings');
+    const { officeSettingsPayload } = await import('@/shared/utils/officeSettings');
     assert.equal(typeof officeSettingsPayload, 'function');
 });
 

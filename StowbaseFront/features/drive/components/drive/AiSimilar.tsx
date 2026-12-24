@@ -1,17 +1,17 @@
 import { Box, CircularProgress, Link, Stack, Typography } from '@mui/material';
-import Image from '@/components/common/Image';
+import Image from '@/shared/components/Image';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { useTranslations } from 'use-intl';
-import api from '@/utils/api';
-import palette from '@/theme/palette';
-import StyledButton from '@/components/common/button/StyledButton';
-import { getFileByFileType, getItemExt } from '@/constants/FILES';
-import { getResourceDetail } from '@/apis/resourceApi';
-import { useDrivePreview } from '@/hooks/useDrivePreview';
-import { useSnackbarContext } from '@/provider/SnackbarProvider';
-import { body, isApiError } from '@/utils/apiResponse';
+import api from '@/shared/utils/api';
+import palette from '@/shared/theme/palette';
+import StyledButton from '@/shared/components/button/StyledButton';
+import { getFileByFileType, getItemExt } from '@/shared/constants/FILES';
+import { getResourceDetail } from '@/features/drive/apis/resourceApi';
+import { useDrivePreview } from '@/features/drive/hooks/useDrivePreview';
+import { useSnackbarContext } from '@/shared/provider/SnackbarProvider';
+import { body, isApiError } from '@/shared/utils/apiResponse';
 import type { Schemas } from '@/types/api';
-import type { DriveRow } from '@/components/views/drive/DriveRowCells';
+import type { DriveRow } from '@/features/drive/components/drive/DriveRowCells';
 
 type SimilarFile = Schemas['Item'];
 type SimilarStatus = Schemas['ResourceSimilarResponse']['status'];

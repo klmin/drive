@@ -1,6 +1,6 @@
-import { isDevelopersEmbed } from '@/utils/apiKeySession';
-import { inferRoleFromPath } from '@/utils/authTokens';
-import { getTenantPrefix } from '@/utils/tenantPrefix';
+import { isDevelopersEmbed } from '@/shared/utils/apiKeySession';
+import { inferRoleFromPath } from '@/shared/utils/authTokens';
+import { getTenantPrefix } from '@/shared/utils/tenantPrefix';
 
 /**
  * 인텔릭트 열기 주소 — 화면은 `/intellect` 고정, API 용 테넌트 접두(tp)·쿠키 역할(r: USER|ANONYMOUS)을 넘긴다.

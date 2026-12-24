@@ -13,15 +13,15 @@ import {
     InputAdornment,
     Stack,
 } from '@mui/material';
-import StyledButton from '@/components/common/button/StyledButton';
-import StyledTextField from '@/components/common/input/StyledTextField';
-import QuotaInput from '@/components/common/input/QuotaInput';
-import RoleCheckboxGroup from '@/components/common/input/RoleCheckboxGroup';
+import StyledButton from '@/shared/components/button/StyledButton';
+import StyledTextField from '@/shared/components/input/StyledTextField';
+import QuotaInput from '@/shared/components/input/QuotaInput';
+import RoleCheckboxGroup from '@/features/admin/components/RoleCheckboxGroup';
 import { useTranslations } from 'use-intl';
-import api from '@/utils/api';
-import { errorCodeOf, isApiError, isAxiosResponse } from '@/utils/apiResponse';
+import api from '@/shared/utils/api';
+import { errorCodeOf, isApiError, isAxiosResponse } from '@/shared/utils/apiResponse';
 import type { Schemas } from '@/types/api';
-import { useSnackbarContext } from '@/provider/SnackbarProvider';
+import { useSnackbarContext } from '@/shared/provider/SnackbarProvider';
 import {
     emptyCheck,
     trimEdgeSpaces,
@@ -33,24 +33,24 @@ import {
     validateProfileImage,
     validateUserName,
     PROFILE_IMAGE_ACCEPT,
-} from '@/utils/userUtils';
-import { FieldErrorMessage } from '@/components/common/input/StyledTextField';
-import { convertSizeToBytes } from '@/utils/math';
+} from '@/shared/utils/userUtils';
+import { FieldErrorMessage } from '@/shared/components/input/StyledTextField';
+import { convertSizeToBytes } from '@/shared/utils/math';
 import {
     bytesToGbNumber,
     quotaErrorMessage,
     userAvailableQuotaByte,
     validateUserAvailableQuota,
     validateUserQuota,
-} from '@/utils/quota';
-import type { UserQuotaCapacity } from '@/utils/quota';
-import { useRouter } from '@/hooks/useRouter';
+} from '@/shared/utils/quota';
+import type { UserQuotaCapacity } from '@/shared/utils/quota';
+import { useRouter } from '@/shared/hooks/useRouter';
 import VisibilityOutlinedIcon from '@mui/icons-material/VisibilityOutlined';
 import VisibilityOffOutlinedIcon from '@mui/icons-material/VisibilityOffOutlined';
-import palette from '@/theme/palette';
-import CountrySelect from '../input/CountrySelect';
-import type { CountryCode } from '../input/CountrySelect';
-import { getDialCodeDigits } from '@/utils/format';
+import palette from '@/shared/theme/palette';
+import CountrySelect from '@/shared/components/input/CountrySelect';
+import type { CountryCode } from '@/shared/components/input/CountrySelect';
+import { getDialCodeDigits } from '@/shared/utils/format';
 
 const textFieldSx = {
     width: '100%',

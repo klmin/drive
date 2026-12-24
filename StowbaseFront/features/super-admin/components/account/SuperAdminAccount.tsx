@@ -1,22 +1,22 @@
 import { Box, Menu, MenuItem, Stack, Typography } from '@mui/material';
-import { ArrowFilledDown, ArrowFilledUp } from '@/icon/Arrow';
-import Image from '@/components/common/Image';
-import palette from '@/theme/palette';
-import StyledButton from '@/components/common/button/StyledButton';
+import { ArrowFilledDown, ArrowFilledUp } from '@/shared/icon/Arrow';
+import Image from '@/shared/components/Image';
+import palette from '@/shared/theme/palette';
+import StyledButton from '@/shared/components/button/StyledButton';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import type { ReactNode } from 'react';
-import api from '@/utils/api';
+import api from '@/shared/utils/api';
 import { useTranslations } from 'use-intl';
-import { useSnackbarContext } from '@/provider/SnackbarProvider';
-import { useRouter } from '@/hooks/useRouter';
-import { useDialog } from '@/provider/DialogProvider';
-import { setLanguage } from '@/utils/authTokens';
-import ProfileImageEditor from '@/components/common/input/ProfileImageEditor';
-import { FieldErrorMessage } from '@/components/common/input/StyledTextField';
-import { useUser } from '@/context/UserContext';
-import { ROUTES } from '@/constants/routes';
-import MyApiKeySection from '@/components/common/MyApiKeySection';
-import { isApiError } from '@/utils/apiResponse';
+import { useSnackbarContext } from '@/shared/provider/SnackbarProvider';
+import { useRouter } from '@/shared/hooks/useRouter';
+import { useDialog } from '@/shared/provider/DialogProvider';
+import { setLanguage } from '@/shared/utils/authTokens';
+import ProfileImageEditor from '@/shared/components/input/ProfileImageEditor';
+import { FieldErrorMessage } from '@/shared/components/input/StyledTextField';
+import { useUser } from '@/shared/context/UserContext';
+import { ROUTES } from '@/shared/constants/routes';
+import MyApiKeySection from '@/shared/components/api-keys/MyApiKeySection';
+import { isApiError } from '@/shared/utils/apiResponse';
 
 const PasswordRoundBox = () => {
     return (

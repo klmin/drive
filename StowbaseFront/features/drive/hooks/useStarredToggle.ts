@@ -1,12 +1,12 @@
 import { useCallback } from 'react';
-import { useRouter } from '@/hooks/useRouter';
+import { useRouter } from '@/shared/hooks/useRouter';
 import { useTranslations } from 'use-intl';
-import api from '@/utils/api';
-import type { ListPatch } from '@/hooks/useResourceListPatch';
-import { useSnackbarContext } from '@/provider/SnackbarProvider';
+import api from '@/shared/utils/api';
+import type { ListPatch } from '@/features/drive/hooks/useResourceListPatch';
+import { useSnackbarContext } from '@/shared/provider/SnackbarProvider';
 import type { Schemas } from '@/types/api';
 import type { ResourceItem } from '@/types/resource';
-import { body, isApiError } from '@/utils/apiResponse';
+import { body, isApiError } from '@/shared/utils/apiResponse';
 
 export type ToggleStarredOptions = {
     /** 추가/해제를 명시 지정(상단 액션바처럼 클릭한 아이콘이 방향을 정하는 경우) */

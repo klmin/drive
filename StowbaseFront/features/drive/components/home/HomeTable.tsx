@@ -1,31 +1,31 @@
 import { Table, TableBody, TableContainer } from '@mui/material';
 import { styled } from '@mui/material/styles';
-import palette from '@/theme/palette';
+import palette from '@/shared/theme/palette';
 import { useState, useMemo, useRef, useCallback, useEffect } from 'react';
 import type { Dispatch, KeyboardEvent, MouseEvent, SetStateAction } from 'react';
 import { useTranslations } from 'use-intl';
-import typography from '@/theme/typography';
-import { useDialog } from '@/provider/DialogProvider';
-import { useRouter } from '@/hooks/useRouter';
-import api from '@/utils/api';
-import { useUser } from '@/context/UserContext';
-import { useSnackbarContext } from '@/provider/SnackbarProvider';
-import StyledContextMenu from '@/components/common/ContextMenu';
-import type { ContextMenuState } from '@/components/common/ContextMenu';
-import { useClipboard } from '@/provider/ClipboardProvider';
-import { copyTextToClipboard } from '@/utils/clipboard';
+import typography from '@/shared/theme/typography';
+import { useDialog } from '@/shared/provider/DialogProvider';
+import { useRouter } from '@/shared/hooks/useRouter';
+import api from '@/shared/utils/api';
+import { useUser } from '@/shared/context/UserContext';
+import { useSnackbarContext } from '@/shared/provider/SnackbarProvider';
+import StyledContextMenu from '@/features/drive/components/ContextMenu';
+import type { ContextMenuState } from '@/features/drive/components/ContextMenu';
+import { useClipboard } from '@/features/drive/provider/ClipboardProvider';
+import { copyTextToClipboard } from '@/shared/utils/clipboard';
 import {
     getResourceActionDisabled,
     hasMyDriveResource,
     hasSharedRootResource,
-} from '@/utils/resourceUtils';
-import useDevice from '@/hooks/useDevice';
-import { useDriveDownload } from '@/hooks/useDriveDownload';
-import { useDrivePreview } from '@/hooks/useDrivePreview';
-import { isApiError, isAxiosResponse } from '@/utils/apiResponse';
-import type { DriveRow } from '@/components/views/drive/DriveRowCells';
+} from '@/features/drive/utils/resourceUtils';
+import useDevice from '@/shared/hooks/useDevice';
+import { useDriveDownload } from '@/features/drive/hooks/useDriveDownload';
+import { useDrivePreview } from '@/features/drive/hooks/useDrivePreview';
+import { isApiError, isAxiosResponse } from '@/shared/utils/apiResponse';
+import type { DriveRow } from '@/features/drive/components/drive/DriveRowCells';
 import { HomeRow } from './HomeRow';
-import useStarredToggle from '@/hooks/useStarredToggle';
+import useStarredToggle from '@/features/drive/hooks/useStarredToggle';
 
 type ResourceSeq = DriveRow['resourceSeq'];
 

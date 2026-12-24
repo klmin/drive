@@ -12,24 +12,24 @@ import {
     Typography,
 } from '@mui/material';
 import { styled } from '@mui/material/styles';
-import Image from '@/components/common/Image';
-import { useRouter } from '@/hooks/useRouter';
+import Image from '@/shared/components/Image';
+import { useRouter } from '@/shared/hooks/useRouter';
 import { useTranslations } from 'use-intl';
-import palette from '@/theme/palette';
-import { useDialog } from '@/provider/DialogProvider';
-import { useUser } from '@/context/UserContext';
-import api from '@/utils/api';
-import ProfileImage from '@/components/common/input/ProfileImage';
-import ArrowIcon from '@/components/common/icons/ArrowIcon';
-import SuperAdminMenus, { findBreadcrumb } from '@/components/views/SuperAdminMenus';
+import palette from '@/shared/theme/palette';
+import { useDialog } from '@/shared/provider/DialogProvider';
+import { useUser } from '@/shared/context/UserContext';
+import api from '@/shared/utils/api';
+import ProfileImage from '@/shared/components/input/ProfileImage';
+import ArrowIcon from '@/shared/components/icons/ArrowIcon';
+import SuperAdminMenus, { findBreadcrumb } from '@/app/layout/SuperAdminMenus';
 import {
     clearAuth,
     getPasswordChangeRequired,
     removePasswordChangeRequired,
-} from '@/utils/authTokens';
-import { ROUTES } from '@/constants/routes';
-import { BaseTooltip } from '../tooltip/BaseTooltip';
-import { isAxiosResponse } from '@/utils/apiResponse';
+} from '@/shared/utils/authTokens';
+import { ROUTES } from '@/shared/constants/routes';
+import { BaseTooltip } from '@/shared/components/tooltip/BaseTooltip';
+import { isAxiosResponse } from '@/shared/utils/apiResponse';
 import type { Schemas } from '@/types/api';
 
 const SIDEBAR_WIDTH = 260;

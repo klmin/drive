@@ -1,7 +1,7 @@
 import type { Components, Theme } from '@mui/material/styles';
-import palette from '@/theme/palette';
-import typography from '@/theme/typography';
-import breakpoints from '@/theme/breakpoints';
+import palette from '@/shared/theme/palette';
+import typography from '@/shared/theme/typography';
+import breakpoints from '@/shared/theme/breakpoints';
 
 const menuItem: Components<Theme>['MuiMenuItem'] = {
     styleOverrides: {

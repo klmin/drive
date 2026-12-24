@@ -1,9 +1,9 @@
 ﻿import Box from '@mui/material/Box';
 import { useTranslations } from 'use-intl';
 import { Stack, Typography } from '@mui/material';
-import palette from '@/theme/palette';
-import PageHead from '@/components/common/PageHead';
-import AccessControll from '@/components/views/admin/security/access-control/AccessControll';
+import palette from '@/shared/theme/palette';
+import PageHead from '@/shared/components/PageHead';
+import AccessControll from '@/features/admin/components/security/access-control/AccessControll';
 
 export default function AdminSecurity() {
     const t = useTranslations();

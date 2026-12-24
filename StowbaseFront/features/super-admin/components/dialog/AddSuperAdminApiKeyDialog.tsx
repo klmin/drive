@@ -11,18 +11,18 @@ import {
     Typography,
 } from '@mui/material';
 import CloseIcon from '@mui/icons-material/Close';
-import StyledButton from '@/components/common/button/StyledButton';
-import StyledTextField from '@/components/common/input/StyledTextField';
-import StyledDatePicker from '@/components/common/input/StyledDatePicker';
-import palette from '@/theme/palette';
-import typography from '@/theme/typography';
-import api from '@/utils/api';
-import { useSnackbarContext } from '@/provider/SnackbarProvider';
+import StyledButton from '@/shared/components/button/StyledButton';
+import StyledTextField from '@/shared/components/input/StyledTextField';
+import StyledDatePicker from '@/shared/components/input/StyledDatePicker';
+import palette from '@/shared/theme/palette';
+import typography from '@/shared/theme/typography';
+import api from '@/shared/utils/api';
+import { useSnackbarContext } from '@/shared/provider/SnackbarProvider';
 import { useTranslations } from 'use-intl';
 import dayjs from 'dayjs';
 import type { Dayjs } from 'dayjs';
 import type { Schemas } from '@/types/api';
-import { body, isApiError } from '@/utils/apiResponse';
+import { body, isApiError } from '@/shared/utils/apiResponse';
 
 /** 만료일 기본값 — 발급 시점 기준 90일 */
 const DEFAULT_EXPIRE_DAYS = 90;

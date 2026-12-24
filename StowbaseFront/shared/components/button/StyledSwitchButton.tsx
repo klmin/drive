@@ -2,7 +2,7 @@ import type { ReactNode } from 'react';
 import { styled } from '@mui/material/styles';
 import { Switch, Typography, Stack } from '@mui/material';
 import type { SwitchProps } from '@mui/material';
-import palette from '@/theme/palette';
+import palette from '@/shared/theme/palette';
 
 // const CustomSwitch = styled(Switch)(({ theme }) => ({
 //     // width: 42,

@@ -7,16 +7,16 @@ import {
     InputAdornment,
     Typography,
 } from '@mui/material';
-import StyledTextField from '@/components/common/input/StyledTextField';
-import StyledButton from '@/components/common/button/StyledButton';
+import StyledTextField from '@/shared/components/input/StyledTextField';
+import StyledButton from '@/shared/components/button/StyledButton';
 import { useTranslations } from 'use-intl';
-import api from '@/utils/api';
-import { getResourceDetail } from '@/apis/resourceApi';
-import { useSnackbarContext } from '@/provider/SnackbarProvider';
-import { registerRecent } from '@/apis/recentApi';
-import { useResources } from '@/provider/ResourceProvider';
-import { errorCodeOf, isApiError, isAxiosResponse } from '@/utils/apiResponse';
-import type { ListPatch } from '@/hooks/useResourceListPatch';
+import api from '@/shared/utils/api';
+import { getResourceDetail } from '@/features/drive/apis/resourceApi';
+import { useSnackbarContext } from '@/shared/provider/SnackbarProvider';
+import { registerRecent } from '@/features/drive/apis/recentApi';
+import { useResources } from '@/features/drive/provider/ResourceProvider';
+import { errorCodeOf, isApiError, isAxiosResponse } from '@/shared/utils/apiResponse';
+import type { ListPatch } from '@/features/drive/hooks/useResourceListPatch';
 import type { ResourceItem } from '@/types/resource';
 
 const INVALID_CHARS_TEST = /[\\/:*?"<>|]/;

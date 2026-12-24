@@ -1,19 +1,19 @@
 import { createTheme } from '@mui/material/styles';
 import type { Theme } from '@mui/material/styles';
-import palette from '@/theme/palette';
+import palette from '@/shared/theme/palette';
 import breakpoints from './breakpoints';
-import typography from '@/theme/typography';
-import button from '@/theme/button';
-import menuItem from '@/theme/menuItem';
-import auditLogMenuItem from '@/theme/auditLogMenuItem';
-import tab, { tabs } from '@/theme/tab';
-import iconButton from '@/theme/iconButton';
-import MenuListItemButton from '@/theme/menuListItemButton';
-import divider from '@/theme/divider';
-import ListItemText from '@/theme/ListItemText';
-import dialog from '@/theme/dialog';
-import dialogActions from '@/theme/dialogActions';
-import tooltip from '@/theme/tooltip';
+import typography from '@/shared/theme/typography';
+import button from '@/shared/theme/button';
+import menuItem from '@/shared/theme/menuItem';
+import auditLogMenuItem from '@/shared/theme/auditLogMenuItem';
+import tab, { tabs } from '@/shared/theme/tab';
+import iconButton from '@/shared/theme/iconButton';
+import MenuListItemButton from '@/shared/theme/menuListItemButton';
+import divider from '@/shared/theme/divider';
+import ListItemText from '@/shared/theme/ListItemText';
+import dialog from '@/shared/theme/dialog';
+import dialogActions from '@/shared/theme/dialogActions';
+import tooltip from '@/shared/theme/tooltip';
 
 const muiCompatiblePalette = Object.entries(palette).reduce<Record<string, { main: string }>>(
     (acc, [key, value]) => {

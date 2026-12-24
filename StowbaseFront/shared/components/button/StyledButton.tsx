@@ -2,7 +2,7 @@ import { forwardRef } from 'react';
 import { styled } from '@mui/material/styles';
 import { Button } from '@mui/material';
 import type { ButtonProps } from '@mui/material';
-import palette from '@/theme/palette';
+import palette from '@/shared/theme/palette';
 
 /** contained hover 배경 — 'primary.main' 같은 점 경로는 앞 키만 본다. palette 에 없는 키면 배경을 두지 않는다 */
 const isPaletteKey = (key: string): key is keyof typeof palette => Object.hasOwn(palette, key);

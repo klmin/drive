@@ -9,26 +9,30 @@ import {
     Typography,
 } from '@mui/material';
 import { useTranslations } from 'use-intl';
-import { useDialog } from '@/provider/DialogProvider';
-import palette from '@/theme/palette';
-import { useRouter } from '@/hooks/useRouter';
-import { getResourceDetail } from '@/apis/resourceApi';
-import { useUser } from '@/context/UserContext';
-import { useSnackbarContext } from '@/provider/SnackbarProvider';
-import { getFile } from '@/constants/FILES';
-import Image from '@/components/common/Image';
-import { createDocument, getOfficeEditUrl } from '@/apis/webOfficeApi';
-import { registerRecent } from '@/apis/recentApi';
-import checkDevice from '@/utils/etc';
-import { getIntellectUrl } from '@/apis/intellectApi';
-import { closePendingPopup, openDocumentWindow, openPendingPopup } from '@/utils/documentWindow';
-import useClientConfig from '@/hooks/useClientConfig';
-import useOfficeFeature from '@/hooks/useOfficeFeature';
-import type { OfficeCreateType } from '@/hooks/useOfficeFeature';
-import type { UploadNode } from '@/components/common/dialog/UploadDialog';
+import { useDialog } from '@/shared/provider/DialogProvider';
+import palette from '@/shared/theme/palette';
+import { useRouter } from '@/shared/hooks/useRouter';
+import { getResourceDetail } from '@/features/drive/apis/resourceApi';
+import { useUser } from '@/shared/context/UserContext';
+import { useSnackbarContext } from '@/shared/provider/SnackbarProvider';
+import { getFile } from '@/shared/constants/FILES';
+import Image from '@/shared/components/Image';
+import { createDocument, getOfficeEditUrl } from '@/features/drive/apis/webOfficeApi';
+import { registerRecent } from '@/features/drive/apis/recentApi';
+import checkDevice from '@/shared/utils/etc';
+import { getIntellectUrl } from '@/features/drive/apis/intellectApi';
+import {
+    closePendingPopup,
+    openDocumentWindow,
+    openPendingPopup,
+} from '@/features/drive/utils/documentWindow';
+import useClientConfig from '@/shared/hooks/useClientConfig';
+import useOfficeFeature from '@/features/drive/hooks/useOfficeFeature';
+import type { OfficeCreateType } from '@/features/drive/hooks/useOfficeFeature';
+import type { UploadNode } from '@/features/drive/components/dialog/UploadDialog';
 import type { Schemas } from '@/types/api';
-import { isApiError } from '@/utils/apiResponse';
-import type { OfficeItem } from '@/apis/webOfficeApi';
+import { isApiError } from '@/shared/utils/apiResponse';
+import type { OfficeItem } from '@/features/drive/apis/webOfficeApi';
 
 type FolderNode = Extract<UploadNode, { type: 'folder' }>;
 

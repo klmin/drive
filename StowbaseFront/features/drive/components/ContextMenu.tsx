@@ -3,46 +3,50 @@ import type { CSSProperties, MouseEvent, ReactNode } from 'react';
 import { Divider, MenuItem, Stack, Typography } from '@mui/material';
 import type { MenuItemProps } from '@mui/material';
 import { useTranslations } from 'use-intl';
-import { useDialog } from '@/provider/DialogProvider';
-import palette from '@/theme/palette';
-import { useRouter } from '@/hooks/useRouter';
-import api from '@/utils/api';
-import { useSnackbarContext } from '@/provider/SnackbarProvider';
-import { getItemExt, isIntellectFile } from '@/constants/FILES';
-import { getOfficeEditUrl } from '@/apis/webOfficeApi';
-import { getResourceDetail } from '@/apis/resourceApi';
-import { registerRecent } from '@/apis/recentApi';
-import { useResources } from '@/provider/ResourceProvider';
-import checkDevice from '@/utils/etc';
-import ContextSubMenu from '@/components/common/ContextSubMenu';
-import { formatShortcut } from '@/utils/platform';
+import { useDialog } from '@/shared/provider/DialogProvider';
+import palette from '@/shared/theme/palette';
+import { useRouter } from '@/shared/hooks/useRouter';
+import api from '@/shared/utils/api';
+import { useSnackbarContext } from '@/shared/provider/SnackbarProvider';
+import { getItemExt, isIntellectFile } from '@/shared/constants/FILES';
+import { getOfficeEditUrl } from '@/features/drive/apis/webOfficeApi';
+import { getResourceDetail } from '@/features/drive/apis/resourceApi';
+import { registerRecent } from '@/features/drive/apis/recentApi';
+import { useResources } from '@/features/drive/provider/ResourceProvider';
+import checkDevice from '@/shared/utils/etc';
+import ContextSubMenu from '@/features/drive/components/ContextSubMenu';
+import { formatShortcut } from '@/shared/utils/platform';
 import {
     getResourceActionDisabled,
     hasLockedFile,
     hasSharedRootResource,
-} from '@/utils/resourceUtils';
-import { useDriveDownload } from '@/hooks/useDriveDownload';
-import { useDrivePreview } from '@/hooks/useDrivePreview';
-import { getIntellectUrl } from '@/apis/intellectApi';
-import { closePendingPopup, openDocumentWindow, openPendingPopup } from '@/utils/documentWindow';
-import useClientConfig from '@/hooks/useClientConfig';
-import { toScopeParam } from '@/utils/assistantScope';
-import { ROUTES } from '@/constants/routes';
-import useOfficeFeature from '@/hooks/useOfficeFeature';
-import useStarredToggle from '@/hooks/useStarredToggle';
-import useTrashRestore from '@/hooks/useTrashRestore';
-import type { User } from '@/context/UserContext';
-import type { DriveDownload } from '@/hooks/useDriveDownload';
-import type { DrivePreview } from '@/hooks/useDrivePreview';
-import type { OfficeFeature } from '@/hooks/useOfficeFeature';
-import type { ListPatch } from '@/hooks/useResourceListPatch';
-import type { Router } from '@/hooks/useRouter';
+} from '@/features/drive/utils/resourceUtils';
+import { useDriveDownload } from '@/features/drive/hooks/useDriveDownload';
+import { useDrivePreview } from '@/features/drive/hooks/useDrivePreview';
+import { getIntellectUrl } from '@/features/drive/apis/intellectApi';
+import {
+    closePendingPopup,
+    openDocumentWindow,
+    openPendingPopup,
+} from '@/features/drive/utils/documentWindow';
+import useClientConfig from '@/shared/hooks/useClientConfig';
+import { toScopeParam } from '@/shared/utils/assistantScope';
+import { ROUTES } from '@/shared/constants/routes';
+import useOfficeFeature from '@/features/drive/hooks/useOfficeFeature';
+import useStarredToggle from '@/features/drive/hooks/useStarredToggle';
+import useTrashRestore from '@/features/drive/hooks/useTrashRestore';
+import type { User } from '@/shared/context/UserContext';
+import type { DriveDownload } from '@/features/drive/hooks/useDriveDownload';
+import type { DrivePreview } from '@/features/drive/hooks/useDrivePreview';
+import type { OfficeFeature } from '@/features/drive/hooks/useOfficeFeature';
+import type { ListPatch } from '@/features/drive/hooks/useResourceListPatch';
+import type { Router } from '@/shared/hooks/useRouter';
 import type { Schemas } from '@/types/api';
 import type { Translate } from '@/types/i18n';
 import type { ResourceItem } from '@/types/resource';
-import { isApiError } from '@/utils/apiResponse';
-import type { DeviceInfo } from '@/utils/etc';
-import type { ExtSource } from '@/constants/FILES';
+import { isApiError } from '@/shared/utils/apiResponse';
+import type { DeviceInfo } from '@/shared/utils/etc';
+import type { ExtSource } from '@/shared/constants/FILES';
 
 /** 우클릭 메뉴가 읽는 목록 행 — 목록마다 응답 DTO 가 달라(내 드라이브·공유·휴지통…) 모든 필드를 선택으로 둔다 */
 export type ContextMenuItem = ResourceItem & Partial<Schemas['ResourceListResponse']>;

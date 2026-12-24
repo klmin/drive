@@ -1,15 +1,23 @@
 import { useCallback } from 'react';
 import { useTranslations } from 'use-intl';
-import { useUser } from '@/context/UserContext';
-import { useSnackbarContext } from '@/provider/SnackbarProvider';
-import useOfficeFeature from '@/hooks/useOfficeFeature';
-import { getResourceDetail } from '@/apis/resourceApi';
-import { getOfficeEditUrl, getOfficeViewUrl, type OfficeItem } from '@/apis/webOfficeApi';
-import { registerRecent } from '@/apis/recentApi';
-import { getItemExt } from '@/constants/FILES';
+import { useUser } from '@/shared/context/UserContext';
+import { useSnackbarContext } from '@/shared/provider/SnackbarProvider';
+import useOfficeFeature from '@/features/drive/hooks/useOfficeFeature';
+import { getResourceDetail } from '@/features/drive/apis/resourceApi';
+import {
+    getOfficeEditUrl,
+    getOfficeViewUrl,
+    type OfficeItem,
+} from '@/features/drive/apis/webOfficeApi';
+import { registerRecent } from '@/features/drive/apis/recentApi';
+import { getItemExt } from '@/shared/constants/FILES';
 import type { Schemas } from '@/types/api';
 import type { ResourceItem } from '@/types/resource';
-import { closePendingPopup, openDocumentWindow, openPendingPopup } from '@/utils/documentWindow';
+import {
+    closePendingPopup,
+    openDocumentWindow,
+    openPendingPopup,
+} from '@/features/drive/utils/documentWindow';
 
 export type OpenOfficeViewerOptions = {
     /** 이미 읽은 상세 — 넘기면 상세 조회를 건너뛴다 */

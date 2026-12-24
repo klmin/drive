@@ -3,11 +3,11 @@ import type { CSSProperties } from 'react';
 import { MenuItem, Stack, Typography } from '@mui/material';
 import type { MenuItemProps } from '@mui/material';
 import { useTranslations } from 'use-intl';
-import { useDialog } from '@/provider/DialogProvider';
-import { useSnackbarContext } from '@/provider/SnackbarProvider';
-import palette from '@/theme/palette';
-import api from '@/utils/api';
-import { isApiError, isAxiosResponse } from '@/utils/apiResponse';
+import { useDialog } from '@/shared/provider/DialogProvider';
+import { useSnackbarContext } from '@/shared/provider/SnackbarProvider';
+import palette from '@/shared/theme/palette';
+import api from '@/shared/utils/api';
+import { isApiError, isAxiosResponse } from '@/shared/utils/apiResponse';
 import type { Schemas } from '@/types/api';
 
 const menuStyles: CSSProperties = {

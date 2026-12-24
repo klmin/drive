@@ -1,7 +1,7 @@
 // resource 폴더 하위에 위치 (적절한 위치인지 검토 필요)
 
-import { useRouter } from '@/hooks/useRouter';
-import ActionIconButton from '../tooltip/ActionIconButton';
+import { useRouter } from '@/shared/hooks/useRouter';
+import ActionIconButton from '@/shared/components/tooltip/ActionIconButton';
 import { useTranslations } from 'use-intl';
 import type { ResourceItem } from '@/types/resource';
 

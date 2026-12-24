@@ -6,7 +6,7 @@ import type { ReactNode } from 'react';
 import { styled } from '@mui/material/styles';
 import TextField from '@mui/material/TextField';
 import type { TextFieldProps } from '@mui/material/TextField';
-import palette from '@/theme/palette';
+import palette from '@/shared/theme/palette';
 import { Box, Typography } from '@mui/material';
 
 /** MUI TextField props 에 너비·높이·오류 문구를 더한다. ref 는 입력 요소(inputRef)를 가리킨다 */

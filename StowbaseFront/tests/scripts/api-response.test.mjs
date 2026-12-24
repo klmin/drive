@@ -1,10 +1,10 @@
-// utils/apiResponse — utils/api 의 서로 다른 반환 모양(axios 응답·본문·실패 값)을 본문으로 맞추는 규칙
+// shared/utils/apiResponse — shared/utils/api 의 서로 다른 반환 모양(axios 응답·본문·실패 값)을 본문으로 맞추는 규칙
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { register } from 'node:module';
 
 register('./support/hooks.mjs', import.meta.url);
-const { body, errorCodeOf, isApiError } = await import('@/utils/apiResponse');
+const { body, errorCodeOf, isApiError } = await import('@/shared/utils/apiResponse');
 
 const ok = { result: true, code: 200, message: 'OK', data: { url: 'u' } };
 const error = { result: false, code: 403, errorCode: 'AUTH_007', message: 'no' };

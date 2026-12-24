@@ -1,10 +1,10 @@
 import type { Dispatch, SetStateAction } from 'react';
-import { useDialog } from '@/provider/DialogProvider';
-import { useSnackbarContext } from '@/provider/SnackbarProvider';
+import { useDialog } from '@/shared/provider/DialogProvider';
+import { useSnackbarContext } from '@/shared/provider/SnackbarProvider';
 import type { Schemas } from '@/types/api';
 import type { Translate } from '@/types/i18n';
-import api from '@/utils/api';
-import { isApiError } from '@/utils/apiResponse';
+import api from '@/shared/utils/api';
+import { isApiError } from '@/shared/utils/apiResponse';
 
 /** 계정 목록 행 */
 export type UserRow = { userSeq?: number | null; userName?: string | null };

@@ -1,45 +1,45 @@
-import Image from '@/components/common/Image';
+import Image from '@/shared/components/Image';
 import Box from '@mui/material/Box';
 import { useEffect, useRef, useState } from 'react';
 import type { MouseEvent } from 'react';
 import { Grid, IconButton, Stack, Typography } from '@mui/material';
-import palette from '@/theme/palette';
-import { useRouter } from '@/hooks/useRouter';
-import { useUser } from '@/context/UserContext';
-import FilterDropdown from '@/components/common/input/FilterSelect';
-import type { FilterSelection } from '@/components/common/input/FilterSelect';
-import DriveDrawer from '@/components/views/drive/DriveDrawer';
-import DriveTable from '@/components/views/drive/DriveTable';
-import type { DriveRow } from '@/components/views/drive/DriveRowCells';
+import palette from '@/shared/theme/palette';
+import { useRouter } from '@/shared/hooks/useRouter';
+import { useUser } from '@/shared/context/UserContext';
+import FilterDropdown from '@/shared/components/input/FilterSelect';
+import type { FilterSelection } from '@/shared/components/input/FilterSelect';
+import DriveDrawer from '@/features/drive/components/drive/DriveDrawer';
+import DriveTable from '@/features/drive/components/drive/DriveTable';
+import type { DriveRow } from '@/features/drive/components/drive/DriveRowCells';
 import { useTranslations } from 'use-intl';
-import { useSnackbarContext } from '@/provider/SnackbarProvider';
-import { useDialog } from '@/provider/DialogProvider';
-import api from '@/utils/api';
-import { getResourceDetail } from '@/apis/resourceApi';
+import { useSnackbarContext } from '@/shared/provider/SnackbarProvider';
+import { useDialog } from '@/shared/provider/DialogProvider';
+import api from '@/shared/utils/api';
+import { getResourceDetail } from '@/features/drive/apis/resourceApi';
 import {
     DocumentTagFilter,
     DocumentTypeFilter,
     RangeDateFilter,
     TypeFilter,
-} from '@/constants/FILTER';
-import useWindowMessage from '@/hooks/useWindowMessage';
-import PageHead from '@/components/common/PageHead';
-import useDevice from '@/hooks/useDevice';
-import { useResources } from '@/provider/ResourceProvider';
-import { buildClearQuery, parseSearchFiltersFromParams } from '@/utils/queryString';
-import { getFileTypeNameByValue, getRangeNameByModifyDate } from '@/utils/filter';
-import type { DateRange } from '@/utils/filter';
-import { useDriveDownload } from '@/hooks/useDriveDownload';
-import { BaseTooltip } from '@/components/common/tooltip/BaseTooltip';
-import DriveActionIconMenuBar from '@/components/common/TopActionIconMenuBar';
-import { useVvh } from '@/hooks/useVvh';
-import useResourceListPatch from '@/hooks/useResourceListPatch';
-import useSyncedSelection from '@/hooks/useSyncedSelection';
-import useStarredToggle from '@/hooks/useStarredToggle';
-import useClientConfig from '@/hooks/useClientConfig';
-import AiAnswer from '@/components/views/drive/AiAnswer';
+} from '@/shared/constants/FILTER';
+import useWindowMessage from '@/shared/hooks/useWindowMessage';
+import PageHead from '@/shared/components/PageHead';
+import useDevice from '@/shared/hooks/useDevice';
+import { useResources } from '@/features/drive/provider/ResourceProvider';
+import { buildClearQuery, parseSearchFiltersFromParams } from '@/shared/utils/queryString';
+import { getFileTypeNameByValue, getRangeNameByModifyDate } from '@/shared/utils/filter';
+import type { DateRange } from '@/shared/utils/filter';
+import { useDriveDownload } from '@/features/drive/hooks/useDriveDownload';
+import { BaseTooltip } from '@/shared/components/tooltip/BaseTooltip';
+import DriveActionIconMenuBar from '@/features/drive/components/TopActionIconMenuBar';
+import { useVvh } from '@/shared/hooks/useVvh';
+import useResourceListPatch from '@/features/drive/hooks/useResourceListPatch';
+import useSyncedSelection from '@/features/drive/hooks/useSyncedSelection';
+import useStarredToggle from '@/features/drive/hooks/useStarredToggle';
+import useClientConfig from '@/shared/hooks/useClientConfig';
+import AiAnswer from '@/features/drive/components/drive/AiAnswer';
 import type { Schemas } from '@/types/api';
-import { errorCodeOf, isApiError } from '@/utils/apiResponse';
+import { errorCodeOf, isApiError } from '@/shared/utils/apiResponse';
 
 type ResourceListPage = Schemas['ApiResponseListResourceListResponse'];
 

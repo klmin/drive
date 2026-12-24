@@ -1,5 +1,5 @@
 import { useEffect } from 'react';
-import { useSnackbarContext } from '@/provider/SnackbarProvider';
+import { useSnackbarContext } from '@/shared/provider/SnackbarProvider';
 
 export default function LoginSuccessToast() {
     const { showSnackbar } = useSnackbarContext();

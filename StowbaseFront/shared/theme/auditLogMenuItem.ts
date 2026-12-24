@@ -1,5 +1,5 @@
 import type { Components, Theme } from '@mui/material/styles';
-import breakpoints from '@/theme/breakpoints';
+import breakpoints from '@/shared/theme/breakpoints';
 
 /**
  * 감사 로그 화면 드롭다운 행 — 시안 높이 32 / 패딩 8·12 / 간격 8.

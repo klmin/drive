@@ -2,10 +2,10 @@ import { Box, ButtonBase, InputAdornment, MenuItem, Stack, Typography } from '@m
 import type { SxProps, Theme } from '@mui/material';
 import KeyboardArrowUpIcon from '@mui/icons-material/KeyboardArrowUp';
 import KeyboardArrowDownIcon from '@mui/icons-material/KeyboardArrowDown';
-import StyledTextField from '@/components/common/input/StyledTextField';
-import StyledSelect from '@/components/common/input/StyledSelect';
-import palette from '@/theme/palette';
-import { QUOTA_UNITS } from '@/utils/quota';
+import StyledTextField from '@/shared/components/input/StyledTextField';
+import StyledSelect from '@/shared/components/input/StyledSelect';
+import palette from '@/shared/theme/palette';
+import { QUOTA_UNITS } from '@/shared/utils/quota';
 
 // ↑/↓ 증감 값 — 1씩, 1 아래로는 내려가지 않음(이미 1 이하면 그대로), 소수 셋째 자리 유지. 바꿀 값이 없으면 null
 export const stepQuotaValue = (

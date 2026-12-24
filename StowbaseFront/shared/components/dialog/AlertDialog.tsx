@@ -7,9 +7,9 @@ import {
     DialogTitle,
     Typography,
 } from '@mui/material';
-import StyledButton from '@/components/common/button/StyledButton';
+import StyledButton from '@/shared/components/button/StyledButton';
 import { useTranslations } from 'use-intl';
-import palette from '@/theme/palette';
+import palette from '@/shared/theme/palette';
 
 type AlertDialogProps = {
     open: boolean;

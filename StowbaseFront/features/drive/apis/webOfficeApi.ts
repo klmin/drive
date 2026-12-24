@@ -1,9 +1,9 @@
 import type { Body, Ok } from '@/types/api';
-import { getItemExt, getOfficeFormat } from '@/constants/FILES';
-import type { ExtSource, OfficeFormat } from '@/constants/FILES';
-import api from '@/utils/api';
-import { body, isApiError } from '@/utils/apiResponse';
-import { resolveLocale } from '@/utils/localeUtils';
+import { getItemExt, getOfficeFormat } from '@/shared/constants/FILES';
+import type { ExtSource, OfficeFormat } from '@/shared/constants/FILES';
+import api from '@/shared/utils/api';
+import { body, isApiError } from '@/shared/utils/apiResponse';
+import { resolveLocale } from '@/shared/utils/localeUtils';
 
 type OpenRequest = Body<'/api/v1/office/client-sessions', 'post'>;
 type OfficeApp = OpenRequest['app'];

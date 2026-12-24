@@ -9,29 +9,33 @@ import {
     tooltipClasses,
     type TooltipProps,
 } from '@mui/material';
-import Image from '@/components/common/Image';
-import StyledButton from '@/components/common/button/StyledButton';
+import Image from '@/shared/components/Image';
+import StyledButton from '@/shared/components/button/StyledButton';
 import { useTranslations } from 'use-intl';
-import api from '@/utils/api';
-import { getFileByFileType, getItemExt, isIntellectFile } from '@/constants/FILES';
-import { getOfficeEditUrl, getOfficeViewUrl } from '@/apis/webOfficeApi';
-import { registerRecent } from '@/apis/recentApi';
-import { useSnackbarContext } from '@/provider/SnackbarProvider';
-import palette from '@/theme/palette';
-import { useRouter } from '@/hooks/useRouter';
-import { useDriveDownload } from '@/hooks/useDriveDownload';
-import { getIntellectUrl } from '@/apis/intellectApi';
-import { closePendingPopup, openDocumentWindow, openPendingPopup } from '@/utils/documentWindow';
-import { hasLockedFile } from '@/utils/resourceUtils';
-import { BaseTooltip } from '../tooltip/BaseTooltip';
-import useClientConfig from '@/hooks/useClientConfig';
-import useOfficeFeature from '@/hooks/useOfficeFeature';
-import useOfficeViewer from '@/hooks/useOfficeViewer';
-import LicenseWatermark from '@/components/common/LicenseWatermark';
-import { isAxiosResponse } from '@/utils/apiResponse';
+import api from '@/shared/utils/api';
+import { getFileByFileType, getItemExt, isIntellectFile } from '@/shared/constants/FILES';
+import { getOfficeEditUrl, getOfficeViewUrl } from '@/features/drive/apis/webOfficeApi';
+import { registerRecent } from '@/features/drive/apis/recentApi';
+import { useSnackbarContext } from '@/shared/provider/SnackbarProvider';
+import palette from '@/shared/theme/palette';
+import { useRouter } from '@/shared/hooks/useRouter';
+import { useDriveDownload } from '@/features/drive/hooks/useDriveDownload';
+import { getIntellectUrl } from '@/features/drive/apis/intellectApi';
+import {
+    closePendingPopup,
+    openDocumentWindow,
+    openPendingPopup,
+} from '@/features/drive/utils/documentWindow';
+import { hasLockedFile } from '@/features/drive/utils/resourceUtils';
+import { BaseTooltip } from '@/shared/components/tooltip/BaseTooltip';
+import useClientConfig from '@/shared/hooks/useClientConfig';
+import useOfficeFeature from '@/features/drive/hooks/useOfficeFeature';
+import useOfficeViewer from '@/features/drive/hooks/useOfficeViewer';
+import LicenseWatermark from '@/shared/components/LicenseWatermark';
+import { isAxiosResponse } from '@/shared/utils/apiResponse';
 import type { Schemas } from '@/types/api';
 import type { ResourceItem } from '@/types/resource';
-import type { User } from '@/context/UserContext';
+import type { User } from '@/shared/context/UserContext';
 
 /**
  * 미리볼 상세 — 번호가 없는 응답(올 일 없음)은 조회 실패로 본다. sharedByUserSeq 는 상세 응답에 없지만

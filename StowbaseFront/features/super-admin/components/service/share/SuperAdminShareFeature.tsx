@@ -9,19 +9,19 @@ import {
 } from '@mui/material';
 import Switch from '@mui/material/Switch';
 import { styled } from '@mui/material/styles';
-import palette from '@/theme/palette';
+import palette from '@/shared/theme/palette';
 import { useCallback, useEffect, useState } from 'react';
 import type { ChangeEvent } from 'react';
-import api from '@/utils/api';
-import { isApiError } from '@/utils/apiResponse';
+import api from '@/shared/utils/api';
+import { isApiError } from '@/shared/utils/apiResponse';
 import type { Schemas } from '@/types/api';
 import { useTranslations } from 'use-intl';
-import StyledButton from '@/components/common/button/StyledButton';
-import { useDialog } from '@/provider/DialogProvider';
-import { useSnackbarContext } from '@/provider/SnackbarProvider';
-import StyledRadioButton from '@/components/common/button/StyledRadioButton';
-import ShareTypeIcon from '@/components/common/share/ShareTypeIcon';
-import type { ShareIconType } from '@/components/common/share/ShareTypeIcon';
+import StyledButton from '@/shared/components/button/StyledButton';
+import { useDialog } from '@/shared/provider/DialogProvider';
+import { useSnackbarContext } from '@/shared/provider/SnackbarProvider';
+import StyledRadioButton from '@/shared/components/button/StyledRadioButton';
+import ShareTypeIcon from '@/shared/components/share/ShareTypeIcon';
+import type { ShareIconType } from '@/shared/components/share/ShareTypeIcon';
 
 /** 'global' 이면 전체 적용, 'tenant' 이면 테넌트별 개별 설정 */
 type Scope = 'global' | 'tenant';

@@ -1,10 +1,10 @@
-import { useSnackbarContext } from '@/provider/SnackbarProvider';
+import { useSnackbarContext } from '@/shared/provider/SnackbarProvider';
 import type { Schemas } from '@/types/api';
 import type { Translate } from '@/types/i18n';
 import type { ResourceItem } from '@/types/resource';
-import api, { getBaseURL } from '@/utils/api';
-import { body, errorCodeOf, isApiError, isAxiosResponse } from '@/utils/apiResponse';
-import { malwareErrorMessage } from '@/utils/malware';
+import api, { getBaseURL } from '@/shared/utils/api';
+import { body, errorCodeOf, isApiError, isAxiosResponse } from '@/shared/utils/apiResponse';
+import { malwareErrorMessage } from '@/features/drive/utils/malware';
 
 type DownloadLink = Schemas['ApiResponseDownloadLinkResponse'];
 

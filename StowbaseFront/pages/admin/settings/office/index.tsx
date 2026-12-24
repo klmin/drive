@@ -1,10 +1,10 @@
 import Box from '@mui/material/Box';
 import { useState } from 'react';
 import { useTranslations } from 'use-intl';
-import Office from '@/components/views/admin/setting/Office';
+import Office from '@/features/admin/components/setting/Office';
 import { Stack, Typography } from '@mui/material';
-import palette from '@/theme/palette';
-import PageHead from '@/components/common/PageHead';
+import palette from '@/shared/theme/palette';
+import PageHead from '@/shared/components/PageHead';
 
 export default function AdminOffice() {
     const t = useTranslations();

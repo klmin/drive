@@ -1,6 +1,6 @@
-import palette from '@/theme/palette';
+import palette from '@/shared/theme/palette';
 import { Box, IconButton } from '@mui/material';
-import Image from '@/components/common/Image';
+import Image from '@/shared/components/Image';
 import type { ReactNode } from 'react';
 
 type StyledTagProps = {

@@ -15,26 +15,26 @@ import {
     IconButton,
     Stack,
 } from '@mui/material';
-import Image from '@/components/common/Image';
+import Image from '@/shared/components/Image';
 import { useEffect, useState } from 'react';
 import type { MouseEvent } from 'react';
-import StyledButton from '@/components/common/button/StyledButton';
+import StyledButton from '@/shared/components/button/StyledButton';
 import { styled } from '@mui/material/styles';
-import palette from '@/theme/palette';
-import typography from '@/theme/typography';
+import palette from '@/shared/theme/palette';
+import typography from '@/shared/theme/typography';
 import { useTranslations } from 'use-intl';
-import api, { getBaseURL } from '@/utils/api';
-import { body, errorCodeOf, isApiError } from '@/utils/apiResponse';
+import api, { getBaseURL } from '@/shared/utils/api';
+import { body, errorCodeOf, isApiError } from '@/shared/utils/apiResponse';
 import type { Schemas } from '@/types/api';
 import type { ResourceItem } from '@/types/resource';
-import type { ListPatch } from '@/hooks/useResourceListPatch';
-import { malwareErrorMessage } from '@/utils/malware';
-import { useSnackbarContext } from '@/provider/SnackbarProvider';
-import convertBytesToReadableSize from '@/utils/math';
-import { useUser } from '@/context/UserContext';
-import AlertDialog from '@/components/common/dialog/AlertDialog';
+import type { ListPatch } from '@/features/drive/hooks/useResourceListPatch';
+import { malwareErrorMessage } from '@/features/drive/utils/malware';
+import { useSnackbarContext } from '@/shared/provider/SnackbarProvider';
+import convertBytesToReadableSize from '@/shared/utils/math';
+import { useUser } from '@/shared/context/UserContext';
+import AlertDialog from '@/shared/components/dialog/AlertDialog';
 import dayjs from 'dayjs';
-import { BaseTooltip } from '../tooltip/BaseTooltip';
+import { BaseTooltip } from '@/shared/components/tooltip/BaseTooltip';
 
 const Root = styled('div')(({ theme }) => ({
     table: {

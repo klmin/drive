@@ -4,7 +4,7 @@ import {
     StatusFilter,
     TypeFilter,
     WithinDateFilter,
-} from '@/constants/FILTER';
+} from '@/shared/constants/FILTER';
 
 /** 기간 — [시작, 끝] 또는 { start, end } / { from, to } */
 export type DateRange =

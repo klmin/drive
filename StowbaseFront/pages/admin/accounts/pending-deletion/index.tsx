@@ -1,26 +1,26 @@
-import Image from '@/components/common/Image';
+import Image from '@/shared/components/Image';
 import Box from '@mui/material/Box';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import type { MouseEvent } from 'react';
 import { Grid, IconButton, Stack, Typography } from '@mui/material';
-import palette from '@/theme/palette';
-import { useRouter } from '@/hooks/useRouter';
-import FilterDropdown from '@/components/common/input/FilterSelect';
-import type { FilterSelection } from '@/components/common/input/FilterSelect';
-import type { AdminUserListPatch } from '@/components/common/AdminContextMenu';
-import type { UserListRow } from '@/components/views/admin/users/UserRowCells';
-import { isApiError } from '@/utils/apiResponse';
+import palette from '@/shared/theme/palette';
+import { useRouter } from '@/shared/hooks/useRouter';
+import FilterDropdown from '@/shared/components/input/FilterSelect';
+import type { FilterSelection } from '@/shared/components/input/FilterSelect';
+import type { AdminUserListPatch } from '@/features/admin/components/AdminContextMenu';
+import type { UserListRow } from '@/features/admin/components/users/UserRowCells';
+import { isApiError } from '@/shared/utils/apiResponse';
 import type { Schemas } from '@/types/api';
-import type { DateRange } from '@/utils/filter';
+import type { DateRange } from '@/shared/utils/filter';
 import { useTranslations } from 'use-intl';
-import api from '@/utils/api';
-import UserTable from '@/components/views/admin/users/UserTable';
-import PageHead from '@/components/common/PageHead';
-import { buildClearQuery, parseUsersDeletionFiltersFromParams } from '@/utils/queryString';
-import { getRangeNameByModifyDate } from '@/utils/filter';
-import { RangeDateFilter, WithinDateFilter } from '@/constants/FILTER';
-import { BaseTooltip } from '@/components/common/tooltip/BaseTooltip';
-import { useVvh } from '@/hooks/useVvh';
+import api from '@/shared/utils/api';
+import UserTable from '@/features/admin/components/users/UserTable';
+import PageHead from '@/shared/components/PageHead';
+import { buildClearQuery, parseUsersDeletionFiltersFromParams } from '@/shared/utils/queryString';
+import { getRangeNameByModifyDate } from '@/shared/utils/filter';
+import { RangeDateFilter, WithinDateFilter } from '@/shared/constants/FILTER';
+import { BaseTooltip } from '@/shared/components/tooltip/BaseTooltip';
+import { useVvh } from '@/shared/hooks/useVvh';
 
 /** 쿼리에서 읽은 [시작, 끝]만 기간 이름 찾기에 쓴다(고른 항목이면 '직접 입력' 이름) */
 const asDateRange = (value: FilterSelection): DateRange =>

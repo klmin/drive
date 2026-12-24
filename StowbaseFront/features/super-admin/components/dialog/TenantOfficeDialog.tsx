@@ -10,15 +10,15 @@ import {
     Typography,
 } from '@mui/material';
 import CloseIcon from '@mui/icons-material/Close';
-import StyledButton from '@/components/common/button/StyledButton';
-import OfficeSettingsFields from '@/components/common/office/OfficeSettingsFields';
-import palette from '@/theme/palette';
-import api from '@/utils/api';
-import { officeSettingsErrors, officeSettingsPayload } from '@/utils/officeSettings';
-import type { OfficeSettingsValues } from '@/utils/officeSettings';
-import { isApiError } from '@/utils/apiResponse';
+import StyledButton from '@/shared/components/button/StyledButton';
+import OfficeSettingsFields from '@/shared/components/office/OfficeSettingsFields';
+import palette from '@/shared/theme/palette';
+import api from '@/shared/utils/api';
+import { officeSettingsErrors, officeSettingsPayload } from '@/shared/utils/officeSettings';
+import type { OfficeSettingsValues } from '@/shared/utils/officeSettings';
+import { isApiError } from '@/shared/utils/apiResponse';
 import type { Schemas } from '@/types/api';
-import { useSnackbarContext } from '@/provider/SnackbarProvider';
+import { useSnackbarContext } from '@/shared/provider/SnackbarProvider';
 import { useTranslations } from 'use-intl';
 
 /** 다이얼로그를 연 테넌트 행(슈퍼관리자 테넌트 목록) */

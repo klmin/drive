@@ -1,4 +1,4 @@
-import type { Query } from '@/utils/queryString';
+import type { Query } from '@/shared/utils/queryString';
 
 export type UrlObject = { pathname?: string; query?: Record<string, unknown>; hash?: string };
 export type Url = string | UrlObject;

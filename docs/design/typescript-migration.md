@@ -1,5 +1,7 @@
 # StowbaseFront TypeScript 전환
 
+> 아래의 파일 경로는 폴더를 기능별(`features`·`shared`·`app`)로 옮기기 전 기준이다. 지금 구조는 `StowbaseFront/AGENTS.md` "폴더 구조".
+
 ## 0. 왜, 무엇을
 
 StowbaseFront 는 JS(소스 300여 파일)에 React 19 · Next.js 15.5(Pages Router, `output: 'export'`) · MUI 7 · use-intl 4 다. 타입이 없어서 생기는 문제는 두 가지다.

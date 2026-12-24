@@ -1,8 +1,8 @@
 import Cookies from 'js-cookie';
-import { getLanguageCode } from '@/utils/api';
-import { tenantCookiePath, stripTenantPrefix, getTenantSlug } from '@/utils/tenantPrefix';
-import { clearApiKeySession, hasApiKeySession } from '@/utils/apiKeySession';
-import { safeRedirectPath } from '@/utils/safeRedirect';
+import { getLanguageCode } from '@/shared/utils/api';
+import { tenantCookiePath, stripTenantPrefix, getTenantSlug } from '@/shared/utils/tenantPrefix';
+import { clearApiKeySession, hasApiKeySession } from '@/shared/utils/apiKeySession';
+import { safeRedirectPath } from '@/shared/utils/safeRedirect';
 
 /** 로그인 역할 — `X-Stowbase-Role` 값 */
 export type Role = 'USER' | 'ADMIN' | 'SUPER_ADMIN' | 'ANONYMOUS';

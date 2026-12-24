@@ -2,26 +2,26 @@ import { useState, useEffect, useMemo } from 'react';
 import type { ChangeEvent, MouseEvent } from 'react';
 import { MenuItem, Typography, Box, Stack, Popover, Divider } from '@mui/material';
 import { styled } from '@mui/material/styles';
-import palette from '@/theme/palette';
-import Image from '@/components/common/Image';
-import StyledTextField from '@/components/common/input/StyledTextField';
+import palette from '@/shared/theme/palette';
+import Image from '@/shared/components/Image';
+import StyledTextField from '@/shared/components/input/StyledTextField';
 import { useTranslations } from 'use-intl';
-import StyledDatePicker from '@/components/common/input/StyledDatePicker';
-import StyledButton from '@/components/common/button/StyledButton';
+import StyledDatePicker from '@/shared/components/input/StyledDatePicker';
+import StyledButton from '@/shared/components/button/StyledButton';
 import dayjs from 'dayjs';
 import type { Dayjs } from 'dayjs';
-import { ArrowFilledDown } from '@/icon/Arrow';
-import { buildFilterQuery } from '@/utils/queryString';
-import type { FilterValue } from '@/utils/queryString';
-import { useRouter } from '@/hooks/useRouter';
-import ProfileImage from '@/components/common/input/ProfileImage';
+import { ArrowFilledDown } from '@/shared/icon/Arrow';
+import { buildFilterQuery } from '@/shared/utils/queryString';
+import type { FilterValue } from '@/shared/utils/queryString';
+import { useRouter } from '@/shared/hooks/useRouter';
+import ProfileImage from '@/shared/components/input/ProfileImage';
 import debounce from 'just-debounce-it';
-import api from '@/utils/api';
-import useClientConfig from '@/hooks/useClientConfig';
-import { isApiError } from '@/utils/apiResponse';
+import api from '@/shared/utils/api';
+import useClientConfig from '@/shared/hooks/useClientConfig';
+import { isApiError } from '@/shared/utils/apiResponse';
 import type { Schemas } from '@/types/api';
 
-/** 필터 목록의 한 항목 — 상수 목록(`constants/FILTER`)이나 소유자 검색 결과 */
+/** 필터 목록의 한 항목 — 상수 목록(`shared/constants/FILTER`)이나 소유자 검색 결과 */
 export type FilterItem = {
     /** 표시 이름 — `.` 이 있으면 메시지 키로 번역한다 */
     name?: string | null;

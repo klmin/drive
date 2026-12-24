@@ -5,14 +5,14 @@
  * URL이 바뀌면(조회·페이지 이동·새로고침·뒤로가기) 그 값으로 목록을 부른다.
  */
 import { useEffect, useState } from 'react';
-import { useRouter } from '@/hooks/useRouter';
+import { useRouter } from '@/shared/hooks/useRouter';
 import { Stack } from '@mui/material';
 import { useTranslations } from 'use-intl';
-import api from '@/utils/api';
-import { useSnackbarContext } from '@/provider/SnackbarProvider';
-import { buildAuditLogQuery, parseAuditLogFilters } from '@/utils/queryString';
-import type { AuditLogFilters } from '@/utils/queryString';
-import { body, isApiError } from '@/utils/apiResponse';
+import api from '@/shared/utils/api';
+import { useSnackbarContext } from '@/shared/provider/SnackbarProvider';
+import { buildAuditLogQuery, parseAuditLogFilters } from '@/shared/utils/queryString';
+import type { AuditLogFilters } from '@/shared/utils/queryString';
+import { body, isApiError } from '@/shared/utils/apiResponse';
 import type { Schemas } from '@/types/api';
 import {
     auditLogQueryOf,

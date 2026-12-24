@@ -1,12 +1,12 @@
 import { useCallback } from 'react';
 import { useTranslations } from 'use-intl';
-import api from '@/utils/api';
-import checkExists from '@/utils/checkExists';
-import { useDialog } from '@/provider/DialogProvider';
-import { useSnackbarContext } from '@/provider/SnackbarProvider';
+import api from '@/shared/utils/api';
+import checkExists from '@/features/drive/utils/checkExists';
+import { useDialog } from '@/shared/provider/DialogProvider';
+import { useSnackbarContext } from '@/shared/provider/SnackbarProvider';
 import type { Schemas } from '@/types/api';
 import type { ResourceItem } from '@/types/resource';
-import { isApiError } from '@/utils/apiResponse';
+import { isApiError } from '@/shared/utils/apiResponse';
 
 type Seq = NonNullable<ResourceItem['resourceSeq']>;
 

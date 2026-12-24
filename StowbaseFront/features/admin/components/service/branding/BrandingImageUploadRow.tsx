@@ -1,9 +1,9 @@
 import { Stack, Typography } from '@mui/material';
 import Box from '@mui/material/Box';
-import Image from '@/components/common/Image';
+import Image from '@/shared/components/Image';
 import { useTranslations } from 'use-intl';
-import palette from '@/theme/palette';
-import StyledButton from '@/components/common/button/StyledButton';
+import palette from '@/shared/theme/palette';
+import StyledButton from '@/shared/components/button/StyledButton';
 import type { ChangeEventHandler, RefObject } from 'react';
 
 export const BRANDING_IMAGE_TYPE = {

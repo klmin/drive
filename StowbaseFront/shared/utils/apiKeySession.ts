@@ -1,5 +1,5 @@
-import type { Role } from '@/utils/authTokens';
-import { getTenantPrefix } from '@/utils/tenantPrefix';
+import type { Role } from '@/shared/utils/authTokens';
+import { getTenantPrefix } from '@/shared/utils/tenantPrefix';
 
 /**
  * developers iframe 진입 시 부모 창이 넘긴 API Key·API 주소 prefix.

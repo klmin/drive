@@ -1,4 +1,4 @@
-// 흐름: 내려받기 — 프론트(StowbaseFront hooks/useDriveDownload.ts)와 같은 순서: 다운로드 토큰 발급 → 받은 링크(linkUrl)로 GET
+// 흐름: 내려받기 — 프론트(StowbaseFront features/drive/hooks/useDriveDownload.ts)와 같은 순서: 다운로드 토큰 발급 → 받은 링크(linkUrl)로 GET
 //   작은 파일: seed 파일(수 KB) — GET /api/v1/files/{id}/download-token → /api/v1/files/download?dt=…
 //   큰 파일:  VU 마다 처음 한 번 청크 API 로 올려 두고(k6-download-large-*) 계속 재사용 — 지우지 않는다
 //   폴더 zip: seed 폴더(파일 20개) — GET /api/v1/folders/{id}/download-token → /api/v1/folders/download?dt=… (서버가 zip 으로 묶어 스트리밍)

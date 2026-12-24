@@ -11,16 +11,16 @@ import {
     Stack,
     Typography,
 } from '@mui/material';
-import StyledButton from '@/components/common/button/StyledButton';
-import StyledTextField, { FieldErrorMessage } from '@/components/common/input/StyledTextField';
-import QuotaInput from '@/components/common/input/QuotaInput';
-import RoleCheckboxGroup from '@/components/common/input/RoleCheckboxGroup';
+import StyledButton from '@/shared/components/button/StyledButton';
+import StyledTextField, { FieldErrorMessage } from '@/shared/components/input/StyledTextField';
+import QuotaInput from '@/shared/components/input/QuotaInput';
+import RoleCheckboxGroup from '@/features/admin/components/RoleCheckboxGroup';
 import { useTranslations } from 'use-intl';
-import api from '@/utils/api';
-import { errorCodeOf, isApiError } from '@/utils/apiResponse';
+import api from '@/shared/utils/api';
+import { errorCodeOf, isApiError } from '@/shared/utils/apiResponse';
 import type { Schemas } from '@/types/api';
-import { useSnackbarContext } from '@/provider/SnackbarProvider';
-import convertBytesToReadableSize from '@/utils/math';
+import { useSnackbarContext } from '@/shared/provider/SnackbarProvider';
+import convertBytesToReadableSize from '@/shared/utils/math';
 import dayjs from 'dayjs';
 import {
     emptyCheck,
@@ -30,7 +30,7 @@ import {
     validateProfileImage,
     validateUserName,
     PROFILE_IMAGE_ACCEPT,
-} from '@/utils/userUtils';
+} from '@/shared/utils/userUtils';
 import {
     bytesToGbNumber,
     bytesToQuotaInput,
@@ -41,14 +41,14 @@ import {
     userAvailableQuotaByte,
     validateUserAvailableQuota,
     validateUserQuota,
-} from '@/utils/quota';
-import type { UserQuotaCapacity } from '@/utils/quota';
-import { useRouter } from '@/hooks/useRouter';
-import { useDialog } from '@/provider/DialogProvider';
-import CountrySelect from '../input/CountrySelect';
-import type { CountryCode } from '../input/CountrySelect';
-import palette from '@/theme/palette';
-import { getDialCodeDigits } from '@/utils/format';
+} from '@/shared/utils/quota';
+import type { UserQuotaCapacity } from '@/shared/utils/quota';
+import { useRouter } from '@/shared/hooks/useRouter';
+import { useDialog } from '@/shared/provider/DialogProvider';
+import CountrySelect from '@/shared/components/input/CountrySelect';
+import type { CountryCode } from '@/shared/components/input/CountrySelect';
+import palette from '@/shared/theme/palette';
+import { getDialCodeDigits } from '@/shared/utils/format';
 
 // 역할 해제 거부 오류 → 안내 문구(다이얼로그 체크박스 잠금을 지나 서버가 거부한 경우)
 const ROLE_ERROR_MESSAGE_KEYS: Record<string, string | undefined> = {

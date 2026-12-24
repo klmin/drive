@@ -1,5 +1,5 @@
 // node --test 용 모듈 로더 — '@/x' 를 StowbaseFront 소스(x.ts → x.js → x/index.*)로 잇고, 테스트가 넘긴 mocks 로 바꿔 끼운다.
-// 쓰는 법: register('./support/hooks.mjs', import.meta.url, { data: { mocks: { '@/utils/api': <가짜 모듈 URL> } } })
+// 쓰는 법: register('./support/hooks.mjs', import.meta.url, { data: { mocks: { '@/shared/utils/api': <가짜 모듈 URL> } } })
 // .ts 는 Node 타입 제거(22.18+ 기본)로 읽는다 — .tsx·tsconfig paths 는 지원하지 않으므로 테스트가 닿는 모듈은 .ts, import 는 '@/' 로만
 import { existsSync } from 'node:fs';
 

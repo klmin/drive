@@ -1,21 +1,21 @@
-import Image from '@/components/common/Image';
-import StyledTextField from '@/components/common/input/StyledTextField';
+import Image from '@/shared/components/Image';
+import StyledTextField from '@/shared/components/input/StyledTextField';
 import Box from '@mui/material/Box';
 import { Container, Typography, IconButton, InputAdornment } from '@mui/material';
 import { useCallback, useEffect, useState } from 'react';
 import type { KeyboardEvent } from 'react';
 import { isAxiosError } from 'axios';
-import StyledButton from '@/components/common/button/StyledButton';
+import StyledButton from '@/shared/components/button/StyledButton';
 import VisibilityOutlinedIcon from '@mui/icons-material/VisibilityOutlined';
 import VisibilityOffOutlinedIcon from '@mui/icons-material/VisibilityOffOutlined';
-import typography from '@/theme/typography';
-import palette from '@/theme/palette';
-import api from '@/utils/api';
-import { useRouter } from '@/hooks/useRouter';
-import { useSnackbarContext } from '@/provider/SnackbarProvider';
+import typography from '@/shared/theme/typography';
+import palette from '@/shared/theme/palette';
+import api from '@/shared/utils/api';
+import { useRouter } from '@/shared/hooks/useRouter';
+import { useSnackbarContext } from '@/shared/provider/SnackbarProvider';
 import { useTranslations } from 'use-intl';
-import { useDialog } from '@/provider/DialogProvider';
-import PageHead from '@/components/common/PageHead';
+import { useDialog } from '@/shared/provider/DialogProvider';
+import PageHead from '@/shared/components/PageHead';
 import {
     saveAuth,
     clearAuth,
@@ -24,16 +24,16 @@ import {
     setLoginSuccessSession,
     savePasswordChangeRequired,
     removePasswordChangeRequired,
-} from '@/utils/authTokens';
-import useBrandingConfig from '@/hooks/useBrandingConfig';
-import { getLicenseBlockStatus, isAuthGracePeriod } from '@/utils/license';
-import type { License, LicenseBlockStatus, LicenseStatusResponse } from '@/utils/license';
-import { body, errorCodeOf, isApiError, isAxiosResponse } from '@/utils/apiResponse';
+} from '@/shared/utils/authTokens';
+import useBrandingConfig from '@/shared/hooks/useBrandingConfig';
+import { getLicenseBlockStatus, isAuthGracePeriod } from '@/shared/utils/license';
+import type { License, LicenseBlockStatus, LicenseStatusResponse } from '@/shared/utils/license';
+import { body, errorCodeOf, isApiError, isAxiosResponse } from '@/shared/utils/apiResponse';
 import type { Schemas } from '@/types/api';
-import { ROUTES } from '@/constants/routes';
-import { safeRedirectPath } from '@/utils/safeRedirect';
-import { tenantHref } from '@/utils/tenantPrefix';
-import { isEmbedded } from '@/utils/apiKeySession';
+import { ROUTES } from '@/shared/constants/routes';
+import { safeRedirectPath } from '@/shared/utils/safeRedirect';
+import { tenantHref } from '@/shared/utils/tenantPrefix';
+import { isEmbedded } from '@/shared/utils/apiKeySession';
 
 // 라이선스 상태별 알림 다이얼로그 i18n 키 (모든 상태에서 로그인은 허용됨)
 const LICENSE_DIALOG_CONFIG: Partial<

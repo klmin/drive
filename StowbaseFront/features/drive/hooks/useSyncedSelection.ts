@@ -1,5 +1,5 @@
 import { useEffect, type Dispatch, type SetStateAction } from 'react';
-import type { ResourceList } from '@/hooks/useResourceListPatch';
+import type { ResourceList } from '@/features/drive/hooks/useResourceListPatch';
 import type { ResourceItem } from '@/types/resource';
 
 /**

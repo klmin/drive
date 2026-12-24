@@ -1,18 +1,18 @@
 import axios from 'axios';
 import type { AxiosError, AxiosRequestConfig, AxiosResponse } from 'axios';
-import { clearAuth, inferRoleFromPath, isLoggedIn, normalizeRole } from '@/utils/authTokens';
-import { clearApiKeySession, getApiKeySession } from '@/utils/apiKeySession';
-import { ROUTES } from '@/constants/routes';
-import { resolveLocale } from '@/utils/localeUtils';
-import { tenantHref, stripTenantPrefix, isTenantError } from '@/utils/tenantPrefix';
-import { withRedirect } from '@/utils/safeRedirect';
-import type { Role } from '@/utils/authTokens';
-import type { ApiError, ApiFailure } from '@/utils/apiResponse';
-import { APP_EVENT } from '@/constants/events';
+import { clearAuth, inferRoleFromPath, isLoggedIn, normalizeRole } from '@/shared/utils/authTokens';
+import { clearApiKeySession, getApiKeySession } from '@/shared/utils/apiKeySession';
+import { ROUTES } from '@/shared/constants/routes';
+import { resolveLocale } from '@/shared/utils/localeUtils';
+import { tenantHref, stripTenantPrefix, isTenantError } from '@/shared/utils/tenantPrefix';
+import { withRedirect } from '@/shared/utils/safeRedirect';
+import type { Role } from '@/shared/utils/authTokens';
+import type { ApiError, ApiFailure } from '@/shared/utils/apiResponse';
+import { APP_EVENT } from '@/shared/constants/events';
 
-export type { ApiError, ApiFailure } from '@/utils/apiResponse';
+export type { ApiError, ApiFailure } from '@/shared/utils/apiResponse';
 
-export type { Role } from '@/utils/authTokens';
+export type { Role } from '@/shared/utils/authTokens';
 
 /** 이전 호출 형태(token, config)의 토큰 자리 — 쓰지 않는다 */
 type Token = string | null;

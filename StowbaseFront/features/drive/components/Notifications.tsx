@@ -1,27 +1,27 @@
 import { memo, useMemo } from 'react';
 import type { Dispatch, SetStateAction } from 'react';
 import { Box, Typography, Stack, IconButton } from '@mui/material';
-import Image from '@/components/common/Image';
+import Image from '@/shared/components/Image';
 import dayjs from 'dayjs';
 import 'dayjs/locale/ko';
 import { useTranslations } from 'use-intl';
-import api from '@/utils/api';
-import { getResourceDetail } from '@/apis/resourceApi';
-import StyledSwitchButton from '@/components/common/button/StyledSwitchButton';
-import { getFileByFileType, getItemExt } from '@/constants/FILES';
-import palette from '@/theme/palette';
-import StyledButton from '@/components/common/button/StyledButton';
-import { useSnackbarContext } from '@/provider/SnackbarProvider';
-import { useRouter } from '@/hooks/useRouter';
-import { useUser } from '@/context/UserContext';
-import { useDialog } from '@/provider/DialogProvider';
-import useOfficeViewer from '@/hooks/useOfficeViewer';
-import { BaseTooltip } from '@/components/common/tooltip/BaseTooltip';
-import EllipsisText from '@/components/common/tooltip/EllipsisText';
-import { formatUnreadCount } from '@/utils/format';
+import api from '@/shared/utils/api';
+import { getResourceDetail } from '@/features/drive/apis/resourceApi';
+import StyledSwitchButton from '@/shared/components/button/StyledSwitchButton';
+import { getFileByFileType, getItemExt } from '@/shared/constants/FILES';
+import palette from '@/shared/theme/palette';
+import StyledButton from '@/shared/components/button/StyledButton';
+import { useSnackbarContext } from '@/shared/provider/SnackbarProvider';
+import { useRouter } from '@/shared/hooks/useRouter';
+import { useUser } from '@/shared/context/UserContext';
+import { useDialog } from '@/shared/provider/DialogProvider';
+import useOfficeViewer from '@/features/drive/hooks/useOfficeViewer';
+import { BaseTooltip } from '@/shared/components/tooltip/BaseTooltip';
+import EllipsisText from '@/shared/components/tooltip/EllipsisText';
+import { formatUnreadCount } from '@/shared/utils/format';
 import type { Schemas } from '@/types/api';
 import type { Translate } from '@/types/i18n';
-import { isAxiosResponse } from '@/utils/apiResponse';
+import { isAxiosResponse } from '@/shared/utils/apiResponse';
 
 /**
  * 알림 설명 — 서버가 JSON 원문(`@JsonRawValue`)으로 보내 OpenAPI 에는 string 으로 나오지만 실제로는 객체다.
