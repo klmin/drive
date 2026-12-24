@@ -1,0 +1,15 @@
+{
+  "topic": "stowbase.user.quota",
+  "key": "7",
+  "value": {
+    "outboxSeq": 901,
+    "aggregateType": "USER",
+    "aggregateSeq": 7,
+    "userSeq": 7,
+    "eventType": "QUOTA_USED",
+    "payload": {
+      "actorUserSeq": 8
+    },
+    "occurredAt": "2026-01-02T03:04:05.678901Z"
+  }
+}

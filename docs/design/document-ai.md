@@ -66,6 +66,7 @@ create index idx_outbox_unpublished on tb_outbox_event (outbox_seq) where publis
 - 이벤트는 **ID만**(thin). 컨슈머는 항상 PG에서 현재 상태를 다시 읽는다 → 순서가 꼬이거나 중복돼도 결과가 같다(멱등·reconcile).
 - 공유 변경 이벤트는 **없다**. 권한은 질의 시점 필터로 처리한다(§4-3).
 - relay: ShedLock 스케줄러가 `published_date is null`을 배치로 읽어 발행 → 마킹. 발행된 행은 기존 삭제 배치 패턴으로 정리.
+- 메시지 형식은 계약 파일(`StowbaseAPI/src/test/resources/contracts/outbox`)이 정하고 `OutboxContractTest` 가 보내는 쪽과 받는 쪽을 함께 검사한다.
 - 발행 포트 `OutboxPublisher` 뒤에 Kafka 구현. 설치처에서 Kafka 없이 돌릴 **DB 폴링 구현**도 같은 포트로 가능하게 둔다(지금은 만들지 않음).
 
 ### 2-2. 토픽

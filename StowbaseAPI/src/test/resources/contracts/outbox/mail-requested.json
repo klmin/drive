@@ -1,0 +1,13 @@
+{
+  "topic": "stowbase.mail",
+  "key": "55",
+  "value": {
+    "outboxSeq": 901,
+    "aggregateType": "MAIL",
+    "aggregateSeq": 55,
+    "userSeq": 0,
+    "eventType": "MAIL_REQUESTED",
+    "payload": {},
+    "occurredAt": "2026-01-02T03:04:05.678901Z"
+  }
+}

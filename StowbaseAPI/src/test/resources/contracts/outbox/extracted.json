@@ -1,0 +1,16 @@
+{
+  "topic": "stowbase.document.extracted",
+  "key": "101",
+  "value": {
+    "outboxSeq": 901,
+    "aggregateType": "RESOURCE",
+    "aggregateSeq": 101,
+    "userSeq": 7,
+    "eventType": "EXTRACTED",
+    "payload": {
+      "sourceAt": "2026-01-02T03:00:00.123456Z",
+      "reindex": true
+    },
+    "occurredAt": "2026-01-02T03:04:05.678901Z"
+  }
+}

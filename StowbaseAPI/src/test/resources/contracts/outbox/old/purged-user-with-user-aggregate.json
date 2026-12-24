@@ -1,0 +1,14 @@
+{
+  "topic": "stowbase.resource.metadata",
+  "key": "7",
+  "value": {
+    "outboxSeq": 901,
+    "aggregateType": "USER",
+    "aggregateSeq": 7,
+    "userSeq": 7,
+    "eventType": "PURGED",
+    "payload": {},
+    "occurredAt": "2026-01-02T03:04:05.678901Z",
+    "userAggregate": true
+  }
+}

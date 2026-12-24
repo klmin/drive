@@ -1,5 +1,6 @@
 package com.stowbase.common.outbox.model;
 
+import com.fasterxml.jackson.annotation.JsonIgnore;
 import java.time.Instant;
 import java.util.Collection;
 import java.util.List;
@@ -29,6 +30,8 @@ public record OutboxMessage(
         return Long.toString(aggregateSeq);
     }
 
+    /** 메시지에는 싣지 않는다 — aggregateType 으로 알 수 있다 */
+    @JsonIgnore
     public boolean isUserAggregate() {
         return aggregateType == AggregateType.USER;
     }
