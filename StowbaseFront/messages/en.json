@@ -179,6 +179,23 @@
         "who": "Who",
         "deletePreviousVersions": "Delete previous versions"
     },
+    "versionCompare": {
+        "outdated": "The versions have changed. Please open the version history again.",
+        "title": "Compare versions",
+        "before": "Earlier version",
+        "after": "Later version",
+        "current": "current",
+        "loading": "Comparing the text of the two versions.",
+        "same": "The text has not changed. Images, formatting and spacing are not compared.",
+        "notice": "Only text is compared. Changes to images, formatting and spacing are not shown.",
+        "more": "There are many changes, so only the first ones are shown.",
+        "unsupported": "This file type cannot be compared.",
+        "tooLarge": "The document is too large to compare.",
+        "noText": "This is a scanned document without text, so it cannot be compared.",
+        "extractionFailed": "The text could not be read. The file may be password-protected or damaged.",
+        "busy": "Too many comparison requests. Please try again later.",
+        "failed": "The versions could not be compared."
+    },
     "deleteVersionConfirmDialog": {
         "title": "Delete all previous versions?",
         "description": "The current version will be kept. All previous versions will be deleted. This action can't be undone. Are you sure you want to delete all previous versions?"
@@ -848,6 +865,7 @@
         "shareInvitedUser": "Only specified users can access.",
         "shareAnyOneInWorkspace": "Anyone in the workspace with the link can access.",
         "shareSetting": "For this share type, only the owner can change sharing permissions.",
+        "versionCompare": "Compare with current version",
         "versionDownload": "Download version",
         "versionRestore": "Restore version",
         "versionDelete": "Delete version",

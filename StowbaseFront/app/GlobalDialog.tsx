@@ -13,6 +13,7 @@ import ChangePassword from '@/features/identity/components/dialog/ChangePassword
 import InitialPasswordChangeDialog from '@/features/identity/components/dialog/InitialPasswordChangeDialog';
 import PreviewDialog from '@/features/drive/components/dialog/PreviewDialog';
 import VersionDialog from '@/features/drive/components/dialog/Version';
+import VersionCompareDialog from '@/features/drive/components/dialog/VersionCompareDialog';
 import { useRouter } from '@/shared/hooks/useRouter';
 import UpdateUserDialog from '@/features/admin/components/dialog/UpdateUserDialog';
 import RegisterUserDialog from '@/features/admin/components/dialog/RegisterUserDialog';
@@ -69,6 +70,7 @@ export default function GlobalDialog({ dialogs }: DialogsProps) {
         pendingUploads: PendingUploadsDialog,
         preview: PreviewDialog,
         version: VersionDialog,
+        versionCompare: VersionCompareDialog,
         updateUser: UpdateUserDialog,
         registerUser: RegisterUserDialog,
         bulkUserImport: BulkUserImportDialog,

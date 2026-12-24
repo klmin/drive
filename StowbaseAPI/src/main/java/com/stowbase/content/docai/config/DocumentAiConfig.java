@@ -1,6 +1,7 @@
 package com.stowbase.content.docai.config;
 
 import com.stowbase.common.outbox.service.OutboxAppender;
+import com.stowbase.content.docai.compare.VersionCompareService;
 import com.stowbase.content.docai.extract.Chunker;
 import com.stowbase.content.docai.extract.DocumentExtractionService;
 import com.stowbase.content.docai.extract.TikaTextExtractor;
@@ -25,13 +26,16 @@ import com.stowbase.content.docai.source.DocumentSourceReader;
 import com.stowbase.content.docai.source.LiveFileFinder;
 import com.stowbase.content.docai.tenant.DocumentAiTenantPolicy;
 import com.stowbase.drive.application.file.properties.FileContentProperty;
+import com.stowbase.drive.delivery.DeliveryGuard;
 import com.stowbase.drive.permission.service.ResourcePermissionFindService;
+import com.stowbase.drive.resource.version.service.ResourceVersionFindService;
 import com.stowbase.drive.storage.service.StorageService;
 import io.micrometer.core.instrument.MeterRegistry;
 import java.net.http.HttpClient;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.ai.embedding.EmbeddingModel;
 import org.springframework.beans.factory.ObjectProvider;
+import org.springframework.beans.factory.annotation.Qualifier;
 import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
@@ -167,6 +171,31 @@ public class DocumentAiConfig {
     @Bean
     LiveFileFinder liveFileFinder(DocumentSourceReader sourceReader, DocumentAiTenantPolicy tenantPolicy) {
         return new LiveFileFinder(sourceReader, tenantPolicy);
+    }
+
+    @Bean(destroyMethod = "close", defaultCandidate = false)
+    @Qualifier("compareTextExtractor")
+    TikaTextExtractor compareTextExtractor(DocumentAiProperty property, FileContentProperty fileContentProperty) {
+        return TikaTextExtractor.bounded(
+                property.extract(), fileContentProperty, property.compare().concurrency());
+    }
+
+    @Bean
+    VersionCompareService versionCompareService(
+            DocumentSourceReader sourceReader,
+            ResourceVersionFindService versionFindService,
+            DeliveryGuard deliveryGuard,
+            StorageService storageService,
+            @Qualifier("compareTextExtractor") TikaTextExtractor textExtractor,
+            DocumentAiProperty property) {
+        return new VersionCompareService(
+                sourceReader,
+                versionFindService,
+                deliveryGuard,
+                storageService,
+                textExtractor,
+                property.extract(),
+                property.compare());
     }
 
     @Bean

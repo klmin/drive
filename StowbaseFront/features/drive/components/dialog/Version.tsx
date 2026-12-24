@@ -34,6 +34,8 @@ import convertBytesToReadableSize from '@/shared/utils/math';
 import { useUser } from '@/shared/context/UserContext';
 import AlertDialog from '@/shared/components/dialog/AlertDialog';
 import dayjs from 'dayjs';
+import { useDialog } from '@/shared/provider/DialogProvider';
+import { isComparable } from '@/features/drive/utils/versionCompare';
 import { BaseTooltip } from '@/shared/components/tooltip/BaseTooltip';
 
 const Root = styled('div')(({ theme }) => ({
@@ -121,6 +123,15 @@ export default function VersionDialog({
     const canDownload = item?.canDownload || false; // 버전 다운로드
     const canDelete = item?.canDelete || false; // 버전 삭제
     const isLocked = item.isStarred === true;
+    const { openDialog } = useDialog();
+    // 이전 버전의 내용은 다운로드 권한이 있어야 볼 수 있다
+    const canCompare = canView && canDownload && isComparable(item?.ext);
+
+    const handleVersionCompare = (version: Version | null) => {
+        const current = versionList.find(v => v.versionType === 'CURRENT');
+        if (!canCompare || !version || !current) return;
+        openDialog('versionCompare', { versions: versionList, from: version, to: current, ss });
+    };
 
     const getVersionList = async () => {
         if (!canView) return;
@@ -484,6 +495,28 @@ export default function VersionDialog({
                                                     justifyContent={'center'}
                                                     gap={2}
                                                 >
+                                                    {canCompare && (
+                                                        <BaseTooltip
+                                                            title={t('tooltip.versionCompare')}
+                                                        >
+                                                            <IconButton
+                                                                sx={{ p: '6px' }}
+                                                                disabled={
+                                                                    v?.versionType === 'CURRENT'
+                                                                }
+                                                                onClick={() =>
+                                                                    handleVersionCompare(v)
+                                                                }
+                                                            >
+                                                                <Image
+                                                                    src="/common/icon-ic-compare.svg"
+                                                                    alt="compare"
+                                                                    width={20}
+                                                                    height={20}
+                                                                />
+                                                            </IconButton>
+                                                        </BaseTooltip>
+                                                    )}
                                                     <BaseTooltip
                                                         title={t('tooltip.versionDownload')}
                                                     >
@@ -605,6 +638,15 @@ export default function VersionDialog({
                     horizontal: 'right',
                 }}
             >
+                {canCompare && (
+                    <MenuItem
+                        onClick={() => handleVersionCompare(selectedRow)}
+                        disabled={selectedRow?.versionType === 'CURRENT'}
+                        sx={{ fontSize: typography.body9.fontSize, color: palette.text_80 }}
+                    >
+                        {t('tooltip.versionCompare')}
+                    </MenuItem>
+                )}
                 <MenuItem
                     onClick={e => {
                         e.stopPropagation();
