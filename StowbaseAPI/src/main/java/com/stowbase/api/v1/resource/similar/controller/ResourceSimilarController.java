@@ -4,7 +4,7 @@ import com.stowbase.api.v1.resource.similar.request.ResourceSimilarRequest;
 import com.stowbase.api.v1.resource.similar.response.ResourceSimilarResponse;
 import com.stowbase.api.v1.resource.similar.usecase.ResourceSimilarUseCase;
 import com.stowbase.common.response.ApiResponse;
-import com.stowbase.global.security.CustomUserDetails;
+import com.stowbase.identity.security.CustomUserDetails;
 import com.stowbase.permission.aspect.annotation.CheckResourcePermission;
 import com.stowbase.permission.enums.SharePermissionType;
 import io.swagger.v3.oas.annotations.Operation;

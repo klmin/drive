@@ -8,7 +8,6 @@ import static org.mockito.Mockito.lenient;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.verifyNoInteractions;
 
-import com.stowbase.apikey.data.ApiKeyRef;
 import com.stowbase.application.file.FileDownloadUseCase;
 import com.stowbase.application.folder.FolderDownloadUseCase;
 import com.stowbase.application.resource.ResourceDownloadUseCase;
@@ -21,6 +20,7 @@ import com.stowbase.download.token.DownloadPayload;
 import com.stowbase.download.token.MultiDownloadPayload;
 import com.stowbase.download.token.MultiDownloadPayload.DownloadItem;
 import com.stowbase.download.token.VersionDownloadPayload;
+import com.stowbase.identity.apikey.data.ApiKeyRef;
 import com.stowbase.permission.enums.PermissionErrorCode;
 import com.stowbase.resource.service.ResourceFindService;
 import com.stowbase.resource.version.service.ResourceVersionFindService;

@@ -1,13 +1,13 @@
 package com.stowbase.resource.repository;
 
 import com.stowbase.common.jpa.audit.UpdateStamp;
+import com.stowbase.identity.user.enums.UserStatus;
 import com.stowbase.resource.data.ResourceDetailData;
 import com.stowbase.resource.data.ResourceLinkTokenData;
 import com.stowbase.resource.data.ResourcePathData;
 import com.stowbase.resource.data.ResourceStorageKeyData;
 import com.stowbase.resource.entity.Resource;
 import com.stowbase.resource.enums.ResourceType;
-import com.stowbase.user.enums.UserStatus;
 import jakarta.persistence.LockModeType;
 import java.time.Instant;
 import java.util.Collection;

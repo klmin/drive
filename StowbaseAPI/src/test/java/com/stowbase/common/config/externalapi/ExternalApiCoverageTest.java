@@ -4,9 +4,9 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import com.stowbase.abstracts.AbstractMvcTest;
-import com.stowbase.apikey.enums.ApiKeyScope;
 import com.stowbase.common.constants.StowbaseConstants;
-import com.stowbase.global.security.ApiScopeRegistry;
+import com.stowbase.identity.apikey.enums.ApiKeyScope;
+import com.stowbase.identity.security.ApiScopeRegistry;
 import java.io.BufferedReader;
 import java.io.IOException;
 import java.io.InputStreamReader;

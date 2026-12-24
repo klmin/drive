@@ -1,6 +1,6 @@
 package com.stowbase.mcp.tool.response;
 
-import com.stowbase.user.enums.UserStatus;
+import com.stowbase.identity.user.enums.UserStatus;
 import java.util.List;
 
 /**

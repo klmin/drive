@@ -1,8 +1,8 @@
 package com.stowbase.mcp.tool.response;
 
 import com.fasterxml.jackson.annotation.JsonInclude;
+import com.stowbase.identity.user.enums.UserStatus;
 import com.stowbase.resource.enums.ResourceType;
-import com.stowbase.user.enums.UserStatus;
 
 /**
  * 내부 상세 조회 API 명세와 동형 계약 — 필드는 웹 응답(ResourceDetailResponse) 전체와 동일하다.

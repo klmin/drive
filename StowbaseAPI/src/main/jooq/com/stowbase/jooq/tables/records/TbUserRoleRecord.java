@@ -4,8 +4,8 @@
 package com.stowbase.jooq.tables.records;
 
 
+import com.stowbase.identity.user.enums.RoleType;
 import com.stowbase.jooq.tables.TbUserRole;
-import com.stowbase.user.enums.RoleType;
 
 import java.time.Instant;
 

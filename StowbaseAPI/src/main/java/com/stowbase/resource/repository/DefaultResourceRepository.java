@@ -8,6 +8,7 @@ import static org.jooq.impl.DSL.when;
 
 import com.stowbase.common.jooq.JooqConditions;
 import com.stowbase.common.jpa.audit.UpdateStamp;
+import com.stowbase.identity.user.enums.UserStatus;
 import com.stowbase.resource.data.ResourceCopyNumbers;
 import com.stowbase.resource.data.ResourceDetailData;
 import com.stowbase.resource.entity.Resource;
@@ -20,7 +21,6 @@ import com.stowbase.resource.query.ResourceLockQuery;
 import com.stowbase.resource.query.ResourcePathUpdateQuery;
 import com.stowbase.resource.query.ResourceRestoreChildQuery;
 import com.stowbase.resource.query.ResourcesUserUpdateQuery;
-import com.stowbase.user.enums.UserStatus;
 import java.util.List;
 import java.util.Objects;
 import lombok.RequiredArgsConstructor;

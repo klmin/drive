@@ -2,8 +2,8 @@ package com.stowbase.platform.systemconfig.audit;
 
 import com.stowbase.audit.support.ListDeltaAuditSupport;
 import com.stowbase.common.objectmapper.util.ObjectMapperUtil;
-import com.stowbase.tenant.enums.LoginType;
-import com.stowbase.tenant.service.TenantFindService;
+import com.stowbase.identity.tenant.enums.LoginType;
+import com.stowbase.identity.tenant.service.TenantFindService;
 import java.util.List;
 import java.util.Map;
 import lombok.RequiredArgsConstructor;

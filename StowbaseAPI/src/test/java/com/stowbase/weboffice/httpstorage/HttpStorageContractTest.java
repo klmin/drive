@@ -11,6 +11,14 @@ import com.nimbusds.jwt.*;
 import com.stowbase.common.file.model.FileData;
 import com.stowbase.common.security.TenantContext;
 import com.stowbase.content.malware.guard.MalwareGuard;
+import com.stowbase.identity.tenant.data.TenantData;
+import com.stowbase.identity.tenant.enums.TenantStatus;
+import com.stowbase.identity.tenant.service.TenantFindService;
+import com.stowbase.identity.user.data.UserDetailData;
+import com.stowbase.identity.user.data.UserDetailWithRolesData;
+import com.stowbase.identity.user.enums.RoleType;
+import com.stowbase.identity.user.enums.UserStatus;
+import com.stowbase.identity.user.service.UserFindService;
 import com.stowbase.permission.enums.SharePermissionType;
 import com.stowbase.permission.service.ResourcePermissionService;
 import com.stowbase.permission.support.RequestActor;
@@ -18,14 +26,6 @@ import com.stowbase.resource.audit.ResourceAuditService;
 import com.stowbase.resource.data.ResourceDetailData;
 import com.stowbase.resource.service.ResourceFindService;
 import com.stowbase.storage.service.StorageService;
-import com.stowbase.tenant.data.TenantData;
-import com.stowbase.tenant.enums.TenantStatus;
-import com.stowbase.tenant.service.TenantFindService;
-import com.stowbase.user.data.UserDetailData;
-import com.stowbase.user.data.UserDetailWithRolesData;
-import com.stowbase.user.enums.RoleType;
-import com.stowbase.user.enums.UserStatus;
-import com.stowbase.user.service.UserFindService;
 import com.stowbase.weboffice.dto.WebOfficeSaveDto;
 import com.stowbase.weboffice.enums.WebOfficeSaveType;
 import com.stowbase.weboffice.enums.WebOfficeType;
@@ -857,7 +857,7 @@ class HttpStorageContractTest {
         var tickets = mock(OfficeTicketClient.class);
         var controller = new HttpStorageSessionController(
                 properties, grants, service, configuration, permissions, mapper, tickets);
-        var principal = mock(com.stowbase.global.security.CustomUserDetails.class);
+        var principal = mock(com.stowbase.identity.security.CustomUserDetails.class);
         when(principal.getTenantSeq()).thenReturn(10);
         assertThrows(
                 HttpStorageException.class,
@@ -885,7 +885,7 @@ class HttpStorageContractTest {
                         Instant.now().plusSeconds(60).getEpochSecond()));
         var controller = new HttpStorageSessionController(
                 properties, grants, service, configuration, permissions, mapper, tickets);
-        var principal = mock(com.stowbase.global.security.CustomUserDetails.class);
+        var principal = mock(com.stowbase.identity.security.CustomUserDetails.class);
         when(principal.getUserSeq()).thenReturn(4);
         when(principal.getTenantSeq()).thenReturn(10);
         when(principal.getUsername()).thenReturn("Test user & 한글");
@@ -928,7 +928,7 @@ class HttpStorageContractTest {
                         new HttpStorageSessionController.OpenRequest(4, 123L, WebOfficeType.WRITE_EDITOR, "en_US"),
                         null));
         // The browser entry point must never inherit the callback's login bypass.
-        assertFalse(com.stowbase.global.security.SecurityPaths.AUTH_WHITELIST_MATCHER.matches(
+        assertFalse(com.stowbase.identity.security.SecurityPaths.AUTH_WHITELIST_MATCHER.matches(
                 request(org.springframework.http.HttpMethod.POST, "/api/v1/office/client-sessions")
                         .buildRequest(null)));
     }
@@ -947,7 +947,7 @@ class HttpStorageContractTest {
         var tickets = mock(OfficeTicketClient.class);
         var controller = new HttpStorageSessionController(
                 properties, grants, service, configuration, permissions, mapper, tickets);
-        var principal = mock(com.stowbase.global.security.CustomUserDetails.class);
+        var principal = mock(com.stowbase.identity.security.CustomUserDetails.class);
         when(principal.getUserSeq()).thenReturn(4);
         when(principal.getTenantSeq()).thenReturn(10);
         when(principal.getUsername()).thenReturn("Name & 한글");

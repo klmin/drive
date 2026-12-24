@@ -2,6 +2,7 @@ package com.stowbase.upload.session.service;
 
 import com.stowbase.cleanup.storage.service.StorageDeletionService;
 import com.stowbase.common.exception.ApiRuntimeException;
+import com.stowbase.identity.user.exception.UserErrorCode;
 import com.stowbase.quota.exception.QuotaErrorCode;
 import com.stowbase.upload.session.data.UploadSessionCleanupTarget;
 import com.stowbase.upload.session.data.UploadSessionData;
@@ -12,7 +13,6 @@ import com.stowbase.upload.session.properties.UploadSessionProperty;
 import com.stowbase.upload.session.query.UploadSessionCreateQuery;
 import com.stowbase.upload.session.repository.UploadLockRepository;
 import com.stowbase.upload.session.repository.UploadSessionRepository;
-import com.stowbase.user.exception.UserErrorCode;
 import java.util.Optional;
 import java.util.UUID;
 import lombok.RequiredArgsConstructor;

@@ -7,6 +7,7 @@ import static com.stowbase.jooq.Tables.TB_TENANT;
 import static com.stowbase.jooq.Tables.TB_USER;
 import static org.jooq.impl.DSL.*;
 
+import com.stowbase.identity.user.enums.UserStatus;
 import com.stowbase.jooq.tables.TbResource;
 import com.stowbase.jooq.tables.TbResourceVersion;
 import com.stowbase.jooq.tables.TbTenant;
@@ -20,7 +21,6 @@ import com.stowbase.resource.version.data.ResourceVersionWithResourceData;
 import com.stowbase.resource.version.enums.ResourceVersionType;
 import com.stowbase.resource.version.query.ResourceVersionFindQuery;
 import com.stowbase.resource.version.query.ResourceVersionListQuery;
-import com.stowbase.user.enums.UserStatus;
 import java.math.BigDecimal;
 import java.time.Instant;
 import java.util.List;

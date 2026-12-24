@@ -5,7 +5,7 @@ import static org.assertj.core.api.Assertions.assertThat;
 import com.stowbase.common.RepositoryTest;
 import com.stowbase.common.StowbaseFixtures;
 import com.stowbase.content.docai.assistant.search.FileSearchCriteria.Owner;
-import com.stowbase.user.enums.RoleType;
+import com.stowbase.identity.user.enums.RoleType;
 import java.util.List;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;

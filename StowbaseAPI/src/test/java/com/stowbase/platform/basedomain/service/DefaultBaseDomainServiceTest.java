@@ -11,12 +11,12 @@ import static org.mockito.ArgumentMatchers.isNull;
 import static org.mockito.Mockito.*;
 
 import com.stowbase.common.exception.ApiRuntimeException;
+import com.stowbase.identity.tenant.addressing.TenantAddressingStrategy;
 import com.stowbase.platform.basedomain.converter.BaseDomainConverter;
 import com.stowbase.platform.basedomain.entity.BaseDomain;
 import com.stowbase.platform.basedomain.exception.BaseDomainErrorCode;
 import com.stowbase.platform.basedomain.repository.BaseDomainRepository;
 import com.stowbase.platform.basedomain.result.BaseDomainUpsertResult;
-import com.stowbase.tenant.addressing.TenantAddressingStrategy;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;

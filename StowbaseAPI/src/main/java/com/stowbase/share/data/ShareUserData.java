@@ -1,6 +1,6 @@
 package com.stowbase.share.data;
 
-import com.stowbase.user.enums.UserStatus;
+import com.stowbase.identity.user.enums.UserStatus;
 import lombok.Builder;
 import lombok.Getter;
 

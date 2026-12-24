@@ -2,7 +2,8 @@ package com.stowbase.mcp.tool;
 
 import com.stowbase.application.recent.RecentUseCase;
 import com.stowbase.application.recent.command.RecentListCommand;
-import com.stowbase.global.service.ClientDomainService;
+import com.stowbase.identity.tenant.domain.ClientDomainService;
+import com.stowbase.identity.user.enums.RoleType;
 import com.stowbase.mcp.security.McpToolRole;
 import com.stowbase.mcp.support.McpToolResult;
 import com.stowbase.mcp.tool.converter.RecentToolConverter;
@@ -10,7 +11,6 @@ import com.stowbase.mcp.tool.response.RecentListToolResponse;
 import com.stowbase.mcp.util.McpToolParams;
 import com.stowbase.resource.enums.FileType;
 import com.stowbase.resource.enums.ResourceType;
-import com.stowbase.user.enums.RoleType;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.ai.tool.annotation.Tool;

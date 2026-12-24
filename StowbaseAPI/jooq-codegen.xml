@@ -32,33 +32,33 @@
                 <!-- 문자열 enum 컬럼 → 엔티티 @Enumerated(STRING) 과 같은 enum (name() 문자열 저장). 컬럼마다 명시 — 이름 패턴으로 묶으면 다른 enum 컬럼이 걸린다 -->
                 <!-- role_type: tb_user·tb_user_role·tb_api_key·tb_access_allowed_ip -->
                 <forcedType>
-                    <userType>com.stowbase.user.enums.RoleType</userType>
+                    <userType>com.stowbase.identity.user.enums.RoleType</userType>
                     <enumConverter>true</enumConverter>
                     <includeTypes>(?i:varchar|character\ varying)(\(\d+\))?</includeTypes>
                     <includeExpression>(?i:.*\.role_type)</includeExpression>
                 </forcedType>
                 <forcedType>
-                    <userType>com.stowbase.user.enums.UserStatus</userType>
+                    <userType>com.stowbase.identity.user.enums.UserStatus</userType>
                     <enumConverter>true</enumConverter>
                     <includeExpression>(?i:(.*\.)?tb_user\.status)</includeExpression>
                 </forcedType>
                 <forcedType>
-                    <userType>com.stowbase.user.enums.MfaStatus</userType>
+                    <userType>com.stowbase.identity.user.enums.MfaStatus</userType>
                     <enumConverter>true</enumConverter>
                     <includeExpression>(?i:(.*\.)?tb_user\.mfa_status)</includeExpression>
                 </forcedType>
                 <forcedType>
-                    <userType>com.stowbase.user.enums.MfaMethod</userType>
+                    <userType>com.stowbase.identity.user.enums.MfaMethod</userType>
                     <enumConverter>true</enumConverter>
                     <includeExpression>(?i:(.*\.)?tb_user\.mfa_method)</includeExpression>
                 </forcedType>
                 <forcedType>
-                    <userType>com.stowbase.user.enums.SignupType</userType>
+                    <userType>com.stowbase.identity.user.enums.SignupType</userType>
                     <enumConverter>true</enumConverter>
                     <includeExpression>(?i:(.*\.)?tb_user\.signup_type)</includeExpression>
                 </forcedType>
                 <forcedType>
-                    <userType>com.stowbase.apikey.enums.ApiKeyStatus</userType>
+                    <userType>com.stowbase.identity.apikey.enums.ApiKeyStatus</userType>
                     <enumConverter>true</enumConverter>
                     <includeExpression>(?i:(.*\.)?tb_api_key\.status)</includeExpression>
                 </forcedType>
@@ -98,54 +98,54 @@
                     <includeExpression>(?i:(.*\.)?tb_smtp_config\.encryption_type)</includeExpression>
                 </forcedType>
                 <forcedType>
-                    <userType>com.stowbase.sso.protocol.jwt.enums.KeySourceType</userType>
+                    <userType>com.stowbase.identity.sso.protocol.jwt.enums.KeySourceType</userType>
                     <enumConverter>true</enumConverter>
                     <includeExpression>(?i:(.*\.)?tb_sso_jwt_config\.key_source_type)</includeExpression>
                 </forcedType>
                 <forcedType>
-                    <userType>com.stowbase.sso.provider.enums.SsoProviderProtocolType</userType>
+                    <userType>com.stowbase.identity.sso.provider.enums.SsoProviderProtocolType</userType>
                     <enumConverter>true</enumConverter>
                     <includeExpression>(?i:(.*\.)?tb_sso_provider\.protocol_type)</includeExpression>
                 </forcedType>
                 <forcedType>
-                    <userType>com.stowbase.sso.provider.enums.SsoProviderScope</userType>
+                    <userType>com.stowbase.identity.sso.provider.enums.SsoProviderScope</userType>
                     <enumConverter>true</enumConverter>
                     <includeExpression>(?i:(.*\.)?tb_sso_provider\.scope)</includeExpression>
                 </forcedType>
                 <forcedType>
-                    <userType>com.stowbase.sso.provider.enums.SsoProviderStatus</userType>
+                    <userType>com.stowbase.identity.sso.provider.enums.SsoProviderStatus</userType>
                     <enumConverter>true</enumConverter>
                     <includeExpression>(?i:(.*\.)?tb_sso_provider\.status)</includeExpression>
                 </forcedType>
                 <forcedType>
-                    <userType>com.stowbase.tenant.enums.LoginType</userType>
+                    <userType>com.stowbase.identity.tenant.enums.LoginType</userType>
                     <enumConverter>true</enumConverter>
                     <includeExpression>(?i:(.*\.)?(tb_tenant|tb_super_admin_login_setting)\.login_type)</includeExpression>
                 </forcedType>
                 <forcedType>
-                    <userType>com.stowbase.tenant.enums.TenantStatus</userType>
+                    <userType>com.stowbase.identity.tenant.enums.TenantStatus</userType>
                     <enumConverter>true</enumConverter>
                     <includeExpression>(?i:(.*\.)?tb_tenant\.status)</includeExpression>
                 </forcedType>
                 <forcedType>
-                    <userType>com.stowbase.tenant.enums.TenantType</userType>
+                    <userType>com.stowbase.identity.tenant.enums.TenantType</userType>
                     <enumConverter>true</enumConverter>
                     <includeExpression>(?i:(.*\.)?tb_tenant\.tenant_type)</includeExpression>
                 </forcedType>
                 <forcedType>
-                    <userType>com.stowbase.tenant.enums.TenantUserMode</userType>
+                    <userType>com.stowbase.identity.tenant.enums.TenantUserMode</userType>
                     <enumConverter>true</enumConverter>
                     <includeExpression>(?i:(.*\.)?tb_tenant\.user_mode)</includeExpression>
                 </forcedType>
                 <!-- 코드 값 저장 컬럼(name() 아님) → JPA 변환기와 같은 규칙의 jOOQ 변환기 -->
                 <forcedType>
-                    <userType>com.stowbase.user.enums.UserLanguage</userType>
-                    <converter>com.stowbase.global.jooq.UserLanguageJooqConverter</converter>
+                    <userType>com.stowbase.identity.user.enums.UserLanguage</userType>
+                    <converter>com.stowbase.identity.user.converter.UserLanguageJooqConverter</converter>
                     <includeExpression>(?i:(.*\.)?tb_user\.user_language)</includeExpression>
                 </forcedType>
                 <forcedType>
-                    <userType>com.stowbase.user.enums.DefaultLandingPage</userType>
-                    <converter>com.stowbase.global.jooq.DefaultLandingPageJooqConverter</converter>
+                    <userType>com.stowbase.identity.user.enums.DefaultLandingPage</userType>
+                    <converter>com.stowbase.identity.user.converter.DefaultLandingPageJooqConverter</converter>
                     <includeExpression>(?i:(.*\.)?tb_user\.default_landing_page)</includeExpression>
                 </forcedType>
                 <forcedType>

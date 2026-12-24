@@ -1,18 +1,18 @@
 package com.stowbase.mcp.config;
 
-import com.stowbase.apikey.service.ApiKeyFindService;
-import com.stowbase.apikey.service.ApiKeyService;
 import com.stowbase.common.constants.StowbaseConstants;
 import com.stowbase.common.ratelimit.ApiClientRateLimitGuard;
-import com.stowbase.global.security.CustomUserDetailsService;
-import com.stowbase.global.security.TenantBoundaryFilter;
+import com.stowbase.identity.apikey.service.ApiKeyFindService;
+import com.stowbase.identity.apikey.service.ApiKeyService;
+import com.stowbase.identity.oauth2.connection.service.OAuth2ClientConnectionService;
+import com.stowbase.identity.oauth2.enums.OAuth2Scope;
+import com.stowbase.identity.oauth2.jwk.OAuth2KeyManager;
+import com.stowbase.identity.security.CustomUserDetailsService;
+import com.stowbase.identity.security.TenantBoundaryFilter;
+import com.stowbase.identity.user.enums.RoleType;
 import com.stowbase.mcp.security.McpAuthenticationEntryPoint;
 import com.stowbase.mcp.security.McpBearerTokenAuthenticationFilter;
 import com.stowbase.mcp.security.McpRequestLoggingFilter;
-import com.stowbase.oauth2.connection.service.OAuth2ClientConnectionService;
-import com.stowbase.oauth2.enums.OAuth2Scope;
-import com.stowbase.oauth2.jwk.OAuth2KeyManager;
-import com.stowbase.user.enums.RoleType;
 import jakarta.servlet.DispatcherType;
 import lombok.RequiredArgsConstructor;
 import org.springframework.context.annotation.Bean;

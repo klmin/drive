@@ -1,6 +1,6 @@
 package com.stowbase.weboffice.dto;
 
-import com.stowbase.user.data.UserDetailData;
+import com.stowbase.identity.user.data.UserDetailData;
 import com.stowbase.weboffice.enums.WebOfficeType;
 import lombok.Builder;
 import lombok.Getter;

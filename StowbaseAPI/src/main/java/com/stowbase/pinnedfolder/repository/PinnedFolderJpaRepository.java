@@ -1,9 +1,9 @@
 package com.stowbase.pinnedfolder.repository;
 
+import com.stowbase.identity.user.entity.User;
 import com.stowbase.pinnedfolder.data.PinnedFolderData;
 import com.stowbase.pinnedfolder.entity.PinnedFolder;
 import com.stowbase.share.enums.ShareType;
-import com.stowbase.user.entity.User;
 import jakarta.persistence.LockModeType;
 import java.util.Collection;
 import java.util.List;

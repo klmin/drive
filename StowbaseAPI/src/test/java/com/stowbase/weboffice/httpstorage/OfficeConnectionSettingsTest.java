@@ -53,7 +53,7 @@ class OfficeConnectionSettingsTest {
                 repository,
                 converter,
                 org.mockito.Mockito.mock(com.stowbase.platform.systemconfig.service.SystemConfigFindService.class),
-                new com.stowbase.accessrestriction.cache.AccessPolicyCache());
+                new com.stowbase.identity.accessrestriction.cache.AccessPolicyCache());
         service.upsertOffice(
                 42, 7, new OfficeUpdateRequest("https://old.test", "ticket", "old-token", "old-key", "none"));
         org.mockito.Mockito.verify(repository)
@@ -125,7 +125,7 @@ class OfficeConnectionSettingsTest {
                         .officeHttpStorageAdapterName("existing-id")
                         .build());
         var service = new com.stowbase.platform.systemconfig.service.SystemConfigService(
-                repository, null, find, new com.stowbase.accessrestriction.cache.AccessPolicyCache());
+                repository, null, find, new com.stowbase.identity.accessrestriction.cache.AccessPolicyCache());
         service.upsertOffice(
                 42,
                 7,

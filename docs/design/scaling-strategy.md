@@ -138,7 +138,7 @@ CacheInvalidator.invalidate("ip-policy", "3")
 - 브라우저(쿠키·핑거프린트) 기준은 쓰지 않는다 — 클라이언트가 마음대로 바꾼다.
 
 ### 3-5. 로그인 실패 잠금 — DB 유지 (PR #98 로 반영)
-고치기 전 동작([AuthService.java](../../StowbaseAPI/src/main/java/com/stowbase/auth/service/AuthService.java) `validateAccountNotLocked`·`validatePassword`):
+고치기 전 동작([AuthService.java](../../StowbaseAPI/src/main/java/com/stowbase/identity/auth/service/AuthService.java) `validateAccountNotLocked`·`validatePassword`):
 
 1. **관리자·슈퍼관리자 로그인 화면은 잠금이 없다**(`RoleType.USER != loginRole` 이면 횟수를 안 셈) → 관리자 계정 무제한 시도. 잠금을 걸면 공격자가 관리자를 잠글 수 있으므로 **rate limit(3-4)으로 막는다.** — 아직 남음
 2. **사용자 계정은 한 번 잠기면 시간으로 풀리지 않는다** → 아이디만 알면 5번 틀려서 영구 잠금(계정 잠금 DoS).

@@ -1,6 +1,6 @@
 package com.stowbase.application.share.info;
 
-import com.stowbase.user.enums.UserStatus;
+import com.stowbase.identity.user.enums.UserStatus;
 import java.time.LocalDate;
 import java.util.List;
 

@@ -1,12 +1,12 @@
 package com.stowbase.file.write.orchestrator;
 
 import com.stowbase.content.malware.guard.MalwareGuard;
+import com.stowbase.identity.user.service.UserFindService;
 import com.stowbase.platform.systemconfig.service.SystemConfigFindService;
 import com.stowbase.resource.dto.file.FileContentSource;
 import com.stowbase.resource.dto.file.FileUploadDto;
 import com.stowbase.resource.result.ResourceSaveResult;
 import com.stowbase.upload.session.service.UploadSessionWriter;
-import com.stowbase.user.service.UserFindService;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 

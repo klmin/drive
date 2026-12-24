@@ -2,7 +2,9 @@ package com.stowbase.platform.adapter.in.web.admin.systemconfig.controller;
 
 import com.stowbase.common.config.externalapi.ExternalApi;
 import com.stowbase.common.response.ApiResponse;
-import com.stowbase.global.security.CustomUserDetails;
+import com.stowbase.identity.security.CustomUserDetails;
+import com.stowbase.identity.tenant.policy.TenantFeature;
+import com.stowbase.identity.tenant.policy.TenantRestriction;
 import com.stowbase.platform.adapter.in.web.admin.systemconfig.request.AccessRestrictionUpdateRequest;
 import com.stowbase.platform.adapter.in.web.admin.systemconfig.request.FileSizeLimitUpdateRequest;
 import com.stowbase.platform.adapter.in.web.admin.systemconfig.request.GeneralUpdateRequest;
@@ -19,8 +21,6 @@ import com.stowbase.platform.adapter.in.web.admin.systemconfig.response.ShareExi
 import com.stowbase.platform.adapter.in.web.admin.systemconfig.response.StorageQuotaResponse;
 import com.stowbase.platform.adapter.in.web.admin.systemconfig.response.StorageResponse;
 import com.stowbase.platform.adapter.in.web.admin.systemconfig.usecase.AdminSystemConfigUseCase;
-import com.stowbase.tenant.policy.TenantFeature;
-import com.stowbase.tenant.policy.TenantRestriction;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import jakarta.validation.Valid;

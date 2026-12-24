@@ -261,7 +261,7 @@ Alloy 가 받은 걸 전부 `stowbase-api` 로 묶는 게 아니다. 데이터 �
 ### 계측 동작을 바꾼 곳
 
 - `common/config/ObservationConfig.java` — `/actuator` 요청은 관찰 안 함(scrape 가 지표에 안 섞임. 트레이스 쪽은 Alloy `otelcol.processor.filter "actuator"` 가 버림). exemplar 용 `OtelAgentSpanContext` 빈.
-- `global/filter/TenantFilter.java:165` — 요청 span 에 `tenant.seq`(`Span.current()`, 트레이스만, 메트릭 태그 아님).
+- `identity/security/filter/TenantFilter.java:165` — 요청 span 에 `tenant.seq`(`Span.current()`, 트레이스만, 메트릭 태그 아님).
 - 안 쓰는 것: `@Timed`/`@Observed`, MeterFilter, 커스텀 Sampler. 진행 중 세션 수·정리 대기열은 앱이 아니라 Alloy `pg-queries.yaml`.
 
 ### 계측을 넣는 방법 (지표만 / 트레이스만 / 둘 다)

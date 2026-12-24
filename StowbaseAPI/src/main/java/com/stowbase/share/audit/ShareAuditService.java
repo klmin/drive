@@ -2,9 +2,9 @@ package com.stowbase.share.audit;
 
 import com.stowbase.application.share.validation.ShareTargetValidationItem;
 import com.stowbase.audit.enums.EventName;
+import com.stowbase.identity.user.data.UserData;
 import com.stowbase.share.data.ShareWithTargetsData;
 import com.stowbase.share.target.dto.ShareTargetUpsertDto;
-import com.stowbase.user.data.UserData;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;

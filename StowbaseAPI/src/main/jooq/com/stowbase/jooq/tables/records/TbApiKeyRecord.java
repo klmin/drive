@@ -4,9 +4,9 @@
 package com.stowbase.jooq.tables.records;
 
 
-import com.stowbase.apikey.enums.ApiKeyStatus;
+import com.stowbase.identity.apikey.enums.ApiKeyStatus;
+import com.stowbase.identity.user.enums.RoleType;
 import com.stowbase.jooq.tables.TbApiKey;
-import com.stowbase.user.enums.RoleType;
 
 import java.time.Instant;
 

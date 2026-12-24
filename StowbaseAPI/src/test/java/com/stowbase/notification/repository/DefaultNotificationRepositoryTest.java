@@ -7,7 +7,7 @@ import static org.mockito.BDDMockito.given;
 import com.stowbase.common.RepositoryTest;
 import com.stowbase.common.exception.ApiRuntimeException;
 import com.stowbase.common.page.query.CursorPaginationQuery;
-import com.stowbase.global.security.CustomUserDetails;
+import com.stowbase.identity.security.CustomUserDetails;
 import com.stowbase.notification.command.EventWithNotifications;
 import com.stowbase.notification.command.NotificationWithEventBatchCommand;
 import com.stowbase.notification.data.NotificationData;

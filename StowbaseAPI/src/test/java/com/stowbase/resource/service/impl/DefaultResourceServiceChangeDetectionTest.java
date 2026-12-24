@@ -8,7 +8,7 @@ import static org.mockito.BDDMockito.given;
 import com.stowbase.common.RepositoryTest;
 import com.stowbase.common.exception.ApiRuntimeException;
 import com.stowbase.common.time.StowbaseTime;
-import com.stowbase.global.security.CustomUserDetails;
+import com.stowbase.identity.security.CustomUserDetails;
 import com.stowbase.resource.dto.ResourceMoveDto;
 import com.stowbase.resource.dto.ResourceRenameDto;
 import com.stowbase.resource.dto.ResourceRestoreDto;

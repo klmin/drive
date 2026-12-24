@@ -1,9 +1,9 @@
 package com.stowbase.common;
 
-import com.stowbase.api.v1.token.controller.TokenReissueController;
-import com.stowbase.auth.token.refresh.service.impl.DefaultRefreshTokenService;
-import com.stowbase.auth.utils.JwtProvider;
-import com.stowbase.global.config.SecurityConfig;
+import com.stowbase.identity.adapter.in.web.token.controller.TokenReissueController;
+import com.stowbase.identity.auth.token.refresh.service.impl.DefaultRefreshTokenService;
+import com.stowbase.identity.auth.utils.JwtProvider;
+import com.stowbase.identity.security.config.SecurityConfig;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.autoconfigure.ImportAutoConfiguration;
 import org.springframework.boot.webmvc.test.autoconfigure.WebMvcTest;

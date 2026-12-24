@@ -4,10 +4,10 @@ import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.within;
 
 import com.stowbase.common.RepositoryTest;
+import com.stowbase.identity.user.entity.User;
+import com.stowbase.identity.user.enums.SignupType;
+import com.stowbase.identity.user.enums.UserStatus;
 import com.stowbase.platform.license.Constants;
-import com.stowbase.user.entity.User;
-import com.stowbase.user.enums.SignupType;
-import com.stowbase.user.enums.UserStatus;
 import java.nio.charset.StandardCharsets;
 import java.time.Instant;
 import java.util.Map;

@@ -1,6 +1,6 @@
 package com.stowbase.download.token;
 
-import com.stowbase.apikey.data.ApiKeyRef;
+import com.stowbase.identity.apikey.data.ApiKeyRef;
 
 /** @param apiKey 링크를 발급한 API Key. 로그인 사용자가 발급했으면 null */
 public record VersionDownloadPayload(

@@ -7,7 +7,7 @@ import static org.mockito.Mockito.*;
 import com.stowbase.cleanup.storage.service.StorageDeletionProcessor;
 import com.stowbase.cleanup.storage.service.StorageDeletionService;
 import com.stowbase.common.security.TenantContext;
-import com.stowbase.global.security.CustomUserDetails;
+import com.stowbase.identity.security.CustomUserDetails;
 import com.stowbase.postprocess.orchestrator.PostProcessingOrchestratorRetry;
 import com.stowbase.resource.audit.ResourceAuditService;
 import com.stowbase.resource.dto.folder.FolderUploadDto;

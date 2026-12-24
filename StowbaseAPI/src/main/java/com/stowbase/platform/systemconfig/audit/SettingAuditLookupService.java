@@ -1,6 +1,6 @@
 package com.stowbase.platform.systemconfig.audit;
 
-import com.stowbase.tenant.enums.LoginType;
+import com.stowbase.identity.tenant.enums.LoginType;
 
 /**
  * 감사 로그(SETTING_UPDATE) 기록에 필요하지만 비즈니스 로직상으로는 조회할 필요가 없는

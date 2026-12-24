@@ -6,7 +6,7 @@ import com.stowbase.api.v1.pinnedfolder.usecase.PinnedFolderUseCase;
 import com.stowbase.common.annotation.ParameterDoc;
 import com.stowbase.common.config.externalapi.ExternalApi;
 import com.stowbase.common.response.ApiResponse;
-import com.stowbase.global.security.CustomUserDetails;
+import com.stowbase.identity.security.CustomUserDetails;
 import com.stowbase.permission.aspect.annotation.CheckResourcePermission;
 import com.stowbase.permission.enums.SharePermissionType;
 import io.swagger.v3.oas.annotations.Operation;

@@ -1,9 +1,9 @@
 package com.stowbase.quota.policy;
 
 import com.stowbase.common.exception.ApiRuntimeException;
+import com.stowbase.identity.user.enums.RoleType;
+import com.stowbase.identity.user.exception.UserErrorCode;
 import com.stowbase.quota.exception.QuotaErrorCode;
-import com.stowbase.user.enums.RoleType;
-import com.stowbase.user.exception.UserErrorCode;
 import java.util.Set;
 import lombok.AccessLevel;
 import lombok.NoArgsConstructor;

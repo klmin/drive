@@ -4,12 +4,12 @@
 package com.stowbase.jooq.tables;
 
 
+import com.stowbase.identity.sso.provider.enums.SsoProviderProtocolType;
+import com.stowbase.identity.sso.provider.enums.SsoProviderScope;
+import com.stowbase.identity.sso.provider.enums.SsoProviderStatus;
 import com.stowbase.jooq.DefaultSchema;
 import com.stowbase.jooq.Keys;
 import com.stowbase.jooq.tables.records.TbSsoProviderRecord;
-import com.stowbase.sso.provider.enums.SsoProviderProtocolType;
-import com.stowbase.sso.provider.enums.SsoProviderScope;
-import com.stowbase.sso.provider.enums.SsoProviderStatus;
 
 import java.time.Instant;
 import java.util.Arrays;

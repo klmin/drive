@@ -2,8 +2,8 @@ package com.stowbase.mcp.support;
 
 import com.fasterxml.jackson.annotation.JsonInclude;
 import com.stowbase.common.exception.ApiRuntimeException;
-import com.stowbase.global.security.CustomUserDetails;
-import com.stowbase.global.security.SecurityUtil;
+import com.stowbase.identity.security.CustomUserDetails;
+import com.stowbase.identity.security.SecurityUtil;
 import java.util.function.Function;
 import java.util.function.Supplier;
 import lombok.extern.slf4j.Slf4j;

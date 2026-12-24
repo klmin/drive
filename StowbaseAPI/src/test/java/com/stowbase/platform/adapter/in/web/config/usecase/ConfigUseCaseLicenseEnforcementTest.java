@@ -6,13 +6,13 @@ import static org.mockito.BDDMockito.then;
 import static org.mockito.Mockito.verifyNoInteractions;
 
 import com.stowbase.common.security.TenantContext;
+import com.stowbase.identity.tenant.service.TenantFindService;
 import com.stowbase.platform.adapter.in.web.config.converter.ConfigResponseConverter;
 import com.stowbase.platform.license.properties.LicenseEnforcementProperty;
 import com.stowbase.platform.license.service.LicenseService;
 import com.stowbase.platform.license.service.SeatLicenseService;
 import com.stowbase.platform.systemconfig.service.SystemConfigFindService;
 import com.stowbase.share.setting.facade.ShareSettingFacade;
-import com.stowbase.tenant.service.TenantFindService;
 import java.util.Map;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.Test;

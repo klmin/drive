@@ -1,7 +1,7 @@
 package com.stowbase.config.security;
 
-import com.stowbase.global.security.CustomUserDetails;
-import com.stowbase.global.security.UserDetailDto;
+import com.stowbase.identity.security.CustomUserDetails;
+import com.stowbase.identity.security.UserDetailDto;
 import java.util.Set;
 import org.springframework.security.authentication.UsernamePasswordAuthenticationToken;
 import org.springframework.security.core.context.SecurityContext;

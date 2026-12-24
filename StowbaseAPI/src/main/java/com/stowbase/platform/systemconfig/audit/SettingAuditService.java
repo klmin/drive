@@ -1,6 +1,6 @@
 package com.stowbase.platform.systemconfig.audit;
 
-import com.stowbase.tenant.enums.LoginType;
+import com.stowbase.identity.tenant.enums.LoginType;
 import java.util.List;
 
 /**

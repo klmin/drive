@@ -7,6 +7,7 @@ import static org.mockito.ArgumentMatchers.eq;
 import static org.mockito.Mockito.*;
 
 import com.stowbase.common.constants.StowbaseConstants;
+import com.stowbase.identity.tenant.service.TenantFindService;
 import com.stowbase.platform.adapter.in.web.admin.systemconfig.request.OfficeUpdateRequest;
 import com.stowbase.platform.license.repository.LicenseQueryRepository;
 import com.stowbase.platform.license.service.LicenseService;
@@ -14,7 +15,6 @@ import com.stowbase.platform.systemconfig.data.OfficeData;
 import com.stowbase.platform.systemconfig.repository.SystemConfigRepository;
 import com.stowbase.platform.systemconfig.service.SystemConfigFindService;
 import com.stowbase.platform.systemconfig.service.SystemConfigService;
-import com.stowbase.tenant.service.TenantFindService;
 import jakarta.validation.Validation;
 import jakarta.validation.Validator;
 import java.nio.file.Files;

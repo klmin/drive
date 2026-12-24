@@ -11,7 +11,7 @@ import com.stowbase.content.adapter.in.web.assistant.response.AssistantStartResp
 import com.stowbase.content.adapter.in.web.assistant.response.AssistantTurnResponse;
 import com.stowbase.content.adapter.in.web.assistant.usecase.AssistantUseCase;
 import com.stowbase.content.docai.assistant.Conversation;
-import com.stowbase.global.security.CustomUserDetails;
+import com.stowbase.identity.security.CustomUserDetails;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import jakarta.validation.Valid;

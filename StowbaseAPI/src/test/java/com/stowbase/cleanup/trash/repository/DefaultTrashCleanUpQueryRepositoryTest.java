@@ -7,10 +7,10 @@ import com.stowbase.cleanup.trash.data.TrashCleanUpTargetsData.TrashCleanUpResou
 import com.stowbase.cleanup.trash.query.TrashCleanUpByDateQuery;
 import com.stowbase.cleanup.trash.query.TrashCleanUpByUserQuery;
 import com.stowbase.common.RepositoryTest;
+import com.stowbase.identity.user.entity.User;
+import com.stowbase.identity.user.enums.SignupType;
+import com.stowbase.identity.user.enums.UserStatus;
 import com.stowbase.resource.enums.ResourceType;
-import com.stowbase.user.entity.User;
-import com.stowbase.user.enums.SignupType;
-import com.stowbase.user.enums.UserStatus;
 import java.sql.Timestamp;
 import java.time.Instant;
 import java.util.List;

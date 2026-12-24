@@ -4,8 +4,8 @@
 package com.stowbase.jooq.tables.records;
 
 
+import com.stowbase.identity.tenant.enums.LoginType;
 import com.stowbase.jooq.tables.TbSuperAdminLoginSetting;
-import com.stowbase.tenant.enums.LoginType;
 
 import java.time.Instant;
 

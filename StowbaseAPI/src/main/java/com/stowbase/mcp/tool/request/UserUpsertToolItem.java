@@ -1,8 +1,8 @@
 package com.stowbase.mcp.tool.request;
 
 import com.fasterxml.jackson.annotation.JsonPropertyDescription;
-import com.stowbase.user.entity.User;
-import com.stowbase.user.enums.RoleType;
+import com.stowbase.identity.user.entity.User;
+import com.stowbase.identity.user.enums.RoleType;
 import java.util.List;
 import org.springframework.ai.tool.annotation.ToolParam;
 

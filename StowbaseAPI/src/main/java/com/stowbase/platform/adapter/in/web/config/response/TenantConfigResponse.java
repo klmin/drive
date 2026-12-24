@@ -1,7 +1,7 @@
 package com.stowbase.platform.adapter.in.web.config.response;
 
-import com.stowbase.tenant.enums.TenantType;
-import com.stowbase.tenant.enums.TenantUserMode;
+import com.stowbase.identity.tenant.enums.TenantType;
+import com.stowbase.identity.tenant.enums.TenantUserMode;
 
 /**
  * 요청 테넌트의 유형·사용자 모드 — 화면이 막힌 기능의 버튼을 미리 끄는 데 쓴다(거부 판정은 서버 TenantPolicy).

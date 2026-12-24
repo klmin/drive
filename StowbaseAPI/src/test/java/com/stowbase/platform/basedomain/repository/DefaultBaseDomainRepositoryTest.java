@@ -5,7 +5,7 @@ import static org.assertj.core.api.Assertions.assertThatThrownBy;
 import static org.mockito.BDDMockito.given;
 
 import com.stowbase.common.RepositoryTest;
-import com.stowbase.global.security.CustomUserDetails;
+import com.stowbase.identity.security.CustomUserDetails;
 import com.stowbase.platform.basedomain.data.BaseDomainData;
 import com.stowbase.platform.basedomain.entity.BaseDomain;
 import java.sql.Timestamp;

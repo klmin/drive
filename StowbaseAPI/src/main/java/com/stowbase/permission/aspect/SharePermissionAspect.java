@@ -1,7 +1,7 @@
 package com.stowbase.permission.aspect;
 
 import com.stowbase.common.exception.ApiRuntimeException;
-import com.stowbase.global.security.SecurityUtil;
+import com.stowbase.identity.security.SecurityUtil;
 import com.stowbase.permission.aspect.annotation.CheckSharePermission;
 import com.stowbase.permission.aspect.exception.PermissionAspectErrorCode;
 import com.stowbase.permission.service.SharePermissionService;

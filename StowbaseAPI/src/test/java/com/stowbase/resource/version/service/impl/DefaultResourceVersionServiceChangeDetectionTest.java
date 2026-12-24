@@ -8,6 +8,7 @@ import static org.mockito.ArgumentMatchers.anyLong;
 import static org.mockito.Mockito.*;
 
 import com.stowbase.common.exception.ApiRuntimeException;
+import com.stowbase.identity.user.service.UserService;
 import com.stowbase.resource.version.converter.ResourceVersionConverter;
 import com.stowbase.resource.version.data.ResourceVersionRowData;
 import com.stowbase.resource.version.enums.ResourceVersionStatus;
@@ -17,7 +18,6 @@ import com.stowbase.resource.version.query.ResourceVersionDeleteQuery;
 import com.stowbase.resource.version.query.ResourceVersionNumberQuery;
 import com.stowbase.resource.version.repository.ResourceVersionRepository;
 import com.stowbase.resource.version.service.ResourceVersionFindService;
-import com.stowbase.user.service.UserService;
 import java.time.Instant;
 import java.util.List;
 import org.junit.jupiter.api.BeforeEach;

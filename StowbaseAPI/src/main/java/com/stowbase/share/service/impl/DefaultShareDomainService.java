@@ -1,7 +1,7 @@
 package com.stowbase.share.service.impl;
 
 import com.stowbase.common.util.StringUtil;
-import com.stowbase.global.service.ClientDomainService;
+import com.stowbase.identity.tenant.domain.ClientDomainService;
 import com.stowbase.share.properties.ShareProperty;
 import com.stowbase.share.service.ShareDomainService;
 import lombok.RequiredArgsConstructor;

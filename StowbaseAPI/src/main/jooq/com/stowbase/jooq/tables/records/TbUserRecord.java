@@ -4,13 +4,13 @@
 package com.stowbase.jooq.tables.records;
 
 
+import com.stowbase.identity.user.enums.DefaultLandingPage;
+import com.stowbase.identity.user.enums.MfaMethod;
+import com.stowbase.identity.user.enums.MfaStatus;
+import com.stowbase.identity.user.enums.SignupType;
+import com.stowbase.identity.user.enums.UserLanguage;
+import com.stowbase.identity.user.enums.UserStatus;
 import com.stowbase.jooq.tables.TbUser;
-import com.stowbase.user.enums.DefaultLandingPage;
-import com.stowbase.user.enums.MfaMethod;
-import com.stowbase.user.enums.MfaStatus;
-import com.stowbase.user.enums.SignupType;
-import com.stowbase.user.enums.UserLanguage;
-import com.stowbase.user.enums.UserStatus;
 
 import java.time.Instant;
 

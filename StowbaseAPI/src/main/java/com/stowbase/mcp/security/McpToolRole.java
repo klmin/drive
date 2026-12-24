@@ -1,6 +1,6 @@
 package com.stowbase.mcp.security;
 
-import com.stowbase.user.enums.RoleType;
+import com.stowbase.identity.user.enums.RoleType;
 import java.lang.annotation.ElementType;
 import java.lang.annotation.Retention;
 import java.lang.annotation.RetentionPolicy;

@@ -8,11 +8,11 @@ import static org.mockito.Mockito.verifyNoInteractions;
 import static org.mockito.Mockito.when;
 
 import com.stowbase.common.exception.ApiRuntimeException;
+import com.stowbase.identity.tenant.service.TenantService;
+import com.stowbase.identity.user.service.UserFindService;
 import com.stowbase.platform.systemconfig.exception.SystemConfigErrorCode;
 import com.stowbase.platform.systemconfig.service.SystemConfigFindService;
 import com.stowbase.quota.exception.QuotaErrorCode;
-import com.stowbase.tenant.service.TenantService;
-import com.stowbase.user.service.UserFindService;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;

@@ -4,7 +4,7 @@ import com.stowbase.common.response.ApiResponse;
 import com.stowbase.content.adapter.in.web.documentai.request.DocumentQuestionRequest;
 import com.stowbase.content.adapter.in.web.documentai.response.DocumentAnswerResponse;
 import com.stowbase.content.adapter.in.web.documentai.usecase.DocumentQuestionUseCase;
-import com.stowbase.global.security.CustomUserDetails;
+import com.stowbase.identity.security.CustomUserDetails;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import lombok.RequiredArgsConstructor;

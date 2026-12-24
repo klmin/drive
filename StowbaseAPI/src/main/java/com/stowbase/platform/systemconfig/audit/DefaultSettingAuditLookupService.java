@@ -1,9 +1,9 @@
 package com.stowbase.platform.systemconfig.audit;
 
+import com.stowbase.identity.superadmin.loginsetting.service.SuperAdminLoginSettingFindService;
+import com.stowbase.identity.tenant.enums.LoginType;
+import com.stowbase.identity.tenant.service.TenantFindService;
 import com.stowbase.share.setting.service.ShareSettingFindService;
-import com.stowbase.superadmin.loginsetting.service.SuperAdminLoginSettingFindService;
-import com.stowbase.tenant.enums.LoginType;
-import com.stowbase.tenant.service.TenantFindService;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 

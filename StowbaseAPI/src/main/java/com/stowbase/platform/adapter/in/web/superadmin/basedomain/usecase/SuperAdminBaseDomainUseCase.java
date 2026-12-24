@@ -1,14 +1,14 @@
 package com.stowbase.platform.adapter.in.web.superadmin.basedomain.usecase;
 
+import com.stowbase.identity.tenant.addressing.TenantAddressingStrategy;
+import com.stowbase.identity.tenant.cache.HostTenantCache;
+import com.stowbase.identity.tenant.service.TenantService;
 import com.stowbase.platform.adapter.in.web.superadmin.basedomain.request.SuperAdminBaseDomainUpsertRequest;
 import com.stowbase.platform.adapter.in.web.superadmin.basedomain.response.SuperAdminBaseDomainResponse;
 import com.stowbase.platform.basedomain.data.BaseDomainData;
 import com.stowbase.platform.basedomain.result.BaseDomainUpsertResult;
 import com.stowbase.platform.basedomain.service.BaseDomainFindService;
 import com.stowbase.platform.basedomain.service.BaseDomainService;
-import com.stowbase.tenant.addressing.TenantAddressingStrategy;
-import com.stowbase.tenant.cache.HostTenantCache;
-import com.stowbase.tenant.service.TenantService;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;

@@ -1,6 +1,6 @@
 package com.stowbase.download.token;
 
-import com.stowbase.apikey.data.ApiKeyRef;
+import com.stowbase.identity.apikey.data.ApiKeyRef;
 import com.stowbase.partition.PartitionKeyProvider;
 import java.util.LinkedHashSet;
 

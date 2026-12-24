@@ -1,15 +1,15 @@
 package com.stowbase.scheduler.service;
 
 import com.stowbase.audit.aspect.annotation.AuditLog;
-import com.stowbase.auth.token.service.TokenService;
 import com.stowbase.cleanup.storage.service.StorageDeletionProcessor;
 import com.stowbase.cleanup.trash.service.TrashCleanUpService;
-import com.stowbase.cleanup.user.service.UserPermanentDeletionService;
-import com.stowbase.cleanup.user.service.dto.UserCleanUpDto;
 import com.stowbase.common.constants.StowbaseConstants;
 import com.stowbase.common.scheduler.annotation.ConditionalOnBatchScheduler;
 import com.stowbase.common.scheduler.constants.SchedulerConstant;
-import com.stowbase.mfa.service.MfaService;
+import com.stowbase.identity.auth.token.service.TokenService;
+import com.stowbase.identity.mfa.service.MfaService;
+import com.stowbase.identity.user.cleanup.service.UserPermanentDeletionService;
+import com.stowbase.identity.user.cleanup.service.dto.UserCleanUpDto;
 import com.stowbase.platform.license.auth.service.LicenseAuthService;
 import com.stowbase.resource.query.ResourceLockExpireQuery;
 import com.stowbase.resource.service.ResourceLockUnlockService;

@@ -1,7 +1,7 @@
 package com.stowbase.mcp.security;
 
+import com.stowbase.identity.user.enums.RoleType;
 import com.stowbase.mcp.support.McpToolResult;
-import com.stowbase.user.enums.RoleType;
 import java.lang.reflect.Method;
 import java.util.Arrays;
 import java.util.EnumSet;

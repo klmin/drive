@@ -1,14 +1,14 @@
 package com.stowbase.quota.service;
 
 import com.stowbase.common.exception.ApiRuntimeException;
+import com.stowbase.identity.user.entity.User;
+import com.stowbase.identity.user.service.UserService;
 import com.stowbase.notification.dto.NotificationQuotaExceededDto;
 import com.stowbase.notification.service.NotificationRetryService;
 import com.stowbase.quota.exception.QuotaErrorCode;
 import com.stowbase.quota.exception.QuotaException;
 import com.stowbase.storage.result.StorageCapacityResult;
 import com.stowbase.storage.service.StorageAdminService;
-import com.stowbase.user.entity.User;
-import com.stowbase.user.service.UserService;
 import java.time.Instant;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;

@@ -16,6 +16,7 @@ import static org.mockito.Mockito.verify;
 
 import com.stowbase.common.exception.ApiRuntimeException;
 import com.stowbase.common.file.model.FileData;
+import com.stowbase.identity.user.service.UserFindService;
 import com.stowbase.quota.exception.QuotaErrorCode;
 import com.stowbase.quota.service.QuotaService;
 import com.stowbase.resource.dto.file.FileContentSource;
@@ -33,7 +34,6 @@ import com.stowbase.upload.session.enums.UploadSessionStatus;
 import com.stowbase.upload.session.exception.UploadSessionErrorCode;
 import com.stowbase.upload.session.properties.UploadSessionProperty;
 import com.stowbase.upload.session.service.UploadSessionTxService.CleanupPhase;
-import com.stowbase.user.service.UserFindService;
 import java.io.ByteArrayInputStream;
 import java.time.Duration;
 import java.util.List;

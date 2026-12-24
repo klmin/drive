@@ -1,14 +1,14 @@
 package com.stowbase.notification.email.queue;
 
-import com.stowbase.auth.utils.TokenHasher;
 import com.stowbase.common.app.properties.AppFrontProperty;
 import com.stowbase.common.util.StringUtil;
-import com.stowbase.global.service.ClientDomainService;
+import com.stowbase.identity.auth.utils.TokenHasher;
+import com.stowbase.identity.tenant.domain.ClientDomainService;
+import com.stowbase.identity.user.token.repository.PasswordResetTokenRepository;
 import com.stowbase.notification.email.dto.ShareTargetAddedEmailDto;
 import com.stowbase.notification.email.dto.UserCsvRegisteredEmailDto;
 import com.stowbase.notification.email.dto.UserPasswordResetEmailDto;
 import com.stowbase.notification.email.service.EmailService;
-import com.stowbase.user.token.repository.PasswordResetTokenRepository;
 import java.util.List;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Component;
