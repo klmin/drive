@@ -1,0 +1,43 @@
+### w2 warm
+== w2-warm  actions=3601  tps=60.0 (steady window 60s)  server_err=0.00%  client_err=0  net_err=0  vus_max=200  dropped=0
+  http_req_duration{kind:heavy}              p50=14ms p95=67ms p99=225ms max=384ms
+  http_req_duration{kind:light}              p50=8ms p95=62ms p99=182ms max=383ms
+  http_req_duration{measured:y}              p50=10ms p95=108ms p99=247ms max=1671ms
+  SLO: PASS
+### w2 r80
+== w2-r80  actions=3601  tps=80.0 (steady window 45s)  server_err=3.05%  client_err=0  net_err=0  vus_max=200  dropped=0
+  http_req_duration{kind:heavy}              p50=12ms p95=36ms p99=102ms max=189ms
+  http_req_duration{kind:light}              p50=7ms p95=531ms p99=958ms max=2524ms
+  http_req_duration{measured:y}              p50=8ms p95=15769ms p99=17726ms max=20129ms
+  SLO: FAIL http_req_duration{measured:y}, server_errors
+### w2 r120
+== w2-r120  actions=5401  tps=120.0 (steady window 45s)  server_err=0.00%  client_err=0  net_err=0  vus_max=200  dropped=0
+  http_req_duration{kind:heavy}              p50=11ms p95=29ms p99=68ms max=140ms
+  http_req_duration{kind:light}              p50=6ms p95=18ms p99=49ms max=128ms
+  http_req_duration{measured:y}              p50=7ms p95=88ms p99=184ms max=346ms
+  SLO: PASS
+### w2 r160
+== w2-r160  actions=7201  tps=160.0 (steady window 45s)  server_err=0.00%  client_err=0  net_err=0  vus_max=200  dropped=0
+  http_req_duration{kind:heavy}              p50=13ms p95=58ms p99=268ms max=380ms
+  http_req_duration{kind:light}              p50=7ms p95=53ms p99=231ms max=474ms
+  http_req_duration{measured:y}              p50=8ms p95=181ms p99=520ms max=1193ms
+  SLO: PASS
+### w2 r200
+== w2-r200  actions=8734  tps=194.1 (steady window 45s)  server_err=7.73%  client_err=0  net_err=0  vus_max=312  dropped=267
+  http_req_duration{kind:heavy}              p50=16ms p95=1402ms p99=2481ms max=4792ms
+  http_req_duration{kind:light}              p50=9ms p95=1131ms p99=2330ms max=5318ms
+  http_req_duration{measured:y}              p50=10ms p95=2005ms p99=16948ms max=19503ms
+  SLO: FAIL dropped_iterations, http_req_duration{kind:light}, http_req_duration{measured:y}, server_errors
+### w2 r240
+== w2-r240  actions=10130  tps=225.1 (steady window 45s)  server_err=1.86%  client_err=0  net_err=0  vus_max=422  dropped=671
+  http_req_duration{kind:heavy}              p50=33ms p95=2348ms p99=3665ms max=5515ms
+  http_req_duration{kind:light}              p50=21ms p95=1639ms p99=3101ms max=5847ms
+  http_req_duration{measured:y}              p50=27ms p95=3544ms p99=5423ms max=11522ms
+  SLO: FAIL http_req_duration{measured:y}, dropped_iterations, server_errors, http_req_duration{kind:light}, http_req_duration{kind:heavy}
+### w2 r280
+== w2-r280  actions=11563  tps=257.0 (steady window 45s)  server_err=3.69%  client_err=0  net_err=0  vus_max=629  dropped=1038
+  http_req_duration{kind:heavy}              p50=926ms p95=3568ms p99=4214ms max=5088ms
+  http_req_duration{kind:light}              p50=798ms p95=2970ms p99=3864ms max=5686ms
+  http_req_duration{measured:y}              p50=917ms p95=4311ms p99=7258ms max=10594ms
+  SLO: FAIL http_req_duration{measured:y}, http_req_duration{kind:light}, dropped_iterations, server_errors, http_req_duration{kind:heavy}
+DONE w2
