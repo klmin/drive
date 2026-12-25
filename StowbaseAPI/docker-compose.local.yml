@@ -1,4 +1,4 @@
-# 로컬 개발 인프라 — PostgreSQL + Redis + RustFS(S3 호환 스토리지) + Kafka + OpenSearch + ClamAV, 선택: OpenSearch Dashboards, SSO(Keycloak). 공용 dev 서버 대신 이 PC 에 띄운다.
+# 로컬 개발 인프라 — PostgreSQL + Redis + RustFS(S3 호환 스토리지) + Kafka + OpenSearch + ClamAV, 선택: OpenSearch Dashboards, Ollama(로컬 LLM), SSO(Keycloak). 공용 dev 서버 대신 이 PC 에 띄운다.
 #
 # 띄우기:  cd StowbaseAPI && docker compose -f docker-compose.local.yml up -d
 # 끄기:    docker compose -f docker-compose.local.yml down        (데이터 유지, 지우려면 -v)
@@ -101,6 +101,21 @@ services:
     depends_on:
       - opensearch
 
+  # 로컬 LLM — 외부 API 없이 요약·Q&A·AI 어시스턴트를 볼 때만: docker compose -f docker-compose.local.yml --profile ollama up -d ollama
+  # 모델은 처음 한 번 받는다(약 8GB). 앱 설정은 .env.example 의 '로컬 LLM' 블록, 설명은 ENV_VARIABLES.md 5-1
+  #   docker compose -f docker-compose.local.yml exec ollama ollama pull qwen3.5:9b
+  #   docker compose -f docker-compose.local.yml exec ollama ollama pull bge-m3
+  ollama:
+    image: ollama/ollama:0.40.26
+    profiles: ["ollama"]
+    environment:
+      OLLAMA_CONTEXT_LENGTH: 8192   # 기본값이 작으면 근거 문서의 앞부분이 알림 없이 잘린다
+    ports:
+      - "127.0.0.1:11434:11434"
+    volumes:
+      - ollama-data:/root/.ollama
+    restart: unless-stopped
+
   # 악성코드 검사(docs/design/malware-scan.md)
   # 서명 DB 를 이미지에 담고 있어 15초 안에 뜬다.
   # 메모리: 대기 1.03GiB, 시그니처 재적재 중 1.95GiB — 한도는 재적재 기준(docs/design/malware-scan-measurement.md)
@@ -131,4 +146,5 @@ volumes:
   rustfs-data:
   kafka-data:
   opensearch-data:
+  ollama-data:
   clamav-data:

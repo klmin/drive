@@ -305,6 +305,23 @@ tesseract --list-langs                                                   # eng, 
 제공자를 나중에 넣으면 관리자 화면의 '기존 파일 색인'을 한 번 돌린다 — 이미 색인된 파일도 벡터까지 다시 색인된다(본문이 그 서비스로 전송된다). 테넌트별 사용 여부는 관리자 API(`PUT /api/v1/admins/document-ai`)로 켠다(기본 off).
 로컬은 `docker compose -f docker-compose.local.yml up -d` 가 함께 띄운다(Dashboards 는 `--profile dashboards`).
 
+**로컬 LLM(Ollama)** — 외부 API 없이 요약·Q&A·AI 어시스턴트를 개발 PC 에서 볼 때 쓴다. OpenAI 와 같은 형식의 API 라 접속 주소와 모델만 바꾼다.
+
+```bash
+docker compose -f docker-compose.local.yml --profile ollama up -d ollama
+docker compose -f docker-compose.local.yml exec ollama ollama pull qwen3.5:9b   # 약 6.6GB. 메모리가 모자라면 qwen3.5:4b(약 3.3GB)
+docker compose -f docker-compose.local.yml exec ollama ollama pull bge-m3       # 임베딩, 약 1.2GB
+```
+
+1. `.env` 에서 `.env.example` 의 '로컬 LLM' 블록을 풀고, `STOWBASE_SCHEDULER_BATCH_ENABLED=true` 로 둔다(꺼져 있으면 색인이 돌지 않는다).
+2. 앱을 띄우고 관리자 화면에서 문서 AI 를 켠 뒤, 이미 있는 파일은 '기존 파일 색인'을 한 번 돌린다. 임베딩 모델을 바꿀 때(OpenAI 로 돌아갈 때도)마다 다시 돌린다.
+
+- 답변 모델만 바꾸고 임베딩을 OpenAI 로 두면 문서 내용이 여전히 밖으로 나간다. 둘 다 바꾼다.
+- 추론 강도는 `none` 으로 둔다. Qwen 3.5 는 비워 두면 답하기 전에 길게 추론해 매우 느리고 출력 상한을 다 쓴다.
+- 입력이 `OLLAMA_CONTEXT_LENGTH`(8192)를 넘으면 앞부분이 알림 없이 잘린다. 요약은 `STOWBASE_DOCUMENT_SUMMARY_MAX_INPUT_TOKENS=5000` 으로 나눠 넣지만, 수십 쪽 문서의 부분 요약을 합칠 때나 긴 답변이 여러 번 쌓인 대화에서는 넘을 수 있다. 메모리가 되면 `OLLAMA_CONTEXT_LENGTH` 를 늘린다.
+- GPU 가 없으면 질문 하나에 수십 초가 걸린다. NVIDIA GPU 를 쓰려면 NVIDIA Container Toolkit 을 깔고 ollama 서비스에 `gpus: all` 을 더한다. macOS 의 도커는 GPU 를 쓰지 못하므로 [Ollama 앱](https://ollama.com/download)을 직접 깔아 같은 포트로 띄우고, 입력 길이(`OLLAMA_CONTEXT_LENGTH=8192`)도 맞춘다.
+- 유사도 하한(`*_MIN_SIMILARITY`)은 OpenAI 임베딩으로 잰 값이라 관련 없는 문서가 근거·유사 문서에 더 섞일 수 있다. 답변 품질은 운영에서 쓸 모델로 확인한다.
+
 | 키 | 기본값 | 설명 |
 |---|---|---|
 | `STOWBASE_DOCUMENT_AI_PROVIDER` | `none` | `openai`(LLM·임베딩 — `OPENAI_API_KEY` 필요) \| `hash`(외부 호출 없는 로컬 해시 임베딩 — 개발·부하 측정용, 의미 검색 품질 없음) \| `none`. `none` 이면 요약·의미 검색·Q&A 가 없다(API 는 503) |
