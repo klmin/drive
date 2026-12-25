@@ -119,6 +119,12 @@ function handleAuthError<T>(
 ): Promise<AxiosResponse<T> | ApiFailure | AxiosError>;
 async function handleAuthError<T>(err: unknown, isCsv = false): Promise<unknown> {
     const e = axios.isAxiosError<ApiError & { status?: number }>(err) ? err : undefined;
+    // 스트림으로 청한 요청은 오류 본문도 스트림으로 온다 — 아래 판정이 읽을 수 있게 JSON 으로 바꾼다
+    if (e?.response && (e.response.data as unknown) instanceof ReadableStream) {
+        e.response.data = await new Response(e.response.data as unknown as ReadableStream)
+            .json()
+            .catch(() => undefined);
+    }
     const status = e?.response?.data?.status || e?.response?.status; // 401, 403, 428 등
     const errorCode = e?.response?.data?.errorCode;
     const code = e?.response?.data?.code || 0; // 428
@@ -338,6 +344,23 @@ const api = {
             return res.data;
         } catch (err) {
             return await handleAuthError<T>(err);
+        }
+    },
+
+    /** 본문을 오는 대로 읽을 POST(SSE) — 성공은 `data` 가 스트림인 axios 응답. 실패·재발급은 다른 메서드와 같다 */
+    PostStream: async (url: string, data?: unknown): Result<ReadableStream<Uint8Array>> => {
+        try {
+            return await axios.post<ReadableStream<Uint8Array>>(
+                `${getBaseURL()}/${url}`,
+                data,
+                getAuthConfig({
+                    adapter: 'fetch', // XHR 은 다 받은 뒤에야 본문을 준다
+                    responseType: 'stream',
+                    headers: { Accept: 'text/event-stream' },
+                })
+            );
+        } catch (err) {
+            return await handleAuthError<ReadableStream<Uint8Array>>(err);
         }
     },
 

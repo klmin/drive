@@ -14,9 +14,11 @@ import com.stowbase.content.docai.assistant.Conversation;
 import com.stowbase.identity.security.CustomUserDetails;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.tags.Tag;
+import jakarta.servlet.http.HttpServletResponse;
 import jakarta.validation.Valid;
 import java.util.List;
 import lombok.RequiredArgsConstructor;
+import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.core.annotation.AuthenticationPrincipal;
 import org.springframework.web.bind.annotation.DeleteMapping;
@@ -27,6 +29,7 @@ import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
+import tools.jackson.databind.json.JsonMapper;
 
 /**
  * AI 어시스턴트 대화(docs/design/ai-assistant.md) — 대화는 주인만 본다. 남의 대화는 404.
@@ -38,7 +41,12 @@ import org.springframework.web.bind.annotation.RestController;
 @Tag(name = "AI Assistant")
 public class AssistantConversationController {
 
+    private static final String EVENTS =
+            "Server-sent events: zero or more delta ({\"text\"}) with pieces of the answer, then one done with the same data as the non-streaming API, "
+                    + "or one error with the usual error body (discard the pieces). Errors before the first event use the normal status code and JSON body.";
+
     private final AssistantUseCase assistantUseCase;
+    private final JsonMapper jsonMapper;
 
     @Operation(
             summary = "Start a conversation",
@@ -60,6 +68,23 @@ public class AssistantConversationController {
         return ApiResponse.success(AssistantStartResponse.from(started));
     }
 
+    @Operation(summary = "Start a conversation (streaming)", description = EVENTS)
+    @PostMapping(value = "/stream", produces = MediaType.TEXT_EVENT_STREAM_VALUE)
+    public void startStream(
+            @RequestBody @Valid ConversationStartRequest request,
+            @AuthenticationPrincipal CustomUserDetails details,
+            HttpServletResponse response) {
+        var service = assistantUseCase.service();
+        new AssistantEventStream(response, jsonMapper)
+                .run(onText -> AssistantStartResponse.from(service.start(
+                        details.getUserSeq(),
+                        details.getTenantSeq(),
+                        request.question(),
+                        request.searchCriteria(),
+                        request.scopeKeys(),
+                        onText)));
+    }
+
     @Operation(
             summary = "Ask a follow-up question",
             description =
@@ -79,6 +104,24 @@ public class AssistantConversationController {
                         request.question(),
                         request.searchCriteria());
         return ApiResponse.success(AssistantTurnResponse.from(turn));
+    }
+
+    @Operation(summary = "Ask a follow-up question (streaming)", description = EVENTS)
+    @PostMapping(value = "/{conversationSeq}/turns/stream", produces = MediaType.TEXT_EVENT_STREAM_VALUE)
+    public void replyStream(
+            @PathVariable long conversationSeq,
+            @RequestBody ConversationReplyRequest request,
+            @AuthenticationPrincipal CustomUserDetails details,
+            HttpServletResponse response) {
+        var service = assistantUseCase.service();
+        new AssistantEventStream(response, jsonMapper)
+                .run(onText -> AssistantTurnResponse.from(service.reply(
+                        details.getUserSeq(),
+                        details.getTenantSeq(),
+                        conversationSeq,
+                        request.question(),
+                        request.searchCriteria(),
+                        onText)));
     }
 
     @Operation(summary = "List your conversations", description = "Most recently used first.")

@@ -127,6 +127,22 @@ CREATE TABLE tb_ai_turn (
 - 범위 오류: 볼 수 없는(또는 휴지통·삭제된) 리소스가 하나라도 있으면 403 `SCOPE_FORBIDDEN`(어느 것인지는 알려 주지 않는다), 상한(`assistant.max-scope-resources` 20) 초과는 400 `SCOPE_TOO_LARGE`.
 - 기존 `POST /api/v1/document-ai/questions` 는 그대로 둔다 — 저장 없는 단발 질문(범위 없음). 같은 서비스를 범위·대화 없이 부른다.
 
+### 3-1-1. 답변 스트리밍(SSE)
+
+| 메서드 | 경로 |
+|---|---|
+| POST | `/api/v1/assistant/conversations/stream` |
+| POST | `/api/v1/assistant/conversations/{seq}/turns/stream` |
+
+요청은 위의 만들기·이어 묻기와 같고 화면은 이쪽을 쓴다. 이벤트는 `delta`(`{"text"}`, 0개 이상) 뒤에 `done`(스트리밍 아닌 API 의 `data` 와 같은 값) 또는 `error`(오류 본문) 하나다.
+
+- 찾기(FILES)·`NO_SOURCES` 는 `delta` 없이 `done` 만 온다. 출처는 답이 끝나야 정해지므로 `done` 에만 있다.
+- **첫 이벤트 전의 오류는 다른 API 와 같은 상태 코드·JSON** 이다(응답을 아직 열지 않았다). 그래서 401 재발급·테넌트 오류 처리가 그대로 동작한다.
+- 저장은 답이 다 나온 뒤 한 번이다. 도중에 실패하면 `error` 를 보내고 턴을 남기지 않는다 — 화면은 받은 글자를 버리고 질문을 입력창에 돌려 둔다.
+- 화면을 닫아도 답은 끝까지 만들어 저장한다(스트리밍 전과 같다). 다시 열면 보인다.
+- 요청 스레드에서 바로 쓴다. 답을 한 번에 줄 때와 스레드를 잡는 시간이 같아 동시 처리량은 그대로다.
+- 연결이 도중에 끊긴 스트림을 Spring AI 는 정상 종료로 알린다. 끝난 이유(`finish_reason`)가 온 답만 답으로 쓴다(`ChatModelAnswerer`).
+
 ### 3-2. 범위 표현
 
 `ss`(드라이브 소유자) + `resourceSeq` — 파일 열기·권한 조회와 같은 키(`PartitionKey`). 응답의 `scope` 에는 만든 시점의 이름·폴더 여부와 지금 권한(`available`)을 붙여 준다(화면 칩 표시).

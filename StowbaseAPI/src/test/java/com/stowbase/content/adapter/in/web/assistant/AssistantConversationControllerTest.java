@@ -6,6 +6,7 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 import com.stowbase.abstracts.AbstractMvcTest;
 import com.stowbase.common.StowbaseFixtures;
 import com.stowbase.identity.security.WithMockUserCustom;
+import java.util.List;
 import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.Test;
 import org.springframework.http.MediaType;
@@ -31,6 +32,23 @@ class AssistantConversationControllerTest extends AbstractMvcTest {
                 .andExpect(jsonPath("$.message").value("서버에 AI 서비스가 설정되어 있지 않습니다."));
         mockMvcPerform(withHost(MockMvcRequestBuilders.get("/api/v1/assistant/conversations")))
                 .andExpect(status().isServiceUnavailable());
+    }
+
+    @Test
+    void 스트리밍도_시작하기_전의_오류는_상태_코드와_JSON_으로_준다() throws Exception {
+        for (String path : List.of("", "/1/turns")) {
+            mockMvcPerform(withHost(MockMvcRequestBuilders.post("/api/v1/assistant/conversations" + path + "/stream")
+                            .contentType(MediaType.APPLICATION_JSON)
+                            .accept(MediaType.TEXT_EVENT_STREAM)
+                            .content("{\"question\":\"영업 목표?\"}")))
+                    .andExpect(status().isServiceUnavailable())
+                    .andExpect(jsonPath("$.errorCode").exists());
+        }
+        mockMvcPerform(withHost(MockMvcRequestBuilders.post("/api/v1/assistant/conversations/stream")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .accept(MediaType.TEXT_EVENT_STREAM)
+                        .content("{\"question\":\"영업 목표?\",\"scope\":[{\"ss\":1}]}")))
+                .andExpect(status().isBadRequest());
     }
 
     @Test

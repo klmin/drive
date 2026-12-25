@@ -17,6 +17,7 @@ import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
+import java.util.function.Consumer;
 import java.util.regex.Pattern;
 import java.util.stream.Collectors;
 import java.util.stream.IntStream;
@@ -52,6 +53,19 @@ public class DocumentQaService {
     }
 
     public QaAnswer ask(int requestUserSeq, Integer tenantSeq, QaQuery query) {
+        return ask(requestUserSeq, tenantSeq, query, answerer);
+    }
+
+    /** 답변을 만들어지는 대로 {@code onText} 에 흘린다 — 근거가 없으면 흘리는 것 없이 끝난다 */
+    public QaAnswer ask(int requestUserSeq, Integer tenantSeq, QaQuery query, Consumer<String> onText) {
+        return ask(
+                requestUserSeq,
+                tenantSeq,
+                query,
+                (question, history, evidences) -> answerer.answer(question, history, evidences, onText));
+    }
+
+    private QaAnswer ask(int requestUserSeq, Integer tenantSeq, QaQuery query, DocumentAnswerer answerer) {
         requireEnabled(tenantSeq);
         String q = validQuestion(query.question());
 

@@ -1,3 +1,4 @@
+import type { ReactNode } from 'react';
 import { Box, Stack, Typography } from '@mui/material';
 import { useTranslations } from 'use-intl';
 import palette from '@/shared/theme/palette';
@@ -30,6 +31,16 @@ const bubble = {
     wordBreak: 'break-word',
 };
 
+/** 답변 말풍선 — 만들어지는 중인 답변도 같은 모양으로 보여 준다 */
+export const AnswerBubble = ({ children }: { children: ReactNode }) => (
+    <Stack
+        gap={1.5}
+        sx={{ ...bubble, alignSelf: 'flex-start', border: `1px solid ${palette.btn_border}` }}
+    >
+        {children}
+    </Stack>
+);
+
 const STATUS_MESSAGE: Partial<Record<TurnStatus, string>> = {
     SCOPE_UNAVAILABLE: 'assistant.scopeUnavailable',
     NO_SOURCES: 'assistant.noSources',
@@ -60,14 +71,7 @@ export default function AssistantTurn({
                     {researched ? t('assistant.criteriaChanged') : turn.question}
                 </Typography>
             </Box>
-            <Stack
-                gap={1.5}
-                sx={{
-                    ...bubble,
-                    alignSelf: 'flex-start',
-                    border: `1px solid ${palette.btn_border}`,
-                }}
-            >
+            <AnswerBubble>
                 {turn.status === 'ANSWERED' && (
                     <Typography variant="body8" color="text_80" component="div">
                         {turn.answer}
@@ -100,7 +104,7 @@ export default function AssistantTurn({
                         {t('assistant.searchedAs', { question: turn.searchQuestion })}
                     </Typography>
                 )}
-            </Stack>
+            </AnswerBubble>
         </Stack>
     );
 }

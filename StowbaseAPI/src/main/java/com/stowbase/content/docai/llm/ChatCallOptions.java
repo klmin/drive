@@ -30,6 +30,14 @@ public final class ChatCallOptions {
         return builder(model, null, null, maxTokens, temperature).build();
     }
 
+    /** 스트리밍 호출용 — OpenAI 는 따로 청해야 마지막 조각에 토큰 수를 준다 */
+    public static ChatOptions streaming(ChatModel model, int maxTokens, double temperature) {
+        ChatOptions options = of(model, maxTokens, temperature);
+        return options instanceof OpenAiChatOptions openAi
+                ? openAi.mutate().streamUsage(true).build()
+                : options;
+    }
+
     /**
      * 도구 등을 더 정할 호출용(라우터).
      *
@@ -58,6 +66,12 @@ public final class ChatCallOptions {
     public static boolean truncated(ChatResponse response) {
         return response.getResult() != null
                 && "length".equalsIgnoreCase(response.getResult().getMetadata().getFinishReason());
+    }
+
+    /** 끝난 이유가 온 응답(조각) — 스트리밍에서 답이 끝까지 왔는지 */
+    public static boolean finished(ChatResponse response) {
+        return response.getResult() != null
+                && blankToNull(response.getResult().getMetadata().getFinishReason()) != null;
     }
 
     private static String blankToNull(String value) {

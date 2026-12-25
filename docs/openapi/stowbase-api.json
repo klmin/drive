@@ -3701,6 +3701,75 @@
         }
       }
     },
+    "/api/v1/assistant/conversations/{conversationSeq}/turns/stream": {
+      "post": {
+        "tags": [
+          "AI Assistant"
+        ],
+        "summary": "Ask a follow-up question (streaming)",
+        "description": "Server-sent events: zero or more delta ({\"text\"}) with pieces of the answer, then one done with the same data as the non-streaming API, or one error with the usual error body (discard the pieces). Errors before the first event use the normal status code and JSON body.",
+        "operationId": "replyStream",
+        "parameters": [
+          {
+            "name": "conversationSeq",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "format": "int64"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ConversationReplyRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        },
+        "x-stowbase": {
+          "external": false,
+          "anonymous": false
+        }
+      }
+    },
+    "/api/v1/assistant/conversations/stream": {
+      "post": {
+        "tags": [
+          "AI Assistant"
+        ],
+        "summary": "Start a conversation (streaming)",
+        "description": "Server-sent events: zero or more delta ({\"text\"}) with pieces of the answer, then one done with the same data as the non-streaming API, or one error with the usual error body (discard the pieces). Errors before the first event use the normal status code and JSON body.",
+        "operationId": "startStream",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ConversationStartRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        },
+        "x-stowbase": {
+          "external": false,
+          "anonymous": false
+        }
+      }
+    },
     "/api/v1/admins/users": {
       "get": {
         "tags": [
