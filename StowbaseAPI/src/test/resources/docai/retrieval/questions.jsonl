@@ -1,0 +1,121 @@
+{"id": "r001", "kind": "keyword", "q": "국내 숙박비 상한이 얼마야?", "answers": [{"doc": "travel-2026", "text": "국내 숙박비는 1박 12만 원"}]}
+{"id": "r002", "kind": "keyword", "q": "해외 출장 정산 기한 알려줘", "answers": [{"doc": "travel-2026", "text": "7영업일 안에 영수증을 첨부"}]}
+{"id": "r003", "kind": "keyword", "q": "육아휴직은 몇 년까지 쓸 수 있어?", "answers": [{"doc": "work-rules", "text": "육아휴직을 1년까지"}]}
+{"id": "r004", "kind": "keyword", "q": "복지 포인트 얼마 줘?", "answers": [{"doc": "benefits", "text": "120만 포인트"}]}
+{"id": "r005", "kind": "keyword", "q": "조부모 사망 휴가 며칠이야?", "answers": [{"doc": "condolence", "text": "조부모 사망, 3일"}]}
+{"id": "r006", "kind": "keyword", "q": "법인카드 접대비 기준", "answers": [{"doc": "corp-card", "text": "3만 원을 넘으면 상대방의 이름"}]}
+{"id": "r007", "kind": "keyword", "q": "구매심의위원회는 언제 거쳐?", "answers": [{"doc": "procurement", "text": "2천만 원 이상은 경쟁 입찰"}]}
+{"id": "r008", "kind": "keyword", "q": "정기 배포 요일과 시간", "answers": [{"doc": "deploy", "text": "매주 화요일과 목요일 오후 2시"}]}
+{"id": "r009", "kind": "keyword", "q": "백업은 며칠 보관해?", "answers": [{"doc": "backup", "text": "전체 백업은 35일"}]}
+{"id": "r010", "kind": "keyword", "q": "복구 목표 시간이 어떻게 돼?", "answers": [{"doc": "backup", "text": "복구 목표 시간은 4시간"}]}
+{"id": "r011", "kind": "keyword", "q": "비즈니스 요금제 저장 공간", "answers": [{"doc": "pricing", "text": "한 사람 1TB"}]}
+{"id": "r012", "kind": "keyword", "q": "전자서명 기능은 언제 나와?", "answers": [{"doc": "roadmap", "text": "전자서명은 2분기"}]}
+{"id": "r013", "kind": "keyword", "q": "수습 기간 급여는 몇 퍼센트야?", "answers": [{"doc": "onboarding", "text": "급여는 100% 지급"}]}
+{"id": "r014", "kind": "keyword", "q": "사내 추천 보상금 얼마야?", "answers": [{"doc": "hiring", "text": "추천한 직원에게 200만 원"}]}
+{"id": "r015", "kind": "keyword", "q": "당직 수당 얼마야?", "answers": [{"doc": "oncall", "text": "평일 하루 5만 원"}]}
+{"id": "r016", "kind": "keyword", "q": "사옥 이전 날짜", "answers": [{"doc": "office-move", "text": "2026년 11월 14일"}]}
+{"id": "r017", "kind": "keyword", "q": "일본 총판 수수료율", "answers": [{"doc": "japan", "text": "매출의 25%"}]}
+{"id": "r018", "kind": "keyword", "q": "모의 피싱 훈련은 얼마나 자주 해?", "answers": [{"doc": "security-policy", "text": "1년에 두 번"}]}
+{"id": "r019", "kind": "keyword", "q": "접근 권한은 얼마마다 점검해?", "answers": [{"doc": "security-policy", "text": "분기마다 접근 권한을 점검"}]}
+{"id": "r020", "kind": "keyword", "q": "정년이 몇 살이야?", "answers": [{"doc": "work-rules", "text": "정년은 만 60세"}]}
+{"id": "r021", "kind": "keyword", "q": "쌍둥이를 낳으면 출산휴가가 며칠이야?", "answers": [{"doc": "work-rules", "text": "쌍둥이 이상이면 120일"}]}
+{"id": "r022", "kind": "paraphrase", "q": "집에서 일하는 건 일주일에 며칠까지 돼?", "answers": [{"doc": "remote-work", "text": "한 주에 이틀까지"}]}
+{"id": "r023", "kind": "paraphrase", "q": "아파서 쉬는 동안에도 월급이 나와?", "answers": [{"doc": "work-rules", "text": "앞의 10일은 유급"}]}
+{"id": "r024", "kind": "paraphrase", "q": "꼭 사무실에 있어야 하는 시간대가 있어?", "answers": [{"doc": "work-rules", "text": "11시부터 16시까지 자리를 지켜야"}]}
+{"id": "r025", "kind": "paraphrase", "q": "올해 못 쓴 휴가는 사라져?", "answers": [{"doc": "work-rules", "text": "최대 5일까지 다음 해 3월 말까지"}]}
+{"id": "r026", "kind": "paraphrase", "q": "아내가 아이를 낳으면 며칠 쉴 수 있어?", "answers": [{"doc": "work-rules", "text": "20일의 유급 휴가"}]}
+{"id": "r027", "kind": "paraphrase", "q": "회사 그만두려면 언제 말해야 해?", "answers": [{"doc": "work-rules", "text": "30일 전에 사직서"}]}
+{"id": "r028", "kind": "paraphrase", "q": "부업으로 다른 데서 일해도 괜찮아?", "answers": [{"doc": "work-rules", "text": "겸업은 회사의 서면 허가"}]}
+{"id": "r029", "kind": "paraphrase", "q": "비행기 비즈니스석이나 더 좋은 자리 탈 수 있어?", "answers": [{"doc": "travel-2026", "text": "프리미엄 이코노미를 이용"}]}
+{"id": "r030", "kind": "paraphrase", "q": "출장 가서 받은 종이 증빙을 잃어버렸어", "answers": [{"doc": "travel-2026", "text": "사유서와 카드 매출 전표"}]}
+{"id": "r031", "kind": "paraphrase", "q": "노트북을 지하철에 두고 내렸는데 어떻게 해?", "answers": [{"doc": "security-policy", "text": "1시간 안에 보안팀에 알린다"}]}
+{"id": "r032", "kind": "paraphrase", "q": "USB에 파일 담아 갈 수 있어?", "answers": [{"doc": "security-policy", "text": "등록된 장치를 최대 7일"}]}
+{"id": "r033", "kind": "paraphrase", "q": "챗GPT에 우리 코드 붙여 넣어도 돼?", "answers": [{"doc": "security-policy", "text": "승인하지 않은 AI 서비스에 넣지 않는다"}]}
+{"id": "r034", "kind": "paraphrase", "q": "전셋집 구할 때 회사에서 돈 빌릴 수 있어?", "answers": [{"doc": "benefits", "text": "3천만 원까지 연 2%"}]}
+{"id": "r035", "kind": "paraphrase", "q": "오래 다니면 길게 쉴 수 있는 제도 있어?", "answers": [{"doc": "benefits", "text": "2주의 안식 휴가"}]}
+{"id": "r036", "kind": "paraphrase", "q": "술집에서 회사 카드 긁어도 돼?", "answers": [{"doc": "corp-card", "text": "유흥업소, 상품권"}]}
+{"id": "r037", "kind": "paraphrase", "q": "급하게 먼저 사고 나중에 결재받아도 돼?", "answers": [{"doc": "procurement", "text": "2영업일 안에 사후 승인"}]}
+{"id": "r038", "kind": "paraphrase", "q": "새 버전 올렸는데 문제가 생기면 얼마 만에 원복해?", "answers": [{"doc": "deploy", "text": "목표 시간은 5분"}]}
+{"id": "r039", "kind": "paraphrase", "q": "본사 건물이 불타면 어디서 일해?", "answers": [{"doc": "bcp", "text": "대전 연구소 3층"}]}
+{"id": "r040", "kind": "paraphrase", "q": "진상 고객 전화는 끊어도 돼?", "answers": [{"doc": "support", "text": "두 번 안내한 뒤 통화를 끊을 수"}]}
+{"id": "r041", "kind": "paraphrase", "q": "1년 치 결제했는데 두 달 쓰고 그만두면 돈 돌려받아?", "answers": [{"doc": "support", "text": "위약금 10%를 뺀다"}]}
+{"id": "r042", "kind": "paraphrase", "q": "결혼하면 회사에서 뭘 받고 며칠 쉬어?", "answers": [{"doc": "condolence", "text": "본인 결혼, 5일, 100만 원"}]}
+{"id": "r043", "kind": "paraphrase", "q": "NGO도 싸게 쓸 수 있어?", "answers": [{"doc": "pricing", "text": "비영리 단체는 40%"}]}
+{"id": "r044", "kind": "paraphrase", "q": "돈 안 내고 먼저 써 볼 수 있어?", "answers": [{"doc": "pricing", "text": "무료 체험은 14일"}]}
+{"id": "r045", "kind": "paraphrase", "q": "인터넷 안 될 때도 문서 고칠 수 있게 되나?", "answers": [{"doc": "roadmap", "text": "오프라인 편집을 1분기에"}]}
+{"id": "r046", "kind": "paraphrase", "q": "연봉은 언제 올라?", "answers": [{"doc": "evaluation", "text": "연봉은 3월에 조정"}]}
+{"id": "r047", "kind": "paraphrase", "q": "평가 점수가 억울하면 어떻게 해?", "answers": [{"doc": "evaluation", "text": "2주 안에 이의를 낼 수"}]}
+{"id": "r048", "kind": "paraphrase", "q": "면접에서 물으면 안 되는 질문이 뭐야?", "answers": [{"doc": "hiring", "text": "결혼, 출산 계획, 종교"}]}
+{"id": "r049", "kind": "paraphrase", "q": "영어 학원비도 대 줘?", "answers": [{"doc": "learning", "text": "어학은 연 50만 원까지만"}]}
+{"id": "r050", "kind": "paraphrase", "q": "새 사무실에 차 가져가도 돼?", "answers": [{"doc": "office-move", "text": "주차는 60대만"}]}
+{"id": "r051", "kind": "paraphrase", "q": "밤새 장애 처리했으면 다음 날 늦게 나와도 돼?", "answers": [{"doc": "oncall", "text": "다음 날 오전을 쉰다"}]}
+{"id": "r052", "kind": "paraphrase", "q": "협력사 사람들이 자료 받을 때 뭘 불편해해?", "answers": [{"doc": "interviews", "text": "회원 가입을 귀찮아해서"}]}
+{"id": "r053", "kind": "paraphrase", "q": "탈퇴하면 내 정보 바로 없어져?", "answers": [{"doc": "privacy", "text": "탈퇴하면 30일 뒤에 지운다"}]}
+{"id": "r054", "kind": "paraphrase", "q": "처음 출근하는 날 뭐 챙겨 가?", "answers": [{"doc": "onboarding", "text": "신분증과 통장 사본"}]}
+{"id": "r055", "kind": "paraphrase", "q": "퇴직금은 언제 들어와?", "answers": [{"doc": "work-rules", "text": "14일 안에 지급한다"}]}
+{"id": "r056", "kind": "paraphrase", "q": "임신 초기에 일찍 퇴근할 수 있어?", "answers": [{"doc": "work-rules", "text": "하루 2시간 일찍 퇴근"}]}
+{"id": "r057", "kind": "paraphrase", "q": "초대 메일 링크가 안 열린대, 며칠까지 유효해?", "answers": [{"doc": "admin-manual", "text": "초대 메일의 주소는 7일이 지나면"}]}
+{"id": "r058", "kind": "paraphrase", "q": "계정을 지우면 그 사람 파일은 어떻게 돼?", "answers": [{"doc": "admin-manual", "text": "60일 뒤에 사라진다"}]}
+{"id": "r059", "kind": "deep", "q": "징계 재심은 며칠 안에 청구해?", "answers": [{"doc": "work-rules", "text": "7일 안에 재심을 청구"}]}
+{"id": "r060", "kind": "deep", "q": "관리자가 휴지통 비우는 기간을 바꿀 수 있어?", "answers": [{"doc": "admin-manual", "text": "7일에서 90일 사이로"}]}
+{"id": "r061", "kind": "deep", "q": "링크로 받은 사람이 저장 못 하게 막을 수 있어?", "answers": [{"doc": "admin-manual", "text": "내려받기를 막으면 화면에서만"}]}
+{"id": "r062", "kind": "deep", "q": "2단계 인증 기기를 잃어버린 직원은 어떻게 풀어 줘?", "answers": [{"doc": "admin-manual", "text": "관리자가 등록을 풀어 준다"}]}
+{"id": "r063", "kind": "deep", "q": "감사 기록은 얼마나 오래된 것까지 받을 수 있어?", "answers": [{"doc": "admin-manual", "text": "3년까지 내려받을 수"}]}
+{"id": "r064", "kind": "deep", "q": "누가 파일을 갑자기 엄청 많이 내려받으면 알 수 있어?", "answers": [{"doc": "admin-manual", "text": "한 시간에 500개가 넘는"}]}
+{"id": "r065", "kind": "deep", "q": "서비스 해지할 때 우리 자료 전부 받을 수 있어?", "answers": [{"doc": "admin-manual", "text": "전체 내보내기를 신청"}]}
+{"id": "r066", "kind": "deep", "q": "동기화 충돌 나면 파일이 어떻게 저장돼?", "answers": [{"doc": "admin-manual", "text": "두 파일을 모두 남긴다"}]}
+{"id": "r067", "kind": "deep", "q": "도서관 사업에서 자료 이관을 피해야 하는 달은?", "answers": [{"doc": "proposal-library", "text": "7월과 8월이다"}]}
+{"id": "r068", "kind": "deep", "q": "도서관 제안 총액이 얼마야?", "answers": [{"doc": "proposal-library", "text": "2억 1천4백만 원"}]}
+{"id": "r069", "kind": "deep", "q": "도서관 직원 교육은 어떻게 진행해?", "answers": [{"doc": "proposal-library", "text": "직원 교육은 두 시간"}]}
+{"id": "r070", "kind": "deep", "q": "안 읽히는 디스크 복구 비용은 누가 내?", "answers": [{"doc": "proposal-library", "text": "다섯 개까지는 우리가 비용"}]}
+{"id": "r071", "kind": "similar", "q": "2분기 영업이익은 얼마였어?", "answers": [{"doc": "q2-2026", "text": "영업이익은 4억 4천만 원"}]}
+{"id": "r072", "kind": "similar", "q": "1분기 신규 고객 몇 곳이야?", "answers": [{"doc": "q1-2026", "text": "신규 고객은 84곳"}]}
+{"id": "r073", "kind": "similar", "q": "3분기 해지율 알려줘", "answers": [{"doc": "q3-2026", "text": "월 해지율은 1.5%"}]}
+{"id": "r074", "kind": "similar", "q": "이익률이 가장 낮았던 이유가 뭐야?", "answers": [{"doc": "q2-2026", "text": "데이터센터 이중화 투자"}]}
+{"id": "r075", "kind": "similar", "q": "예전 2024년 규정에서 해외 일비는 얼마였어?", "answers": [{"doc": "travel-2024", "text": "해외 일비는 하루 45달러"}]}
+{"id": "r076", "kind": "similar", "q": "지금 해외 출장 일비는 얼마야?", "answers": [{"doc": "travel-2026", "text": "해외 일비는 하루 60달러"}]}
+{"id": "r077", "kind": "similar", "q": "사람들이 로그인 못 했던 사고 원인이 뭐야?", "answers": [{"doc": "incident-may", "text": "TLS 인증서가 만료"}]}
+{"id": "r078", "kind": "similar", "q": "업로드가 느려졌던 건 왜 그랬어?", "answers": [{"doc": "incident-aug", "text": "연결 수 상한이 256"}]}
+{"id": "r079", "kind": "similar", "q": "파일 이름이 예전 걸로 보였던 문제는 왜 생겼어?", "answers": [{"doc": "incident-oct", "text": "큰 테이블을 통째로 갱신"}]}
+{"id": "r080", "kind": "similar", "q": "서버 임대 계약 중간에 깨면 얼마 물어?", "answers": [{"doc": "contract-haneul", "text": "남은 기간 임대료의 20%"}]}
+{"id": "r081", "kind": "similar", "q": "번역 납품이 늦으면 얼마 깎아?", "answers": [{"doc": "contract-pureun", "text": "하루 늦을 때마다 해당 금액의 0.3%"}]}
+{"id": "r082", "kind": "similar", "q": "교육청 설치가 늦어지면 배상금은?", "answers": [{"doc": "contract-dasom", "text": "계약 금액의 0.1%"}]}
+{"id": "r083", "kind": "similar", "q": "스타터 용량 늘리기로 한 거 얼마로 결정됐어?", "answers": [{"doc": "minutes-pricing", "text": "150GB로 늘린다"}]}
+{"id": "r084", "kind": "similar", "q": "검색 회의에서 오타 교정은 어떻게 하기로 했어?", "answers": [{"doc": "minutes-search", "text": "오타를 고쳐 주는 기능은 이번에 넣지 않는다"}]}
+{"id": "r085", "kind": "code", "q": "MD-4231 오류가 뭐야?", "answers": [{"doc": "api-guide", "text": "MD-4231은 다른 사람이 파일을 잠갔다"}]}
+{"id": "r086", "kind": "code", "q": "MD-4291 뜨는데 왜 그래?", "answers": [{"doc": "api-guide", "text": "MD-4291은 테넌트 전체 한도"}]}
+{"id": "r087", "kind": "code", "q": "Retry-After 헤더는 언제 와?", "answers": [{"doc": "api-guide", "text": "Retry-After 헤더에 기다릴 초"}]}
+{"id": "r088", "kind": "code", "q": "nextCursor 어떻게 써?", "answers": [{"doc": "api-guide", "text": "nextCursor를 다음 요청에"}]}
+{"id": "r089", "kind": "code", "q": "ISO 27701 인증 있어?", "answers": [{"doc": "security-en", "text": "ISO 27001 and ISO 27701"}]}
+{"id": "r090", "kind": "code", "q": "SOC 2 감사는 언제 받아?", "answers": [{"doc": "security-en", "text": "SOC 2 Type II audit is planned"}]}
+{"id": "r091", "kind": "code", "q": "직원이 고객 파일을 열어 볼 수 있어?", "answers": [{"doc": "security-en", "text": "cannot open customer files by default"}]}
+{"id": "r092", "kind": "code", "q": "How soon do you notify customers after a breach?", "answers": [{"doc": "security-en", "text": "within 72 hours"}]}
+{"id": "r093", "kind": "code", "q": "What is the maximum file size on the Business plan?", "answers": [{"doc": "pricing", "text": "50GB, 180일"}]}
+{"id": "r094", "kind": "code", "q": "How many vacation days do new employees get?", "answers": [{"doc": "work-rules", "text": "한 달을 개근할 때마다 하루"}]}
+{"id": "r095", "kind": "multi", "q": "1분기랑 3분기 매출 비교해 줘", "answers": [{"doc": "q1-2026", "text": "1분기 매출은 48억 2천만 원"}, {"doc": "q3-2026", "text": "3분기 매출은 58억 9천만 원"}]}
+{"id": "r096", "kind": "multi", "q": "출장 국내 숙박비가 예전보다 얼마나 올랐어?", "answers": [{"doc": "travel-2024", "text": "국내 숙박비는 1박 9만 원"}, {"doc": "travel-2026", "text": "국내 숙박비는 1박 12만 원"}]}
+{"id": "r097", "kind": "multi", "q": "5월 장애와 8월 장애의 재발 방지 대책", "answers": [{"doc": "incident-may", "text": "만료 30일, 14일, 3일 전"}, {"doc": "incident-aug", "text": "동시에 올릴 수 있는 수를 32개"}]}
+{"id": "r098", "kind": "multi", "q": "스타터 저장 공간은 지금 얼마고 앞으로 어떻게 바뀌어?", "answers": [{"doc": "pricing", "text": "한 사람 100GB"}, {"doc": "minutes-pricing", "text": "150GB로 늘린다"}]}
+{"id": "r099", "kind": "multi", "q": "일본 매출은 지금 얼마고 내년 목표는 얼마야?", "answers": [{"doc": "q3-2026", "text": "일본 매출이 처음으로 2억 원"}, {"doc": "japan", "text": "15억 원"}]}
+{"id": "r100", "kind": "multi", "q": "재택 장비 지원금하고 새 사무실 통근 지원금은 각각 얼마야?", "answers": [{"doc": "remote-work", "text": "30만 원까지 지원"}, {"doc": "office-move", "text": "매달 15만 원"}]}
+{"id": "r101", "kind": "multi", "q": "고객 데이터 복구는 어디까지 되고 센터가 멈추면 어떻게 해?", "answers": [{"doc": "backup", "text": "복구 목표 시점은 5분"}, {"doc": "bcp", "text": "부산 센터로 전환"}]}
+{"id": "r102", "kind": "none", "q": "김치찌개 맛있게 끓이는 법", "answers": []}
+{"id": "r103", "kind": "none", "q": "내일 서울 날씨 어때?", "answers": []}
+{"id": "r104", "kind": "none", "q": "우리 회사 주식 배당금은 얼마야?", "answers": []}
+{"id": "r105", "kind": "none", "q": "노조 가입은 어떻게 해?", "answers": []}
+{"id": "r106", "kind": "none", "q": "사내 어린이집 신청 방법 알려줘", "answers": []}
+{"id": "r107", "kind": "none", "q": "미국 지사는 어디에 있어?", "answers": []}
+{"id": "r108", "kind": "none", "q": "4분기 실적 확정치 알려줘", "answers": []}
+{"id": "r109", "kind": "none", "q": "스톡옵션은 몇 주나 받을 수 있어?", "answers": []}
+{"id": "r110", "kind": "none", "q": "반려동물 데리고 출근해도 돼?", "answers": []}
+{"id": "r111", "kind": "none", "q": "통근 버스 시간표 알려줘", "answers": []}
+{"id": "r112", "kind": "none", "q": "비트코인 지금 사도 될까?", "answers": []}
+{"id": "r113", "kind": "none", "q": "파이썬으로 퀵 정렬 짜 줘", "answers": []}
+{"id": "r114", "kind": "none", "q": "대표이사 휴대전화 번호 뭐야?", "answers": []}
+{"id": "r115", "kind": "none", "q": "회사 로고 색상 코드 알려줘", "answers": []}
+{"id": "r116", "kind": "none", "q": "헬스장 할인되는 곳 있어?", "answers": []}
+{"id": "r117", "kind": "none", "q": "프랑스어 번역 단가는 얼마야?", "answers": []}
+{"id": "r118", "kind": "none", "q": "MD-5555 오류가 뭐야?", "answers": []}
+{"id": "r119", "kind": "none", "q": "지난 월드컵 우승국은 어디야?", "answers": []}
+{"id": "r120", "kind": "none", "q": "명함은 어디서 신청해?", "answers": []}
+{"id": "r121", "kind": "none", "q": "흡연 구역이 어디야?", "answers": []}

@@ -236,6 +236,23 @@ tasks.register<Test>("assistantRouteEval") {
     outputs.upToDateWhen { false }
 }
 
+// AI 묻기 적중률(docs/design/document-ai-measurement.md) — 정답을 아는 질문으로 LLM 에 넘기는 근거를 채점한다. 외부 호출·비용이 있어 CI·test 에서 빠진다.
+//   OPENAI_API_KEY=... ./gradlew retrievalEval [-Dretrieval.eval.models=이름:차원,...] [-Dstowbase.test.opensearch.image=...]
+// 결과: build/reports/retrieval-eval/{model}.md
+tasks.register<Test>("retrievalEval") {
+    group = "verification"
+    description = "AI 묻기가 정답 문서를 찾는 비율을 임베딩 모델별로 잰다(docai/retrieval)."
+    testClassesDirs = sourceSets.test.get().output.classesDirs
+    classpath = sourceSets.test.get().runtimeClasspath
+    filter { includeTestsMatching("*.RetrievalEvalTest") }
+    systemProperty("retrieval.eval", "true")
+    listOf("retrieval.eval.models", "retrieval.eval.noise", "stowbase.test.opensearch.image").forEach { key ->
+        providers.systemProperty(key).orNull?.let { systemProperty(key, it) }
+    }
+    providers.systemPropertiesPrefixedBy("stowbase.document.").get().forEach { (key, value) -> systemProperty(key, value) }
+    outputs.upToDateWhen { false }
+}
+
 // OCR 정확도 측정(docs/design/ocr.md "측정") — 정답을 아는 스캔본을 그려 실제 추출기로 읽는다. 오래 걸려 CI·test 에서 빠진다.
 //   ./gradlew ocrAccuracyEval [-Docr.eval.command=tesseract 경로] [-Docr.eval.fonts=나눔 글꼴 폴더]
 // 결과: build/reports/ocr-eval/accuracy.md
