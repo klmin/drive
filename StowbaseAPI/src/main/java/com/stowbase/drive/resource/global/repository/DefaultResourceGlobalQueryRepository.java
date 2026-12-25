@@ -9,6 +9,7 @@ import static com.stowbase.jooq.Tables.TB_SHARE_TARGET;
 import static org.jooq.impl.DSL.*;
 
 import com.stowbase.drive.partition.PartitionKey;
+import com.stowbase.drive.resource.enums.ResourceType;
 import com.stowbase.drive.resource.global.data.ResourceGlobalData;
 import com.stowbase.drive.resource.query.ResourceListQuery;
 import com.stowbase.drive.resource.repository.ResourceJooq;
@@ -35,7 +36,7 @@ import org.springframework.stereotype.Repository;
  * 전체 목록 — jOOQ(구 ResourceGlobalMapper.xml findAll, 10-30 작업 B P1 에서 JdbcClient → jOOQ).
  * <p>
  * CTE 순서 = resource_data(내 리소스 전부: user_seq·is_delete + 필터, 정렬·LIMIT) → shared_data(나를 대상으로 한 공유, 공유자 계정 노출 가능)
- * → shared_recursive(공유 리소스와 그 하위, is_delete 일치) → shared_resource(중첩 공유 중복은 depth 가 작은 1건) → shared_final(같은 필터·정렬·LIMIT)
+ * → shared_recursive(공유 리소스와 그 아래 폴더, is_delete 일치) → shared_scope(중첩 공유 중복은 depth 가 작은 1건) → shared_resource(그 리소스와 폴더 바로 아래 파일) → shared_final(같은 필터·정렬·LIMIT)
  * → resource_shared(UNION ALL) → 최종 정렬·LIMIT. 세 번의 정렬은 전부 SELECT 결과(파생 테이블 a)를 정렬하므로 OPEN 열람일은 {@code a.recent_update_date}.
  * shared_final 은 shared_resource 를 별칭 a 로 두고 내 리소스와 같은 조인·필터({@link ResourceJooq} — 별칭으로 렌더링)를 건다.
  * OPEN 커서의 열람 그룹 판정은 커서 리소스의 소유자를 찾아 뷰어의 tb_recent 를 본다({@link ResourceJooq#recentCursorRankByResource}). 검색어는 이름 부분 일치 — 대소문자를 가리지 않고 {@code %}·{@code _} 는 글자 그대로.
@@ -79,7 +80,7 @@ public class DefaultResourceGlobalQueryRepository implements ResourceGlobalQuery
 
     private static final String WITHIN_TREE = "within_tree";
 
-    /** 가장 가까운 공유가 보기를 허용하고 만료되지 않았는지 — shared_resource 는 depth 가 가장 작은 행만 남기므로 그 행의 값이 유효 권한이다 */
+    /** 가장 가까운 공유가 보기를 허용하고 만료되지 않았는지 — shared_scope 는 depth 가 가장 작은 행만 남기므로 그 행의 값이 유효 권한이다 */
     private static final String VIEWABLE = "viewable";
 
     private final DSLContext dsl;
@@ -139,7 +140,7 @@ public class DefaultResourceGlobalQueryRepository implements ResourceGlobalQuery
                         .where(eq(st.USER_SEQ, userSeq))
                         .and(visibleByActiveUser(st.SHARED_BY_USER_SEQ)));
 
-        // shared_recursive: 공유 리소스와 그 하위(is_delete 일치), 깊이
+        // shared_recursive: 공유 리소스와 그 아래 폴더(is_delete 일치), 깊이 — 파일은 펼치지 않는다(큰 공유 폴더에서 검색이 느려진다)
         TbResource r = TB_RESOURCE.as("r");
         Table<Record> sd = table(name("shared_data")).as("s");
         Table<Record> rb = table(name("shared_recursive")).as("b");
@@ -147,55 +148,25 @@ public class DefaultResourceGlobalQueryRepository implements ResourceGlobalQuery
                 .as(select(
                                 r.RESOURCE_SEQ,
                                 r.USER_SEQ,
-                                r.OWNER_SEQ,
-                                r.PARENT_FOLDER_SEQ,
-                                r.RESOURCE_NAME,
-                                r.RESOURCE_TYPE,
-                                r.EXT,
-                                r.SIZE_BYTE,
-                                r.IS_LOCKED,
-                                r.REGISTER_USER_SEQ,
-                                r.UPDATE_USER_SEQ,
-                                r.REGISTER_DATE,
-                                r.UPDATE_DATE,
-                                r.RESOURCE_NAME_NUMERIC_PART,
-                                r.RESOURCE_NAME_TEXT_PART,
                                 inline(0).as("depth"),
                                 field(name("s", VIEWABLE), SQLDataType.BOOLEAN))
                         .from(r)
                         .join(sd)
-                        .on(r.USER_SEQ
-                                .eq(field(name("s", "user_seq"), SQLDataType.INTEGER))
-                                .and(r.RESOURCE_SEQ.eq(field(name("s", "resource_seq"), SQLDataType.BIGINT))))
+                        .on(isSame(r, "s"))
                         .where(eq(r.IS_DELETE, q.getIsDelete()))
                         .unionAll(select(
                                         A.RESOURCE_SEQ,
                                         A.USER_SEQ,
-                                        A.OWNER_SEQ,
-                                        A.PARENT_FOLDER_SEQ,
-                                        A.RESOURCE_NAME,
-                                        A.RESOURCE_TYPE,
-                                        A.EXT,
-                                        A.SIZE_BYTE,
-                                        A.IS_LOCKED,
-                                        A.REGISTER_USER_SEQ,
-                                        A.UPDATE_USER_SEQ,
-                                        A.REGISTER_DATE,
-                                        A.UPDATE_DATE,
-                                        A.RESOURCE_NAME_NUMERIC_PART,
-                                        A.RESOURCE_NAME_TEXT_PART,
                                         field(name("b", "depth"), SQLDataType.INTEGER)
                                                 .plus(inline(1)),
                                         field(name("b", VIEWABLE), SQLDataType.BOOLEAN))
                                 .from(A)
                                 .join(rb)
-                                .on(A.USER_SEQ
-                                        .eq(field(name("b", "user_seq"), SQLDataType.INTEGER))
-                                        .and(A.PARENT_FOLDER_SEQ.eq(
-                                                field(name("b", "resource_seq"), SQLDataType.BIGINT))))
-                                .where(eq(A.IS_DELETE, q.getIsDelete()))));
+                                .on(isChildOf(A, "b"))
+                                .where(eq(A.IS_DELETE, q.getIsDelete()))
+                                .and(A.RESOURCE_TYPE.eq(inline(ResourceType.FOLDER, A.RESOURCE_TYPE)))));
 
-        // shared_resource: 중첩 공유로 같은 리소스가 여러 번 나오면 depth 가 작은 1건
+        // shared_scope: 중첩 공유로 같은 리소스가 여러 번 나오면 depth 가 작은 1건
         Table<Record> sr = table(name("shared_recursive")).as("sr");
         Table<?> sharedOrdered = select(
                         sr.asterisk(),
@@ -205,10 +176,25 @@ public class DefaultResourceGlobalQueryRepository implements ResourceGlobalQuery
                                 .as("rn"))
                 .from(sr)
                 .asTable("shared_ordered");
-        CommonTableExpression<?> sharedResource = name("shared_resource")
+        CommonTableExpression<?> sharedScope = name("shared_scope")
                 .as(select(asterisk())
                         .from(sharedOrdered)
                         .where(field(name("rn"), SQLDataType.INTEGER).eq(inline(1))));
+
+        // shared_resource: 공유 리소스·폴더 자신 + 그 폴더 바로 아래 파일. 직접 공유된 파일은 자기 공유가 더 가까우므로 앞쪽에만 넣는다
+        Table<Record> sc = table(name("shared_scope")).as("sc");
+        CommonTableExpression<?> sharedResource = name("shared_resource")
+                .as(select(sharedColumns(r))
+                        .from(r)
+                        .join(sc)
+                        .on(isSame(r, "sc"))
+                        .unionAll(select(sharedColumns(r))
+                                .from(r)
+                                .join(sc)
+                                .on(isChildOf(r, "sc"))
+                                .where(eq(r.IS_DELETE, q.getIsDelete()))
+                                .and(r.RESOURCE_TYPE.eq(inline(ResourceType.FILE, r.RESOURCE_TYPE)))
+                                .and(notExists(selectOne().from(sd).where(isSame(r, "s"))))));
 
         // shared_final: 공유받은 리소스에 같은 조인·필터·정렬·LIMIT
         CommonTableExpression<?> sharedFinal = name("shared_final")
@@ -235,7 +221,8 @@ public class DefaultResourceGlobalQueryRepository implements ResourceGlobalQuery
         if (scoped) {
             ctes.add(withinTree(q.getWithin(), q.getIsDelete()));
         }
-        ctes.addAll(List.of(resourceData, sharedData, sharedRecursive, sharedResource, sharedFinal, resourceShared));
+        ctes.addAll(List.of(
+                resourceData, sharedData, sharedRecursive, sharedScope, sharedResource, sharedFinal, resourceShared));
         return dsl.withRecursive(ctes.toArray(CommonTableExpression[]::new))
                 .select(out)
                 .from(a)
@@ -267,6 +254,41 @@ public class DefaultResourceGlobalQueryRepository implements ResourceGlobalQuery
                         .updateDate(rec.get(out(out, A.UPDATE_DATE)))
                         .recentUpdateDate(rec.get(out(out, RECENT_UPDATE_DATE)))
                         .build());
+    }
+
+    /** 리소스가 CTE {@code alias} 의 그 리소스인지 */
+    private static Condition isSame(TbResource resource, String alias) {
+        return resource.USER_SEQ
+                .eq(field(name(alias, "user_seq"), SQLDataType.INTEGER))
+                .and(resource.RESOURCE_SEQ.eq(field(name(alias, "resource_seq"), SQLDataType.BIGINT)));
+    }
+
+    /** 리소스가 CTE {@code alias} 의 폴더 바로 아래에 있는지 */
+    private static Condition isChildOf(TbResource resource, String alias) {
+        return resource.USER_SEQ
+                .eq(field(name(alias, "user_seq"), SQLDataType.INTEGER))
+                .and(resource.PARENT_FOLDER_SEQ.eq(field(name(alias, "resource_seq"), SQLDataType.BIGINT)));
+    }
+
+    /** shared_resource 의 컬럼 — shared_final(viewerJoin·필터·정렬)이 별칭 a 로 읽는 것 전부 + 유효 보기 권한 */
+    private static List<Field<?>> sharedColumns(TbResource r) {
+        return List.of(
+                r.RESOURCE_SEQ,
+                r.USER_SEQ,
+                r.OWNER_SEQ,
+                r.PARENT_FOLDER_SEQ,
+                r.RESOURCE_NAME,
+                r.RESOURCE_TYPE,
+                r.EXT,
+                r.SIZE_BYTE,
+                r.IS_LOCKED,
+                r.REGISTER_USER_SEQ,
+                r.UPDATE_USER_SEQ,
+                r.REGISTER_DATE,
+                r.UPDATE_DATE,
+                r.RESOURCE_NAME_NUMERIC_PART,
+                r.RESOURCE_NAME_TEXT_PART,
+                field(name("sc", VIEWABLE), SQLDataType.BOOLEAN));
     }
 
     /** {@code SELECT * FROM (조인 SELECT) a ORDER BY … FETCH FIRST n} — 구 SQL 처럼 SELECT 결과(파생 테이블 a)를 정렬한다. */
