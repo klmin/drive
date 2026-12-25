@@ -92,7 +92,9 @@ class RedisBlacklistStoreTest {
     }
 
     private static boolean eventually(BooleanSupplier condition) throws InterruptedException {
-        long deadline = System.nanoTime() + Duration.ofSeconds(3).toNanos();
+        // 첫 재적재가 실패하면 다음 시도는 MIN_RELOAD_INTERVAL 뒤다
+        long deadline = System.nanoTime()
+                + RedisBlacklistStore.MIN_RELOAD_INTERVAL.plusSeconds(5).toNanos();
         while (System.nanoTime() < deadline) {
             if (condition.getAsBoolean()) {
                 return true;
@@ -173,12 +175,13 @@ class RedisBlacklistStoreTest {
 
         RedisBlacklistStore flaky = new RedisBlacklistStore(failingTokenSet(), db, property, new SimpleMeterRegistry());
 
+        flaky.shutdown(); // 뒤에서 도는 재적재가 표시 키를 다시 두지 않게
+
         flaky.add("h4", IN_ONE_HOUR);
         assertThat(redis.hasKey("bt:bl-loaded")).as("표시 키 삭제").isFalse();
 
         when(db.existsByTokenHash(new BlacklistFindQuery("h4"))).thenReturn(true);
         assertThat(isBlacklisted("h4")).as("Redis 사본엔 없지만 DB 로 거절").isTrue();
-        flaky.shutdown();
     }
 
     @Test
@@ -186,6 +189,7 @@ class RedisBlacklistStoreTest {
     void writeFailureDuringReloadKeepsDbFallback() throws InterruptedException {
         RedisBlacklistStore otherWas =
                 new RedisBlacklistStore(failingTokenSet(), db, property, new SimpleMeterRegistry());
+        otherWas.shutdown(); // 뒤에서 도는 재적재가 표시 키를 다시 두지 않게
         java.util.concurrent.atomic.AtomicBoolean firstRead = new java.util.concurrent.atomic.AtomicBoolean(true);
         given(db.findAllNotExpired(any())).willAnswer(inv -> {
             if (firstRead.getAndSet(false)) {
@@ -205,7 +209,6 @@ class RedisBlacklistStoreTest {
                 .as("다음 재적재")
                 .isTrue();
         assertThat(store.contains("h7")).isTrue();
-        otherWas.shutdown();
     }
 
     @Test
@@ -261,6 +264,107 @@ class RedisBlacklistStoreTest {
         } finally {
             dead.destroy();
         }
+    }
+
+    /** {@code down} 인 동안 모든 명령이 실패하는 템플릿 — 데이터는 실제 Redis 에 그대로 남는다(RDB 로 살아난 Redis 와 같은 상태) */
+    private static StringRedisTemplate switchable(java.util.concurrent.atomic.AtomicBoolean down) {
+        return mock(StringRedisTemplate.class, invocation -> {
+            if (down.get()) {
+                throw new RedisConnectionFailureException("down");
+            }
+            // getArguments 는 가변 인자를 펼쳐 그대로 다시 부를 수 없다
+            return invocation
+                    .getMethod()
+                    .invoke(redis, ((org.mockito.invocation.Invocation) invocation).getRawArguments());
+        });
+    }
+
+    @Test
+    @DisplayName("Redis 가 멈춘 동안 로그아웃한 토큰 — 표시 키가 살아 있는 채 복구돼도 다시 실을 때까지 DB 로 거절한다")
+    void logoutDuringOutageStaysRejectedAfterRecovery() throws InterruptedException {
+        java.util.concurrent.atomic.AtomicBoolean down = new java.util.concurrent.atomic.AtomicBoolean();
+        RedisBlacklistStore was = new RedisBlacklistStore(switchable(down), db, property, new SimpleMeterRegistry());
+        try {
+            given(db.findAllNotExpired(any())).willReturn(List.of());
+            assertThat(was.reload()).isZero();
+            assertThat(was.contains("h9")).isFalse();
+
+            down.set(true);
+            was.add("h9", IN_ONE_HOUR); // SET·DEL 모두 실패
+            given(db.findAllNotExpired(any())).willReturn(List.of(new BlacklistEntry("h9", IN_ONE_HOUR)));
+            down.set(false);
+
+            assertThat(redis.hasKey("bt:bl-loaded")).as("표시 키가 살아남음").isTrue();
+            assertThat(was.contains("h9")).as("복구 직후 false(통과)면 안 된다").isNotEqualTo(false);
+            assertThat(eventually(() -> Boolean.TRUE.equals(was.contains("h9"))))
+                    .as("요청이 스스로 띄운 재적재 뒤에는 사본으로 거절")
+                    .isTrue();
+        } finally {
+            was.shutdown();
+        }
+    }
+
+    @Test
+    @DisplayName("오류를 본 뒤에는 Redis 에 다시 묻지 않고 DB 로 넘긴다 — 장애 동안 요청마다 timeout 을 기다리지 않게")
+    void doesNotAskRedisWhileDistrusted() {
+        java.util.concurrent.atomic.AtomicBoolean down = new java.util.concurrent.atomic.AtomicBoolean();
+        StringRedisTemplate template = switchable(down);
+        RedisBlacklistStore was = new RedisBlacklistStore(template, db, property, new SimpleMeterRegistry());
+        try {
+            given(db.findAllNotExpired(any())).willReturn(List.of());
+            was.reload();
+            down.set(true);
+            assertThat(was.contains("a")).isNull(); // 오류를 처음 본 요청
+            org.mockito.Mockito.verify(
+                            template, org.mockito.Mockito.timeout(2000).atLeast(4))
+                    .opsForValue();
+            org.mockito.Mockito.clearInvocations(template); // 첫 재적재 시도까지 끝난 뒤, 다음 시도는 5초 뒤
+            for (int i = 0; i < 20; i++) {
+                assertThat(was.contains("a")).isNull();
+            }
+            verify(template, never()).opsForValue();
+        } finally {
+            was.shutdown();
+        }
+    }
+
+    @Test
+    @DisplayName("재적재 도중 이 WAS 의 로그아웃 기록이 실패하면 그 재적재로는 사본을 믿지 않는다")
+    void failureDuringReloadKeepsDistrust() {
+        java.util.concurrent.atomic.AtomicBoolean down = new java.util.concurrent.atomic.AtomicBoolean();
+        RedisBlacklistStore was = new RedisBlacklistStore(switchable(down), db, property, new SimpleMeterRegistry());
+        try {
+            given(db.findAllNotExpired(any())).willAnswer(inv -> {
+                down.set(true);
+                was.add("h10", IN_ONE_HOUR); // DB 목록을 읽은 직후의 로그아웃 — 세대 키도 못 지운다
+                down.set(false);
+                return List.of();
+            });
+            assertThat(was.reload()).isZero();
+            assertThat(redis.hasKey("bt:bl-loaded")).isTrue();
+            assertThat(was.contains("h10")).isNull();
+        } finally {
+            was.shutdown();
+        }
+    }
+
+    @Test
+    @DisplayName("재적재가 Redis 오류로 실패하면 사본을 믿지 않고, DB 오류면 그대로 믿는다")
+    void reloadFailureDistrustsOnlyOnRedisError() {
+        java.util.concurrent.atomic.AtomicBoolean down = new java.util.concurrent.atomic.AtomicBoolean();
+        RedisBlacklistStore was = new RedisBlacklistStore(switchable(down), db, property, new SimpleMeterRegistry());
+        was.shutdown();
+        given(db.findAllNotExpired(any())).willReturn(List.of());
+        was.reload();
+
+        given(db.findAllNotExpired(any())).willThrow(new IllegalStateException("db"));
+        assertThat(was.reload()).isEqualTo(-1);
+        assertThat(was.contains("a")).isFalse();
+
+        down.set(true);
+        assertThat(was.reload()).isEqualTo(-1);
+        down.set(false);
+        assertThat(was.contains("a")).isNull();
     }
 
     @Test
