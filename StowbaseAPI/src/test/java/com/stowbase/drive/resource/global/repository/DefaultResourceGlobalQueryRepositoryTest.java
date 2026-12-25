@@ -7,8 +7,11 @@ import com.stowbase.common.RepositoryTest;
 import com.stowbase.common.page.query.CursorPaginationQuery;
 import com.stowbase.common.search.enums.SortOrder;
 import com.stowbase.common.time.StowbaseTime;
+import com.stowbase.drive.application.resource.command.ResourceSearchCommand;
+import com.stowbase.drive.application.resource.converter.ResourceCommandConverterImpl;
 import com.stowbase.drive.partition.PartitionKey;
 import com.stowbase.drive.resource.enums.FileType;
+import com.stowbase.drive.resource.enums.ResourceSearchType;
 import com.stowbase.drive.resource.enums.ResourceSortField;
 import com.stowbase.drive.resource.enums.ResourceType;
 import com.stowbase.drive.resource.global.data.ResourceGlobalData;
@@ -291,6 +294,29 @@ class DefaultResourceGlobalQueryRepositoryTest extends RepositoryTest {
                 list(10).sortBy(ResourceSortField.OPEN).sortOrder(SortOrder.ASC).build()));
         assertThat(openAsc.subList(3, 6)).containsExactly(oDeep, mTxt, oChild);
         assertThat(walk(ResourceSortField.OPEN, SortOrder.ASC, 2)).isEqualTo(openAsc);
+    }
+
+    @Test
+    @DisplayName("검색어 — 대소문자를 가리지 않고, %·_ 는 글자 그대로 찾는다(내 것·공유받은 것 모두)")
+    void keywordIgnoresCaseAndWildcards() {
+        long mine = resource(viewer, "FILE", null, "Q3_Report 100%.PDF", 1L, "pdf", "2026-03-01 00:00:00");
+        long shared = resource(owner, "FILE", oSub, "q3_REPORT-초안.txt", 1L, "txt", "2026-03-02 00:00:00");
+        long dash = resource(viewer, "FILE", null, "q3-report.txt", 1L, "txt", "2026-03-03 00:00:00");
+
+        assertThat(search("report")).containsExactlyInAnyOrder(mine, shared, dash);
+        assertThat(search("Q3_rePORT")).containsExactlyInAnyOrder(mine, shared);
+        assertThat(search("0%")).containsExactly(mine);
+        assertThat(search("REPORT-초안")).containsExactly(shared);
+    }
+
+    /** 화면·MCP·어시스턴트와 같은 변환을 거친다 — 특수 글자를 두 번 처리하지 않는지까지 본다 */
+    private List<Long> search(String keyword) {
+        var command = ResourceSearchCommand.builder()
+                .searchType(ResourceSearchType.ALL)
+                .searchKeyword(keyword)
+                .pageSize(10)
+                .build();
+        return seqs(repository.findAll(new ResourceCommandConverterImpl().toListQuery(command, viewer)));
     }
 
     @Test

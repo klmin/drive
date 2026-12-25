@@ -38,7 +38,7 @@ import org.springframework.stereotype.Repository;
  * → shared_recursive(공유 리소스와 그 하위, is_delete 일치) → shared_resource(중첩 공유 중복은 depth 가 작은 1건) → shared_final(같은 필터·정렬·LIMIT)
  * → resource_shared(UNION ALL) → 최종 정렬·LIMIT. 세 번의 정렬은 전부 SELECT 결과(파생 테이블 a)를 정렬하므로 OPEN 열람일은 {@code a.recent_update_date}.
  * shared_final 은 shared_resource 를 별칭 a 로 두고 내 리소스와 같은 조인·필터({@link ResourceJooq} — 별칭으로 렌더링)를 건다.
- * OPEN 커서의 열람 그룹 판정은 커서 리소스의 소유자를 찾아 뷰어의 tb_recent 를 본다({@link ResourceJooq#recentCursorRankByResource}). 검색어는 이름 부분 일치(LIKE).
+ * OPEN 커서의 열람 그룹 판정은 커서 리소스의 소유자를 찾아 뷰어의 tb_recent 를 본다({@link ResourceJooq#recentCursorRankByResource}). 검색어는 이름 부분 일치 — 대소문자를 가리지 않고 {@code %}·{@code _} 는 글자 그대로.
  */
 @Repository
 @RequiredArgsConstructor
@@ -90,7 +90,7 @@ public class DefaultResourceGlobalQueryRepository implements ResourceGlobalQuery
         Field<Integer> pageSize = val(q.getPage() == null ? null : q.getPage().getPageSize(), SQLDataType.INTEGER);
         Condition filter = baseWhere(q, recentCursorRankByResource(userSeq));
         if (present(q.getSearchKeyword())) {
-            Condition keyword = A.RESOURCE_NAME.like(concat(inline("%"), val(q.getSearchKeyword()), inline("%")));
+            Condition keyword = A.RESOURCE_NAME.containsIgnoreCase(q.getSearchKeyword());
             if (q.getContentMatchSeqs() != null && !q.getContentMatchSeqs().isEmpty()) {
                 keyword = keyword.or(A.RESOURCE_SEQ.in(q.getContentMatchSeqs())); // 본문 매치(문서 AI) — 권한·필터·정렬은 이 쿼리가 그대로
             }

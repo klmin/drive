@@ -2,7 +2,6 @@ package com.stowbase.drive.application.resource.converter;
 
 import com.stowbase.common.page.query.CursorPaginationQuery;
 import com.stowbase.common.time.StowbaseTime;
-import com.stowbase.common.util.SqlUtil;
 import com.stowbase.drive.application.resource.command.ResourceExistsCommand;
 import com.stowbase.drive.application.resource.command.ResourceRenameCommand;
 import com.stowbase.drive.application.resource.command.ResourceSearchCommand;
@@ -22,14 +21,13 @@ import org.mapstruct.Mapping;
 
 @Mapper(
         componentModel = "spring",
-        imports = {StowbaseTime.class, CursorPaginationQuery.class, SqlUtil.class, ResourceType.class})
+        imports = {StowbaseTime.class, CursorPaginationQuery.class, ResourceType.class})
 public interface ResourceCommandConverter {
 
     @Mapping(
             target = "page",
             expression =
                     "java(CursorPaginationQuery.of(command.cursorValue(), command.cursorId(), command.cursorType(), command.pageSize()))")
-    @Mapping(target = "searchKeyword", expression = "java(SqlUtil.escape(command.searchKeyword()))")
     @Mapping(target = "userId", source = "command.ownerId")
     @Mapping(target = "userIds", source = "command.ownerIds")
     @Mapping(target = "isDelete", constant = "false")

@@ -201,7 +201,7 @@ com.stowbase.content.docai.search    FullTextSearch, SearchController (기존 �
 - 후속: 범위 지정·이어 묻기·대화 저장(AI 어시스턴트 화면) — [ai-assistant.md](ai-assistant.md). 검색 결과 위 버튼은 어시스턴트로 질문을 넘긴다
 
 ### Phase 4 — 전체 검색 전환
-- [x] 파일명 + 본문 검색, 파일 단위 collapse, 하이라이트 — 본문은 OpenSearch(낱말 모두 포함, `collapse: resource_seq`, HTML 이스케이프 + `<em>`), 파일명은 기존 LIKE. 응답 항목에 `contentHighlight`
+- [x] 파일명 + 본문 검색, 파일 단위 collapse, 하이라이트 — 본문은 OpenSearch(낱말 모두 포함, `collapse: resource_seq`, HTML 이스케이프 + `<em>`), 파일명은 PG 부분 일치(대소문자 무시). 응답 항목에 `contentHighlight`
 - [x] 기존 검색 API 뒤에 토글로 연결(off면 기존 DB 검색) — `GET /api/v1/resources?st=ALL&sk=` 그대로. 본문 매치 파일을 기존 쿼리에 `이름 LIKE OR resource_seq IN (본문 매치)` 로 넘겨 권한·필터·정렬·커서는 기존 쿼리가 맡는다. 토글 `stowbase.document.search.enabled`(+ 테넌트 opt-in), 색인 장애 시 이름 검색으로 내려간다. 본문 매치는 점수 상위 `max-files`(200)개까지
 
 ### Phase 5 — 유사 문서
