@@ -58,7 +58,7 @@ public interface SearchIndex {
     List<SimilarFile> nearestFiles(
             float[] vector, SearchScope scope, int size, double minSimilarity, long excludeResourceSeq);
 
-    /** 본문 검색 — 파일 단위로 묶고(collapse) 맞은 부분 하이라이트. 점수 순 */
+    /** 본문 검색 — 낱말이 모두 있는 파일과 맞은 부분 하이라이트. 낱말이 한 청크에 모인 파일이 먼저, 흩어진 파일이 그다음. 각각 점수 순 */
     List<FileMatch> matchFiles(String text, SearchScope scope, int size);
 
     /** 쓰기를 바로 검색에 보이게(테스트·측정) */
