@@ -202,6 +202,8 @@ com.stowbase.content.docai.search    FullTextSearch, SearchController (기존 �
 
 ### Phase 4 — 전체 검색 전환
 - [x] 파일명 + 본문 검색, 파일 단위 collapse, 하이라이트 — 본문은 OpenSearch(낱말 모두 포함, `collapse: resource_seq`, HTML 이스케이프 + `<em>`), 파일명은 PG 부분 일치(대소문자 무시). 응답 항목에 `contentHighlight`
+  - 낱말은 한 청크에 모여 있지 않아도 된다. 모인 파일을 먼저 찾고 `STOWBASE_DOCUMENT_SEARCH_MAX_FILES` 에 자리가 남으면, 가장 드문 낱말이 있는 파일(최대 1,000개) 중 나머지 낱말도 모두 있는 파일을 더한다. 재색인은 필요 없다. 낱말이 하나이거나 10개를 넘으면 더 찾지 않는다. 드문 낱말조차 1,000개 넘는 파일에 있으면 일부가 빠질 수 있다.
+  - 2만 파일·20만 청크(nori, 단일 노드)에서 잰 중앙값: 흩어진 낱말 2~3개 검색 28~76ms, 첫 검색 최대 199ms. 앱을 거치지 않고 같은 질의를 OpenSearch 에 직접 보낸 값이다.
 - [x] 기존 검색 API 뒤에 토글로 연결(off면 기존 DB 검색) — `GET /api/v1/resources?st=ALL&sk=` 그대로. 본문 매치 파일을 기존 쿼리에 `이름 LIKE OR resource_seq IN (본문 매치)` 로 넘겨 권한·필터·정렬·커서는 기존 쿼리가 맡는다. 토글 `stowbase.document.search.enabled`(+ 테넌트 opt-in), 색인 장애 시 이름 검색으로 내려간다. 본문 매치는 점수 상위 `max-files`(200)개까지
 
 ### Phase 5 — 유사 문서

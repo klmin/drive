@@ -18,10 +18,12 @@ import com.stowbase.content.docai.exception.DocumentAiErrorCode;
 import com.stowbase.content.docai.extract.ExtractedText;
 import com.stowbase.content.docai.index.ChunkHit;
 import com.stowbase.content.docai.index.DocumentIndexingService;
+import com.stowbase.content.docai.index.FileMatch;
 import com.stowbase.content.docai.index.IndexedFile;
 import com.stowbase.content.docai.index.NoEmbedder;
 import com.stowbase.content.docai.index.OpenSearchIndex;
 import com.stowbase.content.docai.index.SearchIndex;
+import com.stowbase.content.docai.index.SearchScope;
 import com.stowbase.content.docai.index.SimilarFile;
 import com.stowbase.content.docai.metrics.DocumentAiMetrics;
 import com.stowbase.content.docai.ocr.OcrFixtures;
@@ -628,12 +630,14 @@ class DocumentAiPipelineIntegrationTest {
                 .untilAsserted(() -> assertThat(
                                 similarityService.find(user, file, user).status())
                         .isEqualTo(SimilarStatus.READY));
-        assertThat(jdbc.queryForObject(
-                        "SELECT embedding_model FROM tb_document_index WHERE user_seq = ? AND resource_seq = ?",
-                        String.class,
-                        user,
-                        file))
-                .isEqualTo("local-hash-bigram#2");
+        // 색인을 먼저 쓰고 상태는 그 뒤에 커밋한다
+        await().atMost(WAIT)
+                .untilAsserted(() -> assertThat(jdbc.queryForObject(
+                                "SELECT embedding_model FROM tb_document_index WHERE user_seq = ? AND resource_seq = ?",
+                                String.class,
+                                user,
+                                file))
+                        .isEqualTo("local-hash-bigram#2"));
         assertThat(countDocs(file)).isGreaterThan(1); // 청크는 그대로
     }
 
@@ -793,6 +797,43 @@ class DocumentAiPipelineIntegrationTest {
         assertThat(highlights.get(byContent))
                 .contains("<em>" + word + "</em>", "&lt;script&gt;"); // 본문은 이스케이프, 맞은 낱말만 <em>
         assertThat(highlights.get(sharedByContent)).contains("<em>" + word + "</em>");
+    }
+
+    @Test
+    void 본문_검색은_낱말이_문서_안에_멀리_떨어져_있어도_찾는다() {
+        String filler = "이 문단은 두 낱말 사이를 벌려 서로 다른 청크에 들어가게 합니다.\n\n".repeat(20);
+        long near = commit(f -> f.file(user, null, "near.txt"));
+        long far = commit(f -> f.file(user, null, "far.txt"));
+        long far2 = commit(f -> f.file(user, null, "far2.txt"));
+        long onlyOne = commit(f -> f.file(user, null, "only-one.txt"));
+        long notShared = commit(f -> f.file(other, null, "far-other.txt"));
+        attachContent(user, near, "obsidianlark 그리고 velvetcomet 내용");
+        attachContent(user, far, "obsidianlark 시작\n\n" + filler + "velvetcomet 끝");
+        attachContent(user, far2, "velvetcomet 시작\n\n" + filler + "obsidianlark 끝");
+        attachContent(user, onlyOne, "obsidianlark 시작\n\n" + filler);
+        attachContent(other, notShared, "obsidianlark 시작\n\n" + filler + "velvetcomet 끝");
+        Map<Long, Integer> owners = Map.of(near, user, far, user, far2, user, onlyOne, user, notShared, other);
+        owners.forEach((file, owner) -> emit(OutboxEvent.contentChanged(owner, file)));
+        owners.forEach((file, owner) -> awaitStatus(owner, file, "INDEXED"));
+        assertThat(countDocs(far)).as("파일 문서 1 + 청크 여러 개").isGreaterThan(2);
+        var scope = new SearchScope(StowbaseFixtures.DEFAULT_TENANT, user, Set.of());
+
+        var matches = searchIndex.matchFiles("obsidianlark velvetcomet", scope, 10);
+
+        assertThat(matches).extracting(FileMatch::resourceSeq).containsExactlyInAnyOrder(near, far, far2);
+        assertThat(matches.getFirst().resourceSeq()).isEqualTo(near); // 모인 파일이 먼저
+        assertThat(searchIndex.matchFiles("obsidianlark velvetcomet", scope, 2)).hasSize(2); // 남은 자리만큼만 더한다
+        assertThat(matches.getLast().highlight()).containsPattern("<em>(obsidianlark|velvetcomet)</em>");
+        // 이미 채웠으면 흩어진 파일은 찾지 않는다
+        assertThat(searchIndex.matchFiles("obsidianlark velvetcomet", scope, 1))
+                .extracting(FileMatch::resourceSeq)
+                .containsExactly(near);
+        // 분석기가 버리는 낱말(기호)은 없는 셈 친다. 그런 낱말뿐이면 아무것도 찾지 않는다
+        assertThat(searchIndex.matchFiles("obsidianlark & velvetcomet", scope, 10))
+                .extracting(FileMatch::resourceSeq)
+                .containsExactlyInAnyOrder(near, far, far2);
+        assertThat(searchIndex.matchFiles("& !", scope, 10)).isEmpty();
+        assertThat(searchIndex.matchFiles("obsidianlark 없는낱말qz", scope, 10)).isEmpty();
     }
 
     @Test

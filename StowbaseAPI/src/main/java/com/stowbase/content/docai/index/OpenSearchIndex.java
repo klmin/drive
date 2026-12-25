@@ -3,17 +3,22 @@ package com.stowbase.content.docai.index;
 import com.stowbase.content.docai.config.DocumentAiProperty;
 import java.nio.charset.StandardCharsets;
 import java.util.ArrayList;
+import java.util.Arrays;
 import java.util.Collection;
+import java.util.Collections;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
 import java.util.Set;
+import java.util.stream.IntStream;
+import java.util.stream.Stream;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.MediaType;
 import org.springframework.web.client.HttpClientErrorException;
 import org.springframework.web.client.RestClient;
+import org.springframework.web.client.RestClientException;
 import tools.jackson.databind.JsonNode;
 import tools.jackson.databind.json.JsonMapper;
 
@@ -47,6 +52,11 @@ public class OpenSearchIndex implements SearchIndex {
             ctx._source.name = params.name; ctx._source.ancestor_seqs = params.ancestors; ctx._source.drive_user_seq = params.owner;
             ctx._source.tenant_seq = params.tenant; ctx._source.updated_at = params.updated_at;
             """;
+
+    /** 흩어진 낱말 찾기의 상한 — 가장 드문 낱말에서 확인할 파일 수, 낱말 수 */
+    private static final int MAX_SPREAD_CANDIDATES = 1000;
+
+    private static final int MAX_SPREAD_WORDS = 10;
 
     private final RestClient client;
     private final JsonMapper jsonMapper;
@@ -372,17 +382,73 @@ public class OpenSearchIndex implements SearchIndex {
 
     @Override
     public List<FileMatch> matchFiles(String text, SearchScope scope, int size) {
-        // 낱말이 모두 들어간 청크만(and) — 검색창 기대와 같게. 파일당 최고 점수 청크 하나(collapse), 하이라이트는 HTML 이스케이프 + <em>
+        // 낱말이 모두 들어간 청크(and) — 검색창 기대와 같게. 낱말이 가까이 모인 파일이 앞선다
+        List<FileMatch> matches = new ArrayList<>(bestChunkPerFile(
+                Map.of(
+                        "must", List.of(matchAllTerms(text, false)),
+                        "filter", List.of(scopeFilter(scope))),
+                size));
+        if (matches.size() < size) {
+            try {
+                matches.addAll(matchAcrossChunks(words(text), scope, matches, size - matches.size()));
+            } catch (RestClientException e) { // 더 찾기가 실패해도 이미 찾은 파일은 준다
+                log.warn("[OpenSearchIndex] cross-chunk match failed, returning {} matches", matches.size(), e);
+            }
+        }
+        return matches;
+    }
+
+    /**
+     * 낱말이 여러 청크에 흩어진 파일 — 앞쪽의 "계약서" 와 뒤쪽의 "위약금" 처럼. 가장 드문 낱말의 파일에서 시작해 나머지 낱말도 모두 있는 것만 남긴다.
+     * 파일 전체 본문을 색인에 따로 두지 않아 재색인이 필요 없다. 대신 드문 낱말조차 {@link #MAX_SPREAD_CANDIDATES} 개 넘는 파일에 있으면 일부만 본다.
+     */
+    private List<FileMatch> matchAcrossChunks(List<String> words, SearchScope scope, List<FileMatch> found, int size) {
+        if (words.size() < 2 || words.size() > MAX_SPREAD_WORDS) {
+            return List.of();
+        }
+        Map<String, Object> inScope = Map.of("filter", List.of(scopeFilter(scope)));
+        List<Long> chunkCounts = countByWord(aggregate(inScope, wordFilters(words)), words);
+        long fewest = Collections.min(chunkCounts);
+        if (fewest == 0) {
+            return List.of();
+        }
+
+        String rarest = words.get(chunkCounts.indexOf(fewest));
+        Map<String, Object> withRarest = Map.of(
+                "filter", List.of(scopeFilter(scope), matchAllTerms(rarest, true)),
+                "must_not",
+                        List.of(resourceIn(
+                                found.stream().map(FileMatch::resourceSeq).toList())));
+        List<Long> candidates = files(aggregate(withRarest, byFile(MAX_SPREAD_CANDIDATES, Map.of())))
+                .map(OpenSearchIndex::resourceSeq)
+                .toList();
+        if (candidates.isEmpty()) {
+            return List.of();
+        }
+
+        Map<String, Object> amongCandidates = Map.of("filter", List.of(scopeFilter(scope), resourceIn(candidates)));
+        List<Long> covered = files(aggregate(amongCandidates, byFile(candidates.size(), wordFilters(words))))
+                .filter(file -> !countByWord(file, words).contains(0L))
+                .map(OpenSearchIndex::resourceSeq)
+                .toList();
+        if (covered.isEmpty()) {
+            return List.of();
+        }
+        return bestChunkPerFile(
+                Map.of(
+                        "should",
+                                words.stream()
+                                        .map(word -> matchAllTerms(word, false))
+                                        .toList(),
+                        "minimum_should_match", 1,
+                        "filter", List.of(scopeFilter(scope), resourceIn(covered))),
+                size);
+    }
+
+    /** 파일당 최고 점수 청크 하나(collapse), 하이라이트는 HTML 이스케이프 + {@code <em>} */
+    private List<FileMatch> bestChunkPerFile(Map<String, Object> bool, int size) {
         Map<String, Object> body = Map.of(
-                "query",
-                        Map.of(
-                                "bool",
-                                Map.of(
-                                        "must",
-                                                List.of(Map.of(
-                                                        "match",
-                                                        Map.of("content", Map.of("query", text, "operator", "and")))),
-                                        "filter", List.of(scopeFilter(scope)))),
+                "query", Map.of("bool", bool),
                 "collapse", Map.of("field", "resource_seq"),
                 "highlight",
                         Map.of(
@@ -408,6 +474,54 @@ public class OpenSearchIndex implements SearchIndex {
                     fragment.isMissingNode() ? null : fragment.asString()));
         }
         return matches;
+    }
+
+    private static List<String> words(String text) {
+        return Arrays.stream(text.strip().split("\\s+")).distinct().toList();
+    }
+
+    /** @param ignorable 분석기가 버리는 낱말(조사·기호뿐)을 '있음' 으로 볼지 — 아니면 그런 낱말은 아무것도 찾지 않는다 */
+    private static Map<String, Object> matchAllTerms(String text, boolean ignorable) {
+        return Map.of(
+                "match",
+                Map.of(
+                        "content",
+                        Map.of("query", text, "operator", "and", "zero_terms_query", ignorable ? "all" : "none")));
+    }
+
+    private static Map<String, Object> resourceIn(List<Long> resourceSeqs) {
+        return Map.of("terms", Map.of("resource_seq", resourceSeqs));
+    }
+
+    private static Map<String, Object> wordFilters(List<String> words) {
+        Map<String, Object> filters = new LinkedHashMap<>();
+        for (int i = 0; i < words.size(); i++) {
+            filters.put("w" + i, Map.of("filter", matchAllTerms(words.get(i), true)));
+        }
+        return filters;
+    }
+
+    private static List<Long> countByWord(JsonNode aggregations, List<String> words) {
+        return IntStream.range(0, words.size())
+                .mapToObj(i -> aggregations.path("w" + i).path("doc_count").asLong())
+                .toList();
+    }
+
+    private static Map<String, Object> byFile(int size, Map<String, Object> perFile) {
+        return Map.of("files", Map.of("terms", Map.of("field", "resource_seq", "size", size), "aggs", perFile));
+    }
+
+    private static Stream<JsonNode> files(JsonNode aggregations) {
+        return aggregations.path("files").path("buckets").valueStream();
+    }
+
+    private static long resourceSeq(JsonNode bucket) {
+        return bucket.path("key").asLong();
+    }
+
+    private JsonNode aggregate(Map<String, Object> bool, Map<String, Object> aggregations) {
+        return searchOrEmpty(Map.of("size", 0, "query", Map.of("bool", bool), "aggs", aggregations))
+                .path("aggregations");
     }
 
     /** 설계 §4-3: CHUNK AND tenant_seq = T AND (drive_user_seq = me OR resource_seq ∈ S OR ancestor_seqs ∈ S) [AND 범위] */
@@ -463,11 +577,15 @@ public class OpenSearchIndex implements SearchIndex {
     }
 
     private JsonNode hits(Map<String, Object> body) {
+        return searchOrEmpty(body).path("hits").path("hits");
+    }
+
+    private JsonNode searchOrEmpty(Map<String, Object> body) {
         try {
-            return search(body).path("hits").path("hits");
+            return search(body);
         } catch (HttpClientErrorException e) {
             if (e.getStatusCode() == HttpStatus.NOT_FOUND) { // 아직 아무것도 색인하지 않았다
-                return jsonMapper.createArrayNode();
+                return jsonMapper.createObjectNode();
             }
             throw e;
         }
