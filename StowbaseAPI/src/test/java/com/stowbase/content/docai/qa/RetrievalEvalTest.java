@@ -283,7 +283,7 @@ class RetrievalEvalTest {
     private String docId(long resourceSeq) {
         return resourceSeq <= set.docs().size()
                 ? set.docs().get((int) resourceSeq - 1).id()
-                : "noise";
+                : "noise-" + resourceSeq; // 문서마다 달라야 순위(MRR)가 맞다
     }
 
     // ── 색인 ─────────────────────────────────────────────────────────────
