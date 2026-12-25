@@ -1,0 +1,37 @@
+### w1 warm
+== w1-warm  actions=3601  tps=60.0 (steady window 60s)  server_err=1.13%  client_err=0  net_err=0  vus_max=200  dropped=0
+  http_req_duration{kind:heavy}              p50=32ms p95=462ms p99=970ms max=1244ms
+  http_req_duration{kind:light}              p50=28ms p95=451ms p99=769ms max=1441ms
+  http_req_duration{measured:y}              p50=38ms p95=893ms p99=13951ms max=16513ms
+  SLO: FAIL http_req_duration{measured:y}, server_errors
+### w1 r80
+== w1-r80  actions=3601  tps=80.0 (steady window 45s)  server_err=0.00%  client_err=0  net_err=0  vus_max=200  dropped=0
+  http_req_duration{kind:heavy}              p50=12ms p95=42ms p99=94ms max=168ms
+  http_req_duration{kind:light}              p50=7ms p95=34ms p99=79ms max=143ms
+  http_req_duration{measured:y}              p50=7ms p95=67ms p99=129ms max=356ms
+  SLO: PASS
+### w1 r120
+== w1-r120  actions=5400  tps=120.0 (steady window 45s)  server_err=0.00%  client_err=0  net_err=0  vus_max=200  dropped=0
+  http_req_duration{kind:heavy}              p50=11ms p95=68ms p99=131ms max=189ms
+  http_req_duration{kind:light}              p50=5ms p95=52ms p99=97ms max=241ms
+  http_req_duration{measured:y}              p50=6ms p95=70ms p99=167ms max=367ms
+  SLO: PASS
+### w1 r160
+== w1-r160  actions=7201  tps=160.0 (steady window 45s)  server_err=0.00%  client_err=0  net_err=0  vus_max=200  dropped=0
+  http_req_duration{kind:heavy}              p50=12ms p95=238ms p99=477ms max=859ms
+  http_req_duration{kind:light}              p50=6ms p95=201ms p99=418ms max=660ms
+  http_req_duration{measured:y}              p50=7ms p95=246ms p99=580ms max=1284ms
+  SLO: PASS
+### w1 r200
+== w1-r200  actions=8986  tps=199.7 (steady window 45s)  server_err=0.15%  client_err=0  net_err=0  vus_max=215  dropped=15
+  http_req_duration{kind:heavy}              p50=16ms p95=760ms p99=1264ms max=1977ms
+  http_req_duration{kind:light}              p50=8ms p95=777ms p99=1241ms max=2834ms
+  http_req_duration{measured:y}              p50=14ms p95=875ms p99=1671ms max=4032ms
+  SLO: FAIL dropped_iterations
+### w1 r240
+== w1-r240  actions=10373  tps=230.5 (steady window 45s)  server_err=0.53%  client_err=0  net_err=0  vus_max=513  dropped=428
+  http_req_duration{kind:heavy}              p50=1357ms p95=3450ms p99=4652ms max=5568ms
+  http_req_duration{kind:light}              p50=1296ms p95=3338ms p99=4370ms max=5709ms
+  http_req_duration{measured:y}              p50=1359ms p95=3545ms p99=4659ms max=6750ms
+  SLO: FAIL dropped_iterations, http_req_duration{kind:heavy}, http_req_duration{measured:y}, http_req_duration{kind:light}
+DONE w1
