@@ -26,6 +26,7 @@ import java.time.LocalDateTime;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Set;
+import org.jooq.impl.DSL;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
@@ -161,6 +162,13 @@ class DefaultResourceGlobalQueryRepositoryTest extends RepositoryTest {
                 INSERT INTO tb_share_target (user_seq, share_seq, resource_seq, shared_by_user_seq, share_date, can_view, can_edit, can_download, can_upload, can_delete, can_share, register_user_seq)
                 VALUES (?, ?, ?, ?, now(), 'Y', 'N', 'N', 'N', 'N', 'N', ?)
                 """, viewer, shareSeq, resourceSeq, owner, owner);
+    }
+
+    private void blockView(long resourceSeq) {
+        jdbc.update(
+                "UPDATE tb_share_target SET can_view = 'N' WHERE user_seq = ? AND resource_seq = ?",
+                viewer,
+                resourceSeq);
     }
 
     private ResourceListQuery.ResourceListQueryBuilder list(int pageSize) {
@@ -348,6 +356,29 @@ class DefaultResourceGlobalQueryRepositoryTest extends RepositoryTest {
         assertThat(seqs(repository.findAll(list(10).build())))
                 .as("공유자 노출 불가 → 공유 구간 전체 제외")
                 .containsExactly(mFolder, mTxt);
+    }
+
+    @Test
+    @DisplayName("중첩 공유 — 파일도 폴더도 한 번만 나오고, 보기 권한은 가장 가까운 공유를 따른다. 삭제된 폴더 아래는 빠진다")
+    void nearestShareWins() {
+        long blockedFile = resource(owner, "FILE", oShared, "o-blocked.txt", 1L, "txt", "2026-02-16 00:00:00");
+        shareTo(blockedFile);
+        blockView(blockedFile);
+        shareTo(oDeep);
+        blockView(oSub);
+        long inBlockedFolder = resource(owner, "FILE", oSub, "o-inner.txt", 1L, "txt", "2026-02-17 00:00:00");
+        long goneFolder = resource(owner, "FOLDER", oShared, "o-gone-folder", null, null, "2026-02-18 00:00:00");
+        resource(owner, "FILE", goneFolder, "o-orphan.txt", 1L, "txt", "2026-02-19 00:00:00");
+        jdbc.update("UPDATE tb_resource SET is_delete = 'Y' WHERE resource_seq = ?", goneFolder);
+
+        assertThat(seqs(repository.findAll(list(20).searchKeyword("o-").build())))
+                .as("직접 공유된 파일도 1회, 삭제된 폴더와 그 안의 파일은 제외")
+                .containsExactlyInAnyOrder(oShared, oSub, oDeep, oChild, blockedFile, inBlockedFolder);
+        assertThat(seqs(repository.findAll(list(20).searchKeyword("o-")
+                        .labelCondition((userSeq, resourceSeq) -> DSL.trueCondition())
+                        .build())))
+                .as("위 폴더가 볼 수 있어도 가까운 공유가 막으면 빼고, 위 폴더가 막혀도 직접 공유가 허용하면 넣는다")
+                .containsExactlyInAnyOrder(oShared, oChild, oDeep);
     }
 
     @Test
