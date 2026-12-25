@@ -24,11 +24,12 @@ import { parseScopeParam } from '@/shared/utils/assistantScope';
 import { toCriteriaRequest } from '@/features/assistant/utils/assistantCriteria';
 import type { AssistantCriteria } from '@/features/assistant/utils/assistantCriteria';
 import type { ConversationCursor } from '@/features/assistant/apis/assistantApi';
-import { isApiError } from '@/shared/utils/apiResponse';
+import { errorCodeOf, isApiError } from '@/shared/utils/apiResponse';
+import { ANSWER_INTERRUPTED } from '@/features/assistant/utils/answerStream';
 import type { Schemas } from '@/types/api';
 import StyledButton from '@/shared/components/button/StyledButton';
 import ConversationList from '@/features/assistant/components/ConversationList';
-import AssistantTurn from '@/features/assistant/components/AssistantTurn';
+import AssistantTurn, { AnswerBubble } from '@/features/assistant/components/AssistantTurn';
 import ScopeChips from '@/features/assistant/components/ScopeChips';
 import type { ScopeChipItem } from '@/features/assistant/components/ScopeChips';
 import type { AssistantTurnItem } from '@/features/assistant/components/AssistantTurn';
@@ -70,9 +71,22 @@ export default function Assistant() {
     const [question, setQuestion] = useState('');
     // 답을 기다리는 질문 — 화면에 먼저 보여 주고 입력을 막는다
     const [pending, setPending] = useState<string | null>(null);
+    // 만들어지는 중인 답변 — 다 되면 서버가 준 턴으로 바뀐다
+    const [answering, setAnswering] = useState('');
     const [showList, setShowList] = useState(false);
     const threadEnd = useRef<HTMLDivElement>(null);
+    const thread = useRef<HTMLDivElement>(null);
     const handledQuery = useRef<string | null>(null);
+    // 지금 보고 있는 대화 — 답을 기다리는 동안 다른 대화로 옮기면 바뀐다. 늦게 온 답이 옮겨 간 화면에 섞이지 않게 견준다
+    const view = useRef({ busy: false });
+
+    /** 다른 대화로 옮긴다 — 만들던 답은 서버가 끝까지 만들어 저장하므로 화면에서만 지운다 */
+    const enterView = useCallback(() => {
+        view.current = { busy: false };
+        setPending(null);
+        setAnswering('');
+        return view.current;
+    }, []);
 
     const loadList = useCallback(async (cursor: ConversationCursor | null = null) => {
         const body = await listConversations(cursor);
@@ -88,7 +102,9 @@ export default function Assistant() {
 
     const open = useCallback(
         async (conversationSeq: number) => {
+            const entered = enterView();
             const body = await getConversation(conversationSeq);
+            if (view.current !== entered) return;
             if (isApiError(body) || body?.code !== 200) {
                 showSnackbar(body?.message || t('assistant.loadFailed'), 'error');
                 return;
@@ -102,7 +118,7 @@ export default function Assistant() {
             setOpened({ conversation, turns: body.data?.turns ?? [] });
             setShowList(false);
         },
-        [showSnackbar, t]
+        [enterView, showSnackbar, t]
     );
 
     const ask = useCallback(
@@ -115,78 +131,98 @@ export default function Assistant() {
             criteria: AssistantCriteria | null = null
         ) => {
             const q = text.trim();
-            if ((!q && !criteria) || pending) return;
+            const asked = view.current;
+            if ((!q && !criteria) || asked.busy) return;
+            asked.busy = true;
             setPending(q || t('assistant.criteriaChanged'));
             if (!criteria) setQuestion('');
+
+            const here = () => view.current === asked;
+            const onText = (piece: string) => {
+                if (here()) setAnswering(prev => prev + piece);
+            };
+            const settle = () => {
+                asked.busy = false;
+                if (!here()) return;
+                setPending(null);
+                setAnswering('');
+            };
             // 실패하면 다시 보낼 수 있게 질문을 돌려 둔다
-            const fail = (message?: string) => {
+            const fail = (body: unknown) => {
+                loadList(); // 받다가 끊긴 답은 서버에 저장됐을 수 있다
+                if (!here()) return;
                 if (!criteria) setQuestion(q);
+                const message =
+                    errorCodeOf(body) === ANSWER_INTERRUPTED
+                        ? t('assistant.interrupted')
+                        : isApiError(body) && body.message;
                 showSnackbar(message || t('assistant.failed'), 'error');
             };
             if (conversation) {
+                const { conversationSeq } = conversation.conversation;
                 const body = await askInConversation(
                     // TODO(ts): 열린 대화는 늘 seq 가 있다 — 서버 DTO 에 @NonNull 을 붙이면 Number() 를 뺀다
-                    Number(conversation.conversation.conversationSeq),
+                    Number(conversationSeq),
                     q || undefined,
-                    criteria ? toCriteriaRequest(criteria) : undefined
+                    criteria ? toCriteriaRequest(criteria) : undefined,
+                    onText
                 );
-                setPending(null);
-                if (isApiError(body) || body?.code !== 200) {
-                    fail(body?.message);
-                    return;
-                }
-                const turn = body.data;
+                settle();
+                const turn = isApiError(body) ? undefined : body?.data;
                 if (!turn) {
-                    fail();
+                    fail(body);
                     return;
                 }
-                setOpened(
-                    prev =>
-                        prev && {
-                            conversation: {
-                                ...prev.conversation,
-                                turnCount: prev.conversation.turnCount + 1,
-                            },
-                            turns: [...prev.turns, turn],
-                        }
+                // 옮겼다가 돌아와 다시 읽은 대화에는 이 턴이 이미 있을 수 있다
+                setOpened(prev =>
+                    prev?.conversation.conversationSeq === conversationSeq &&
+                    !prev.turns.some(({ turnSeq }) => turnSeq === turn.turnSeq)
+                        ? {
+                              conversation: {
+                                  ...prev.conversation,
+                                  turnCount: prev.conversation.turnCount + 1,
+                              },
+                              turns: [...prev.turns, turn],
+                          }
+                        : prev
                 );
             } else {
                 const body = await startConversation(
                     q,
-                    scope.map(({ ss, resourceSeq }) => ({ ss, resourceSeq }))
+                    scope.map(({ ss, resourceSeq }) => ({ ss, resourceSeq })),
+                    onText
                 );
-                setPending(null);
-                if (isApiError(body) || body?.code !== 200) {
-                    fail(body?.message);
-                    return;
-                }
-                const started = body.data;
+                settle();
+                const started = isApiError(body) ? undefined : body?.data;
                 if (!started?.conversation) {
-                    fail();
+                    fail(body);
                     return;
                 }
-                setOpened({
-                    conversation: started.conversation,
-                    turns: started.turn ? [started.turn] : [],
-                });
-                router.replace(
-                    {
-                        pathname: ROUTES.ASSISTANT,
-                        query: { c: started.conversation.conversationSeq },
-                    },
-                    undefined,
-                    { shallow: true }
-                );
+                if (here()) {
+                    setOpened({
+                        conversation: started.conversation,
+                        turns: started.turn ? [started.turn] : [],
+                    });
+                    router.replace(
+                        {
+                            pathname: ROUTES.ASSISTANT,
+                            query: { c: started.conversation.conversationSeq },
+                        },
+                        undefined,
+                        { shallow: true }
+                    );
+                }
             }
             loadList();
         },
-        [opened, pending, router, showSnackbar, t, loadList]
+        [opened, router, showSnackbar, t, loadList]
     );
 
     // 찾기 턴의 칩 수정 — 찾기 턴은 열린 대화에만 있다
     const research = (criteria: AssistantCriteria) => ask('', [], opened, criteria);
 
     const startNew = (scope: ScopeChipItem[] = []) => {
+        enterView();
         setOpened(null);
         setDraftScope(scope);
         setShowList(false);
@@ -233,6 +269,7 @@ export default function Assistant() {
             open(Number(c));
             return;
         }
+        const entered = enterView();
         (async () => {
             const keys = parseScopeParam(scope);
             const details = await Promise.all(
@@ -250,6 +287,7 @@ export default function Assistant() {
                       ]
                     : [];
             });
+            if (view.current !== entered) return;
             setOpened(null);
             setDraftScope(items);
             if (q) ask(String(q), items, null);
@@ -261,6 +299,13 @@ export default function Assistant() {
     useEffect(() => {
         threadEnd.current?.scrollIntoView({ behavior: 'smooth', block: 'end' });
     }, [opened?.turns?.length, pending]);
+
+    // 답변이 늘어나는 동안 맨 아래를 따라간다 — 위로 올려 읽는 중이면 그대로 둔다
+    useEffect(() => {
+        const el = thread.current;
+        if (!answering || !el) return;
+        if (el.scrollHeight - el.scrollTop - el.clientHeight < 120) el.scrollTop = el.scrollHeight;
+    }, [answering]);
 
     const onKeyDown = (e: KeyboardEvent<HTMLDivElement>) => {
         // 한글 조합 중 Enter 는 글자 확정이다
@@ -347,6 +392,7 @@ export default function Assistant() {
                         {(!isTabletOrMobile || !showList) && (
                             <Stack sx={{ flex: 1, minWidth: 0, minHeight: 0, gap: 2 }}>
                                 <Stack
+                                    ref={thread}
                                     gap={2}
                                     sx={{ flex: 1, minHeight: 0, overflowY: 'auto', pr: 1 }}
                                 >
@@ -411,12 +457,28 @@ export default function Assistant() {
                                             >
                                                 <Typography variant="body8">{pending}</Typography>
                                             </Box>
-                                            <Stack direction="row" alignItems="center" gap={1.5}>
-                                                <CircularProgress size={18} />
-                                                <Typography variant="body7" color="text_60">
-                                                    {t('assistant.asking')}
-                                                </Typography>
-                                            </Stack>
+                                            {answering ? (
+                                                <AnswerBubble>
+                                                    <Typography
+                                                        variant="body8"
+                                                        color="text_80"
+                                                        component="div"
+                                                    >
+                                                        {answering}
+                                                    </Typography>
+                                                </AnswerBubble>
+                                            ) : (
+                                                <Stack
+                                                    direction="row"
+                                                    alignItems="center"
+                                                    gap={1.5}
+                                                >
+                                                    <CircularProgress size={18} />
+                                                    <Typography variant="body7" color="text_60">
+                                                        {t('assistant.asking')}
+                                                    </Typography>
+                                                </Stack>
+                                            )}
                                         </Stack>
                                     )}
                                     <div ref={threadEnd} />

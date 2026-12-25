@@ -6,7 +6,9 @@ import com.stowbase.content.docai.llm.LlmUsage;
 import com.stowbase.content.docai.metrics.DocumentAiMetrics;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.function.Consumer;
 import java.util.stream.Collectors;
+import java.util.stream.Stream;
 import org.springframework.ai.chat.messages.AssistantMessage;
 import org.springframework.ai.chat.messages.Message;
 import org.springframework.ai.chat.messages.SystemMessage;
@@ -52,15 +54,76 @@ public class ChatModelAnswerer implements DocumentAnswerer {
             throw e;
         }
         LlmUsage usage = LlmUsage.of(response);
-        metrics.llmCalled("qa", usage.inputTokens(), usage.outputTokens());
         String text = response.getResult() == null
                 ? null
                 : response.getResult().getOutput().getText();
-        if (text == null || text.isBlank() || ChatCallOptions.truncated(response)) {
-            throw new IllegalStateException((text == null || text.isBlank() ? "empty" : "truncated")
-                    + " answer from model " + response.getMetadata().getModel());
+        return result(text, response.getMetadata().getModel(), usage, ChatCallOptions.truncated(response));
+    }
+
+    @Override
+    public AnswerResult answer(
+            String question, List<QaTurn> history, List<Evidence> evidences, Consumer<String> onText) {
+        var prompt = new Prompt(
+                messages(question, history, evidences),
+                ChatCallOptions.streaming(chatModel, property.maxOutputTokens(), 0.1));
+        var answer = new StreamedAnswer();
+        // 부른 스레드에서 받는다 — 중간에 예외가 나면 닫으면서 LLM 호출도 취소한다
+        try (Stream<ChatResponse> chunks = chatModel.stream(prompt).toStream()) {
+            chunks.forEach(chunk -> {
+                String text = answer.add(chunk);
+                if (!text.isEmpty()) {
+                    onText.accept(text);
+                }
+            });
+            if (!answer.finished) {
+                // 연결이 도중에 끊겨도 라이브러리는 정상 종료로 알린다 — 끝난 이유가 온 답만 쓴다
+                throw new IllegalStateException("answer stream ended early from model " + answer.model);
+            }
+        } catch (RuntimeException e) {
+            metrics.llmFailed("qa", e);
+            throw e;
         }
-        return new AnswerResult(text.strip(), response.getMetadata().getModel(), usage);
+        return result(answer.text.toString(), answer.model, answer.usage, answer.truncated);
+    }
+
+    private AnswerResult result(String text, String model, LlmUsage usage, boolean truncated) {
+        metrics.llmCalled("qa", usage.inputTokens(), usage.outputTokens());
+        boolean empty = text == null || text.isBlank();
+        if (empty || truncated) {
+            throw new IllegalStateException((empty ? "empty" : "truncated") + " answer from model " + model);
+        }
+        return new AnswerResult(text.strip(), model, usage);
+    }
+
+    /** 스트리밍 조각을 모은 답 — 토큰 수는 마지막 조각에만, 끝난 이유는 본문이 끝난 조각에 온다 */
+    private static final class StreamedAnswer {
+        private final StringBuilder text = new StringBuilder();
+        private String model;
+        private LlmUsage usage = LlmUsage.NONE;
+        private boolean finished;
+        private boolean truncated;
+
+        /** @return 이 조각의 글자(없으면 빈 문자열) */
+        String add(ChatResponse chunk) {
+            String name = chunk.getMetadata().getModel();
+            if (name != null && !name.isBlank()) {
+                model = name;
+            }
+            LlmUsage reported = LlmUsage.of(chunk);
+            if (!LlmUsage.NONE.equals(reported)) {
+                usage = reported;
+            }
+            finished |= ChatCallOptions.finished(chunk);
+            truncated |= ChatCallOptions.truncated(chunk);
+            String delta = chunk.getResult() == null
+                    ? null
+                    : chunk.getResult().getOutput().getText();
+            if (delta == null) {
+                return "";
+            }
+            text.append(delta);
+            return delta;
+        }
     }
 
     static List<Message> messages(String question, List<QaTurn> history, List<Evidence> evidences) {

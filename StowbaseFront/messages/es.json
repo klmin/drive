@@ -2140,6 +2140,7 @@
         "send": "Enviar",
         "asking": "Buscando una respuesta…",
         "failed": "No se pudo crear la respuesta.",
+        "interrupted": "Se perdió la conexión antes de terminar la respuesta. Es posible que se haya guardado: vuelva a abrir la conversación en unos momentos.",
         "loadFailed": "No se pudo cargar la conversación.",
         "noSources": "No se encontró nada relevante en los archivos que puedes ver.",
         "scopeUnavailable": "Ya no puedes ver los archivos o carpetas del ámbito de esta conversación. Pregunta en una conversación nueva.",

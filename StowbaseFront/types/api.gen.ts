@@ -1288,6 +1288,46 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/assistant/conversations/{conversationSeq}/turns/stream": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Ask a follow-up question (streaming)
+         * @description Server-sent events: zero or more delta ({"text"}) with pieces of the answer, then one done with the same data as the non-streaming API, or one error with the usual error body (discard the pieces). Errors before the first event use the normal status code and JSON body.
+         */
+        post: operations["replyStream"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/assistant/conversations/stream": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Start a conversation (streaming)
+         * @description Server-sent events: zero or more delta ({"text"}) with pieces of the answer, then one done with the same data as the non-streaming API, or one error with the usual error body (discard the pieces). Errors before the first event use the normal status code and JSON body.
+         */
+        post: operations["startStream"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/admins/users": {
         parameters: {
             query?: never;
@@ -10844,6 +10884,52 @@ export interface operations {
                 content: {
                     "application/json": components["schemas"]["ApiResponseAssistantTurnResponse"];
                 };
+            };
+        };
+    };
+    replyStream: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                conversationSeq: number;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ConversationReplyRequest"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    startStream: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ConversationStartRequest"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
             };
         };
     };

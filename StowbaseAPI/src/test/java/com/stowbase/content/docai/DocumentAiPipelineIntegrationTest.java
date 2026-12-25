@@ -533,7 +533,12 @@ class DocumentAiPipelineIntegrationTest {
         assertThat(started.turn().turn().status()).isEqualTo(QaStatus.ANSWERED);
         assertThat(started.turn().sources()).extracting(SourceView::resourceSeq).containsOnly(inSub);
         long conversation = started.conversation().conversationSeq();
-        var reply = assistantService.reply(user, StowbaseFixtures.DEFAULT_TENANT, conversation, topic + " 다시", null);
+        var streamed = new ArrayList<String>();
+        var reply = assistantService.reply(
+                user, StowbaseFixtures.DEFAULT_TENANT, conversation, topic + " 다시", null, streamed::add);
+        assertThat(String.join("", streamed))
+                .as("흘려 준 글자와 저장한 답이 같다")
+                .isEqualTo(reply.turn().answer());
         assertThat(reply.sources()).extracting(SourceView::resourceSeq).containsOnly(inSub);
 
         // 찾기(칩 재검색 — 해시 제공자라 라우터는 늘 묻기를 고른다): 기존 전체 검색으로, 대화 범위 안에서 본문이 맞은 파일만

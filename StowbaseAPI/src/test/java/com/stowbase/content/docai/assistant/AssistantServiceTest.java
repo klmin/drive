@@ -49,6 +49,7 @@ import java.util.List;
 import java.util.Map;
 import java.util.Optional;
 import java.util.Set;
+import java.util.function.Consumer;
 import java.util.stream.Collectors;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
@@ -180,6 +181,31 @@ class AssistantServiceTest {
                         List.of(new QaTurn("A계약 알려줘", "공급 계약 [1]"), new QaTurn("금액은?", null))));
         assertThat(view.turn().turnSeq()).isEqualTo(71L);
         verify(qa).requireEnabled(TENANT);
+    }
+
+    @Test
+    void 흘려_받아도_답이_다_나온_뒤_한_번만_저장하고_실패하면_남기지_않는다() {
+        when(repository.find(7L, ME)).thenReturn(Optional.of(conversation(7, List.of(), 1)));
+        when(repository.insertTurn(anyLong(), any(), any()))
+                .thenAnswer(inv -> inv.<Turn>getArgument(1).withSeq(71L));
+        List<String> texts = new ArrayList<>();
+        when(qa.ask(eq(ME), eq(TENANT), any(QaQuery.class), any())).thenAnswer(inv -> {
+            inv.<Consumer<String>>getArgument(3).accept("답");
+            verify(repository, never()).insertTurn(anyLong(), any(), any());
+            return answered();
+        });
+
+        var view = service.reply(ME, TENANT, 7L, "그거 언제까지?", null, texts::add);
+
+        assertThat(texts).containsExactly("답");
+        assertThat(view.turn().answer()).isEqualTo("답 [1]");
+        verify(repository).insertTurn(eq(7L), any(), any());
+
+        when(qa.ask(eq(ME), eq(TENANT), any(QaQuery.class), any()))
+                .thenThrow(ApiRuntimeException.type(DocumentAiErrorCode.ANSWER_FAILED));
+        assertThatThrownBy(() -> service.reply(ME, TENANT, 7L, "또?", null, texts::add))
+                .hasFieldOrPropertyWithValue("code", DocumentAiErrorCode.ANSWER_FAILED);
+        verify(repository).insertTurn(anyLong(), any(), any()); // 앞의 한 번뿐
     }
 
     @Test

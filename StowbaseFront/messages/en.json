@@ -2140,6 +2140,7 @@
         "send": "Send",
         "asking": "Looking for an answer…",
         "failed": "Couldn't create an answer.",
+        "interrupted": "The connection was lost before the answer finished. It may still be saved — reopen the conversation in a moment.",
         "loadFailed": "Couldn't load the conversation.",
         "noSources": "Nothing relevant was found in files you can view.",
         "scopeUnavailable": "You can no longer view the files or folders in this conversation's scope. Ask in a new conversation.",

@@ -29,6 +29,7 @@ import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
+import java.util.function.Consumer;
 import java.util.function.Function;
 import java.util.stream.Collectors;
 import java.util.stream.Stream;
@@ -71,6 +72,29 @@ public class AssistantService {
             String question,
             FileSearchCriteria criteria,
             List<PartitionKey> scope) {
+        return start(requestUserSeq, tenantSeq, question, criteria, scope, (Asker)
+                query -> qaService.ask(requestUserSeq, tenantSeq, query));
+    }
+
+    /** {@link #start(int, Integer, String, FileSearchCriteria, List)} — 답변을 만들어지는 대로 {@code onText} 에 흘린다. 저장은 다 만든 뒤 한 번 */
+    public Started start(
+            int requestUserSeq,
+            Integer tenantSeq,
+            String question,
+            FileSearchCriteria criteria,
+            List<PartitionKey> scope,
+            Consumer<String> onText) {
+        return start(requestUserSeq, tenantSeq, question, criteria, scope, (Asker)
+                query -> qaService.ask(requestUserSeq, tenantSeq, query, onText));
+    }
+
+    private Started start(
+            int requestUserSeq,
+            Integer tenantSeq,
+            String question,
+            FileSearchCriteria criteria,
+            List<PartitionKey> scope,
+            Asker asker) {
         qaService.requireEnabled(tenantSeq);
         List<ScopeItem> items = scopeItems(requestUserSeq, scope);
 
@@ -80,7 +104,8 @@ public class AssistantService {
                 question,
                 criteria,
                 items.stream().map(ScopeItem::key).toList(),
-                List.of());
+                List.of(),
+                asker);
 
         return tx.execute(s -> {
             long conversationSeq = repository.insertConversation(
@@ -101,6 +126,29 @@ public class AssistantService {
 
     public TurnView reply(
             int requestUserSeq, Integer tenantSeq, long conversationSeq, String question, FileSearchCriteria criteria) {
+        return reply(requestUserSeq, tenantSeq, conversationSeq, question, criteria, (Asker)
+                query -> qaService.ask(requestUserSeq, tenantSeq, query));
+    }
+
+    /** {@link #reply(int, Integer, long, String, FileSearchCriteria)} — 답변을 만들어지는 대로 {@code onText} 에 흘린다. 저장은 다 만든 뒤 한 번 */
+    public TurnView reply(
+            int requestUserSeq,
+            Integer tenantSeq,
+            long conversationSeq,
+            String question,
+            FileSearchCriteria criteria,
+            Consumer<String> onText) {
+        return reply(requestUserSeq, tenantSeq, conversationSeq, question, criteria, (Asker)
+                query -> qaService.ask(requestUserSeq, tenantSeq, query, onText));
+    }
+
+    private TurnView reply(
+            int requestUserSeq,
+            Integer tenantSeq,
+            long conversationSeq,
+            String question,
+            FileSearchCriteria criteria,
+            Asker asker) {
         qaService.requireEnabled(tenantSeq);
         Conversation conversation = require(requestUserSeq, conversationSeq);
         if (conversation.turnCount() >= property.assistant().maxTurns()) {
@@ -109,7 +157,8 @@ public class AssistantService {
         List<Turn> recent =
                 repository.findRecentTurns(conversationSeq, property.qa().historyTurns());
 
-        Outcome outcome = respond(requestUserSeq, tenantSeq, question, criteria, conversation.scopeKeys(), recent);
+        Outcome outcome =
+                respond(requestUserSeq, tenantSeq, question, criteria, conversation.scopeKeys(), recent, asker);
 
         return TurnView.fresh(tx.execute(s -> repository.insertTurn(conversationSeq, outcome.turn(), outcome.usage())));
     }
@@ -158,7 +207,8 @@ public class AssistantService {
             String question,
             FileSearchCriteria criteria,
             List<PartitionKey> scope,
-            List<Turn> recent) {
+            List<Turn> recent,
+            Asker asker) {
         List<QaTurn> history = recent.stream().map(Turn::toQaTurn).toList();
         if (criteria != null) {
             requireSearchEnabled();
@@ -171,7 +221,7 @@ public class AssistantService {
         }
         String q = qaService.validQuestion(question);
         if (!property.assistant().search().enabled()) {
-            return asked(requestUserSeq, tenantSeq, new QaQuery(q, scope, history), LlmUsage.NONE);
+            return asked(asker, new QaQuery(q, scope, history), LlmUsage.NONE);
         }
         return switch (route(requestUserSeq, q, history)) {
             case Route.Search search -> {
@@ -181,7 +231,7 @@ public class AssistantService {
                         : criteriaResolver.refine(requestUserSeq, tenantSeq, previous.criteria(), search.args());
                 // 조건이 하나도 없으면 전체 목록을 "결과" 로 보여 주지 않는다 — 묻기로
                 yield resolved.isEmpty()
-                        ? asked(requestUserSeq, tenantSeq, new QaQuery(q, scope, history), search.usage())
+                        ? asked(asker, new QaQuery(q, scope, history), search.usage())
                         : found(requestUserSeq, q, resolved, scope, search.usage(), search.model());
             }
             case Route.Ask ask -> {
@@ -191,8 +241,7 @@ public class AssistantService {
                         ? new Outcome(
                                 Turn.answered(q, QaAnswer.noSources(ask.question(), LlmUsage.NONE), now()), ask.usage())
                         : asked(
-                                requestUserSeq,
-                                tenantSeq,
+                                asker,
                                 new QaQuery(
                                         q, previous == null ? scope : resultScope(previous), history, ask.question()),
                                 ask.usage());
@@ -230,8 +279,8 @@ public class AssistantService {
         }
     }
 
-    private Outcome asked(int requestUserSeq, Integer tenantSeq, QaQuery query, LlmUsage routeUsage) {
-        QaAnswer answer = qaService.ask(requestUserSeq, tenantSeq, query);
+    private Outcome asked(Asker asker, QaQuery query, LlmUsage routeUsage) {
+        QaAnswer answer = asker.ask(query);
         return new Outcome(Turn.answered(query.question(), answer, now()), routeUsage.plus(answer.usage()));
     }
 
@@ -299,4 +348,10 @@ public class AssistantService {
 
     /** 저장할 턴과 거기 쓴 LLM 토큰(라우터 + 재작성 + 답변) */
     private record Outcome(Turn turn, LlmUsage usage) {}
+
+    /** 묻기 — 요청자가 정해진 Q&A 호출(한 번에 받거나 흘려 받거나) */
+    @FunctionalInterface
+    private interface Asker {
+        QaAnswer ask(QaQuery query);
+    }
 }
