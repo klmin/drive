@@ -1,6 +1,7 @@
 package com.stowbase.drive.application.trash;
 
 import static org.assertj.core.api.Assertions.assertThat;
+import static org.awaitility.Awaitility.await;
 import static org.mockito.ArgumentMatchers.*;
 import static org.mockito.Mockito.*;
 
@@ -10,20 +11,26 @@ import com.stowbase.common.exception.ErrorCode;
 import com.stowbase.common.security.TenantContext;
 import com.stowbase.drive.adapter.in.web.file.controller.FileController;
 import com.stowbase.drive.adapter.in.web.folder.controller.FolderController;
+import com.stowbase.drive.application.resource.ResourceUseCase;
+import com.stowbase.drive.application.resource.command.ResourceMoveCommand;
 import com.stowbase.drive.postprocess.orchestrator.PostProcessingOrchestratorRetry;
 import com.stowbase.drive.resource.aspect.exception.ResourceLockErrorCode;
 import com.stowbase.drive.resource.audit.ResourceAuditService;
 import com.stowbase.drive.resource.data.ResourceIdentity;
 import com.stowbase.drive.resource.dto.folder.FolderUploadDto;
 import com.stowbase.drive.resource.exception.ResourceErrorCode;
+import com.stowbase.drive.resource.service.ResourceLockUnlockService;
 import com.stowbase.drive.resource.service.ResourceRetryService;
 import com.stowbase.drive.storage.result.StorageDeleteObjectsResult;
 import com.stowbase.drive.storage.service.StorageService;
 import com.stowbase.identity.oauth2.enums.OAuth2Scope;
 import com.stowbase.identity.security.CustomUserDetails;
 import com.stowbase.mcp.tool.StowbaseTrashTools;
+import java.time.Duration;
+import java.time.Instant;
 import java.util.*;
 import java.util.concurrent.*;
+import java.util.concurrent.atomic.AtomicReference;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
@@ -73,6 +80,12 @@ class TrashConcurrencyIntegrationTest {
 
     @Autowired
     TrashUseCase trash;
+
+    @Autowired
+    ResourceUseCase resourceUseCase;
+
+    @Autowired
+    ResourceLockUnlockService locks;
 
     @Autowired
     com.stowbase.drive.cleanup.trash.service.TrashCleanUpService cleanUp;
@@ -144,29 +157,14 @@ class TrashConcurrencyIntegrationTest {
         return jdbc.queryForObject("SELECT use_quota_byte FROM tb_user WHERE user_seq=?", Long.class, USER);
     }
 
+    /** 실제 업로드처럼 full_path_seq 는 NULL(폴더만 갖는다) */
     long file(Long parent) {
         String key = KEY_PREFIX + UUID.randomUUID();
-        String path = parent == null
-                ? "/"
-                : jdbc.queryForObject(
-                        "SELECT full_path_seq FROM tb_resource WHERE resource_seq=? AND user_seq=?",
-                        String.class,
-                        parent,
-                        USER);
         long id = jdbc.queryForObject(
                 """
                 INSERT INTO tb_resource(user_seq,owner_seq,latest_owner_seq,resource_type,resource_name,original_file_name,resource_save_name,ext,content_type,
-                                        size_byte,register_user_seq,parent_folder_seq,full_path_seq)
-                VALUES(?,?,?,'FILE',?,'test.txt',?,'txt','text/plain',10,?,?,?) RETURNING resource_seq""",
-                Long.class,
-                USER,
-                USER,
-                USER,
-                key.substring(KEY_PREFIX.length()) + ".txt",
-                key,
-                USER,
-                parent,
-                path);
+                                        size_byte,register_user_seq,parent_folder_seq)
+                VALUES(?,?,?,'FILE',?,'test.txt',?,'txt','text/plain',10,?,?) RETURNING resource_seq""", Long.class, USER, USER, USER, key.substring(KEY_PREFIX.length()) + ".txt", key, USER, parent);
         created.add(id);
         jdbc.update(
                 "INSERT INTO tb_resource_version(user_seq,resource_seq,owner_seq,resource_save_name,size_byte,status,register_user_seq) VALUES(?,?,?,?,5,'SUCCESS',?)",
@@ -309,6 +307,51 @@ class TrashConcurrencyIntegrationTest {
         assertThat(count("tb_resource", folder)).isZero();
         assertThat(count("tb_resource", child)).isZero();
         assertThat(quota()).isEqualTo(quotaBefore);
+    }
+
+    @Test
+    @DisplayName("폴더 이동 — 확인 뒤 다른 요청이 하위 파일을 잠그려 하면 이동이 끝날 때까지 기다린다")
+    void folderMove_otherConnectionCannotLockChildMidway() {
+        long folder = folder();
+        long child = file(folder);
+        long destination = folder();
+        boolean[] lockedMidway = new boolean[1];
+        doAnswer(call -> {
+                    lockedMidway[0] = lockFromOtherConnection(child);
+                    return null;
+                })
+                .when(postprocessing)
+                .processMoveAndNotify(any());
+
+        resourceUseCase.moveFolder(folder, new ResourceMoveCommand(null, null, destination), USER, "fixture");
+
+        verify(postprocessing).processMoveAndNotify(any());
+        assertThat(lockedMidway[0]).as("이동 중 다른 커넥션이 하위 잠금에 성공했는가").isFalse();
+    }
+
+    @Test
+    @DisplayName("파일 휴지통 이동 중에 온 편집 잠금 — 이동 커밋을 기다린 뒤 LOCK_FAIL(휴지통 파일이 편집 중으로 남지 않음)")
+    void editLockArrivingDuringTrash_failsAfterWaiting() throws Exception {
+        long id = file(null);
+        var lateLock = new AtomicReference<Future<Throwable>>();
+        hooks.put(EventName.FILE_DELETE, () -> {
+            lateLock.set(async(() -> locks.lockResource(id, USER, USER, Instant.now())));
+            awaitBlockedBackend();
+        });
+
+        files.delete(id, user);
+
+        assertThat(code(lateLock.get().get(10, TimeUnit.SECONDS))).isEqualTo(ResourceErrorCode.LOCK_FAIL);
+        assertThat(flags(id)).as("is_delete/is_locked").isEqualTo("Y/N");
+    }
+
+    /** 다른 커넥션이 행 잠금을 기다리기 시작할 때까지(최대 5초) */
+    void awaitBlockedBackend() {
+        await().atMost(Duration.ofSeconds(5))
+                .until(() -> jdbc.queryForObject(
+                                "SELECT count(*) FROM pg_stat_activity WHERE cardinality(pg_blocking_pids(pid)) > 0",
+                                Integer.class)
+                        > 0);
     }
 
     // ------------------------------------------------------------------ 동시성 — 같은 대상 동시 휴지통

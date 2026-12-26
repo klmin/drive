@@ -36,8 +36,8 @@ public interface ResourceRepository {
     ResourceDetailData lockResourceForVersioning(long resourceSeq, int userSeq);
     /** 휴지통 보내기·영구 삭제 전 대상 행 FOR UPDATE + 상세(값) — 미삭제·소유 계정 노출 가능. 없으면 null */
     ResourceDetailData lockVisibleActiveDetail(int userSeq, long resourceSeq);
-    /** 폴더 하위 트리(자기 자신 포함, 미삭제) 행을 FOR UPDATE 로 잠그고 resource_seq 를 돌려준다 */
-    List<Long> lockSubtree(int userSeq, String fullPathSeq);
+    /** 폴더 하위(파일 포함, 자기 자신 제외, 미삭제) 행을 FOR UPDATE 로 잠그고 resource_seq 를 돌려준다 — 폴더 자기 행은 호출부가 먼저 잠근다 */
+    List<Long> lockDescendants(int userSeq, String fullPathSeq);
     /** 행 FOR UPDATE 잠금만 — 없는 행이면 아무것도 안 잠김(존재 확인은 호출부) */
     void lockRow(int userSeq, long resourceSeq);
 

@@ -98,13 +98,15 @@ interface ResourceJpaRepository extends JpaRepository<Resource, Long> {
             @Param("visibleStatuses") Collection<UserStatus> visibleStatuses);
 
     /**
-     * 폴더 하위 트리(자기 자신 포함, 미삭제) 행 잠금 — FOR UPDATE, resource_seq 순(동시 요청끼리 같은 순서로 잡아 교착 방지). 호출부 트랜잭션 안에서만.
-     * 영구 삭제 API: 하위 잠금 여부(is_locked) 확인과 삭제 사이에 다른 요청이 하위를 잠그거나 옮기지 못하게 한다.
+     * 폴더 하위(파일·폴더, 손자 이하 포함, 미삭제) 행 잠금 — FOR UPDATE, resource_seq 순(동시 요청끼리 같은 순서로 잡아 교착 방지). 호출부 트랜잭션 안에서만.
+     * 하위 잠금 여부(is_locked) 확인과 변경 사이에 다른 요청이 하위를 잠그지(편집 시작) 못하게 한다.
+     * full_path_seq 는 폴더만 갖고 파일은 NULL 이라, 경로로는 폴더를 찾고 하위는 부모로 찾는다. 폴더 자기 행은 호출부가 먼저 잠근다.
      */
     @Lock(LockModeType.PESSIMISTIC_WRITE)
     @Query(
-            "select r.resourceSeq from Resource r where r.userSeq = :userSeq and r.fullPathSeq like :pathPrefix and r.isDelete = false order by r.resourceSeq")
-    List<Long> lockSubtreeResourceSeqs(@Param("userSeq") Integer userSeq, @Param("pathPrefix") String pathPrefix);
+            "select r.resourceSeq from Resource r where r.userSeq = :userSeq and r.isDelete = false and r.parentFolderSeq in "
+                    + "(select p.resourceSeq from Resource p where p.userSeq = :userSeq and p.fullPathSeq like :pathPrefix) order by r.resourceSeq")
+    List<Long> lockDescendantResourceSeqs(@Param("userSeq") Integer userSeq, @Param("pathPrefix") String pathPrefix);
 
     /** 단건 행 잠금만(FOR UPDATE) — 폴더 이동 목적지. 조건 검사는 호출부가 잠근 뒤 따로 한다 */
     @Lock(LockModeType.PESSIMISTIC_WRITE)

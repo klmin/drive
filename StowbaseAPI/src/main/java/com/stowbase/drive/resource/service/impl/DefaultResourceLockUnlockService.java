@@ -27,12 +27,14 @@ public class DefaultResourceLockUnlockService implements ResourceLockUnlockServi
 
     /**
      * 잠금 — 관리 엔티티 변경 감지(W10, 구 리포 안 로드·flush·detach). 수정 감사는 Auditing — 시큐리티 사용자가 없는 경로(웹오피스)만 로그인 사용자를 수정자로(결정 R10).
-     * 뒤에 같은 행을 JdbcClient 로 읽는 곳 없음(호출부 트랜잭션이 여기서 끝남) → flush 없음. 없는 행은 LOCK_FAIL.
+     * 뒤에 같은 행을 JdbcClient 로 읽는 곳 없음(호출부 트랜잭션이 여기서 끝남) → flush 없음. 없는 행·휴지통 행은 LOCK_FAIL.
+     * 첫 로드에서 행을 잠근다(FOR UPDATE) — 휴지통 보내기와 겹치면 그 커밋을 기다린 뒤 삭제 여부를 봐서, 휴지통 파일이 편집 중으로 남지 않는다.
      */
     @Override
     public void lockResource(long resourceSeq, int userSeq, int loginUserSeq, Instant updateDate) {
-        var resource = resourceRepository.findByUserSeqAndResourceSeq(userSeq, resourceSeq);
-        StowbaseAssert.throwIfNull(resource, ResourceErrorCode.LOCK_FAIL);
+        var resource = resourceRepository.lockVisibleByUserSeqAndResourceSeq(userSeq, resourceSeq);
+        StowbaseAssert.throwIfTrue(
+                resource == null || Boolean.TRUE.equals(resource.getIsDelete()), ResourceErrorCode.LOCK_FAIL);
         resource.applyLockState(Boolean.TRUE, Instant.now(), updaterWithoutSecurity(loginUserSeq));
     }
 
