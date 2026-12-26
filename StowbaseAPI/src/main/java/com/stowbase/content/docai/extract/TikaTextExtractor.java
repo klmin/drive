@@ -21,6 +21,7 @@ import lombok.extern.slf4j.Slf4j;
 import org.apache.tika.exception.EncryptedDocumentException;
 import org.apache.tika.io.TikaInputStream;
 import org.apache.tika.metadata.Metadata;
+import org.apache.tika.metadata.PDF;
 import org.apache.tika.parser.AutoDetectParser;
 import org.apache.tika.parser.ParseContext;
 import org.apache.tika.parser.Parser;
@@ -48,6 +49,12 @@ public class TikaTextExtractor implements TextExtractor, AutoCloseable {
             Set.of("p", "div", "h1", "h2", "h3", "h4", "h5", "h6", "li", "tr", "br", "pre", "blockquote", "title");
     private static final Set<String> CELLS = Set.of("td", "th");
     private static final Set<String> PAGE_CLASSES = Set.of("page", "slide-content");
+
+    /**
+     * 유니코드로 바꾸지 못한 글자가 이보다 많은 PDF 는 읽지 못한 것으로 본다. 공개 PDF 64개에서 깨진 문서는 89%,
+     * 머리글만 깨진 정상 문서는 15%, 나머지는 0% 였다(docs/design/ocr.md "글꼴이 깨진 PDF")
+     */
+    private static final double MAX_UNMAPPED_RATIO = 0.5;
 
     private final Parser parser = new AutoDetectParser();
     private final ExecutorService executor;
@@ -119,15 +126,22 @@ public class TikaTextExtractor implements TextExtractor, AutoCloseable {
 
     private ExtractedText parse(Path file) throws Exception {
         var handler = new PageTrackingHandler(limits.writeLimit(), forCompare);
+        var metadata = new Metadata();
         try (InputStream content = TikaInputStream.get(file)) {
-            parser.parse(content, handler, new Metadata(), parseContext());
+            parser.parse(content, handler, metadata, parseContext());
         } catch (Exception e) {
             // 상한 도달 신호는 파서에 따라 TikaException·IOException 으로 감싸여 나온다 — 상한에 걸린 뒤의 예외는 정상 종료로 본다
             if (!handler.truncated()) {
                 throw e;
             }
         }
-        return handler.result();
+        return handler.result(mostlyUnmapped(metadata));
+    }
+
+    /** 끝까지 읽은 PDF 에만 값이 있다 — 상한에 걸릴 만큼 글자가 나온 문서는 읽을 수 있는 것으로 본다 */
+    private static boolean mostlyUnmapped(Metadata metadata) {
+        String ratio = metadata.get(PDF.OVERALL_PERCENTAGE_UNMAPPED_UNICODE_CHARS);
+        return ratio != null && Double.parseDouble(ratio) > MAX_UNMAPPED_RATIO;
     }
 
     /** Tika 는 서버에 tesseract 가 있으면 스스로 OCR 한다 — 그림은 대기열을 거쳐 격리 프로세스에서만 읽는다(OcrTextExtractor) */
@@ -284,8 +298,8 @@ public class TikaTextExtractor implements TextExtractor, AutoCloseable {
             return truncated;
         }
 
-        ExtractedText result() {
-            return new ExtractedText(text.toString(), pageStarts, truncated);
+        ExtractedText result(boolean unreadable) {
+            return new ExtractedText(text.toString(), pageStarts, truncated, unreadable);
         }
     }
 

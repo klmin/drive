@@ -26,6 +26,7 @@ import com.stowbase.content.docai.index.SearchIndex;
 import com.stowbase.content.docai.index.SearchScope;
 import com.stowbase.content.docai.index.SimilarFile;
 import com.stowbase.content.docai.metrics.DocumentAiMetrics;
+import com.stowbase.content.docai.model.DocumentIndexState;
 import com.stowbase.content.docai.ocr.OcrFixtures;
 import com.stowbase.content.docai.qa.DocumentQaService;
 import com.stowbase.content.docai.qa.QaAnswer;
@@ -390,6 +391,38 @@ class DocumentAiPipelineIntegrationTest {
     }
 
     @Test
+    void 쪽_번호만_읽혔던_글꼴이_깨진_PDF_는_백필로_OCR_해_본문과_요약을_바꾼다() throws Exception {
+        OcrFixtures.assumeEngine();
+        long file = commit(f -> f.file(user, null, "broken-font.pdf"));
+        attachContent(user, file, OcrFixtures.unmappedPdf("Zephyr Contract Broken", "- 1 -"));
+        emit(OutboxEvent.contentChanged(user, file));
+        awaitStatus(file, "INDEXED");
+        // 도입 전 상태: 쪽 번호만 읽혔고 그것으로 요약했다
+        commitSql("UPDATE tb_document_chunk SET content = '- 1 -' WHERE user_seq = ? AND resource_seq = ?", user, file);
+        commitSql("UPDATE tb_document_index SET text_format = 2 WHERE user_seq = ? AND resource_seq = ?", user, file);
+        assertThat(summaryService.generate(user, file, user).summary()).doesNotContain("Zephyr");
+
+        emit(OutboxEvent.contentChanged(user, file)); // 백필과 같은 이벤트
+
+        await().atMost(WAIT)
+                .untilAsserted(() -> assertThat(jdbc.queryForMap(
+                                "SELECT status, text_format FROM tb_document_index WHERE user_seq = ? AND resource_seq = ?",
+                                user,
+                                file))
+                        .containsEntry("status", "INDEXED")
+                        .containsEntry("text_format", DocumentIndexState.TEXT_FORMAT));
+        assertThat(summaryService.generate(user, file, user).summary()).contains("Zephyr Contract Broken");
+        assertThat(jdbc.queryForList(
+                        "SELECT content FROM tb_document_chunk WHERE user_seq = ? AND resource_seq = ? ORDER BY chunk_no",
+                        String.class,
+                        user,
+                        file))
+                .hasSize(2)
+                .last()
+                .isEqualTo("- 1 -"); // OCR 청크 뒤에 추출기가 읽은 글이 남는다
+    }
+
+    @Test
     void 탐지만_켠_테넌트가_OCR_이_없던_때_올린_이미지는_백필로_읽어_검사한다() throws Exception {
         OcrFixtures.assumeEngine();
         long image = commit(f -> f.file(piiUser, null, "old-scan.png"));
@@ -663,7 +696,7 @@ class DocumentAiPipelineIntegrationTest {
                                 user,
                                 file))
                         .containsEntry("status", "INDEXED")
-                        .containsEntry("text_format", 2));
+                        .containsEntry("text_format", DocumentIndexState.TEXT_FORMAT));
         assertThat(jdbc.queryForObject(
                         "SELECT content FROM tb_document_chunk WHERE user_seq = ? AND resource_seq = ?",
                         String.class,
@@ -684,7 +717,7 @@ class DocumentAiPipelineIntegrationTest {
                         file))
                 .containsEntry("status", "INDEXED")
                 .containsEntry("chunk_count", 1)
-                .containsEntry("text_format", 2);
+                .containsEntry("text_format", DocumentIndexState.TEXT_FORMAT);
     }
 
     private static byte[] linedPdf(String... lines) throws IOException {

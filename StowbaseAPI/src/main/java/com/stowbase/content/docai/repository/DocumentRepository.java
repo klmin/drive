@@ -23,6 +23,15 @@ public interface DocumentRepository {
     /** 추출 결과 반영 — 이전 청크를 지우고 새 청크를 넣고 상태를 EXTRACTED 로 */
     void saveExtracted(DocumentSource source, List<DocumentChunk> chunks, ExtractedText text, int attempt);
 
+    /**
+     * 글꼴이 깨진 PDF 에서 읽은 만큼 저장하고 OCR 대기열에 넣는다. 깨진 본문으로 만든 요약은 지운다.
+     * 한 판 낮게 적어, OCR 이 끝나 지금 판이 되면 민감정보를 다시 검사하게 한다
+     */
+    void savePartial(DocumentSource source, List<DocumentChunk> chunks, ExtractedText text);
+
+    /** OCR 로 읽지 못해 {@link #savePartial} 로 저장해 둔 본문으로 끝낸다 */
+    void settlePartial(int userSeq, long resourceSeq);
+
     /** 다시 추출하지 못해 옛 본문을 그대로 쓴다 — 백필마다 되풀이하지 않게 지금 판으로 표시한다 */
     void keepText(int userSeq, long resourceSeq);
 

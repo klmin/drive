@@ -271,9 +271,13 @@ class OcrQueueTest {
     void 뺀_파일은_처리한_적_없는_것이_된다() {
         pending(heavy, 1, NOW);
         OcrClaim claim = claim(NOW);
+        jdbc.update(
+                "INSERT INTO tb_document_chunk (user_seq, resource_seq, version_number, chunk_no, content, char_start, char_end, token_count) VALUES (?, 1, 1, 0, '- 1 -', 0, 5, 1)",
+                heavy);
         tx.executeWithoutResult(s -> queue.drop(claim));
 
         assertThat(documentRepository.findIndex(heavy, 1)).isEmpty();
+        assertThat(documentRepository.findRawChunks(heavy, 1, 1)).isEmpty();
     }
 
     @Test

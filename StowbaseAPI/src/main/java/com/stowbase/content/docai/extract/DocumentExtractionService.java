@@ -39,6 +39,7 @@ import java.util.Set;
 import java.util.function.Consumer;
 import java.util.function.Predicate;
 import java.util.function.Supplier;
+import java.util.stream.Stream;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.transaction.support.TransactionTemplate;
@@ -51,6 +52,8 @@ import org.springframework.transaction.support.TransactionTemplate;
  *       색인 단계가 DLQ 로 빠진 문서와 색인 형식이 바뀐 문서를 백필 재실행으로 다시 색인하는 경로다
  *       (색인할지는 색인기가 PG 상태로 판단하므로 중복에 멱등)</li>
  *   <li>옛 방식으로 추출한 본문({@link DocumentIndexState#outdatedText})은 예외로 다시 추출한다. 이번에 실패하면 있던 본문을 그대로 쓴다</li>
+ *   <li>글꼴이 깨져 글자를 대부분 잃은 PDF 는 읽은 만큼 저장해 두고(PENDING 인 채로 민감정보만 검사한다) OCR 로 보낸다.
+ *       OCR 이 끝나면 그 뒤에 저장해 둔 본문을 붙이고, 어떤 이유로든 읽지 못하면 저장해 둔 본문으로 끝낸다</li>
  *   <li>파일 자체 문제(형식·크기·손상·암호·시간 초과·빈 본문)는 상태로 남기고 끝낸다 — 재시도해도 같다</li>
  *   <li>스토리지·DB 장애는 예외로 던진다 — 컨슈머 재시도(지수 백오프) → DLQ, OCR 은 대기열에 남아 하루 동안 다시</li>
  *   <li>다운로드·추출 동안 DB 트랜잭션을 잡지 않는다. 반영 트랜잭션에서 내용과 상태를 다시 보고, 내용이 바뀌었거나(새 이벤트가 처리) 다른 워커가 끝냈으면 버린다</li>
@@ -75,7 +78,7 @@ public class DocumentExtractionService {
     public enum Outcome {
         EXTRACTED,
         REQUEUED,
-        /** 글자가 그림으로만 있어 OCR 대기열에 넣었다 */
+        /** 글자가 그림으로만 있거나 글꼴이 깨져 OCR 대기열에 넣었다 */
         OCR_REQUESTED,
         UNAVAILABLE,
         SKIPPED
@@ -114,7 +117,8 @@ public class DocumentExtractionService {
                 current -> current.filter(s -> s.contentKey().equals(key))
                         .map(DocumentIndexState::worthOcr)
                         .orElse(true),
-                false);
+                false,
+                null);
         boolean readable = ocr.supports(job.ext());
         boolean retryOcr =
                 readable && state.filter(DocumentIndexState::worthOcr).isPresent();
@@ -157,7 +161,8 @@ public class DocumentExtractionService {
                 current -> current.filter(s -> s.contentKey().equals(key))
                         .filter(s -> s.outdatedText(first.ext()))
                         .isPresent(),
-                true);
+                true,
+                null);
         try {
             return read(job, textExtractor, () -> unavailable(job, DocumentIndexStatus.FAILED, EMPTY_TEXT, "empty"));
         } catch (StorageException e) {
@@ -219,6 +224,11 @@ public class DocumentExtractionService {
         if (source == null || !source.storageKey().equals(claim.contentKey())) {
             return null;
         }
+        Integer partialVersion = documentRepository
+                .findIndex(claim.userSeq(), claim.resourceSeq())
+                .filter(s -> s.awaitingOcr(claim.contentKey()) && s.hasText())
+                .map(DocumentIndexState::versionNumber)
+                .orElse(null);
         return new Job(
                 source,
                 extOf(source),
@@ -226,7 +236,8 @@ public class DocumentExtractionService {
                 claim.attempt(),
                 current ->
                         current.filter(s -> s.awaitingOcr(claim.contentKey())).isPresent(),
-                false);
+                partialVersion != null,
+                partialVersion);
     }
 
     /**
@@ -234,6 +245,7 @@ public class DocumentExtractionService {
      *
      * @param writable 결과를 반영해도 되는지 — 반영 직전의 상태로 판단한다
      * @param hasText  쓸 수 있는 본문이 이미 있다 — 본문을 얻지 못해도 지우지 않는다
+     * @param partialVersion OCR 을 기다리며 저장해 둔 본문(글꼴이 깨진 PDF)의 버전, 없으면 null
      */
     private record Job(
             DocumentSource source,
@@ -241,7 +253,8 @@ public class DocumentExtractionService {
             Instant sourceAt,
             int attempt,
             Predicate<Optional<DocumentIndexState>> writable,
-            boolean hasText) {}
+            boolean hasText,
+            Integer partialVersion) {}
 
     /** @return 본문을 꺼낼 파일. 없어졌거나 휴지통·폴더면 null — 색인 정리는 메타 이벤트가 한다 */
     private DocumentSource findTarget(int userSeq, long resourceSeq) {
@@ -271,6 +284,28 @@ public class DocumentExtractionService {
         return requested ? Outcome.OCR_REQUESTED : Outcome.SKIPPED;
     }
 
+    /** 글꼴이 깨진 PDF — 읽은 글자는 버리지 않는다. 버리면 OCR 을 기다리는 동안 민감정보 검사와 공유 차단이 비고, OCR 이 놓친 번호도 사라진다 */
+    private Outcome requestOcr(Job job, ExtractedText partial) {
+        List<DocumentChunk> chunks = chunker.split(partial);
+        boolean requested = commit(job, s -> {
+            documentRepository.savePartial(s, chunks, partial);
+            outboxAppender.append(OutboxEvent.extracted(s.userSeq(), s.resourceSeq(), job.sourceAt(), false));
+        });
+        return requested ? Outcome.OCR_REQUESTED : Outcome.SKIPPED;
+    }
+
+    /** OCR 본문 뒤에 저장해 둔 본문을 잇는다. 청크를 나눠 두어 민감정보 탐지가 한쪽 끝의 낱말을 다른 쪽 번호의 문맥으로 읽지 않는다 */
+    private List<DocumentChunk> withPartial(Job job, List<DocumentChunk> chunks) {
+        if (job.partialVersion() == null) {
+            return chunks;
+        }
+        int chars = chunks.isEmpty() ? 0 : chunks.getLast().charEnd() + 1;
+        var partial = documentRepository.findRawChunks(
+                job.source().userSeq(), job.source().resourceSeq(), job.partialVersion());
+        return Stream.concat(chunks.stream(), partial.stream().map(c -> c.after(chunks.size(), chars)))
+                .toList();
+    }
+
     /** 본문을 꺼내 청크로 저장하고 색인을 요청한다 */
     private Outcome read(Job job, TextExtractor extractor, Supplier<Outcome> onBlank) {
         DocumentSource source = job.source();
@@ -286,10 +321,17 @@ public class DocumentExtractionService {
             if (text.isBlank()) {
                 return onBlank.get();
             }
+            if (text.unreadable() && ocr.supports(job.ext())) {
+                return requestOcr(job, text);
+            }
+            // 엔진이 없어도 처음이면 읽은 만큼 쓴다. 있던 본문은 OCR 로 읽은 것일 수 있어 덮지 않는다
+            if (text.unreadable() && job.hasText()) {
+                return onBlank.get();
+            }
             List<DocumentChunk> chunks = chunker.split(text);
             metrics.extracted(job.ext(), text.truncated() ? "truncated" : "ok", elapsed(started));
             boolean saved = commit(job, s -> {
-                documentRepository.saveExtracted(s, chunks, text, job.attempt());
+                documentRepository.saveExtracted(s, withPartial(job, chunks), text, job.attempt());
                 // 바꾸는 사이 옛 본문의 색인이 끝나 INDEXED 로 적었을 수 있다 — 그래도 다시 색인하게 한다
                 outboxAppender.append(
                         OutboxEvent.extracted(s.userSeq(), s.resourceSeq(), job.sourceAt(), job.hasText()));
@@ -321,7 +363,9 @@ public class DocumentExtractionService {
         metrics.extracted(job.ext(), outcome, elapsed(started));
         if (job.hasText()) {
             boolean kept = commit(job, s -> {
-                if (!RETRYABLE.contains(outcome)) {
+                if (job.partialVersion() != null) {
+                    documentRepository.settlePartial(s.userSeq(), s.resourceSeq());
+                } else if (!RETRYABLE.contains(outcome)) {
                     documentRepository.keepText(s.userSeq(), s.resourceSeq());
                 }
                 outboxAppender.append(OutboxEvent.extracted(s.userSeq(), s.resourceSeq(), job.sourceAt(), false));

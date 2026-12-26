@@ -47,7 +47,7 @@ public class PiiScanService {
     public Outcome scan(int userSeq, long resourceSeq) {
         DocumentIndexState state =
                 documentRepository.findIndex(userSeq, resourceSeq).orElse(null);
-        if (state == null || !state.status().hasChunks()) {
+        if (state == null || !state.hasText()) {
             return Outcome.NOT_EXTRACTED;
         }
         DocumentSource source = sourceReader.find(userSeq, resourceSeq).orElse(null);

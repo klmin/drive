@@ -2,6 +2,7 @@ package com.stowbase.content.docai.extract;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
+import static org.assertj.core.api.Assertions.tuple;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.anyInt;
 import static org.mockito.ArgumentMatchers.anyLong;
@@ -29,8 +30,11 @@ import com.stowbase.content.docai.source.DocumentSource;
 import com.stowbase.content.docai.source.DocumentSourceReader;
 import com.stowbase.content.docai.tenant.DocumentAiTenantPolicy;
 import com.stowbase.content.malware.exception.MalwareBlockedException;
+import com.stowbase.content.pii.detect.PiiDetector;
+import com.stowbase.content.pii.detect.TextSegment;
 import com.stowbase.content.render.RenderProcessException;
 import com.stowbase.drive.resource.enums.ResourceType;
+import com.stowbase.drive.resource.insight.PiiLevel;
 import com.stowbase.drive.storage.exception.StorageErrorCode;
 import com.stowbase.drive.storage.exception.StorageException;
 import com.stowbase.drive.storage.service.StorageService;
@@ -38,16 +42,21 @@ import io.micrometer.core.instrument.simple.SimpleMeterRegistry;
 import java.io.ByteArrayInputStream;
 import java.time.Duration;
 import java.time.Instant;
+import java.util.Arrays;
 import java.util.List;
 import java.util.Optional;
 import java.util.Set;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
+import org.mockito.ArgumentCaptor;
 import org.springframework.transaction.support.TransactionCallback;
 import org.springframework.transaction.support.TransactionTemplate;
 import org.springframework.util.unit.DataSize;
 
 class DocumentExtractionServiceTest {
+
+    /** 글꼴이 깨져 쪽 번호만 읽힌 PDF */
+    private static final ExtractedText BROKEN = new ExtractedText("- 1 -", List.of(0), false, true);
 
     private final DocumentSourceReader sourceReader = mock(DocumentSourceReader.class);
     private final DocumentRepository documentRepository = mock(DocumentRepository.class);
@@ -64,7 +73,7 @@ class DocumentExtractionServiceTest {
             storage,
             textExtractor,
             ocr,
-            mock(Chunker.class),
+            new Chunker(800, 100),
             outbox,
             tx,
             new DocumentAiProperty.Extract(DataSize.ofMegabytes(1), 1000, Duration.ofSeconds(1), Set.of("pdf")),
@@ -291,6 +300,33 @@ class DocumentExtractionServiceTest {
     }
 
     @Test
+    void 글꼴이_깨진_PDF_는_읽은_만큼_저장해_검사하게_하고_대기열에_넣는다() throws Exception {
+        when(textExtractor.extract(any(), eq("pdf"))).thenReturn(BROKEN);
+
+        file("pdf", null);
+        assertThat(service.extract(1, 2, AT)).isEqualTo(Outcome.EXTRACTED); // 엔진이 없다
+        verify(documentRepository).saveExtracted(any(), any(), eq(BROKEN), anyInt());
+
+        when(ocr.supports("pdf")).thenReturn(true);
+        for (var state : Arrays.asList(null, oldText(DocumentIndexStatus.INDEXED))) {
+            file("pdf", state);
+            assertThat(service.extract(1, 2, AT)).isEqualTo(Outcome.OCR_REQUESTED);
+        }
+        verify(documentRepository, times(2)).savePartial(any(), any(), eq(BROKEN));
+        verify(outbox, times(3)).append(OutboxEvent.extracted(1, 2, AT, false));
+    }
+
+    @Test
+    void 엔진이_없으면_깨진_본문으로_있던_본문을_덮지_않는다() throws Exception {
+        when(textExtractor.extract(any(), eq("pdf"))).thenReturn(BROKEN);
+        file("pdf", oldText(DocumentIndexStatus.INDEXED));
+
+        assertThat(service.extract(1, 2, AT)).isEqualTo(Outcome.REQUEUED);
+        verify(documentRepository).keepText(1, 2);
+        verifyNothingSaved();
+    }
+
+    @Test
     void 다시_추출하지_못하면_있던_본문을_지우지_않는다() throws Exception {
         when(ocr.supports("pdf")).thenReturn(true);
         file("pdf", oldText(DocumentIndexStatus.INDEXED));
@@ -337,9 +373,89 @@ class DocumentExtractionServiceTest {
         verifyNothingSaved();
     }
 
+    @Test
+    void OCR_본문_뒤에_저장해_둔_본문을_잇는다() throws Exception {
+        pendingPartial();
+        when(ocr.extract(any(), eq("pdf"))).thenReturn(new ExtractedText("관리번호", List.of(0), true));
+
+        assertThat(service.recognize(claim(1))).isEqualTo(Outcome.EXTRACTED);
+
+        ArgumentCaptor<List<DocumentChunk>> saved = ArgumentCaptor.captor();
+        verify(documentRepository).saveExtracted(any(), saved.capture(), any(), eq(1));
+        assertThat(saved.getValue())
+                .extracting(DocumentChunk::chunkNo, DocumentChunk::content, DocumentChunk::charStart)
+                .containsExactly(tuple(0, "관리번호", 0), tuple(1, "900101-1234568", 5));
+        verify(outbox).append(OutboxEvent.extracted(1, 2, AT, true));
+        // 이음매의 이름표를 번호의 문맥으로 읽지 않는다
+        var segments = saved.getValue().stream()
+                .map(c -> new TextSegment(c.charStart(), c.content(), c.pageNo()))
+                .toList();
+        assertThat(PiiDetector.standard().detect(segments).level(1)).isEqualTo(PiiLevel.HIGH);
+    }
+
+    @Test
+    void 기다리는_동안_백필하면_대기열은_두고_저장해_둔_본문만_다시_검사하게_한다() {
+        pendingPartial();
+
+        assertThat(service.extract(1, 2, AT)).isEqualTo(Outcome.REQUEUED);
+        verify(outbox).append(OutboxEvent.extracted(1, 2, AT, false));
+        verifyNothingSaved();
+    }
+
+    @Test
+    void OCR_로_읽지_못하면_이유와_상관없이_저장해_둔_본문으로_끝낸다() throws Exception {
+        pendingPartial();
+        when(ocr.extract(any(), eq("pdf")))
+                .thenReturn(ExtractedText.plain("", false))
+                .thenThrow(new ExtractionException(ExtractionException.Reason.TIMEOUT, "slow", null))
+                .thenThrow(new RenderProcessException(137));
+        for (int i = 0; i < 3; i++) {
+            assertThat(service.recognize(claim(1))).isEqualTo(Outcome.REQUEUED);
+        }
+        assertThat(service.recognize(claim(DocumentExtractionService.MAX_OCR_ATTEMPTS + 1)))
+                .isEqualTo(Outcome.REQUEUED);
+        assertThat(service.giveUp(claim(1))).isEqualTo(Outcome.REQUEUED);
+        when(ocr.supports("pdf")).thenReturn(false); // 기다리는 동안 껐다
+        assertThat(service.recognize(claim(1))).isEqualTo(Outcome.REQUEUED);
+
+        verify(documentRepository, times(6)).settlePartial(1, 2);
+        verifyNothingSaved();
+    }
+
+    @Test
+    void 글자를_하나도_못_바꾼_PDF_는_OCR_로_읽어_둔_본문을_지우지_않는다() throws Exception {
+        file("pdf", oldText(DocumentIndexStatus.INDEXED));
+        when(ocr.supports("pdf")).thenReturn(true);
+        when(textExtractor.extract(any(), eq("pdf"))).thenReturn(new ExtractedText("\n", List.of(0), false, true));
+
+        assertThat(service.extract(1, 2, AT)).isEqualTo(Outcome.REQUEUED);
+        verifyNothingSaved();
+    }
+
     private static DocumentIndexState oldText(DocumentIndexStatus status) {
         return new DocumentIndexState(
                 1, 2, 1, "key", status, 10, 1, false, "model#2", null, 1, DocumentIndexState.TEXT_FORMAT - 1);
+    }
+
+    private void pendingPartial() {
+        file(
+                "pdf",
+                new DocumentIndexState(
+                        1,
+                        2,
+                        1,
+                        "key",
+                        DocumentIndexStatus.PENDING,
+                        14,
+                        1,
+                        true,
+                        null,
+                        null,
+                        0,
+                        DocumentIndexState.TEXT_FORMAT - 1));
+        when(ocr.supports("pdf")).thenReturn(true);
+        when(documentRepository.findRawChunks(1, 2, 1))
+                .thenReturn(List.of(new DocumentChunk(0, "900101-1234568", 0, 14, 1, 14)));
     }
 
     private void pendingImage() {

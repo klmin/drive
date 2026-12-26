@@ -116,6 +116,14 @@ class PiiScanServiceTest {
     }
 
     @Test
+    void 글꼴이_깨져_OCR_을_기다리는_PDF_도_읽은_만큼_검사한다() {
+        when(documentRepository.findIndex(USER, FILE))
+                .thenReturn(Optional.of(state(DocumentIndexStatus.PENDING, true)));
+
+        assertThat(service.scan(USER, FILE)).isEqualTo(PiiScanService.Outcome.HIGH);
+    }
+
+    @Test
     void newlyHigh_asksExposureAlerts() {
         assertThat(service.scan(USER, FILE)).isEqualTo(PiiScanService.Outcome.HIGH);
 

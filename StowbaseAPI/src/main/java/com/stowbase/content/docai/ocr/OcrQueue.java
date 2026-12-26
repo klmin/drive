@@ -1,5 +1,6 @@
 package com.stowbase.content.docai.ocr;
 
+import static com.stowbase.jooq.Tables.TB_DOCUMENT_CHUNK;
 import static com.stowbase.jooq.Tables.TB_DOCUMENT_INDEX;
 import static com.stowbase.jooq.Tables.TB_OCR_TURN;
 import static com.stowbase.jooq.Tables.TB_USER;
@@ -109,7 +110,13 @@ public class OcrQueue {
 
     /** 읽을 필요가 없어진 파일(휴지통·새 내용·탐지 끔)을 처리한 적 없는 것으로 되돌린다 — 다시 필요해지면 그때의 이벤트·백필이 처음부터 한다 */
     public void drop(OcrClaim claim) {
-        dsl.deleteFrom(TB_DOCUMENT_INDEX).where(isHeldBy(claim)).execute();
+        int dropped = dsl.deleteFrom(TB_DOCUMENT_INDEX).where(isHeldBy(claim)).execute();
+        if (dropped > 0) { // 글꼴이 깨진 PDF 는 읽은 만큼 저장해 두었다
+            var c = TB_DOCUMENT_CHUNK;
+            dsl.deleteFrom(c)
+                    .where(c.USER_SEQ.eq(claim.userSeq()).and(c.RESOURCE_SEQ.eq(claim.resourceSeq())))
+                    .execute();
+        }
     }
 
     private static Condition isHeldBy(OcrClaim claim) {

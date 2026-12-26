@@ -12,10 +12,15 @@ import java.io.IOException;
 import java.time.Duration;
 import javax.imageio.IIOImage;
 import javax.imageio.ImageIO;
+import org.apache.pdfbox.Loader;
+import org.apache.pdfbox.cos.COSName;
 import org.apache.pdfbox.pdmodel.PDDocument;
 import org.apache.pdfbox.pdmodel.PDPage;
 import org.apache.pdfbox.pdmodel.PDPageContentStream;
 import org.apache.pdfbox.pdmodel.common.PDRectangle;
+import org.apache.pdfbox.pdmodel.font.PDType0Font;
+import org.apache.pdfbox.pdmodel.font.PDType1Font;
+import org.apache.pdfbox.pdmodel.font.Standard14Fonts;
 import org.apache.pdfbox.pdmodel.graphics.image.LosslessFactory;
 import org.springframework.util.unit.DataSize;
 
@@ -75,6 +80,37 @@ public final class OcrFixtures {
             document.save(out);
             return out.toByteArray();
         }
+    }
+
+    /** 글꼴에 유니코드 대응이 없는 줄(화면에는 보이지만 추출하면 사라진다)과 멀쩡한 줄이 있는 PDF */
+    public static byte[] unmappedPdf(String unmapped, String mapped) throws IOException {
+        var out = new ByteArrayOutputStream();
+        try (var document = new PDDocument();
+                var ttf = PDDocument.class.getResourceAsStream(
+                        "/org/apache/pdfbox/resources/ttf/LiberationSans-Regular.ttf")) {
+            var page = new PDPage(PDRectangle.A4);
+            document.addPage(page);
+            try (var content = new PDPageContentStream(document, page)) {
+                content.beginText();
+                content.newLineAtOffset(72, 700);
+                content.setFont(PDType0Font.load(document, ttf), 24);
+                content.showText(unmapped);
+                content.setFont(new PDType1Font(Standard14Fonts.FontName.HELVETICA), 24);
+                content.newLineAtOffset(0, -100);
+                content.showText(mapped);
+                content.endText();
+            }
+            document.save(out);
+        }
+        try (var document = Loader.loadPDF(out.toByteArray())) { // 유니코드 대응은 저장할 때 붙는다
+            var resources = document.getPage(0).getResources();
+            for (COSName name : resources.getFontNames()) {
+                resources.getFont(name).getCOSObject().removeItem(COSName.TO_UNICODE);
+            }
+            out.reset();
+            document.save(out);
+        }
+        return out.toByteArray();
     }
 
     /** 쪽마다 그림 한 장인 TIFF(팩스·스캐너) */
