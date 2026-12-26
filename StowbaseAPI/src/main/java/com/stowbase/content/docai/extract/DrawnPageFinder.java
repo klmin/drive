@@ -6,7 +6,6 @@ import java.nio.file.Path;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Set;
-import lombok.Getter;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.apache.pdfbox.Loader;
@@ -53,16 +52,12 @@ class DrawnPageFinder {
     private static final Set<String> UNFILLED =
             Set.of(OperatorName.ENDPATH, OperatorName.STROKE_PATH, OperatorName.CLOSE_AND_STROKE);
 
-    /** 이 시각(nanoTime)이 지나면 그때까지 찾은 것만 돌려준다 — 본문은 이미 읽었으므로 이것 때문에 시간 초과로 버리지 않게 */
+    /** 이 시각(nanoTime)이 지나면 더 보지 않는다 — 본문은 이미 읽었으므로 이것 때문에 시간 초과로 버리지 않게 */
     private final long deadline;
-
-    /** 시간이 모자라 보지 못한 쪽이 있는지 */
-    @Getter
-    private boolean incomplete;
 
     /**
      * @param sparse 글자가 거의 없는 쪽(1부터)
-     * @return 그중 OCR 로 읽을 쪽
+     * @return 그중 OCR 로 읽을 쪽. 시간이 모자라 보지 못한 쪽도 넣는다 — 빼면 읽지 않은 쪽이 있다는 사실까지 사라진다
      */
     List<Integer> find(Path pdf, List<Integer> sparse) {
         List<Integer> found = new ArrayList<>();
@@ -70,14 +65,14 @@ class DrawnPageFinder {
             return found;
         }
         if (expired()) { // 큰 파일은 여는 데도 오래 걸린다
-            incomplete = true;
-            return found;
+            return sparse;
         }
         try (PDDocument document = Loader.loadPDF(pdf.toFile())) {
-            for (int page : sparse) {
+            for (int i = 0; i < sparse.size(); i++) {
+                int page = sparse.get(i);
                 if (expired()) {
                     log.info("[DocumentExtraction] out of time looking for drawn pages, stopped at page {}", page);
-                    incomplete = true;
+                    found.addAll(sparse.subList(i, sparse.size()));
                     break;
                 }
                 // 첨부된 PDF 의 쪽도 본문에 이어지므로 번호가 더 클 수 있다
@@ -95,15 +90,15 @@ class DrawnPageFinder {
         var counter = new DrawingCounter(page);
         try {
             counter.processPage(page);
-        } catch (Enough e) {
-            return counter.drawn();
+        } catch (Enough e) { // 기준을 넘었거나, 보다가 시간이 끝나 판단하지 못했다
+            return true;
         } catch (IOException | RuntimeException e) { // 이 쪽만 깨졌다 — 거기까지 센 것으로 판단한다
             log.debug("[DocumentExtraction] page content broken", e);
         }
         return counter.drawn();
     }
 
-    private boolean expired() {
+    boolean expired() {
         return System.nanoTime() - deadline > 0 || Thread.currentThread().isInterrupted();
     }
 

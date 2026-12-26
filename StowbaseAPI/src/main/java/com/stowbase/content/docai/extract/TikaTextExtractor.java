@@ -149,11 +149,7 @@ public class TikaTextExtractor implements TextExtractor, AutoCloseable {
             return handler.result(true, List.of());
         }
         var sparse = handler.sparsePages();
-        var finder = new DrawnPageFinder(started + limits.timeout().toNanos() / 2);
-        var drawn = finder.find(file, sparse);
-        if (finder.isIncomplete()) {
-            handler.markTruncated();
-        }
+        var drawn = new DrawnPageFinder(started + limits.timeout().toNanos() / 2).find(file, sparse);
         return handler.result(!drawn.isEmpty() && sparse.size() == handler.pageCount(), drawn);
     }
 
@@ -331,11 +327,6 @@ public class TikaTextExtractor implements TextExtractor, AutoCloseable {
 
         boolean truncated() {
             return truncated;
-        }
-
-        /** 읽지 못한 쪽이 남았을 수 있다 */
-        void markTruncated() {
-            truncated = true;
         }
 
         int pageCount() {

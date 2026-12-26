@@ -135,7 +135,22 @@ public class DefaultDocumentRepository implements DocumentRepository {
     }
 
     @Override
-    public void deleteSummary(DocumentSource source) {
+    public void discardDerived(DocumentSource source) {
+        deleteSummary(source);
+        var i = TB_DOCUMENT_INDEX;
+        dsl.update(i)
+                .setNull(i.LABEL_CONTENT_KEY)
+                .where(i.USER_SEQ.eq(source.userSeq()).and(i.RESOURCE_SEQ.eq(source.resourceSeq())))
+                .execute();
+    }
+
+    @Override
+    public void requestOcr(DocumentSource source, List<Integer> pages) {
+        deleteChunks(source.userSeq(), List.of(source.resourceSeq()));
+        upsertIndex(source, DocumentIndexStatus.PENDING, 0, 0, false, null, 0, DocumentIndexState.TEXT_FORMAT, pages);
+    }
+
+    private void deleteSummary(DocumentSource source) {
         var s = TB_DOCUMENT_SUMMARY;
         dsl.deleteFrom(s)
                 .where(s.USER_SEQ

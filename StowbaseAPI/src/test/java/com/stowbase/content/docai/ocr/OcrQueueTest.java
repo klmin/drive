@@ -19,6 +19,7 @@ import com.stowbase.content.docai.extract.ExtractedText;
 import com.stowbase.content.docai.extract.TextExtractor;
 import com.stowbase.content.docai.metrics.DocumentAiMetrics;
 import com.stowbase.content.docai.model.DocumentIndexState;
+import com.stowbase.content.docai.model.DocumentIndexStatus;
 import com.stowbase.content.docai.repository.DocumentRepository;
 import com.stowbase.content.docai.source.DocumentSourceReader;
 import com.stowbase.content.docai.tenant.DocumentAiTenantPolicy;
@@ -302,6 +303,27 @@ class OcrQueueTest {
         assertThat(tx.<Boolean>execute(s -> queue.stopWaiting(indexed))).isTrue();
         assertThat(documentRepository.findIndex(heavy, 2).orElseThrow().outdatedText("pdf"))
                 .isTrue();
+    }
+
+    @Test
+    void 읽을_쪽을_적어_넣고_다_읽으면_비운다() {
+        long file = tx.execute(s -> StowbaseFixtures.of(jdbc).file(heavy, null, "scan.pdf"));
+        jdbc.update(
+                "UPDATE tb_resource SET resource_save_name = 'key' WHERE user_seq = ? AND resource_seq = ?",
+                heavy,
+                file);
+        var source = sourceReader.find(heavy, file).orElseThrow();
+
+        tx.executeWithoutResult(s -> documentRepository.requestOcr(source, List.of(3, 31)));
+        var waiting = documentRepository.findIndex(heavy, file).orElseThrow();
+        assertThat(waiting.status()).isEqualTo(DocumentIndexStatus.PENDING);
+        assertThat(waiting.ocrPages()).containsExactly(3, 31);
+
+        tx.executeWithoutResult(
+                s -> documentRepository.saveExtracted(source, List.of(), ExtractedText.plain("계약", true), 1));
+        var read = documentRepository.findIndex(heavy, file).orElseThrow();
+        assertThat(read.ocrPages()).isEmpty();
+        assertThat(read.truncated()).isTrue();
     }
 
     @Test

@@ -42,6 +42,11 @@ public record ExtractedText(
         return page + 1;
     }
 
+    /** 읽지 못한 쪽이 따로 있으면 일부만 읽은 것으로 남긴다 */
+    public ExtractedText truncatedIf(boolean more) {
+        return more && !truncated ? new ExtractedText(text, pageStarts, true, unreadable, unreadablePages) : this;
+    }
+
     /** 글꼴에 유니코드 대응이 없어 쪽을 가리지 않고 글자를 잃었다 */
     public boolean brokenFont() {
         return unreadable && unreadablePages.isEmpty();

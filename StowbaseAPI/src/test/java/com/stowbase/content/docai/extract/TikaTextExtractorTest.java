@@ -108,16 +108,24 @@ class TikaTextExtractorTest {
     }
 
     @Test
-    void 그림이_없거나_시간이_다_되거나_파일이_깨졌으면_고르지_않는다() throws Exception {
+    void 그림이_없거나_파일이_깨졌으면_고르지_않고_시간이_다_되면_보지_못한_쪽도_고른다() throws Exception {
         assertThat(new DrawnPageFinder(System.nanoTime() + 1_000_000_000L)
                         .find(
                                 Files.write(dir.resolve("a.pdf"), OcrFixtures.mixedPdf("text", "text")),
                                 List.of(1, 2, 9)))
                 .isEmpty();
         Path scan = Files.write(dir.resolve("b.pdf"), OcrFixtures.mixedPdf(OcrFixtures.SCANNED + "Scan"));
-        var late = new DrawnPageFinder(System.nanoTime() - 1);
-        assertThat(late.find(scan, List.of(1))).isEmpty();
-        assertThat(late.isIncomplete()).isTrue();
+        assertThat(new DrawnPageFinder(System.nanoTime() - 1).find(scan, List.of(1, 7)))
+                .containsExactly(1, 7);
+        var midway = new DrawnPageFinder(0) {
+            private int checks;
+
+            @Override
+            boolean expired() {
+                return ++checks > 2; // 열기 전, 1쪽을 보기 전 다음 — 1쪽을 보는 도중
+            }
+        };
+        assertThat(midway.find(dir.resolve("a.pdf"), List.of(1, 2))).containsExactly(1, 2);
         assertThat(new DrawnPageFinder(System.nanoTime() + 1_000_000_000L)
                         .find(Files.writeString(dir.resolve("c.pdf"), "broken"), List.of(1)))
                 .isEmpty();

@@ -119,7 +119,8 @@ public class DocumentExtractionService {
                         .map(DocumentIndexState::worthOcr)
                         .orElse(true),
                 false,
-                null);
+                null,
+                List.of());
         boolean readable = ocr.supports(job.ext());
         boolean retryOcr =
                 readable && state.filter(DocumentIndexState::worthOcr).isPresent();
@@ -138,13 +139,13 @@ public class DocumentExtractionService {
             return unavailable(job, DocumentIndexStatus.TOO_LARGE, null, "too_large");
         }
         if (!limits.supports(job.ext())) { // 이미지
-            return requestOcr(job);
+            return requestOcr(job, List.of());
         }
         return read(
                 job,
                 textExtractor,
                 text -> readable // 스캔본 PDF 등 — 글자가 그림으로만 있다
-                        ? requestOcr(job)
+                        ? requestOcr(job, ocr.choosePages(text.pageStarts().size(), text.unreadablePages()))
                         : unavailable(job, DocumentIndexStatus.FAILED, EMPTY_TEXT, "empty"));
     }
 
@@ -165,7 +166,8 @@ public class DocumentExtractionService {
                         .filter(s -> s.outdatedText(first.ext()))
                         .isPresent(),
                 true,
-                null);
+                null,
+                List.of());
         try {
             return read(
                     job,
@@ -202,11 +204,12 @@ public class DocumentExtractionService {
             return unavailable(job, DocumentIndexStatus.FAILED, OCR_CRASHED, "ocr_crashed");
         }
         try {
-            var pages =
-                    job.partial() == null ? List.<Integer>of() : job.partial().ocrPages();
+            var pages = job.ocrPages();
             return read(
                     job,
-                    (file, ext) -> ocr.extract(file, ext, pages),
+                    (file, ext) -> ocr.extract(file, ext, pages)
+                            // 저장해 둔 본문도 없이 고른 쪽만 읽으면 나머지 쪽은 본 적이 없다
+                            .truncatedIf(job.partial() == null && !pages.isEmpty()),
                     // 고른 쪽을 끝까지 봐도 글자가 없으면(사진) 저장해 둔 본문이 전부다
                     text -> job.partial() == null
                             ? unavailable(job, DocumentIndexStatus.FAILED, OCR_EMPTY, "ocr_empty")
@@ -250,10 +253,10 @@ public class DocumentExtractionService {
         if (source == null || !source.storageKey().equals(claim.contentKey())) {
             return null;
         }
-        DocumentIndexState partial = documentRepository
+        var waiting = documentRepository
                 .findIndex(claim.userSeq(), claim.resourceSeq())
-                .filter(s -> s.awaitingOcr(claim.contentKey()) && s.hasText())
-                .orElse(null);
+                .filter(s -> s.awaitingOcr(claim.contentKey()));
+        var partial = waiting.filter(DocumentIndexState::hasText).orElse(null);
         return new Job(
                 source,
                 extOf(source),
@@ -262,7 +265,8 @@ public class DocumentExtractionService {
                 current ->
                         current.filter(s -> s.awaitingOcr(claim.contentKey())).isPresent(),
                 partial != null,
-                partial);
+                partial,
+                waiting.map(DocumentIndexState::ocrPages).orElse(List.of()));
     }
 
     /**
@@ -271,6 +275,7 @@ public class DocumentExtractionService {
      * @param writable 결과를 반영해도 되는지 — 반영 직전의 상태로 판단한다
      * @param hasText  쓸 수 있는 본문이 이미 있다 — 본문을 얻지 못해도 지우지 않는다
      * @param partial OCR 을 기다리며 본문을 저장해 둔 상태(일부만 읽힌 PDF), 없으면 null
+     * @param ocrPages OCR 로 읽을 쪽, 비어 있으면 모든 쪽
      */
     private record Job(
             DocumentSource source,
@@ -279,7 +284,8 @@ public class DocumentExtractionService {
             int attempt,
             Predicate<Optional<DocumentIndexState>> writable,
             boolean hasText,
-            DocumentIndexState partial) {}
+            DocumentIndexState partial,
+            List<Integer> ocrPages) {}
 
     /** @return 본문을 꺼낼 파일. 없어졌거나 휴지통·폴더면 null — 색인 정리는 메타 이벤트가 한다 */
     private DocumentSource findTarget(int userSeq, long resourceSeq) {
@@ -303,9 +309,8 @@ public class DocumentExtractionService {
     }
 
     /** 대기열에 넣는다 — PENDING 인 행이 곧 대기열이다(OcrQueue) */
-    private Outcome requestOcr(Job job) {
-        boolean requested =
-                commit(job, s -> documentRepository.saveUnavailable(s, DocumentIndexStatus.PENDING, null, 0));
+    private Outcome requestOcr(Job job, List<Integer> pages) {
+        boolean requested = commit(job, s -> documentRepository.requestOcr(s, pages));
         return requested ? Outcome.OCR_REQUESTED : Outcome.SKIPPED;
     }
 
@@ -371,7 +376,7 @@ public class DocumentExtractionService {
             boolean saved = commit(job, s -> {
                 documentRepository.saveExtracted(s, withPartial(job, chunks), text, job.attempt());
                 if (job.partial() != null) {
-                    documentRepository.deleteSummary(s); // 기다리는 동안 일부만 보고 만든 요약
+                    documentRepository.discardDerived(s);
                 }
                 // 바꾸는 사이 옛 본문의 색인이 끝나 INDEXED 로 적었을 수 있다 — 그래도 다시 색인하게 한다
                 outboxAppender.append(

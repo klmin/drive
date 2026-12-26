@@ -42,6 +42,9 @@ class DocumentLabelServiceTest {
     private static final String VERSION = "v9";
     private static final DocumentLabels LABELS = new DocumentLabels(DocumentType.REPORT, List.of(DocumentTag.FINANCE));
 
+    /** OCR 을 기다리는 동안의 판 — 지금 판을 넘기면 저장되지 않는다 */
+    private static final int TEXT_FORMAT = DocumentIndexState.TEXT_FORMAT - 1;
+
     @Mock
     DocumentSourceReader sourceReader;
 
@@ -77,7 +80,8 @@ class DocumentLabelServiceTest {
 
     @Test
     void 추출한_내용의_key_로_저장한다() {
-        when(labelRepository.save(USER, FILE, KEY, LABELS, VERSION)).thenReturn(true);
+        when(labelRepository.save(USER, FILE, KEY, TEXT_FORMAT, LABELS, VERSION))
+                .thenReturn(true);
 
         assertThat(service.label(USER, FILE)).isTrue();
     }
@@ -93,7 +97,7 @@ class DocumentLabelServiceTest {
                         DocumentClassifier.NONE)
                 .label(USER, FILE);
 
-        verify(labelRepository).save(USER, FILE, KEY, DocumentLabels.EMPTY, "none");
+        verify(labelRepository).save(USER, FILE, KEY, TEXT_FORMAT, DocumentLabels.EMPTY, "none");
         assertThat(ChatModelClassifier.VERSION).isNotEqualTo("none"); // openai 로 바꾸고 백필하면 다시 분류한다
     }
 
@@ -133,7 +137,7 @@ class DocumentLabelServiceTest {
         when(classifier.classify("a.txt", "본문")).thenThrow(new IllegalStateException("429"));
 
         assertThatThrownBy(() -> service.label(USER, FILE)).hasMessage("429");
-        verify(labelRepository, never()).save(anyInt(), anyLong(), any(), any(), any());
+        verify(labelRepository, never()).save(anyInt(), anyLong(), any(), anyInt(), any(), any());
     }
 
     @Test
@@ -162,8 +166,7 @@ class DocumentLabelServiceTest {
     }
 
     private static DocumentIndexState state(DocumentIndexStatus status) {
-        return new DocumentIndexState(
-                USER, FILE, 2, KEY, status, 10, 1, false, null, null, 1, DocumentIndexState.TEXT_FORMAT, List.of());
+        return new DocumentIndexState(USER, FILE, 2, KEY, status, 10, 1, false, null, null, 1, TEXT_FORMAT, List.of());
     }
 
     private static DocumentSource source(String key) {

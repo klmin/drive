@@ -20,6 +20,8 @@ import java.time.Duration;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;
+import java.util.stream.IntStream;
+import java.util.stream.Stream;
 import lombok.extern.slf4j.Slf4j;
 
 /**
@@ -55,6 +57,21 @@ public class OcrTextExtractor implements TextExtractor {
     /** 이 서버가 이 형식의 그림 속 글자를 읽을 수 있는지 */
     public boolean supports(String ext) {
         return available && renderer.supports(ext);
+    }
+
+    /**
+     * 글자가 없는 PDF 에서 읽을 쪽 — 찾은 쪽이 먼저고, 상한까지 남는 자리는 앞쪽부터 채운다(찾는 기준에 못 미친 쪽에도 글자가 있을 수 있다)
+     *
+     * @return 상한 안이라 다 읽으면 빈 목록
+     */
+    public List<Integer> choosePages(int total, List<Integer> found) {
+        return total <= property.maxPages()
+                ? List.of()
+                : Stream.concat(found.stream(), IntStream.rangeClosed(1, total).boxed())
+                        .distinct()
+                        .limit(property.maxPages())
+                        .sorted()
+                        .toList();
     }
 
     /** 켰는데 엔진이 없는 서버인지 */

@@ -74,6 +74,21 @@ class OcrTextExtractorTest {
         var capped = extractor.extract(file(pdf), "pdf", List.of(2, 3, 4));
         assertThat(capped.text()).contains("Third").doesNotContain("Fourth");
         assertThat(capped.truncated()).isTrue();
+
+        assertThat(extractor.extract(file(pdf), "pdf", List.of(4, 9)).text())
+                .as("첨부 PDF 의 쪽 번호는 본문보다 클 수 있다")
+                .isEqualToIgnoringWhitespace("Fourth Page");
+        assertThat(extractor.extract(file(pdf), "pdf", List.of(9)).isBlank()).isTrue();
+    }
+
+    @Test
+    void 글자가_없는_PDF_는_찾은_쪽을_먼저_넣고_남는_자리는_앞쪽부터_채운다() {
+        var extractor = extractor(OcrFixtures.property(3, Duration.ofMinutes(2)), 1_000);
+
+        assertThat(extractor.choosePages(3, List.of(2))).as("다 읽는다").isEmpty();
+        assertThat(extractor.choosePages(9, List.of(8))).containsExactly(1, 2, 8);
+        assertThat(extractor.choosePages(9, List.of(5, 6, 7, 8))).containsExactly(5, 6, 7);
+        assertThat(extractor.choosePages(9, List.of())).containsExactly(1, 2, 3);
     }
 
     @Test

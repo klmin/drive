@@ -37,13 +37,20 @@ public interface DocumentRepository {
      */
     void settlePartial(int userSeq, long resourceSeq, boolean truncated);
 
-    /** 이 버전의 요약을 지운다 — 같은 내용에서 글자를 더 읽었을 때 */
-    void deleteSummary(DocumentSource source);
+    /** 일부만 보고 만든 요약을 지우고 분류를 다시 하게 한다 — 같은 내용에서 글자를 더 읽었을 때 */
+    void discardDerived(DocumentSource source);
+
+    /**
+     * 읽힌 글자가 없는 파일을 OCR 대기열에 넣는다 — 이전 청크는 지운다
+     *
+     * @param pages 읽을 쪽(1부터). 비어 있으면 모든 쪽
+     */
+    void requestOcr(DocumentSource source, List<Integer> pages);
 
     /** 다시 추출하지 못해 옛 본문을 그대로 쓴다 — 백필마다 되풀이하지 않게 지금 판으로 표시한다 */
     void keepText(int userSeq, long resourceSeq);
 
-    /** 본문이 없는 상태(FAILED·UNSUPPORTED·TOO_LARGE, OCR 대기 PENDING) 반영 — 이전 청크는 지운다(옛 내용으로 답하지 않게) */
+    /** 본문이 없는 상태(FAILED·UNSUPPORTED·TOO_LARGE) 반영 — 이전 청크는 지운다(옛 내용으로 답하지 않게) */
     void saveUnavailable(DocumentSource source, DocumentIndexStatus status, String failReason, int attempt);
 
     /** 줄 끝 표시({@link ExtractedText#LINE_END})는 공백으로 바꿔 준다 */

@@ -37,7 +37,10 @@ class PdfDecoder implements SourceDecoder {
             renderer.setSubsamplingAllowed(true);
             var pages = spec.pages().isEmpty()
                     ? IntStream.range(0, total).toArray()
-                    : spec.pages().stream().mapToInt(page -> page - 1).toArray();
+                    : spec.pages().stream()
+                            .mapToInt(page -> page - 1)
+                            .filter(page -> page < total)
+                            .toArray();
             for (int page : Arrays.copyOf(pages, Math.min(pages.length, spec.maxPages()))) {
                 var box = document.getPage(page).getCropBox();
                 float longest = Math.max(box.getWidth(), box.getHeight());

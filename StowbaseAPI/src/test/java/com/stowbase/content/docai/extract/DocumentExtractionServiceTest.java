@@ -109,7 +109,7 @@ class DocumentExtractionServiceTest {
         when(ocr.supports("png")).thenReturn(true);
 
         assertThat(service.extract(1, 2, AT)).isEqualTo(Outcome.OCR_REQUESTED);
-        verifySaved(DocumentIndexStatus.PENDING, null, 0);
+        verify(documentRepository).requestOcr(any(), eq(List.of()));
         verify(storage, never()).getFileData(any());
         verifyNoInteractions(outbox);
     }
@@ -124,6 +124,44 @@ class DocumentExtractionServiceTest {
 
         when(ocr.supports("pdf")).thenReturn(true);
         assertThat(service.extract(1, 2, AT)).isEqualTo(Outcome.OCR_REQUESTED);
+    }
+
+    @Test
+    void 글자가_없는_PDF_도_고른_쪽을_대기열에_남긴다() throws Exception {
+        file("pdf", null);
+        when(ocr.supports("pdf")).thenReturn(true);
+        when(textExtractor.extract(any(), eq("pdf")))
+                .thenReturn(new ExtractedText("\n", List.of(0, 0, 0), false, true, List.of(3)));
+        when(ocr.choosePages(3, List.of(3))).thenReturn(List.of(1, 3));
+
+        assertThat(service.extract(1, 2, AT)).isEqualTo(Outcome.OCR_REQUESTED);
+        verify(documentRepository).requestOcr(any(), eq(List.of(1, 3)));
+    }
+
+    @Test
+    void 저장해_둔_본문_없이_고른_쪽만_읽으면_일부만_읽었다고_남긴다() throws Exception {
+        file(
+                "pdf",
+                new DocumentIndexState(
+                        1,
+                        2,
+                        1,
+                        "key",
+                        DocumentIndexStatus.PENDING,
+                        0,
+                        0,
+                        false,
+                        null,
+                        null,
+                        0,
+                        DocumentIndexState.TEXT_FORMAT,
+                        List.of(31)));
+        when(ocr.supports("pdf")).thenReturn(true);
+        var text = ExtractedText.plain("계약", false);
+        when(ocr.extract(any(), eq("pdf"), eq(List.of(31)))).thenReturn(text);
+
+        assertThat(service.recognize(claim(1))).isEqualTo(Outcome.EXTRACTED);
+        verify(documentRepository).saveExtracted(any(), any(), eq(ExtractedText.plain("계약", true)), eq(1));
     }
 
     @Test
@@ -449,7 +487,7 @@ class DocumentExtractionServiceTest {
         assertThat(saved.getValue())
                 .extracting(DocumentChunk::chunkNo, DocumentChunk::content, DocumentChunk::pageNo)
                 .containsExactly(tuple(0, "계약 본문", 1), tuple(1, "부속 합의", 5));
-        verify(documentRepository).deleteSummary(any());
+        verify(documentRepository).discardDerived(any());
         verify(outbox).append(OutboxEvent.extracted(1, 2, AT, true));
     }
 
@@ -579,6 +617,7 @@ class DocumentExtractionServiceTest {
     private void verifyNothingSaved() {
         verify(documentRepository, never()).saveExtracted(any(), any(), any(), anyInt());
         verify(documentRepository, never()).saveUnavailable(any(), any(), any(), anyInt());
+        verify(documentRepository, never()).requestOcr(any(), any());
     }
 
     private void file(String ext, DocumentIndexState state) {

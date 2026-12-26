@@ -36,8 +36,9 @@ public class DocumentLabelRepository {
                         .and(i.LABEL_VERSION.eq(version)));
     }
 
-    /** @return 그 사이 내용이 바뀌었으면 저장하지 않고 false */
-    public boolean save(int userSeq, long resourceSeq, String contentKey, DocumentLabels labels, String version) {
+    /** @return 그 사이 내용이 바뀌었거나 같은 내용의 본문을 다시 만들었으면(textFormat 이 다름) 저장하지 않고 false */
+    public boolean save(
+            int userSeq, long resourceSeq, String contentKey, int textFormat, DocumentLabels labels, String version) {
         var i = TB_DOCUMENT_INDEX;
         return dsl.update(i)
                         .set(
@@ -48,6 +49,7 @@ public class DocumentLabelRepository {
                         .set(i.LABEL_VERSION, version)
                         .where(i.USER_SEQ.eq(userSeq).and(i.RESOURCE_SEQ.eq(resourceSeq)))
                         .and(i.CONTENT_KEY.eq(contentKey))
+                        .and(i.TEXT_FORMAT.eq(textFormat))
                         .and(i.STATUS.in(DocumentIndexStatus.HAS_CHUNKS))
                         .execute()
                 == 1;

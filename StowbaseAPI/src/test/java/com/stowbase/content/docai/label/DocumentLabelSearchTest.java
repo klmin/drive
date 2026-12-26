@@ -7,6 +7,8 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 import com.stowbase.abstracts.AbstractMvcTest;
 import com.stowbase.common.StowbaseFixtures;
 import com.stowbase.common.StowbaseFixtures.Perm;
+import com.stowbase.content.docai.repository.DocumentRepository;
+import com.stowbase.content.docai.source.DocumentSourceReader;
 import com.stowbase.content.docai.tenant.DocumentAiTenantPolicy;
 import com.stowbase.drive.resource.insight.DocumentLabels;
 import com.stowbase.drive.resource.insight.DocumentTag;
@@ -53,6 +55,12 @@ class DocumentLabelSearchTest extends AbstractMvcTest {
 
     @Autowired
     DocumentLabelRepository labelRepository;
+
+    @Autowired
+    DocumentRepository documentRepository;
+
+    @Autowired
+    DocumentSourceReader sourceReader;
 
     @Autowired
     HostTenantCache hostTenantCache;
@@ -143,7 +151,7 @@ class DocumentLabelSearchTest extends AbstractMvcTest {
         assertThat(search("dt", "CONTRACT")).isEmpty();
         assertThat(detailType(ME, file)).isNull();
         // 옛 내용을 분류하던 작업이 늦게 끝나도 새 내용에 붙지 않는다
-        assertThat(labelRepository.save(ME, file, "new-key", CONTRACT, "v1")).isFalse();
+        assertThat(labelRepository.save(ME, file, "new-key", 1, CONTRACT, "v1")).isFalse();
     }
 
     /** 롤링 배포 중 분류를 모르는 옛 추출기 — content_key 만 바꾼다 */
@@ -161,9 +169,26 @@ class DocumentLabelSearchTest extends AbstractMvcTest {
         assertThat(labelRepository.isLabelled(ME, file, "new-key", "v1")).isFalse(); // 다시 분류한다
         assertThat(labelRepository.findUnlabelled(ME, List.of(file))).containsExactly(file);
 
-        labelRepository.save(ME, file, "new-key", new DocumentLabels(DocumentType.REPORT, List.of()), "v1");
+        labelRepository.save(ME, file, "new-key", 1, new DocumentLabels(DocumentType.REPORT, List.of()), "v1");
         assertThat(detailType(ME, file)).isEqualTo("REPORT");
         assertThat(labelRepository.findUnlabelled(ME, List.of(file))).isEmpty();
+    }
+
+    @Test
+    void OCR_로_글자를_더_읽으면_일부만_보고_한_분류를_버리고_다시_분류한다() throws Exception {
+        long file = labelled(ME, null, CONTRACT);
+        jdbc.update("UPDATE tb_document_index SET text_format = 4 WHERE user_seq = ? AND resource_seq = ?", ME, file);
+
+        documentRepository.discardDerived(sourceReader.find(ME, file).orElseThrow());
+
+        assertThat(detailType(ME, file)).isNull();
+        assertThat(labelRepository.isLabelled(ME, file, "label-" + file, ChatModelClassifier.VERSION))
+                .isFalse();
+        assertThat(labelRepository.save(ME, file, "label-" + file, 3, CONTRACT, "v1"))
+                .as("일부 본문을 분류하던 작업이 늦게 끝나도 남지 않는다")
+                .isFalse();
+        assertThat(labelRepository.save(ME, file, "label-" + file, 4, CONTRACT, "v1"))
+                .isTrue();
     }
 
     @Test
@@ -268,7 +293,7 @@ class DocumentLabelSearchTest extends AbstractMvcTest {
                 user,
                 file,
                 key);
-        assertThat(labelRepository.save(user, file, key, labels, version)).isTrue();
+        assertThat(labelRepository.save(user, file, key, 1, labels, version)).isTrue();
         return file;
     }
 
