@@ -37,6 +37,7 @@ import org.apache.poi.openxml4j.opc.OPCPackage;
 import org.apache.poi.openxml4j.opc.PackageAccess;
 import org.apache.poi.openxml4j.opc.PackagePart;
 import org.apache.poi.openxml4j.opc.PackageRelationshipTypes;
+import org.apache.poi.openxml4j.util.ZipSecureFile;
 import org.apache.poi.poifs.crypt.Decryptor;
 import org.apache.poi.poifs.filesystem.FileMagic;
 import org.apache.poi.poifs.filesystem.POIFSFileSystem;
@@ -71,6 +72,12 @@ public class WorkbookReader {
     static final int MAX_SHEET_NAME = 100;
 
     private static final String WORKBOOK = "Workbook";
+
+    static {
+        // POI 기본값 1,000 은 그림이 많은 엑셀에 모자란다. JVM 에 하나뿐인 값이라 Tika 의 OOXMLParser 가 정하는 값과 맞춘다
+        // (맞추지 않으면 Tika 가 먼저 쓰였는지에 따라 같은 파일이 읽히기도 하고 실패하기도 한다)
+        ZipSecureFile.setMaxFileCount(10_000);
+    }
 
     private final BoundedParser parser;
     /** 읽는 글자 수 상한 */
@@ -107,10 +114,10 @@ public class WorkbookReader {
                 try (InputStream sheet = sheets.next()) {
                     cells.startSheet(sheets.getSheetName());
                     var xml = XMLHelper.newXMLReader();
-                    xml.setContentHandler(new SheetXml(
-                            new XSSFSheetXMLHandler(
-                                    styles, strings, new XlsxCells(cells), new DataFormatter(Locale.US), false),
-                            writeLimit));
+                    var sheetCells = new XlsxCells(cells);
+                    var handler =
+                            new XSSFSheetXMLHandler(styles, strings, sheetCells, new DataFormatter(Locale.US), false);
+                    xml.setContentHandler(new SheetXml(handler, sheetCells, writeLimit));
                     xml.parse(new InputSource(sheet));
                 }
             }
@@ -202,6 +209,8 @@ public class WorkbookReader {
         private final Cells cells;
         private int row;
         private int column;
+        /** 읽는 칸이 오류 칸인지 — POI 는 값 앞에 ERROR: 를 붙이는데 글자 칸에도 같은 글이 있을 수 있다 */
+        private boolean error;
 
         @Override
         public void startRow(int rowNum) {
@@ -215,7 +224,7 @@ public class WorkbookReader {
         @Override
         public void cell(String reference, String value, XSSFComment comment) {
             column = reference == null ? column + 1 : new CellReference(reference).getCol(); // 주소는 생략할 수 있다
-            cells.add(row, column, value != null && value.startsWith(ERROR + "#") ? value.substring(6) : value);
+            cells.add(row, column, error && value.startsWith(ERROR) ? value.substring(ERROR.length()) : value);
         }
     }
 
@@ -305,14 +314,16 @@ public class WorkbookReader {
         }
     }
 
-    /** 시트 XML 을 넘기며 취소와 칸 하나의 길이를 본다 — 뒤의 핸들러는 칸이 끝날 때까지 글자를 모으기만 한다 */
+    /** 시트 XML 을 넘기며 취소, 칸의 종류, 칸 하나의 길이를 본다 — 뒤의 핸들러는 칸이 끝날 때까지 글자를 모으기만 한다 */
     private static final class SheetXml extends DefaultHandler {
 
-        private final ContentHandler cells;
+        private final ContentHandler handler;
+        private final XlsxCells cells;
         private final int limit;
         private int chars;
 
-        SheetXml(ContentHandler cells, int limit) {
+        SheetXml(ContentHandler handler, XlsxCells cells, int limit) {
+            this.handler = handler;
             this.cells = cells;
             this.limit = limit;
         }
@@ -322,13 +333,14 @@ public class WorkbookReader {
             checkInterrupted();
             if ("c".equals(localName)) {
                 chars = 0;
+                cells.error = "e".equals(attributes.getValue("t"));
             }
-            cells.startElement(uri, localName, name, attributes);
+            handler.startElement(uri, localName, name, attributes);
         }
 
         @Override
         public void endElement(String uri, String localName, String name) throws SAXException {
-            cells.endElement(uri, localName, name);
+            handler.endElement(uri, localName, name);
         }
 
         @Override
@@ -337,7 +349,7 @@ public class WorkbookReader {
             if (chars > limit) {
                 throw new LimitReached();
             }
-            cells.characters(ch, start, length);
+            handler.characters(ch, start, length);
         }
     }
 

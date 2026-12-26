@@ -82,6 +82,18 @@ class WorkbookReaderTest {
     }
 
     @Test
+    void 글자_칸에_적힌_ERROR_는_그대로_둔다() throws Exception {
+        try (var book = new XSSFWorkbook()) {
+            var row = book.createSheet("s").createRow(0);
+            row.createCell(0).setCellValue("ERROR:#N/A");
+            row.createCell(1).setCellErrorValue(FormulaError.NA.getCode());
+
+            assertThat(cells(reader.read(write(book)).orElseThrow()))
+                    .containsExactly(Map.entry("s", List.of("1{0=ERROR:#N/A, 1=#N/A}")));
+        }
+    }
+
+    @Test
     void 시트에_끼운_차트의_값은_칸으로_읽지_않는다() throws Exception {
         try (var book = new XSSFWorkbook()) {
             var sheet = book.createSheet("차트");
