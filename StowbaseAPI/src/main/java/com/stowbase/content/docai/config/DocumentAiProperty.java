@@ -181,7 +181,7 @@ public record DocumentAiProperty(
      *                          이 아래는 버려야 '근거 없음'(LLM 호출 생략)이 성립한다. 0.2 는 text-embedding-3-small 실측값
      *                          (관련 질문 최저 0.20, 무관 질문 0.16~0.37 — 겹치는 구간은 LLM 이 '자료에 없음'으로 거른다)
      * @param minTermMatchPercent 키워드(BM25) 후보가 포함해야 하는 질문 낱말 비율(%) — 낱말이 2개 이하면 모두.
-     *                          흔한 낱말 하나('일정')만 겹친 문서가 근거가 되지 않게
+     *                          흔한 낱말 하나('일정')만 겹친 문서가 근거가 되지 않게. 33 이하면 낱말 3개 질문이 하나만 겹쳐도 통과한다
      * @param maxQuestionLength 질문 글자 수 상한
      * @param maxOutputTokens   답변 토큰 상한
      * @param historyTurns      후속 질문 재작성·답변 맥락에 넣는 최근 턴 수
@@ -193,7 +193,7 @@ public record DocumentAiProperty(
             @DefaultValue("6") int evidences,
             @DefaultValue("4") int maxChunksPerFile,
             @DefaultValue("0.2") double minSimilarity,
-            @DefaultValue("60") int minTermMatchPercent,
+            @DefaultValue("40") int minTermMatchPercent,
             @DefaultValue("1000") int maxQuestionLength,
             @DefaultValue("1000") int maxOutputTokens,
             @DefaultValue("3") int historyTurns,

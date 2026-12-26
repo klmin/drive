@@ -564,6 +564,18 @@ class DocumentAiPipelineIntegrationTest {
         QaAnswer answer = qaService.ask(user, StowbaseFixtures.DEFAULT_TENANT, "화성 탐사선 발사 매출 일정");
 
         assertThat(answer.status()).isEqualTo(QaStatus.NO_SOURCES);
+        // 낱말 3개면 2개가 맞아야 한다 — 비율을 33% 이하로 내리면 하나(sales)만 겹쳐도 통과한다(영문이라 분석기와 무관하게 낱말 3개)
+        long english = commit(f -> f.file(user, null, "unrelated-en.txt"));
+        attachContent(user, english, "sales report draft for the second quarter with regional numbers and notes");
+        emit(OutboxEvent.contentChanged(user, english));
+        awaitStatus(user, english, "INDEXED");
+        assertThat(qaService
+                        .ask(user, StowbaseFixtures.DEFAULT_TENANT, "walrus sales trombone")
+                        .status())
+                .isEqualTo(QaStatus.NO_SOURCES);
+        assertThat(qaService.evidences(user, StowbaseFixtures.DEFAULT_TENANT, "walrus sales report", Set.of()))
+                .extracting(ChunkHit::resourceSeq)
+                .contains(english);
     }
 
     @Test
