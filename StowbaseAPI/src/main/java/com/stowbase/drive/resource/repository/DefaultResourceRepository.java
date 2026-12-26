@@ -23,6 +23,7 @@ import com.stowbase.drive.resource.query.ResourcesUserUpdateQuery;
 import com.stowbase.identity.user.enums.UserStatus;
 import java.util.List;
 import java.util.Objects;
+import java.util.Set;
 import lombok.RequiredArgsConstructor;
 import org.jooq.Condition;
 import org.jooq.DSLContext;
@@ -97,16 +98,7 @@ public class DefaultResourceRepository implements ResourceRepository {
      */
     @Override
     public ResourceCopyNumbers lockMaxCopyNumbers(ResourceLockQuery q) {
-        Condition condition = TB_RESOURCE
-                .USER_SEQ
-                .eq(q.getUserSeq())
-                .and(TB_RESOURCE.RESOURCE_TYPE.eq(q.getResourceType()))
-                .and(TB_RESOURCE.IS_DELETE.eq(q.getIsDelete()))
-                .and(q.getResourceSeq() == null ? noCondition() : TB_RESOURCE.RESOURCE_SEQ.ne(q.getResourceSeq()))
-                .and(
-                        q.getParentFolderSeq() == null
-                                ? TB_RESOURCE.PARENT_FOLDER_SEQ.isNull()
-                                : TB_RESOURCE.PARENT_FOLDER_SEQ.eq(q.getParentFolderSeq()))
+        Condition condition = inNamingScope(q)
                 .and(TB_RESOURCE
                         .RESOURCE_NAME
                         .eq(q.getOriginalFileName())
@@ -128,6 +120,33 @@ public class DefaultResourceRepository implements ResourceRepository {
                                 copyNumber)))
                 .from(s)
                 .fetchSingle(r -> new ResourceCopyNumbers(r.value1(), r.value2()));
+    }
+
+    @Override
+    public boolean existsName(ResourceLockQuery q, String resourceName) {
+        return dsl.fetchExists(TB_RESOURCE, inNamingScope(q).and(TB_RESOURCE.RESOURCE_NAME.eq(resourceName)));
+    }
+
+    @Override
+    public Set<String> findNamesStartingWith(ResourceLockQuery q, String prefix) {
+        return dsl.select(TB_RESOURCE.RESOURCE_NAME)
+                .from(TB_RESOURCE)
+                .where(inNamingScope(q).and(TB_RESOURCE.RESOURCE_NAME.startsWith(prefix)))
+                .fetchSet(TB_RESOURCE.RESOURCE_NAME);
+    }
+
+    /** 이름이 겹치면 안 되는 범위 — 소유자·종류·삭제 여부·부모(없으면 루트), resourceSeq 가 있으면 자기 행 제외 */
+    private static Condition inNamingScope(ResourceLockQuery q) {
+        return TB_RESOURCE
+                .USER_SEQ
+                .eq(q.getUserSeq())
+                .and(TB_RESOURCE.RESOURCE_TYPE.eq(q.getResourceType()))
+                .and(TB_RESOURCE.IS_DELETE.eq(q.getIsDelete()))
+                .and(q.getResourceSeq() == null ? noCondition() : TB_RESOURCE.RESOURCE_SEQ.ne(q.getResourceSeq()))
+                .and(
+                        q.getParentFolderSeq() == null
+                                ? TB_RESOURCE.PARENT_FOLDER_SEQ.isNull()
+                                : TB_RESOURCE.PARENT_FOLDER_SEQ.eq(q.getParentFolderSeq()));
     }
 
     /**

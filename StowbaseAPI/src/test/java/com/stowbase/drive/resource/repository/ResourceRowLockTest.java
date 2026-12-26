@@ -7,6 +7,7 @@ import com.stowbase.drive.resource.entity.Resource;
 import com.stowbase.drive.resource.enums.ResourceType;
 import java.time.Instant;
 import java.util.List;
+import java.util.UUID;
 import java.util.concurrent.CompletableFuture;
 import java.util.concurrent.ExecutionException;
 import java.util.concurrent.TimeUnit;
@@ -53,14 +54,16 @@ class ResourceRowLockTest {
     }
 
     private void commitFile() {
+        // 같은 위치에 여러 개를 넣으므로 이름을 매번 다르게(uniq_resource_name)
+        String name = "lock-res-" + UUID.randomUUID() + ".txt";
         transactionTemplate.executeWithoutResult(s -> {
             Resource r = Resource.builder()
                     .userSeq(ADMIN)
                     .ownerSeq(ADMIN)
                     .latestOwnerSeq(ADMIN)
                     .resourceType(ResourceType.FILE)
-                    .resourceName("lock-res.txt")
-                    .originalFileName("lock-res.txt")
+                    .resourceName(name)
+                    .originalFileName(name)
                     .copyNumber(0)
                     .ext("txt")
                     .contentType("text/plain")

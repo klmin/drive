@@ -141,4 +141,5 @@ public class Indexes {
     public static final Index IDX_USER_TENANT = Internal.createIndex(DSL.name("idx_user_tenant"), TbUser.TB_USER, new OrderField[] { TbUser.TB_USER.TENANT_SEQ }, false);
     public static final Index IDX_USER_USER_ID = Internal.createIndex(DSL.name("idx_user_user_id"), TbUser.TB_USER, new OrderField[] { TbUser.TB_USER.USER_ID }, false);
     public static final Index IDX_USER_USER_NAME = Internal.createIndex(DSL.name("idx_user_user_name"), TbUser.TB_USER, new OrderField[] { TbUser.TB_USER.USER_NAME }, false);
+    public static final Index UNIQ_RESOURCE_NAME = Internal.createIndex(DSL.name("uniq_resource_name"), TbResource.TB_RESOURCE, new OrderField[] { TbResource.TB_RESOURCE.USER_SEQ, TbResource.TB_RESOURCE.PARENT_FOLDER_SEQ, TbResource.TB_RESOURCE.RESOURCE_TYPE, TbResource.TB_RESOURCE.RESOURCE_NAME }, true);
 }

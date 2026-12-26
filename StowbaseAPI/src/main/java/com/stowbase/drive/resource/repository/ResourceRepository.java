@@ -13,6 +13,7 @@ import com.stowbase.drive.resource.query.ResourcePathUpdateQuery;
 import com.stowbase.drive.resource.query.ResourceRestoreChildQuery;
 import com.stowbase.drive.resource.query.ResourcesUserUpdateQuery;
 import java.util.List;
+import java.util.Set;
 
 /**
  * 쓰기 + 쓰기 흐름 안의 읽기(고칠 행 로드·잠금·복사본 번호 집계). Service 가 주입. 읽기 전용 조회는 {@link ResourceQueryRepository}.
@@ -32,6 +33,12 @@ public interface ResourceRepository {
     void flush();
     /** 같은 폴더의 동명(원본/표시 이름) 행을 FOR UPDATE 로 잠근 뒤 복사본 번호 MAX 집계 */
     ResourceCopyNumbers lockMaxCopyNumbers(ResourceLockQuery query);
+
+    /** 같은 위치에 이 이름이 이미 있는지 — {@link #lockMaxCopyNumbers} 와 같은 범위(resourceSeq 가 있으면 자기 행 제외). 이름 자리 잠금을 쥐고 부른다 */
+    boolean existsName(ResourceLockQuery query, String resourceName);
+
+    /** {@link #existsName} 과 같은 범위에서 이 접두사로 시작하는 이름 전부 */
+    Set<String> findNamesStartingWith(ResourceLockQuery query, String prefix);
     /** 버전 작업용 FOR UPDATE — 미삭제 리소스 행을 잠그고 값(DTO)으로 돌려준다. 없으면 null */
     ResourceDetailData lockResourceForVersioning(long resourceSeq, int userSeq);
     /** 휴지통 보내기·영구 삭제 전 대상 행 FOR UPDATE + 상세(값) — 미삭제·소유 계정 노출 가능. 없으면 null */

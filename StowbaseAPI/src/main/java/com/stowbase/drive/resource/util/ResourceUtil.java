@@ -26,7 +26,8 @@ import org.springframework.web.servlet.mvc.method.annotation.StreamingResponseBo
 @Slf4j
 public class ResourceUtil {
 
-    private static final Pattern LAST_NUMBER_PATTERN = Pattern.compile("^(.*) \\((\\d+)\\)(\\.[^.]*)?$");
+    /** 복사본 번호는 9자리까지 — 더 긴 숫자는 이름의 일부로 본다(int 를 넘거나 다음 번호가 넘치지 않게) */
+    private static final Pattern LAST_NUMBER_PATTERN = Pattern.compile("^(.*) \\((\\d{1,9})\\)(\\.[^.]*)?$");
 
     public static FileExtractResult extract(MultipartFile file) {
 

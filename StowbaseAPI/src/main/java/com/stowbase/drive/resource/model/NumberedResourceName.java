@@ -63,8 +63,11 @@ public class NumberedResourceName {
      */
     public static NumberedResourceName incrementedCopy(
             String ext, String baseFileName, String originalFileName, int previousCopyNumber) {
-        return incrementedCopyWithExtension(
-                ext, baseFileName, originalFileName, previousCopyNumber + FIRST_INCREMENTED_NUMBER);
+        // 예전에 저장된 int 최댓값 번호 다음은 처음부터 — 넘쳐서 음수가 되지 않게
+        int nextNumber = previousCopyNumber == Integer.MAX_VALUE
+                ? FIRST_INCREMENTED_NUMBER
+                : previousCopyNumber + FIRST_INCREMENTED_NUMBER;
+        return incrementedCopyWithExtension(ext, baseFileName, originalFileName, nextNumber);
     }
 
     /**

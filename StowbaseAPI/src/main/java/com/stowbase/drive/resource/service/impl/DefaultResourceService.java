@@ -333,10 +333,24 @@ public class DefaultResourceService implements ResourceService {
     }
 
     private void applyCopyNameToResource(
-            Resource resource, ResourceCopyNumbers resourceCopyNumbers, NumberedNameRequestDto numberedNameRequestDto) {
-        var copyResource = this.generateNumberedName(resourceCopyNumbers, numberedNameRequestDto);
+            Resource resource, ResourceLockQuery scope, NumberedNameRequestDto numberedNameRequestDto) {
+        var copyNumbers = resourcerepository.lockMaxCopyNumbers(scope);
+        var numbered = generateNumberedName(copyNumbers, numberedNameRequestDto);
+        // 원하는 이름이 이미 있어 번호를 붙였을 때만 — 다음 번호 이름도 다른 원본에서 온 파일이 쓰고 있을 수 있다(예: "v1 (1).2 (3)"). 빈 번호까지 넘어간다
+        if (copyNumbers.resourceNameMax() != null && resourcerepository.existsName(scope, numbered.getResourceName())) {
+            // 잠금을 쥔 채 번호마다 조회하지 않게 쓰인 이름을 한 번에 읽는다
+            var takenNames = resourcerepository.findNamesStartingWith(
+                    scope, numberedNameRequestDto.originalFileNameWithOutExt() + " (");
+            while (takenNames.contains(numbered.getResourceName())) {
+                numbered = NumberedResourceName.incrementedCopy(
+                        numberedNameRequestDto.ext(),
+                        numberedNameRequestDto.originalFileNameWithOutExt(),
+                        numberedNameRequestDto.originalFileName(),
+                        numbered.getCopyNumber());
+            }
+        }
         resource.changeCopyResource(
-                copyResource.getResourceName(), copyResource.getOriginalFileName(), copyResource.getCopyNumber());
+                numbered.getResourceName(), numbered.getOriginalFileName(), numbered.getCopyNumber());
     }
 
     @Override
@@ -351,7 +365,6 @@ public class DefaultResourceService implements ResourceService {
                 resource.getParentFolderSeq(),
                 resource.getOriginalFileName(),
                 resource.getIsDelete());
-        var resourceCopyNumbers = resourcerepository.lockMaxCopyNumbers(resourceLockQuery);
 
         var numberedNameRequestDto = new NumberedNameRequestDto(
                 dto.isCopyFile(),
@@ -360,7 +373,7 @@ public class DefaultResourceService implements ResourceService {
                 dto.getCopyNumber(),
                 dto.getExt(),
                 dto.getOriginalFileNameWithoutExt());
-        applyCopyNameToResource(resource, resourceCopyNumbers, numberedNameRequestDto);
+        applyCopyNameToResource(resource, resourceLockQuery, numberedNameRequestDto);
         resource.applyShareToken(resourceShareTokenService.createNewToken());
 
         var saved = resourcerepository.save(resource);
@@ -413,7 +426,7 @@ public class DefaultResourceService implements ResourceService {
     /**
      * 이름을 정할 자리 잠금(규칙 9, §8.2) — 부모 폴더 행, 루트면 사용자 행을 FOR NO KEY UPDATE. 이름 넘버링·중복 검사 전에 부른다.
      * 잠금 순서는 위에서 아래로(자리 → 대상 → 하위) — 대상이 있는 경로는 {@link #lockCurrentScopeBeforeTarget} 로 먼저 잡고, 대상 잠금 뒤 여기서 한 번 더(이미 쥔 잠금이면 대기 없음).
-     * 이름 유니크 인덱스가 없어 이 잠금이 같은 위치의 동시 이름 결정(같은 이름 두 개)을 막는 유일한 장치다. 부모가 살아 있는 폴더가 아니면 NOT_FOUND.
+     * 이 잠금이 있어야 뒤 요청이 앞 커밋을 보고 다음 번호를 고른다. 빠뜨리면 유니크 인덱스(uniq_resource_name)가 중복 저장을 오류로 막는다. 부모가 살아 있는 폴더가 아니면 NOT_FOUND.
      */
     private void lockNamingScope(Long parentFolderSeq, int userSeq) {
         if (parentFolderSeq == null) {
@@ -524,7 +537,6 @@ public class DefaultResourceService implements ResourceService {
                 resource.getParentFolderSeq(),
                 resource.getOriginalFileName(),
                 resource.getIsDelete());
-        var resourceCopyNumbers = resourcerepository.lockMaxCopyNumbers(resourceLockQuery);
 
         var numberedNameRequestDto = new NumberedNameRequestDto(
                 dto.isCopyFolder(),
@@ -533,7 +545,7 @@ public class DefaultResourceService implements ResourceService {
                 dto.getCopyNumber(),
                 null,
                 dto.getOriginalFolderName());
-        applyCopyNameToResource(resource, resourceCopyNumbers, numberedNameRequestDto);
+        applyCopyNameToResource(resource, resourceLockQuery, numberedNameRequestDto);
         var token = resourceShareTokenService.createNewToken();
         resource.applyShareToken(token);
 
@@ -557,14 +569,15 @@ public class DefaultResourceService implements ResourceService {
         var userSeq = dto.getUserSeq();
 
         // 고칠 행 = 관리 엔티티 한 번 로드(W10, 7-8) — 감사 "변경 전" 이름·부모도 여기서 읽는다(구 감사용 findResource DTO 재조회 + 메모리 엔티티 + 리포 재로드).
-        // 조건은 구 findResource 와 같음(미삭제·소유 계정 노출, 타입 무관) — 없으면 NOT_FOUND. 첫 로드에서 잠금(10-14 — 같은 행 동시 변경 직렬화, 고칠 행 잠금 규칙
+        // 조건은 미삭제·소유 계정 노출·파일 — 폴더는 하위 경로도 고쳐야 해 folderRenameWithChildFolders 로만 바꾼다. 없으면 NOT_FOUND. 첫 로드에서 잠금(10-14 —
+        // 같은 행 동시 변경 직렬화, 고칠 행 잠금 규칙
         // 통일)
         // ncp=AUTO 는 잠김 확인을 건너뛴다(구 @CheckResourceLock 의 nameConflictPolicy 분기 그대로 — 잠금을 쥔 편집기 자신의 이름 변경)
         // 위에서 아래로 잠금 — 이름 정할 자리(현재 부모)를 대상보다 먼저(부모 폴더 이름 변경이 하위를 고치며 대상을 기다리는 것과 순환하지 않게)
         lockCurrentScopeBeforeTarget(resourceSeq, userSeq, true);
         var entity = nameConflictPolicy == NameConflictPolicy.AUTO
-                ? lockForChange(resourceSeq, userSeq, null, false)
-                : lockForChangeUnlocked(resourceSeq, userSeq, null, false);
+                ? lockForChange(resourceSeq, userSeq, ResourceType.FILE, false)
+                : lockForChangeUnlocked(resourceSeq, userSeq, ResourceType.FILE, false);
         var beforeName = entity.getResourceName();
         var parentFolderSeq = entity.getParentFolderSeq();
         // 이름 정할 자리 잠금(대상 행 다음, 규칙 8·9) — 같은 폴더의 동시 이름 변경이 둘 다 중복 검사를 통과하지 않게
@@ -589,7 +602,6 @@ public class DefaultResourceService implements ResourceService {
 
                 var resourceLockQuery = resourceConverter.toResourceLockQuery(
                         resourceSeq, userSeq, ResourceType.FILE, parentFolderSeq, dto.getOriginalFileName(), false);
-                var resourceCopyNumbers = resourcerepository.lockMaxCopyNumbers(resourceLockQuery);
                 var numberedNameRequestDto = new NumberedNameRequestDto(
                         dto.isCopyFile(),
                         dto.getOriginalFileName(),
@@ -597,7 +609,7 @@ public class DefaultResourceService implements ResourceService {
                         dto.getCopyNumber(),
                         dto.getExt(),
                         dto.getOriginalFileNameWithoutExt());
-                applyCopyNameToResource(entity, resourceCopyNumbers, numberedNameRequestDto);
+                applyCopyNameToResource(entity, resourceLockQuery, numberedNameRequestDto);
             }
         }
 
@@ -682,7 +694,6 @@ public class DefaultResourceService implements ResourceService {
 
         ResourceLockQuery resourceLockQuery = resourceConverter.toResourceLockQuery(
                 resourceSeq, userSeq, resource.getResourceType(), parentFolderSeq, resourceName, isDelete);
-        var resourceCopyNumbers = resourcerepository.lockMaxCopyNumbers(resourceLockQuery);
 
         var numberedNameRequestDto = new NumberedNameRequestDto(
                 isCopied,
@@ -691,7 +702,7 @@ public class DefaultResourceService implements ResourceService {
                 resource.getCopyNumber(),
                 resource.getExt(),
                 originalFileNameWithoutExt);
-        applyCopyNameToResource(resource, resourceCopyNumbers, numberedNameRequestDto);
+        applyCopyNameToResource(resource, resourceLockQuery, numberedNameRequestDto);
 
         resource.moveToParentFolder(parentFolderSeq);
 
