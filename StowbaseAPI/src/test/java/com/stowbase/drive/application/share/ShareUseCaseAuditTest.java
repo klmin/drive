@@ -33,6 +33,7 @@ import com.stowbase.drive.share.service.ShareService;
 import com.stowbase.drive.share.target.dto.ShareTargetsReplaceDto;
 import com.stowbase.identity.user.data.UserData;
 import com.stowbase.identity.user.service.UserFindService;
+import com.stowbase.identity.user.service.UserService;
 import java.time.Instant;
 import java.util.List;
 import java.util.Map;
@@ -55,6 +56,9 @@ class ShareUseCaseAuditTest extends AuditMockTest {
     private static final int ACTOR_USER_SEQ = 10;
     private static final String ACTOR_USER_ID = "user10@example.com";
     private static final String ACTOR_USER_NAME = "사용자10";
+
+    @Mock
+    private UserService userService;
 
     @Mock
     private ResourceFindService resourceFindService;

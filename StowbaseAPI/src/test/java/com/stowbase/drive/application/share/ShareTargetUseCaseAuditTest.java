@@ -13,6 +13,7 @@ import com.stowbase.common.security.TenantContext;
 import com.stowbase.drive.application.share.command.ShareTargetItemCommand;
 import com.stowbase.drive.application.share.command.ShareTargetReplaceCommand;
 import com.stowbase.drive.application.share.validation.ShareWriteValidator;
+import com.stowbase.drive.permission.service.SharePermissionService;
 import com.stowbase.drive.resource.enums.ResourceType;
 import com.stowbase.drive.share.audit.ShareAuditLookupService;
 import com.stowbase.drive.share.audit.ShareAuditService;
@@ -28,6 +29,7 @@ import com.stowbase.drive.share.target.result.ShareTargetReplaceResult;
 import com.stowbase.drive.share.target.service.ShareTargetService;
 import com.stowbase.identity.user.data.UserData;
 import com.stowbase.identity.user.service.UserFindService;
+import com.stowbase.identity.user.service.UserService;
 import java.time.Instant;
 import java.util.List;
 import java.util.Map;
@@ -52,6 +54,12 @@ class ShareTargetUseCaseAuditTest extends AuditMockTest {
     private static final String ACTOR_USER_NAME = "사용자10";
     private static final long SHARE_SEQ = 1L;
     private static final long RESOURCE_SEQ = 100L;
+
+    @Mock
+    private UserService userService;
+
+    @Mock
+    private SharePermissionService sharePermissionService;
 
     @Mock
     private ShareFindService shareFindService;

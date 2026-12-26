@@ -55,6 +55,7 @@ import com.stowbase.identity.user.data.UserData;
 import com.stowbase.identity.user.enums.RoleType;
 import com.stowbase.identity.user.enums.UserStatus;
 import com.stowbase.identity.user.service.UserFindService;
+import com.stowbase.identity.user.service.UserService;
 import com.stowbase.identity.user.util.UserUtil;
 import com.stowbase.notification.email.event.ShareTargetReplacedEvent;
 import java.util.*;
@@ -85,6 +86,7 @@ public class ShareUseCase {
     private final ResourceConverter resourceConverter;
     private final ResourceFindService resourceFindService;
     private final UserFindService userFindService;
+    private final UserService userService;
     private final ShareFindService shareFindService;
     private final ShareService shareService;
     private final ShareCleanUpService shareCleanUpService;
@@ -208,6 +210,7 @@ public class ShareUseCase {
     @TenantFeatureRequired(TenantFeature.SHARE)
     public ShareSaveInfo save(ShareSaveCommand command, int requestUserSeq, String userId, String userName) {
 
+        lockOwner(requestUserSeq);
         var resourceFindQuery = resourceConverter.toFindQuery(command.resourceSeq(), requestUserSeq, null, false);
         var resource = resourceFindService.findDetail(resourceFindQuery);
         var resourceSeq = resource.getResourceSeq();
@@ -291,6 +294,7 @@ public class ShareUseCase {
     @TenantFeatureRequired(TenantFeature.SHARE)
     public void update(Long shareSeq, ShareUpdateCommand command, int requestUserSeq, String userId, String userName) {
 
+        lockOwner(requestUserSeq);
         var sharedResource = shareFindService.findSharedResourceByShare(shareSeq, requestUserSeq, false);
         var sharedResourceNearestData = shareFindService.findNearestShareByShare(shareSeq, requestUserSeq, false);
         var resourceSeq = sharedResource.getResourceSeq();
@@ -420,6 +424,14 @@ public class ShareUseCase {
         publisher.publishEvent(shareTargetReplacedEvent);
     }
 
+    /**
+     * 공유 쓰기의 첫 잠금 — 소유자 사용자 행(이동·휴지통·업로드와 같은 순서). 공유·대상을 읽기 전에 불러,
+     * 같은 소유자의 공유 변경·이동·삭제가 앞선 요청의 결과를 보고 판단하게 한다.
+     */
+    private void lockOwner(int ownerUserSeq) {
+        userService.lockUserBySeq(ownerUserSeq);
+    }
+
     private ShareSaveDto buildShareSaveDto(ShareSaveCommand command, int userSeq, ResourceType resourceType) {
 
         // 공유 유형과 무관하게 대상이 있으면 함께 저장 (링크 공유에도 개별 대상 허용)
@@ -485,6 +497,7 @@ public class ShareUseCase {
     @TenantFeatureRequired(TenantFeature.SHARE)
     public void delete(long shareSeq, int requestUserSeq, String userName) {
 
+        lockOwner(requestUserSeq);
         // 삭제(deleteShare) 전에 "해제 전" 링크 상태(범위/권한)를 스냅샷 — 삭제 후엔 조회 불가.
         var sharedResource = shareFindService.findSharedResourceByShare(shareSeq, requestUserSeq, false);
         var beforeShareState = shareAuditLookupService.findCurrentShareState(shareSeq, requestUserSeq);
