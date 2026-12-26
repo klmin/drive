@@ -97,6 +97,9 @@ class RetrievalEvalTest {
         {6, 1}, {6, 2}, {6, 3}, {6, 4}, {6, 6}, {8, 2}, {8, 3}, {8, 4}, {10, 3}, {10, 4}, {10, 5}, {12, 4}, {12, 6}
     };
 
+    /** 함께 재는 키워드 검색의 낱말 일치 비율 */
+    private static final int[] TERM_MATCH_PERCENTS = {60, 50, 40, 30, 20, 10};
+
     private static final int NOISE = Integer.getInteger("retrieval.eval.noise", 300);
 
     /** 바꿔 재는 설정 — -Dstowbase.document.chunk.size-tokens=400 처럼 넘긴 것 */
@@ -203,6 +206,22 @@ class RetrievalEvalTest {
                     current ? "**" + label + "(설정값)**" : label, run(index, embedder, similarity, limit[0], limit[1]));
         }
 
+        var byTermMatch = new LinkedHashMap<String, List<Score>>();
+        for (int percent : TERM_MATCH_PERCENTS) {
+            var service = service(
+                    index,
+                    embedder,
+                    similarity,
+                    SETTINGS.qa().evidences(),
+                    SETTINGS.qa().maxChunksPerFile(),
+                    percent);
+            String label = percent + "%";
+            byTermMatch.put(
+                    percent == SETTINGS.qa().minTermMatchPercent() ? "**" + label + "(설정값)**" : label,
+                    set.questions().stream()
+                            .map(q -> score(q, service.evidences(ME, TENANT, q.q())))
+                            .toList());
+        }
         if (PAIRS) { // 질문을 완벽하게 나눴을 때의 상한 — 근거 자리는 질문마다 똑같이 나눈다
             for (int evidences : new int[] {6, 8, 10, 12}) {
                 byLimit.put("나눠 검색, %d개".formatted(evidences), runSplit(index, embedder, similarity, evidences));
@@ -216,6 +235,7 @@ class RetrievalEvalTest {
                 hybrid,
                 bySimilarity,
                 byLimit,
+                byTermMatch,
                 Duration.ofNanos(System.nanoTime() - started));
         Path file = Path.of("build/reports/retrieval-eval/" + label(model).replaceAll("[^A-Za-z0-9.-]+", "_") + ".md");
         Files.createDirectories(file.getParent());
@@ -313,6 +333,22 @@ class RetrievalEvalTest {
 
     private DocumentQaService service(
             SearchIndex index, Embedder embedder, double minSimilarity, int evidences, int maxChunksPerFile) {
+        return service(
+                index,
+                embedder,
+                minSimilarity,
+                evidences,
+                maxChunksPerFile,
+                SETTINGS.qa().minTermMatchPercent());
+    }
+
+    private DocumentQaService service(
+            SearchIndex index,
+            Embedder embedder,
+            double minSimilarity,
+            int evidences,
+            int maxChunksPerFile,
+            int minTermMatchPercent) {
         var qa = SETTINGS.qa();
         return new DocumentQaService(
                 mock(DocumentRepository.class), // 공유 없음(빈 집합)
@@ -327,7 +363,7 @@ class RetrievalEvalTest {
                         evidences,
                         maxChunksPerFile,
                         minSimilarity,
-                        qa.minTermMatchPercent(),
+                        minTermMatchPercent,
                         qa.maxQuestionLength(),
                         qa.maxOutputTokens(),
                         qa.historyTurns(),
@@ -536,6 +572,7 @@ class RetrievalEvalTest {
             List<Score> hybrid,
             Map<String, List<Score>> bySimilarity,
             Map<String, List<Score>> byLimit,
+            Map<String, List<Score>> byTermMatch,
             Duration elapsed) {
         var out = new StringBuilder();
         out.append("# AI 묻기 적중률 — %s\n\n".formatted(label(model)));
@@ -564,6 +601,7 @@ class RetrievalEvalTest {
                                 Map.Entry::getValue, e -> kinds.get(e.getKey()), (a, b) -> a, LinkedHashMap::new)));
         table(out, "유사도 하한", bySimilarity);
         table(out, "근거 수", byLimit);
+        table(out, "낱말 일치 비율", byTermMatch);
         out.append("## 답을 못 가져온 질문(결합)\n\n| id | 종류 | 질문 | 정답 | 가져온 근거 |\n|---|---|---|---|---|\n");
         hybrid.stream()
                 .filter(s -> answerable(s) && s.passages() < 1)
