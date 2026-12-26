@@ -69,6 +69,33 @@ class RetrievalEvalSetTest {
     }
 
     @Test
+    void 같은_분야의_다른_문서끼리_질문을_둘씩_잇는다() {
+        var content = ExtractedText.plain("글", false);
+        var paired = new RetrievalEvalSet(
+                        List.of(
+                                new Doc("a", "a", "law", content),
+                                new Doc("b", "b", "law", content),
+                                new Doc("c", "c", "public", content)),
+                        List.of(
+                                question("1", "text", "a"),
+                                question("2", "text", "a"),
+                                question("3", "text", "b"),
+                                question("4", RetrievalEvalSet.NO_TEXT, "b"),
+                                question("5", "text", "c")))
+                .paired();
+
+        assertThat(paired.questions()).extracting(Question::id).containsExactly("1+3", "3+2", "2+3");
+        assertThat(paired.questions().getFirst().q()).isEqualTo("q1 그리고 q3");
+        assertThat(paired.questions().getFirst().answers())
+                .extracting(Answer::doc)
+                .containsExactly("a", "b");
+    }
+
+    private static Question question(String id, String kind, String doc) {
+        return new Question(id, kind, "q" + id, List.of(new Answer(doc, null, 1)));
+    }
+
+    @Test
     void 잡음_문서에는_정답이_없고_늘_같게_만들어진다() {
         List<Doc> noise = RetrievalEvalSet.noise(300);
 

@@ -73,6 +73,7 @@ import tools.jackson.databind.json.JsonMapper;
  *   ./gradlew retrievalEval -Dstowbase.document.chunk.size-tokens=400   (설정을 바꿔 비교. stowbase.document.qa.*·chunk.* 만 된다)
  *   ./gradlew retrievalEval -Dretrieval.eval.noise=0   (잡음 문서 수, 기본 300)
  *   ./gradlew retrievalEval -Dretrieval.eval.pages=폴더 -Dretrieval.eval.noise=0   (공개 PDF 세트. 받는 법은 측정 문서)
+ *   ./gradlew retrievalEval -Dretrieval.eval.pages=폴더 -Dretrieval.eval.noise=0 -Dretrieval.eval.pairs=true   (여러 문서를 함께 봐야 하는 질문)
  *   ./gradlew retrievalEval -Dretrieval.eval.models=hash:256   (외부 호출 없이 동작만 확인)
  * </pre>
  * 결과: build/reports/retrieval-eval/{model}.md. 모델끼리 비교하는 용도라 합격선은 두지 않는다.
@@ -87,6 +88,14 @@ class RetrievalEvalTest {
 
     /** 공개 PDF 세트의 폴더. 없으면 저장소의 지어낸 세트로 잰다 */
     private static final String PAGES = System.getProperty("retrieval.eval.pages");
+
+    /** 공개 PDF 의 질문을 다른 문서끼리 둘씩 잇는다 */
+    private static final boolean PAIRS = Boolean.getBoolean("retrieval.eval.pairs");
+
+    /** 함께 재는 {전체 근거 수, 파일당 근거 수} */
+    private static final int[][] LIMITS = {
+        {6, 1}, {6, 2}, {6, 3}, {6, 4}, {6, 6}, {8, 2}, {8, 3}, {8, 4}, {10, 3}, {10, 4}, {10, 5}, {12, 4}, {12, 6}
+    };
 
     private static final int NOISE = Integer.getInteger("retrieval.eval.noise", 300);
 
@@ -185,8 +194,23 @@ class RetrievalEvalTest {
             bySimilarity.put(s == similarity ? "**" + label + "(설정값)**" : label, run(index, embedder, s));
         }
 
+        var byLimit = new LinkedHashMap<String, List<Score>>();
+        for (int[] limit : LIMITS) {
+            boolean current = limit[0] == SETTINGS.qa().evidences()
+                    && limit[1] == SETTINGS.qa().maxChunksPerFile();
+            String label = "%d개, 파일당 %d개".formatted(limit[0], limit[1]);
+            byLimit.put(
+                    current ? "**" + label + "(설정값)**" : label, run(index, embedder, similarity, limit[0], limit[1]));
+        }
+
         String report = report(
-                model, corpus.size(), modes, hybrid, bySimilarity, Duration.ofNanos(System.nanoTime() - started));
+                model,
+                corpus.size(),
+                modes,
+                hybrid,
+                bySimilarity,
+                byLimit,
+                Duration.ofNanos(System.nanoTime() - started));
         Path file = Path.of("build/reports/retrieval-eval/" + label(model).replaceAll("[^A-Za-z0-9.-]+", "_") + ".md");
         Files.createDirectories(file.getParent());
         Files.writeString(file, report);
@@ -198,7 +222,8 @@ class RetrievalEvalTest {
         var fileContent = new Binder(new MapConfigurationPropertySource(Map.of()))
                 .bindOrCreate("file.content", FileContentProperty.class);
         try (var extractor = new TikaTextExtractor(SETTINGS.extract(), fileContent)) {
-            return RetrievalEvalSet.loadPages(root, extractor);
+            var pages = RetrievalEvalSet.loadPages(root, extractor);
+            return PAIRS ? pages.paired() : pages;
         }
     }
 
@@ -236,7 +261,7 @@ class RetrievalEvalTest {
                 .map(e -> " " + e.getKey().substring("stowbase.document.".length()) + "=" + e.getValue())
                 .collect(joining());
         return model
-                + (PAGES == null ? "" : " pages")
+                + (PAGES == null ? "" : PAIRS ? " pairs" : " pages")
                 + ("nori".equals(analyzer()) ? "" : " " + analyzer())
                 + (NOISE == 300 ? "" : " noise=" + NOISE)
                 + changed;
@@ -245,6 +270,16 @@ class RetrievalEvalTest {
     // ── 채점 ─────────────────────────────────────────────────────────────
 
     private List<Score> run(SearchIndex index, Embedder embedder, double minSimilarity) {
+        return run(
+                index,
+                embedder,
+                minSimilarity,
+                SETTINGS.qa().evidences(),
+                SETTINGS.qa().maxChunksPerFile());
+    }
+
+    private List<Score> run(
+            SearchIndex index, Embedder embedder, double minSimilarity, int evidences, int maxChunksPerFile) {
         var qa = SETTINGS.qa();
         var service = new DocumentQaService(
                 mock(DocumentRepository.class), // 공유 없음(빈 집합)
@@ -256,8 +291,8 @@ class RetrievalEvalTest {
                 mock(DocumentAiTenantPolicy.class),
                 new DocumentAiProperty.Qa(
                         qa.candidates(),
-                        qa.evidences(),
-                        qa.maxChunksPerFile(),
+                        evidences,
+                        maxChunksPerFile,
                         minSimilarity,
                         qa.minTermMatchPercent(),
                         qa.maxQuestionLength(),
@@ -456,6 +491,7 @@ class RetrievalEvalTest {
         KINDS.put("similar", "비슷한 문서 구분");
         KINDS.put("code", "오류 코드·영문");
         KINDS.put("multi", "정답이 둘 이상");
+        KINDS.put(RetrievalEvalSet.PAIR, "다른 문서의 질문 둘");
         KINDS.put("paragraph", "문단");
         KINDS.put("text", "문단(의료)");
         KINDS.put("table", "표");
@@ -469,6 +505,7 @@ class RetrievalEvalTest {
             Map<String, List<Score>> modes,
             List<Score> hybrid,
             Map<String, List<Score>> bySimilarity,
+            Map<String, List<Score>> byLimit,
             Duration elapsed) {
         var out = new StringBuilder();
         out.append("# AI 묻기 적중률 — %s\n\n".formatted(label(model)));
@@ -481,7 +518,8 @@ class RetrievalEvalTest {
                         analyzer(),
                         elapsed.toSeconds()));
         out.append("- 1위: 가장 앞선 근거가 정답 문서. MRR: 정답 문서 순위의 역수 평균\n")
-                .append("- 문서: 근거에 든 정답 문서 비율. **답**: 답이 적힌 청크(공개 PDF 는 답이 있는 쪽의 절반 이상)까지 근거에 든 비율(LLM 이 답할 수 있는 상한)\n")
+                .append(
+                        "- 문서: 근거에 든 정답 문서 비율. **답**: 답이 적힌 청크(공개 PDF 는 답이 있는 쪽의 절반 이상)까지 근거에 든 비율(LLM 이 답할 수 있는 상한). 모두: 정답이 둘 이상이어도 빠짐없이 든 질문의 비율\n")
                 .append("- 무관 차단: 답이 없는 질문 가운데 근거가 0건이라 LLM 을 부르지 않은 비율. 나머지는 LLM 이 '자료에 없음'으로 걸러야 한다\n\n");
         table(out, "검색 방식", modes);
         Map<String, List<Score>> kinds = hybrid.stream()
@@ -495,6 +533,7 @@ class RetrievalEvalTest {
                         .collect(toMap(
                                 Map.Entry::getValue, e -> kinds.get(e.getKey()), (a, b) -> a, LinkedHashMap::new)));
         table(out, "유사도 하한", bySimilarity);
+        table(out, "근거 수", byLimit);
         out.append("## 답을 못 가져온 질문(결합)\n\n| id | 종류 | 질문 | 정답 | 가져온 근거 |\n|---|---|---|---|---|\n");
         hybrid.stream()
                 .filter(s -> answerable(s) && s.passages() < 1)
@@ -514,13 +553,13 @@ class RetrievalEvalTest {
     }
 
     private static void table(StringBuilder out, String title, Map<String, List<Score>> rows) {
-        out.append("## %s별\n\n| %s | 질문 | 1위 | MRR | 문서 | 답 | 무관 차단 |\n|---|---|---|---|---|---|---|\n"
+        out.append("## %s별\n\n| %s | 질문 | 1위 | MRR | 문서 | 답 | 모두 | 무관 차단 |\n|---|---|---|---|---|---|---|---|\n"
                 .formatted(title, title));
         rows.forEach((label, scores) -> {
             List<Score> answerable =
                     scores.stream().filter(RetrievalEvalTest::answerable).toList();
             List<Score> none = scores.stream().filter(s -> !answerable(s)).toList();
-            out.append("| %s | %d | %s | %.3f | %s | %s | %s |\n"
+            out.append("| %s | %d | %s | %.3f | %s | %s | %s | %s |\n"
                     .formatted(
                             label,
                             answerable.size(),
@@ -528,6 +567,7 @@ class RetrievalEvalTest {
                             average(answerable, Score::rr),
                             percent(answerable, Score::docs),
                             percent(answerable, Score::passages),
+                            percent(answerable, s -> s.passages() == 1 ? 1 : 0),
                             none.isEmpty()
                                     ? "-"
                                     : percent(none, s -> s.evidences().isEmpty() ? 1 : 0)));
