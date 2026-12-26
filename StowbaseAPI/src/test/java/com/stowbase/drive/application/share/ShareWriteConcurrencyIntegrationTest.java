@@ -25,10 +25,11 @@ import com.stowbase.drive.postprocess.orchestrator.dto.PostProcessMoveDto;
 import com.stowbase.drive.resource.audit.ResourceAuditService;
 import com.stowbase.drive.resource.enums.ResourceType;
 import com.stowbase.drive.resource.exception.ResourceErrorCode;
-import com.stowbase.drive.share.audit.ShareAuditService;
 import com.stowbase.drive.share.enums.ShareCleanupAction;
 import com.stowbase.drive.share.enums.ShareType;
 import com.stowbase.drive.share.exception.ShareErrorCode;
+import com.stowbase.drive.storage.config.S3BucketInitializer;
+import com.stowbase.drive.storage.service.StorageService;
 import com.stowbase.identity.security.CustomUserDetails;
 import com.stowbase.identity.user.enums.RoleType;
 import java.time.Duration;
@@ -81,11 +82,15 @@ class ShareWriteConcurrencyIntegrationTest {
     @Autowired
     TrashUseCase trash;
 
+    // 이름·종류를 TrashConcurrencyIntegrationTest 등과 똑같이 둔다 — 다르면 스프링 컨텍스트가 하나 더 떠 테스트 JVM 힙이 모자란다
     @MockitoBean
-    ShareAuditService shareAudit;
+    ResourceAuditService audit;
 
     @MockitoBean
-    ResourceAuditService resourceAudit;
+    StorageService storage;
+
+    @MockitoBean
+    S3BucketInitializer bucketInitializer;
 
     @MockitoBean
     PostProcessingOrchestratorRetry postprocessing;
