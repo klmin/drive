@@ -13,7 +13,8 @@ import static org.mockito.Mockito.mock;
 
 import com.stowbase.content.docai.config.DocumentAiProperty;
 import com.stowbase.content.docai.extract.Chunker;
-import com.stowbase.content.docai.extract.ExtractedText;
+import com.stowbase.content.docai.extract.DocumentChunk;
+import com.stowbase.content.docai.extract.TikaTextExtractor;
 import com.stowbase.content.docai.index.ChunkHit;
 import com.stowbase.content.docai.index.Embedder;
 import com.stowbase.content.docai.index.HashingEmbedder;
@@ -28,12 +29,14 @@ import com.stowbase.content.docai.qa.RetrievalEvalSet.Doc;
 import com.stowbase.content.docai.qa.RetrievalEvalSet.Question;
 import com.stowbase.content.docai.repository.DocumentRepository;
 import com.stowbase.content.docai.tenant.DocumentAiTenantPolicy;
+import com.stowbase.drive.application.file.properties.FileContentProperty;
 import io.micrometer.core.instrument.simple.SimpleMeterRegistry;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.time.Duration;
 import java.time.Instant;
 import java.util.Arrays;
+import java.util.BitSet;
 import java.util.HashMap;
 import java.util.LinkedHashMap;
 import java.util.List;
@@ -69,6 +72,7 @@ import tools.jackson.databind.json.JsonMapper;
  *   OPENAI_BASE_URL=http://localhost:11434/v1 ./gradlew retrievalEval -Dretrieval.eval.models=bge-m3:1024   (Ollama)
  *   ./gradlew retrievalEval -Dstowbase.document.chunk.size-tokens=400   (설정을 바꿔 비교. stowbase.document.qa.*·chunk.* 만 된다)
  *   ./gradlew retrievalEval -Dretrieval.eval.noise=0   (잡음 문서 수, 기본 300)
+ *   ./gradlew retrievalEval -Dretrieval.eval.pages=폴더 -Dretrieval.eval.noise=0   (공개 PDF 세트. 받는 법은 측정 문서)
  *   ./gradlew retrievalEval -Dretrieval.eval.models=hash:256   (외부 호출 없이 동작만 확인)
  * </pre>
  * 결과: build/reports/retrieval-eval/{model}.md. 모델끼리 비교하는 용도라 합격선은 두지 않는다.
@@ -80,6 +84,9 @@ class RetrievalEvalTest {
     private static final int ME = 1;
     private static final int TENANT = 1;
     private static final double[] SIMILARITIES = {0.0, 0.1, 0.2, 0.25, 0.3, 0.35, 0.4, 0.45, 0.5, 0.55, 0.6};
+
+    /** 공개 PDF 세트의 폴더. 없으면 저장소의 지어낸 세트로 잰다 */
+    private static final String PAGES = System.getProperty("retrieval.eval.pages");
 
     private static final int NOISE = Integer.getInteger("retrieval.eval.noise", 300);
 
@@ -104,7 +111,10 @@ class RetrievalEvalTest {
             .waitingFor(Wait.forHttp("/_cluster/health").forPort(9200).forStatusCode(200))
             .withStartupTimeout(Duration.ofMinutes(3));
 
-    private final RetrievalEvalSet set = RetrievalEvalSet.load();
+    private static RetrievalEvalSet set;
+
+    /** 색인한 청크 — 근거가 어느 쪽을 담고 있는지 본다({@link ChunkHit#key}) */
+    private final Map<String, DocumentChunk> chunks = new HashMap<>();
 
     /** 모델 이름:차원 */
     record Model(String name, int dimensions) {
@@ -139,6 +149,7 @@ class RetrievalEvalTest {
 
     @BeforeAll
     static void start() {
+        set = PAGES == null ? RetrievalEvalSet.load() : pages(Path.of(PAGES));
         OPENSEARCH.start();
     }
 
@@ -183,6 +194,14 @@ class RetrievalEvalTest {
         assertThat(hybrid).hasSameSizeAs(set.questions());
     }
 
+    private static RetrievalEvalSet pages(Path root) {
+        var fileContent = new Binder(new MapConfigurationPropertySource(Map.of()))
+                .bindOrCreate("file.content", FileContentProperty.class);
+        try (var extractor = new TikaTextExtractor(SETTINGS.extract(), fileContent)) {
+            return RetrievalEvalSet.loadPages(root, extractor);
+        }
+    }
+
     private static Map<String, String> overrides() {
         var overrides = new TreeMap<String, String>();
         System.getProperties().stringPropertyNames().stream()
@@ -217,6 +236,7 @@ class RetrievalEvalTest {
                 .map(e -> " " + e.getKey().substring("stowbase.document.".length()) + "=" + e.getValue())
                 .collect(joining());
         return model
+                + (PAGES == null ? "" : " pages")
                 + ("nori".equals(analyzer()) ? "" : " " + analyzer())
                 + (NOISE == 300 ? "" : " noise=" + NOISE)
                 + changed;
@@ -262,9 +282,12 @@ class RetrievalEvalTest {
                 .findFirst()
                 .orElse(-1);
         long passages = question.answers().stream()
-                .filter(answer -> evidences.stream()
-                        .anyMatch(hit -> docId(hit.resourceSeq()).equals(answer.doc())
-                                && hit.content().contains(answer.text())))
+                .filter(answer -> holds(
+                        evidences.stream()
+                                .filter(hit -> docId(hit.resourceSeq()).equals(answer.doc()))
+                                .toList(),
+                        answer,
+                        question.kind()))
                 .count();
         return new Score(
                 question,
@@ -273,6 +296,28 @@ class RetrievalEvalTest {
                 rank < 0 ? 0 : 1.0 / (rank + 1),
                 ratio(expected.stream().filter(found::contains).count(), expected.size()),
                 ratio(passages, question.answers().size()));
+    }
+
+    /** @param hits 정답 문서에서 가져온 근거 */
+    private boolean holds(List<ChunkHit> hits, Answer answer, String kind) {
+        if (answer.page() == null) {
+            return hits.stream().anyMatch(hit -> hit.content().contains(answer.text()));
+        }
+        if (hits.isEmpty() || RetrievalEvalSet.NO_TEXT.equals(kind)) { // 그 쪽을 찾아도 읽을 글자가 없다
+            return false;
+        }
+        var content = set.docs().get((int) hits.getFirst().resourceSeq() - 1).content();
+        var starts = content.pageStarts();
+        int from = starts.get(answer.page() - 1);
+        int to = answer.page() < starts.size()
+                ? starts.get(answer.page())
+                : content.text().length();
+        var covered = new BitSet();
+        hits.stream()
+                .map(hit -> chunks.get(hit.key()))
+                .forEach(chunk -> covered.set(chunk.charStart(), chunk.charEnd()));
+        // 답이 쪽의 어디에 있는지는 모른다 — 근거를 모두 합쳐 그 쪽 글자의 절반 이상을 담아야 한다
+        return covered.get(from, to).cardinality() * 2 >= to - from;
     }
 
     private static double ratio(long count, int total) {
@@ -310,19 +355,33 @@ class RetrievalEvalTest {
                 model.dimensions());
     }
 
-    private static void index(List<Doc> corpus, Embedder embedder, OpenSearchIndex index) {
+    private void index(List<Doc> corpus, Embedder embedder, OpenSearchIndex index) {
         var chunker = Chunker.of(SETTINGS.chunk());
-        List<List<String>> chunks = corpus.stream()
-                .map(doc -> chunker.split(ExtractedText.plain(doc.text(), false)).stream()
-                        .map(chunk -> chunk.content())
-                        .toList())
-                .toList();
-        embedder.embed(chunks.stream().flatMap(List::stream).distinct().toList()); // 한 번에 묶어 캐시에 담는다
+        List<List<DocumentChunk>> split =
+                corpus.stream().map(doc -> chunker.split(doc.content())).toList();
+        embedder.embed(split.stream()
+                .flatMap(List::stream)
+                .map(DocumentChunk::content)
+                .distinct()
+                .toList()); // 한 번에 묶어 캐시에 담는다
         for (int i = 0; i < corpus.size(); i++) {
-            List<String> contents = chunks.get(i);
+            long resourceSeq = i + 1;
+            split.get(i).forEach(chunk -> chunks.put(resourceSeq + ":" + chunk.chunkNo(), chunk));
+            List<String> contents =
+                    split.get(i).stream().map(DocumentChunk::content).toList();
             List<float[]> vectors = embedder.embed(contents);
             var file = new IndexedFile(
-                    TENANT, ME, i + 1, List.of(), corpus.get(i).name(), "docx", null, 1, Instant.EPOCH, 1, "eval");
+                    TENANT,
+                    ME,
+                    resourceSeq,
+                    List.of(),
+                    corpus.get(i).name(),
+                    "docx",
+                    null,
+                    1,
+                    Instant.EPOCH,
+                    1,
+                    "eval");
             index.replaceDocument(
                     file,
                     null,
@@ -346,6 +405,7 @@ class RetrievalEvalTest {
         var options = OpenAiEmbeddingOptions.builder()
                 .apiKey(env("OPENAI_API_KEY").orElse("injected-by-proxy"))
                 .model(model.name())
+                .timeout(Duration.ofMinutes(10)) // CPU 로 도는 로컬 모델은 한 묶음에 몇 분 걸린다
                 .maxRetries(2);
         env("OPENAI_BASE_URL").ifPresent(options::baseUrl);
         return new SpringAiEmbedder(new OpenAiEmbeddingModel(options.build()), property, metrics);
@@ -396,6 +456,11 @@ class RetrievalEvalTest {
         KINDS.put("similar", "비슷한 문서 구분");
         KINDS.put("code", "오류 코드·영문");
         KINDS.put("multi", "정답이 둘 이상");
+        KINDS.put("paragraph", "문단");
+        KINDS.put("text", "문단(의료)");
+        KINDS.put("table", "표");
+        KINDS.put("image", "그림");
+        KINDS.put(RetrievalEvalSet.NO_TEXT, "글자가 안 뽑히는 쪽");
     }
 
     private String report(
@@ -416,7 +481,7 @@ class RetrievalEvalTest {
                         analyzer(),
                         elapsed.toSeconds()));
         out.append("- 1위: 가장 앞선 근거가 정답 문서. MRR: 정답 문서 순위의 역수 평균\n")
-                .append("- 문서: 근거에 든 정답 문서 비율. **답**: 답이 적힌 청크까지 근거에 든 비율(LLM 이 답할 수 있는 상한)\n")
+                .append("- 문서: 근거에 든 정답 문서 비율. **답**: 답이 적힌 청크(공개 PDF 는 답이 있는 쪽의 절반 이상)까지 근거에 든 비율(LLM 이 답할 수 있는 상한)\n")
                 .append("- 무관 차단: 답이 없는 질문 가운데 근거가 0건이라 LLM 을 부르지 않은 비율. 나머지는 LLM 이 '자료에 없음'으로 걸러야 한다\n\n");
         table(out, "검색 방식", modes);
         Map<String, List<Score>> kinds = hybrid.stream()

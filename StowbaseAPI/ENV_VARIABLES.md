@@ -337,7 +337,7 @@ docker compose -f docker-compose.local.yml exec ollama ollama pull bge-m3       
 | `STOWBASE_DOCUMENT_SUMMARY_MAX_OUTPUT_TOKENS` | `1000` | 요약 출력 토큰 상한 |
 | `STOWBASE_DOCUMENT_QA_CANDIDATES` | `30` | 질의응답: 키워드(BM25)·벡터(kNN) 검색별 후보 청크 수 |
 | `STOWBASE_DOCUMENT_QA_EVIDENCES` | `6` | 질의응답: 권한 재확인 뒤 LLM 에 넣는 근거 청크 수 |
-| `STOWBASE_DOCUMENT_QA_MAX_CHUNKS_PER_FILE` | `2` | 질의응답: 근거 중 한 파일에서 쓰는 청크 수 상한(큰 파일 하나가 근거를 독점하지 않게) |
+| `STOWBASE_DOCUMENT_QA_MAX_CHUNKS_PER_FILE` | `4` | 질의응답: 근거 중 한 파일에서 쓰는 청크 수 상한(큰 파일 하나가 근거를 독점하지 않게) |
 | `STOWBASE_DOCUMENT_QA_MIN_TERM_MATCH_PERCENT` | `60` | 질의응답: 키워드 검색 후보가 포함해야 하는 질문 낱말 비율(%). 낱말이 2개 이하면 모두. 흔한 낱말 하나만 겹친 문서를 거른다 |
 | `STOWBASE_DOCUMENT_QA_MIN_SIMILARITY` | `0.2` | 질의응답: 벡터 검색 후보의 코사인 유사도 하한. 이 아래만 있으면 근거 없음으로 LLM 을 부르지 않는다. 0.2 는 text-embedding-3-small 실측값 — 임베딩 모델을 바꾸면 다시 잰다 |
 | `STOWBASE_DOCUMENT_QA_MAX_QUESTION_LENGTH` | `1000` | 질문 글자 수 상한 |
