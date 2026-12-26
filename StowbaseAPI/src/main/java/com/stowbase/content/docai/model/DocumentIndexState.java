@@ -1,8 +1,13 @@
 package com.stowbase.content.docai.model;
 
+import java.util.List;
 import java.util.Set;
 
-/** tb_document_index 한 행 */
+/**
+ * tb_document_index 한 행
+ *
+ * @param ocrPages 본문은 있지만 OCR 로 마저 읽을 쪽(1부터). 없으면 빈 목록
+ */
 public record DocumentIndexState(
         int userSeq,
         long resourceSeq,
@@ -15,13 +20,18 @@ public record DocumentIndexState(
         String embeddingModel,
         String failReason,
         int attempt,
-        int textFormat) {
+        int textFormat,
+        List<Integer> ocrPages) {
 
     /**
      * 본문 추출 형식 판 — 추출 방식이 바뀌면 올리고 {@link #outdatedText} 에 다시 추출할 형식을 적는다.
-     * 2 = PDF 줄 끝 낱말을 다음 줄과 띄운다, 3 = 글꼴이 깨진 PDF 를 OCR 로 읽는다
+     * 2 = PDF 줄 끝 낱말을 다음 줄과 띄운다, 3 = 글꼴이 깨진 PDF 를 OCR 로 읽는다,
+     * 4 = 글자가 그림·도형으로만 있는 쪽을 OCR 로 읽는다
      */
-    public static final int TEXT_FORMAT = 3;
+    public static final int TEXT_FORMAT = 4;
+
+    /** 글꼴이 깨진 PDF 를 OCR 로 읽기 시작한 판 */
+    private static final int OCR_BROKEN_FONT = 3;
 
     /** 낮은 판이면 다시 추출할 형식(소문자) */
     public static final String REFORMATTED_EXT = "pdf";
@@ -54,9 +64,9 @@ public record DocumentIndexState(
         return status.hasChunks() || status == DocumentIndexStatus.PENDING && chunkCount > 0;
     }
 
-    /** 지금 내용(key)의 그림 속 글자를 읽을 차례를 기다리는지 */
+    /** 지금 내용(key)의 그림 속 글자를 읽을 차례를 기다리는지 — 일부 쪽만 기다리면 나머지 본문은 이미 쓴다. 같은 조건의 SQL: OcrQueue */
     public boolean awaitingOcr(String currentKey) {
-        return contentKey.equals(currentKey) && status == DocumentIndexStatus.PENDING;
+        return contentKey.equals(currentKey) && (status == DocumentIndexStatus.PENDING || !ocrPages.isEmpty());
     }
 
     /** 글자를 얻지 못했지만 OCR 이면 얻을 수도 있다 — OCR 이 없던 때 처리한 파일을 백필로 다시 읽는 경로다. 본문(청크)이 있는 상태는 넣지 않는다: 다시 읽으려면 본문부터 지워야 한다. 같은 조건의 SQL: PiiQueryRepository */
@@ -65,9 +75,14 @@ public record DocumentIndexState(
                 || status == DocumentIndexStatus.FAILED && failReason != null && WORTH_OCR.contains(failReason);
     }
 
-    /** 본문은 있지만 옛 방식으로 추출했다 — 백필로 다시 추출한다. 같은 조건의 SQL: PiiQueryRepository */
+    /** 글꼴이 깨진 PDF 라면 이미 OCR 을 거친 본문이다 */
+    public boolean recognizedBrokenFont() {
+        return textFormat >= OCR_BROKEN_FONT;
+    }
+
+    /** 본문은 있지만 옛 방식으로 추출했다 — 백필로 다시 추출한다. OCR 을 기다리는 본문도 판이 낮지만 곧 바뀐다. 같은 조건의 SQL: PiiQueryRepository */
     public boolean outdatedText(String ext) {
-        return status.hasChunks() && textFormat < TEXT_FORMAT && REFORMATTED_EXT.equals(ext);
+        return status.hasChunks() && ocrPages.isEmpty() && textFormat < TEXT_FORMAT && REFORMATTED_EXT.equals(ext);
     }
 
     /**

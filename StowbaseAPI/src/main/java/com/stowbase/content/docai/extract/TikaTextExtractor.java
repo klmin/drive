@@ -17,6 +17,7 @@ import java.util.concurrent.Future;
 import java.util.concurrent.ThreadFactory;
 import java.util.concurrent.TimeUnit;
 import java.util.concurrent.TimeoutException;
+import java.util.stream.IntStream;
 import lombok.extern.slf4j.Slf4j;
 import org.apache.tika.exception.EncryptedDocumentException;
 import org.apache.tika.io.TikaInputStream;
@@ -56,6 +57,9 @@ public class TikaTextExtractor implements TextExtractor, AutoCloseable {
      */
     private static final double MAX_UNMAPPED_RATIO = 0.5;
 
+    /** 글자가 이보다 적은 쪽은 쪽 번호·머리글만 읽힌 것일 수 있다(docs/design/ocr.md "글자가 그림이나 도형으로만 있는 쪽") */
+    private static final int MIN_PAGE_LETTERS = 50;
+
     private final Parser parser = new AutoDetectParser();
     private final ExecutorService executor;
     private final DocumentAiProperty.Extract limits;
@@ -93,7 +97,8 @@ public class TikaTextExtractor implements TextExtractor, AutoCloseable {
 
     @Override
     public ExtractedText extract(Path file, String ext) throws ExtractionException {
-        Future<ExtractedText> parsing = executor.submit(() -> PLAIN_TEXT.contains(ext) ? decode(file) : parse(file));
+        Future<ExtractedText> parsing =
+                executor.submit(() -> PLAIN_TEXT.contains(ext) ? decode(file) : parse(file, ext));
         try {
             return parsing.get(limits.timeout().toMillis(), TimeUnit.MILLISECONDS);
         } catch (TimeoutException e) {
@@ -124,7 +129,8 @@ public class TikaTextExtractor implements TextExtractor, AutoCloseable {
         return ExtractedText.plain(text, moreBytes);
     }
 
-    private ExtractedText parse(Path file) throws Exception {
+    private ExtractedText parse(Path file, String ext) throws Exception {
+        long started = System.nanoTime();
         var handler = new PageTrackingHandler(limits.writeLimit(), forCompare);
         var metadata = new Metadata();
         try (InputStream content = TikaInputStream.get(file)) {
@@ -135,10 +141,18 @@ public class TikaTextExtractor implements TextExtractor, AutoCloseable {
                 throw e;
             }
         }
-        return handler.result(mostlyUnmapped(metadata));
+        // 상한에 걸릴 만큼 글자가 나온 문서는 읽을 수 있는 것으로 본다. 비교는 읽힌 글자끼리만 한다
+        if (forCompare || handler.truncated() || !"pdf".equals(ext)) {
+            return handler.result(false, List.of());
+        }
+        if (mostlyUnmapped(metadata)) {
+            return handler.result(true, List.of());
+        }
+        var sparse = handler.sparsePages();
+        var drawn = new DrawnPageFinder(started + limits.timeout().toNanos() / 2).find(file, sparse);
+        return handler.result(!drawn.isEmpty() && sparse.size() == handler.pageCount(), drawn);
     }
 
-    /** 끝까지 읽은 PDF 에만 값이 있다 — 상한에 걸릴 만큼 글자가 나온 문서는 읽을 수 있는 것으로 본다 */
     private static boolean mostlyUnmapped(Metadata metadata) {
         String ratio = metadata.get(PDF.OVERALL_PERCENTAGE_UNMAPPED_UNICODE_CHARS);
         return ratio != null && Double.parseDouble(ratio) > MAX_UNMAPPED_RATIO;
@@ -186,6 +200,9 @@ public class TikaTextExtractor implements TextExtractor, AutoCloseable {
         private final List<Integer> pageStarts = new ArrayList<>();
         private final int writeLimit;
         private final boolean keepLines;
+        /** 쪽마다 공백을 뺀 글자 수. 링크 주소·책갈피는 화면에 없는 글자라 세지 않는다 */
+        private final List<Integer> pageLetters = new ArrayList<>();
+
         private boolean inParagraph;
         private boolean lineEnded;
         /** 넣은 줄 끝 표시 수 — 상한에 세지 않는다. 세면 그만큼 문서 끝이 민감정보 검사에서 빠진다 */
@@ -203,6 +220,7 @@ public class TikaTextExtractor implements TextExtractor, AutoCloseable {
         public void startElement(String uri, String localName, String qName, Attributes attributes) {
             if ("div".equals(localName) && PAGE_CLASSES.contains(attributes.getValue("class"))) {
                 pageStarts.add(text.length());
+                pageLetters.add(0);
             }
             if ("p".equals(localName)) {
                 inParagraph = true;
@@ -234,7 +252,20 @@ public class TikaTextExtractor implements TextExtractor, AutoCloseable {
                     lineEnds++;
                 }
             }
+            if (inParagraph && !pageLetters.isEmpty()) {
+                pageLetters.set(pageLetters.size() - 1, pageLetters.getLast() + countLetters(ch, start, length));
+            }
             append(new String(ch, start, length));
+        }
+
+        private static int countLetters(char[] ch, int start, int length) {
+            int letters = 0;
+            for (int i = start; i < start + length; i++) {
+                if (!Character.isWhitespace(ch[i])) {
+                    letters++;
+                }
+            }
+            return letters;
         }
 
         /**
@@ -298,8 +329,20 @@ public class TikaTextExtractor implements TextExtractor, AutoCloseable {
             return truncated;
         }
 
-        ExtractedText result(boolean unreadable) {
-            return new ExtractedText(text.toString(), pageStarts, truncated, unreadable);
+        int pageCount() {
+            return pageLetters.size();
+        }
+
+        /** 글자가 거의 없는 쪽(1부터) */
+        List<Integer> sparsePages() {
+            return IntStream.range(0, pageLetters.size())
+                    .filter(i -> pageLetters.get(i) < MIN_PAGE_LETTERS)
+                    .mapToObj(i -> i + 1)
+                    .toList();
+        }
+
+        ExtractedText result(boolean unreadable, List<Integer> unreadablePages) {
+            return new ExtractedText(text.toString(), pageStarts, truncated, unreadable, unreadablePages);
         }
     }
 

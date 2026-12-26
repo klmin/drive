@@ -197,10 +197,11 @@ public class PiiQueryRepository {
         return DSL.lower(TB_RESOURCE.EXT)
                 .eq(DocumentIndexState.REFORMATTED_EXT)
                 .and(d.STATUS.in(DocumentIndexStatus.HAS_CHUNKS))
+                .and(d.OCR_PAGES.isNull())
                 .and(d.TEXT_FORMAT.lt(DocumentIndexState.TEXT_FORMAT));
     }
 
-    /** 글꼴이 깨진 PDF 를 읽은 만큼만 검사하고 OCR 을 기다리다 대기열에서 빠졌다(탐지를 껐다 켬, OcrQueue#drop) */
+    /** 일부만 읽힌 PDF 를 읽은 만큼만 검사하고 OCR 을 기다리다 대기열에서 빠졌다(탐지를 껐다 켬, OcrQueue#drop) */
     private static Condition droppedPartial() {
         return DSL.lower(TB_RESOURCE.EXT)
                 .eq(DocumentIndexState.REFORMATTED_EXT)

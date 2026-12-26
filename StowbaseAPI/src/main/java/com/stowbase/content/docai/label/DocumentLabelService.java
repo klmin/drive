@@ -53,7 +53,8 @@ public class DocumentLabelService {
         }
         var chunks = documentRepository.findChunks(userSeq, resourceSeq, state.versionNumber());
         DocumentLabels labels = classifier.classify(source.name(), beginning(chunks));
-        return labelRepository.save(userSeq, resourceSeq, state.contentKey(), labels, classifier.version());
+        return labelRepository.save(
+                userSeq, resourceSeq, state.contentKey(), state.textFormat(), labels, classifier.version());
     }
 
     /** 토큰 상한 안의 앞쪽 청크 — 첫 청크는 상한을 넘어도 넣는다(청크 크기 설정이 크면) */

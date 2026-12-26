@@ -123,10 +123,10 @@ public class TbDocumentIndex extends TableImpl<TbDocumentIndexRecord> {
     public final TableField<TbDocumentIndexRecord, Instant> UPDATE_DATE = createField(DSL.name("update_date"), SQLDataType.INSTANT.nullable(false), this, "상태 변경 시각");
 
     /**
-     * The column <code>tb_document_index.claimed_until</code>. PENDING 일 때 이
+     * The column <code>tb_document_index.claimed_until</code>. OCR 을 기다릴 때 이
      * 시각까지 다른 워커가 집지 않는다 — 읽는 중이거나, 스토리지 장애로 쉬는 중
      */
-    public final TableField<TbDocumentIndexRecord, Instant> CLAIMED_UNTIL = createField(DSL.name("claimed_until"), SQLDataType.INSTANT, this, "PENDING 일 때 이 시각까지 다른 워커가 집지 않는다 — 읽는 중이거나, 스토리지 장애로 쉬는 중");
+    public final TableField<TbDocumentIndexRecord, Instant> CLAIMED_UNTIL = createField(DSL.name("claimed_until"), SQLDataType.INSTANT, this, "OCR 을 기다릴 때 이 시각까지 다른 워커가 집지 않는다 — 읽는 중이거나, 스토리지 장애로 쉬는 중");
 
     /**
      * The column <code>tb_document_index.document_type</code>. 문서 종류(AI 분류).
@@ -156,6 +156,12 @@ public class TbDocumentIndex extends TableImpl<TbDocumentIndexRecord> {
      * 판보다 낮은 PDF 는 백필로 다시 추출
      */
     public final TableField<TbDocumentIndexRecord, Integer> TEXT_FORMAT = createField(DSL.name("text_format"), SQLDataType.INTEGER.nullable(false).defaultValue(DSL.field(DSL.raw("1"), SQLDataType.INTEGER)), this, "본문을 추출한 형식 판 — 지금 판보다 낮은 PDF 는 백필로 다시 추출");
+
+    /**
+     * The column <code>tb_document_index.ocr_pages</code>. OCR 로 읽을 쪽 번호(1부터) —
+     * NULL 이고 PENDING 이면 앞에서부터 모든 쪽
+     */
+    public final TableField<TbDocumentIndexRecord, Integer[]> OCR_PAGES = createField(DSL.name("ocr_pages"), SQLDataType.INTEGER.array(), this, "OCR 로 읽을 쪽 번호(1부터) — NULL 이고 PENDING 이면 앞에서부터 모든 쪽");
 
     private TbDocumentIndex(Name alias, Table<TbDocumentIndexRecord> aliased) {
         this(alias, aliased, (Field<?>[]) null, null);
@@ -193,7 +199,7 @@ public class TbDocumentIndex extends TableImpl<TbDocumentIndexRecord> {
 
     @Override
     public List<Index> getIndexes() {
-        return Arrays.asList(Indexes.IDX_DOCUMENT_INDEX_STATUS);
+        return Arrays.asList(Indexes.IDX_DOCUMENT_INDEX_OCR_PAGES, Indexes.IDX_DOCUMENT_INDEX_STATUS);
     }
 
     @Override

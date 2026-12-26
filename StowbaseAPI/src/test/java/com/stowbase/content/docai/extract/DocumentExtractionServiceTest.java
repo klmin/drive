@@ -42,7 +42,6 @@ import io.micrometer.core.instrument.simple.SimpleMeterRegistry;
 import java.io.ByteArrayInputStream;
 import java.time.Duration;
 import java.time.Instant;
-import java.util.Arrays;
 import java.util.List;
 import java.util.Optional;
 import java.util.Set;
@@ -56,7 +55,11 @@ import org.springframework.util.unit.DataSize;
 class DocumentExtractionServiceTest {
 
     /** 글꼴이 깨져 쪽 번호만 읽힌 PDF */
-    private static final ExtractedText BROKEN = new ExtractedText("- 1 -", List.of(0), false, true);
+    private static final ExtractedText BROKEN = new ExtractedText("- 1 -", List.of(0), false, true, List.of());
+
+    /** 5쪽만 스캔한 PDF */
+    private static final ExtractedText PARTLY_SCANNED =
+            new ExtractedText("계약 본문", List.of(0), false, false, List.of(5));
 
     private final DocumentSourceReader sourceReader = mock(DocumentSourceReader.class);
     private final DocumentRepository documentRepository = mock(DocumentRepository.class);
@@ -106,7 +109,7 @@ class DocumentExtractionServiceTest {
         when(ocr.supports("png")).thenReturn(true);
 
         assertThat(service.extract(1, 2, AT)).isEqualTo(Outcome.OCR_REQUESTED);
-        verifySaved(DocumentIndexStatus.PENDING, null, 0);
+        verify(documentRepository).requestOcr(any(), eq(List.of()));
         verify(storage, never()).getFileData(any());
         verifyNoInteractions(outbox);
     }
@@ -121,6 +124,44 @@ class DocumentExtractionServiceTest {
 
         when(ocr.supports("pdf")).thenReturn(true);
         assertThat(service.extract(1, 2, AT)).isEqualTo(Outcome.OCR_REQUESTED);
+    }
+
+    @Test
+    void 글자가_없는_PDF_도_고른_쪽을_대기열에_남긴다() throws Exception {
+        file("pdf", null);
+        when(ocr.supports("pdf")).thenReturn(true);
+        when(textExtractor.extract(any(), eq("pdf")))
+                .thenReturn(new ExtractedText("\n", List.of(0, 0, 0), false, true, List.of(3)));
+        when(ocr.choosePages(3, List.of(3))).thenReturn(List.of(1, 3));
+
+        assertThat(service.extract(1, 2, AT)).isEqualTo(Outcome.OCR_REQUESTED);
+        verify(documentRepository).requestOcr(any(), eq(List.of(1, 3)));
+    }
+
+    @Test
+    void 저장해_둔_본문_없이_고른_쪽만_읽으면_일부만_읽었다고_남긴다() throws Exception {
+        file(
+                "pdf",
+                new DocumentIndexState(
+                        1,
+                        2,
+                        1,
+                        "key",
+                        DocumentIndexStatus.PENDING,
+                        0,
+                        0,
+                        false,
+                        null,
+                        null,
+                        0,
+                        DocumentIndexState.TEXT_FORMAT,
+                        List.of(31)));
+        when(ocr.supports("pdf")).thenReturn(true);
+        var text = ExtractedText.plain("계약", false);
+        when(ocr.extract(any(), eq("pdf"), eq(List.of(31)))).thenReturn(text);
+
+        assertThat(service.recognize(claim(1))).isEqualTo(Outcome.EXTRACTED);
+        verify(documentRepository).saveExtracted(any(), any(), eq(ExtractedText.plain("계약", true)), eq(1));
     }
 
     @Test
@@ -198,7 +239,7 @@ class DocumentExtractionServiceTest {
     void OCR_로_읽은_본문은_일반_문서와_같이_색인을_요청한다() throws Exception {
         pendingImage();
         var text = ExtractedText.plain("글자", false);
-        when(ocr.extract(any(), eq("png"))).thenReturn(text);
+        when(ocr.extract(any(), eq("png"), any())).thenReturn(text);
 
         assertThat(service.recognize(claim(1))).isEqualTo(Outcome.EXTRACTED);
         verify(documentRepository).saveExtracted(any(), any(), eq(text), eq(1));
@@ -208,14 +249,14 @@ class DocumentExtractionServiceTest {
     @Test
     void 읽는_동안_새_버전이_올라오거나_휴지통에_가면_버린다() throws Exception {
         pendingImage();
-        when(ocr.extract(any(), eq("png"))).thenAnswer(inv -> {
+        when(ocr.extract(any(), eq("png"), any())).thenAnswer(inv -> {
             when(sourceReader.find(1, 2)).thenReturn(Optional.of(source("png", "new-key", false)));
             return ExtractedText.plain("옛 내용", false);
         });
         assertThat(service.recognize(claim(1))).isEqualTo(Outcome.SKIPPED);
 
         pendingImage();
-        when(ocr.extract(any(), eq("png"))).thenAnswer(inv -> {
+        when(ocr.extract(any(), eq("png"), any())).thenAnswer(inv -> {
             when(sourceReader.find(1, 2)).thenReturn(Optional.of(source("png", "key", true)));
             return ExtractedText.plain("지운 내용", false);
         });
@@ -239,7 +280,7 @@ class DocumentExtractionServiceTest {
     void 다른_워커가_먼저_끝낸_파일은_덮지_않는다() throws Exception {
         file("png", state(DocumentIndexStatus.INDEXED, null));
         when(ocr.supports("png")).thenReturn(true);
-        when(ocr.extract(any(), eq("png"))).thenReturn(ExtractedText.plain("글자", false));
+        when(ocr.extract(any(), eq("png"), any())).thenReturn(ExtractedText.plain("글자", false));
 
         assertThat(service.recognize(claim(1))).isEqualTo(Outcome.SKIPPED);
         verifyNothingSaved();
@@ -248,11 +289,11 @@ class DocumentExtractionServiceTest {
     @Test
     void OCR_에도_글자가_없거나_프로세스가_죽으면_대기로_남기지_않는다() throws Exception {
         pendingImage();
-        when(ocr.extract(any(), eq("png"))).thenReturn(ExtractedText.plain("", false));
+        when(ocr.extract(any(), eq("png"), any())).thenReturn(ExtractedText.plain("", false));
         assertThat(service.recognize(claim(1))).isEqualTo(Outcome.UNAVAILABLE);
         verifyUnavailable(DocumentIndexStatus.FAILED, DocumentIndexState.OCR_EMPTY);
 
-        when(ocr.extract(any(), eq("png"))).thenThrow(new RenderProcessException(137));
+        when(ocr.extract(any(), eq("png"), any())).thenThrow(new RenderProcessException(137));
         assertThat(service.recognize(claim(1))).isEqualTo(Outcome.UNAVAILABLE);
         verifyUnavailable(DocumentIndexStatus.FAILED, DocumentIndexState.OCR_CRASHED);
     }
@@ -308,12 +349,12 @@ class DocumentExtractionServiceTest {
         verify(documentRepository).saveExtracted(any(), any(), eq(BROKEN), anyInt());
 
         when(ocr.supports("pdf")).thenReturn(true);
-        for (var state : Arrays.asList(null, oldText(DocumentIndexStatus.INDEXED))) {
-            file("pdf", state);
-            assertThat(service.extract(1, 2, AT)).isEqualTo(Outcome.OCR_REQUESTED);
-        }
+        assertThat(service.extract(1, 2, AT)).isEqualTo(Outcome.OCR_REQUESTED);
+        file("pdf", text(DocumentIndexStatus.INDEXED, 2));
+        assertThat(service.extract(1, 2, AT)).isEqualTo(Outcome.OCR_REQUESTED);
         verify(documentRepository, times(2)).savePartial(any(), any(), eq(BROKEN));
-        verify(outbox, times(3)).append(OutboxEvent.extracted(1, 2, AT, false));
+        verify(outbox, times(2)).append(OutboxEvent.extracted(1, 2, AT, false));
+        verify(outbox).append(OutboxEvent.extracted(1, 2, AT, true));
     }
 
     @Test
@@ -376,7 +417,7 @@ class DocumentExtractionServiceTest {
     @Test
     void OCR_본문_뒤에_저장해_둔_본문을_잇는다() throws Exception {
         pendingPartial();
-        when(ocr.extract(any(), eq("pdf"))).thenReturn(new ExtractedText("관리번호", List.of(0), true));
+        when(ocr.extract(any(), eq("pdf"), any())).thenReturn(new ExtractedText("관리번호", List.of(0), true));
 
         assertThat(service.recognize(claim(1))).isEqualTo(Outcome.EXTRACTED);
 
@@ -405,7 +446,7 @@ class DocumentExtractionServiceTest {
     @Test
     void OCR_로_읽지_못하면_이유와_상관없이_저장해_둔_본문으로_끝낸다() throws Exception {
         pendingPartial();
-        when(ocr.extract(any(), eq("pdf")))
+        when(ocr.extract(any(), eq("pdf"), any()))
                 .thenReturn(ExtractedText.plain("", false))
                 .thenThrow(new ExtractionException(ExtractionException.Reason.TIMEOUT, "slow", null))
                 .thenThrow(new RenderProcessException(137));
@@ -418,23 +459,98 @@ class DocumentExtractionServiceTest {
         when(ocr.supports("pdf")).thenReturn(false); // 기다리는 동안 껐다
         assertThat(service.recognize(claim(1))).isEqualTo(Outcome.REQUEUED);
 
-        verify(documentRepository, times(6)).settlePartial(1, 2);
+        verify(documentRepository, times(6)).settlePartial(1, 2, true);
         verifyNothingSaved();
+    }
+
+    @Test
+    void 일부_쪽만_스캔한_PDF_는_엔진이_있을_때만_대기열에_넣는다() throws Exception {
+        when(textExtractor.extract(any(), eq("pdf"))).thenReturn(PARTLY_SCANNED);
+        file("pdf", oldText(DocumentIndexStatus.INDEXED));
+        assertThat(service.extract(1, 2, AT)).isEqualTo(Outcome.EXTRACTED); // 읽은 글만으로도 본문이다
+
+        when(ocr.supports("pdf")).thenReturn(true);
+        assertThat(service.extract(1, 2, AT)).isEqualTo(Outcome.OCR_REQUESTED);
+        verify(documentRepository).savePartial(any(), any(), eq(PARTLY_SCANNED));
+    }
+
+    @Test
+    void 정해_둔_쪽만_읽어_앞쪽_본문_뒤에_잇고_그동안_만든_요약을_지운다() throws Exception {
+        waitingForPages();
+        when(ocr.extract(any(), eq("pdf"), eq(List.of(5))))
+                .thenReturn(new ExtractedText("부속 합의", List.of(0, 0, 0, 0, 0), false));
+
+        assertThat(service.recognize(claim(1))).isEqualTo(Outcome.EXTRACTED);
+
+        ArgumentCaptor<List<DocumentChunk>> saved = ArgumentCaptor.captor();
+        verify(documentRepository).saveExtracted(any(), saved.capture(), any(), eq(1));
+        assertThat(saved.getValue())
+                .extracting(DocumentChunk::chunkNo, DocumentChunk::content, DocumentChunk::pageNo)
+                .containsExactly(tuple(0, "계약 본문", 1), tuple(1, "부속 합의", 5));
+        verify(documentRepository).discardDerived(any());
+        verify(outbox).append(OutboxEvent.extracted(1, 2, AT, true));
+    }
+
+    @Test
+    void 정해_둔_쪽이_사진뿐이면_저장해_둔_본문이_전부고_읽지_못했으면_일부다() throws Exception {
+        waitingForPages();
+        when(ocr.extract(any(), eq("pdf"), any()))
+                .thenReturn(ExtractedText.plain("", false))
+                .thenThrow(new RenderProcessException(137));
+
+        assertThat(service.recognize(claim(1))).isEqualTo(Outcome.REQUEUED);
+        verify(documentRepository).settlePartial(1, 2, false);
+        assertThat(service.recognize(claim(1))).isEqualTo(Outcome.REQUEUED);
+        verify(documentRepository).settlePartial(1, 2, true);
+        verifyNothingSaved();
+    }
+
+    @Test
+    void 상한_때문에_보지_못한_쪽이_있으면_글자가_없어도_일부다() throws Exception {
+        waitingForPages();
+        when(ocr.extract(any(), eq("pdf"), any())).thenReturn(ExtractedText.plain("", true));
+
+        assertThat(service.recognize(claim(1))).isEqualTo(Outcome.REQUEUED);
+        verify(documentRepository).settlePartial(1, 2, true);
+    }
+
+    @Test
+    void 쪽을_기다리는_동안_백필하면_다시_추출하지_않는다() {
+        waitingForPages();
+
+        assertThat(service.extract(1, 2, AT)).isEqualTo(Outcome.REQUEUED);
+        verifyNoInteractions(textExtractor);
     }
 
     @Test
     void 글자를_하나도_못_바꾼_PDF_는_OCR_로_읽어_둔_본문을_지우지_않는다() throws Exception {
         file("pdf", oldText(DocumentIndexStatus.INDEXED));
         when(ocr.supports("pdf")).thenReturn(true);
-        when(textExtractor.extract(any(), eq("pdf"))).thenReturn(new ExtractedText("\n", List.of(0), false, true));
+        when(textExtractor.extract(any(), eq("pdf")))
+                .thenReturn(new ExtractedText("\n", List.of(0), false, true, List.of()));
 
         assertThat(service.extract(1, 2, AT)).isEqualTo(Outcome.REQUEUED);
         verifyNothingSaved();
     }
 
+    @Test
+    void 이미_OCR_로_읽은_깨진_PDF_는_백필해도_읽어_둔_본문을_버리지_않는다() throws Exception {
+        when(ocr.supports("pdf")).thenReturn(true);
+        when(textExtractor.extract(any(), eq("pdf"))).thenReturn(BROKEN);
+        file("pdf", text(DocumentIndexStatus.INDEXED, 3));
+
+        assertThat(service.extract(1, 2, AT)).isEqualTo(Outcome.REQUEUED);
+        verify(documentRepository).keepText(1, 2);
+        verify(documentRepository, never()).savePartial(any(), any(), any());
+        verifyNothingSaved();
+    }
+
     private static DocumentIndexState oldText(DocumentIndexStatus status) {
-        return new DocumentIndexState(
-                1, 2, 1, "key", status, 10, 1, false, "model#2", null, 1, DocumentIndexState.TEXT_FORMAT - 1);
+        return text(status, DocumentIndexState.TEXT_FORMAT - 1);
+    }
+
+    private static DocumentIndexState text(DocumentIndexStatus status, int textFormat) {
+        return new DocumentIndexState(1, 2, 1, "key", status, 10, 1, false, "model#2", null, 1, textFormat, List.of());
     }
 
     private void pendingPartial() {
@@ -452,10 +568,33 @@ class DocumentExtractionServiceTest {
                         null,
                         null,
                         0,
-                        DocumentIndexState.TEXT_FORMAT - 1));
+                        DocumentIndexState.TEXT_FORMAT - 1,
+                        List.of()));
         when(ocr.supports("pdf")).thenReturn(true);
         when(documentRepository.findRawChunks(1, 2, 1))
                 .thenReturn(List.of(new DocumentChunk(0, "900101-1234568", 0, 14, 1, 14)));
+    }
+
+    /** 1쪽은 읽어 색인했고 5쪽을 기다린다 */
+    private void waitingForPages() {
+        file(
+                "pdf",
+                new DocumentIndexState(
+                        1,
+                        2,
+                        1,
+                        "key",
+                        DocumentIndexStatus.INDEXED,
+                        5,
+                        1,
+                        true,
+                        "model#2",
+                        null,
+                        0,
+                        DocumentIndexState.TEXT_FORMAT - 1,
+                        List.of(5)));
+        when(ocr.supports("pdf")).thenReturn(true);
+        when(documentRepository.findRawChunks(1, 2, 1)).thenReturn(List.of(new DocumentChunk(0, "계약 본문", 0, 5, 1, 3)));
     }
 
     private void pendingImage() {
@@ -478,6 +617,7 @@ class DocumentExtractionServiceTest {
     private void verifyNothingSaved() {
         verify(documentRepository, never()).saveExtracted(any(), any(), any(), anyInt());
         verify(documentRepository, never()).saveUnavailable(any(), any(), any(), anyInt());
+        verify(documentRepository, never()).requestOcr(any(), any());
     }
 
     private void file(String ext, DocumentIndexState state) {
@@ -505,7 +645,7 @@ class DocumentExtractionServiceTest {
 
     private static DocumentIndexState state(DocumentIndexStatus status, String failReason) {
         return new DocumentIndexState(
-                1, 2, 1, "key", status, 0, 0, false, null, failReason, 1, DocumentIndexState.TEXT_FORMAT);
+                1, 2, 1, "key", status, 0, 0, false, null, failReason, 1, DocumentIndexState.TEXT_FORMAT, List.of());
     }
 
     private static FileData content() {

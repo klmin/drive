@@ -43,7 +43,8 @@ class DocumentSummaryServiceTest {
                         null,
                         null,
                         1,
-                        DocumentIndexState.TEXT_FORMAT)));
+                        DocumentIndexState.TEXT_FORMAT,
+                        List.of())));
         var service = new DocumentSummaryService(
                 mock(DocumentSourceReader.class),
                 finder,

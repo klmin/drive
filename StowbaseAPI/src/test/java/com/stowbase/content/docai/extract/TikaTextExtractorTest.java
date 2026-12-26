@@ -14,6 +14,7 @@ import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.time.Duration;
+import java.util.List;
 import java.util.Set;
 import org.apache.pdfbox.pdmodel.PDDocument;
 import org.apache.pdfbox.pdmodel.PDPage;
@@ -80,6 +81,54 @@ class TikaTextExtractorTest {
         ExtractedText readable = extractor.extract(header, "pdf");
         assertThat(readable.text().strip()).isEqualTo("Quarterly budget");
         assertThat(readable.unreadable()).isFalse();
+    }
+
+    @Test
+    void 글자가_그림이나_도형으로만_있는_쪽을_찾는다() throws Exception {
+        String body = "This page has enough letters to be read without any help from the recognizer.";
+        Path mixed = Files.write(
+                dir.resolve("mixed.pdf"),
+                OcrFixtures.mixedPdf(
+                        body,
+                        OcrFixtures.SCANNED + "Scanned Page",
+                        "Chapter 2", // 글자가 적을 뿐인 쪽
+                        OcrFixtures.OUTLINED + "Outlined Page of a report"));
+        Path drawn = Files.write(
+                dir.resolve("drawn.pdf"),
+                OcrFixtures.mixedPdf(OcrFixtures.OUTLINED + "Outlined Page of a report", OcrFixtures.SCANNED + "Scan"));
+
+        ExtractedText partly = extractor.extract(mixed, "pdf");
+        assertThat(partly.unreadablePages()).containsExactly(2, 4);
+        assertThat(partly.unreadable()).isFalse(); // 1쪽이 본문이다
+        assertThat(partly.text()).contains(body);
+
+        ExtractedText nothing = extractor.extract(drawn, "pdf");
+        assertThat(nothing.unreadablePages()).containsExactly(1, 2);
+        assertThat(nothing.unreadable()).isTrue();
+    }
+
+    @Test
+    void 그림이_없거나_파일이_깨졌으면_고르지_않고_시간이_다_되면_보지_못한_쪽도_고른다() throws Exception {
+        assertThat(new DrawnPageFinder(System.nanoTime() + 1_000_000_000L)
+                        .find(
+                                Files.write(dir.resolve("a.pdf"), OcrFixtures.mixedPdf("text", "text")),
+                                List.of(1, 2, 9)))
+                .isEmpty();
+        Path scan = Files.write(dir.resolve("b.pdf"), OcrFixtures.mixedPdf(OcrFixtures.SCANNED + "Scan"));
+        assertThat(new DrawnPageFinder(System.nanoTime() - 1).find(scan, List.of(1, 7)))
+                .containsExactly(1, 7);
+        var midway = new DrawnPageFinder(0) {
+            private int checks;
+
+            @Override
+            boolean expired() {
+                return ++checks > 2; // 열기 전, 1쪽을 보기 전 다음 — 1쪽을 보는 도중
+            }
+        };
+        assertThat(midway.find(dir.resolve("a.pdf"), List.of(1, 2))).containsExactly(1, 2);
+        assertThat(new DrawnPageFinder(System.nanoTime() + 1_000_000_000L)
+                        .find(Files.writeString(dir.resolve("c.pdf"), "broken"), List.of(1)))
+                .isEmpty();
     }
 
     @Test
@@ -214,7 +263,10 @@ class TikaTextExtractorTest {
         handler.characters(next.toCharArray(), 0, next.length());
         handler.ignorableWhitespace(new char[] {'\n'}, 0, 1);
         handler.endElement("", "p", "p");
-        return handler.result(false).text().replace(ExtractedText.LINE_END, ' ').stripTrailing();
+        return handler.result(false, List.of())
+                .text()
+                .replace(ExtractedText.LINE_END, ' ')
+                .stripTrailing();
     }
 
     private Path linedPdf(String... lines) throws IOException {

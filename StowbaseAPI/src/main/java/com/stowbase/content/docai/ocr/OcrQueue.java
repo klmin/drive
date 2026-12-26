@@ -16,7 +16,7 @@ import org.jooq.impl.DSL;
 import org.springframework.stereotype.Repository;
 
 /**
- * OCR 대기열 — PENDING 인 tb_document_index 행. 모든 쓰기는 호출부 트랜잭션.
+ * OCR 대기열 — PENDING 이거나 읽을 쪽(ocr_pages)이 적힌 tb_document_index 행. 모든 쓰기는 호출부 트랜잭션.
  * 메시지 큐를 따로 두지 않아 "신호는 없는데 대기 중인 파일"이 생기지 않는다.
  */
 @Repository
@@ -45,7 +45,7 @@ public class OcrQueue {
                 .on(tenantTurn.TENANT_SEQ.eq(tenantSeq).and(tenantTurn.USER_SEQ.eq(DSL.inline(WHOLE_TENANT))))
                 .leftJoin(userTurn)
                 .on(userTurn.TENANT_SEQ.eq(tenantSeq).and(userTurn.USER_SEQ.eq(d.USER_SEQ)))
-                .where(d.STATUS.eq(DocumentIndexStatus.PENDING))
+                .where(isWaiting())
                 .and(d.CLAIMED_UNTIL.isNull().or(d.CLAIMED_UNTIL.lt(now)))
                 .orderBy(
                         tenantTurn.SERVED_DATE.asc().nullsFirst(),
@@ -111,12 +111,34 @@ public class OcrQueue {
     /** 읽을 필요가 없어진 파일(휴지통·새 내용·탐지 끔)을 처리한 적 없는 것으로 되돌린다 — 다시 필요해지면 그때의 이벤트·백필이 처음부터 한다 */
     public void drop(OcrClaim claim) {
         int dropped = dsl.deleteFrom(TB_DOCUMENT_INDEX).where(isHeldBy(claim)).execute();
-        if (dropped > 0) { // 글꼴이 깨진 PDF 는 읽은 만큼 저장해 두었다
+        if (dropped > 0) { // 일부만 읽힌 PDF 는 읽은 만큼 저장해 두었다
             var c = TB_DOCUMENT_CHUNK;
             dsl.deleteFrom(c)
                     .where(c.USER_SEQ.eq(claim.userSeq()).and(c.RESOURCE_SEQ.eq(claim.resourceSeq())))
                     .execute();
         }
+    }
+
+    /** 같은 조건: DocumentIndexState#awaitingOcr */
+    private static Condition isWaiting() {
+        var d = TB_DOCUMENT_INDEX;
+        return d.STATUS.eq(DocumentIndexStatus.PENDING).or(d.OCR_PAGES.isNotNull());
+    }
+
+    /**
+     * 문서 AI·탐지를 꺼서 읽지 않는다 — 쓰던 본문과 분류는 두고 대기만 푼다. 판이 낮게 남아 다시 켜고 백필하면 처음부터 추출한다.
+     *
+     * @return 쓰던 본문이 없는 파일이면 false
+     */
+    public boolean stopWaiting(OcrClaim claim) {
+        var d = TB_DOCUMENT_INDEX;
+        return dsl.update(d)
+                        .setNull(d.OCR_PAGES)
+                        .setNull(d.CLAIMED_UNTIL)
+                        .where(isHeldBy(claim))
+                        .and(d.STATUS.in(DocumentIndexStatus.HAS_CHUNKS))
+                        .execute()
+                > 0;
     }
 
     private static Condition isHeldBy(OcrClaim claim) {
@@ -125,7 +147,7 @@ public class OcrQueue {
                 .eq(claim.userSeq())
                 .and(d.RESOURCE_SEQ.eq(claim.resourceSeq()))
                 .and(d.CONTENT_KEY.eq(claim.contentKey()))
-                .and(d.STATUS.eq(DocumentIndexStatus.PENDING))
+                .and(isWaiting())
                 .and(d.ATTEMPT.eq(claim.attempt()));
     }
 }

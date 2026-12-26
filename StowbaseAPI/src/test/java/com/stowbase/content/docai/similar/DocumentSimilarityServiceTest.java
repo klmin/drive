@@ -101,7 +101,8 @@ class DocumentSimilarityServiceTest {
                         "model#2",
                         null,
                         1,
-                        DocumentIndexState.TEXT_FORMAT)));
+                        DocumentIndexState.TEXT_FORMAT,
+                        List.of())));
     }
 
     private static DocumentSource source() {

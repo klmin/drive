@@ -27,7 +27,7 @@ class ImageDecoder implements SourceDecoder {
     }
 
     @Override
-    public DecodedSource decode(Path file, int edge, int maxPages, PageSink sink) throws Exception {
+    public DecodedSource decode(Path file, RenderSpec spec, PageSink sink) throws Exception {
         int orientation = orientation(file);
         try (var input = ImageIO.createImageInputStream(file.toFile())) {
             var readers = ImageIO.getImageReaders(input);
@@ -41,9 +41,9 @@ class ImageDecoder implements SourceDecoder {
                 // 전체 쪽 수는 세지 않는다 — 쪽 연결이 순환하는 파일은 세기가 끝나지 않는다
                 int page = 0;
                 do {
-                    sink.accept(upright(read(reader, page, edge), orientation));
+                    sink.accept(upright(read(reader, page, spec.edge()), orientation));
                     page++;
-                } while (page < maxPages && multiPage && exists(reader, page));
+                } while (page < spec.maxPages() && multiPage && exists(reader, page));
                 return new DecodedSource(multiPage && exists(reader, page), null);
             } finally {
                 reader.dispose();

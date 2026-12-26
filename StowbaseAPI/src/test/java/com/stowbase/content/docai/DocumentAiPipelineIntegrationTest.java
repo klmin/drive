@@ -423,6 +423,34 @@ class DocumentAiPipelineIntegrationTest {
     }
 
     @Test
+    void 일부_쪽만_스캔한_PDF_는_읽힌_쪽을_먼저_쓰고_OCR_이_끝나면_이어_붙인다() throws Exception {
+        OcrFixtures.assumeEngine();
+        long file = commit(f -> f.file(user, null, "partly-scanned.pdf"));
+        String body = "Zephyr Contract main text that the extractor reads without any recognition.";
+        attachContent(user, file, OcrFixtures.mixedPdf(body, "", OcrFixtures.SCANNED + "Appendix Signed"));
+
+        // 파이프라인보다 먼저 요약을 눌러도 읽힌 쪽으로 만든다
+        assertThat(summaryService.generate(user, file, user).summary()).contains("Zephyr Contract main text");
+
+        await().atMost(WAIT)
+                .untilAsserted(() -> assertThat(jdbc.queryForMap(
+                                "SELECT status, text_format, truncated, ocr_pages FROM tb_document_index WHERE user_seq = ? AND resource_seq = ?",
+                                user,
+                                file))
+                        .containsEntry("status", "INDEXED")
+                        .containsEntry("text_format", DocumentIndexState.TEXT_FORMAT)
+                        .containsEntry("truncated", false)
+                        .containsEntry("ocr_pages", null));
+        assertThat(jdbc.queryForList(
+                        "SELECT content, page_no FROM tb_document_chunk WHERE user_seq = ? AND resource_seq = ? ORDER BY chunk_no",
+                        user,
+                        file))
+                .containsExactly(
+                        Map.of("content", body, "page_no", 1), Map.of("content", "Appendix Signed", "page_no", 3));
+        assertThat(summaryService.find(user, file).status()).isEqualTo(SummaryStatus.NOT_GENERATED);
+    }
+
+    @Test
     void 탐지만_켠_테넌트가_OCR_이_없던_때_올린_이미지는_백필로_읽어_검사한다() throws Exception {
         OcrFixtures.assumeEngine();
         long image = commit(f -> f.file(piiUser, null, "old-scan.png"));

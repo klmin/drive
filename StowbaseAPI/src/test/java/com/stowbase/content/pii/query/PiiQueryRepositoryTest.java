@@ -194,7 +194,8 @@ class PiiQueryRepositoryTest extends RepositoryTest {
         index(reextracted, "f-3", "INDEXED");
         index(failedPdf, "f-4", "FAILED", "PARSE_ERROR: x");
         jdbc.update(
-                "UPDATE tb_document_index SET text_format = 2 WHERE user_seq = ? AND resource_seq = ?",
+                "UPDATE tb_document_index SET text_format = ? WHERE user_seq = ? AND resource_seq = ?",
+                DocumentIndexState.TEXT_FORMAT,
                 owner,
                 reextracted);
         scan("f-1", oldPdf, "NONE", "{}", null, false, at);
@@ -214,7 +215,10 @@ class PiiQueryRepositoryTest extends RepositoryTest {
         long dropped = file("dropped.pdf", "p-3", false); // 거기까지 검사한 뒤 탐지를 꺼 대기열에서 빠졌다
         index(waiting, "p-1", "PENDING");
         index(scanned, "p-2", "PENDING");
-        jdbc.update("UPDATE tb_document_index SET chunk_count = 1, text_format = 2 WHERE user_seq = ?", owner);
+        jdbc.update(
+                "UPDATE tb_document_index SET chunk_count = 1, text_format = ? WHERE user_seq = ?",
+                DocumentIndexState.TEXT_FORMAT - 1,
+                owner);
         scan("p-2", scanned, "NONE", "{}", null, true, at);
         scan("p-3", dropped, "NONE", "{}", null, true, at);
         jdbc.update(

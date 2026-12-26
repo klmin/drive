@@ -20,6 +20,8 @@ import java.time.Duration;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;
+import java.util.stream.IntStream;
+import java.util.stream.Stream;
 import lombok.extern.slf4j.Slf4j;
 
 /**
@@ -57,6 +59,21 @@ public class OcrTextExtractor implements TextExtractor {
         return available && renderer.supports(ext);
     }
 
+    /**
+     * 글자가 없는 PDF 에서 읽을 쪽 — 찾은 쪽이 먼저고, 상한까지 남는 자리는 앞쪽부터 채운다(찾는 기준에 못 미친 쪽에도 글자가 있을 수 있다)
+     *
+     * @return 상한 안이라 다 읽으면 빈 목록
+     */
+    public List<Integer> choosePages(int total, List<Integer> found) {
+        return total <= property.maxPages()
+                ? List.of()
+                : Stream.concat(found.stream(), IntStream.rangeClosed(1, total).boxed())
+                        .distinct()
+                        .limit(property.maxPages())
+                        .sorted()
+                        .toList();
+    }
+
     /** 켰는데 엔진이 없는 서버인지 */
     boolean missing() {
         return property.enabled() && !available;
@@ -64,9 +81,17 @@ public class OcrTextExtractor implements TextExtractor {
 
     @Override
     public ExtractedText extract(Path file, String ext) throws ExtractionException {
+        return extract(file, ext, List.of());
+    }
+
+    /** @param pages 이 쪽들만(1부터, PDF 만). 비어 있으면 모든 쪽 — 쪽 수 상한은 읽는 쪽만 센다 */
+    public ExtractedText extract(Path file, String ext, List<Integer> pages) throws ExtractionException {
         long deadline = System.nanoTime() + property.timeout().toNanos();
+        boolean morePages = pages.size() > property.maxPages();
+        List<Integer> numbers = morePages ? pages.subList(0, property.maxPages()) : pages;
         try (var work = WorkDirectory.create("ocr-")) {
-            return read(renderer.render(file, ext, spec, work.path()), deadline);
+            var rendered = renderer.render(file, ext, spec.only(numbers), work.path());
+            return read(rendered, numbers, morePages, deadline);
         } catch (RenderException e) {
             throw unreadable(e);
         } catch (IOException e) {
@@ -74,13 +99,18 @@ public class OcrTextExtractor implements TextExtractor {
         }
     }
 
-    private ExtractedText read(RenderedPages pages, long deadline) throws IOException, ExtractionException {
+    private ExtractedText read(RenderedPages pages, List<Integer> numbers, boolean morePages, long deadline)
+            throws IOException, ExtractionException {
         var text = new StringBuilder();
         List<Integer> pageStarts = new ArrayList<>();
-        boolean truncated = pages.truncated();
+        boolean truncated = pages.truncated() || morePages;
         RenderProcessException crash = null;
         ExtractionException timeout = null;
-        for (Path page : pages.files()) {
+        for (int i = 0; i < pages.files().size(); i++) {
+            Path page = pages.files().get(i);
+            while (!numbers.isEmpty() && pageStarts.size() < numbers.get(i) - 1) {
+                pageStarts.add(text.length()); // 읽지 않는 쪽 — 뒤 쪽의 번호를 맞춘다
+            }
             Optional<String> recognized;
             try {
                 recognized = recognize(page, deadline);

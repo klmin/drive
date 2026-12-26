@@ -113,7 +113,8 @@ class DocumentMetadataServiceTest {
                         null,
                         null,
                         1,
-                        DocumentIndexState.TEXT_FORMAT)));
+                        DocumentIndexState.TEXT_FORMAT,
+                        List.of())));
 
         service.apply(message(OutboxEvent.restored(USER, 1)));
 
@@ -137,7 +138,8 @@ class DocumentMetadataServiceTest {
                         "model#2",
                         null,
                         1,
-                        DocumentIndexState.TEXT_FORMAT)));
+                        DocumentIndexState.TEXT_FORMAT,
+                        List.of())));
 
         when(labelLookup.unlabelled(USER, List.of(1L))).thenReturn(Set.of());
         service.apply(message(OutboxEvent.moved(USER, 1, from)));
