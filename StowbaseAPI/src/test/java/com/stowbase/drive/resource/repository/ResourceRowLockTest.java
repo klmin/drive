@@ -90,25 +90,21 @@ class ResourceRowLockTest {
     }
 
     @Test
-    @DisplayName("lockSubtree(스칼라 @Lock JPQL) — 경로 접두사 아래 미삭제 행만 잠그고, 다른 경로 행은 잠그지 않는다")
-    void lockSubtree_locksOnlyPrefixedRows() {
-        commitFile();
-        long inside = resourceSeq;
-        commitFile();
-        long outside = resourceSeq;
+    @DisplayName("lockDescendants(스칼라 @Lock JPQL) — 경로 접두사 폴더 아래의 파일·하위 폴더·손자 파일만 잠그고(휴지통 행 제외), 다른 경로 행은 잠그지 않는다")
+    void lockDescendants_locksOnlyChildrenOfPrefixedFolders() {
+        long insideFolder = commitFolder("/987654321/");
+        long outsideFolder = commitFolder("/987654322/");
+        long inside = commitFileIn(insideFolder);
+        long outside = commitFileIn(outsideFolder);
+        long subFolder = commitFolder("/987654321/1/");
+        moveTo(insideFolder, subFolder);
+        long grandchild = commitFileIn(subFolder);
+        long trashed = commitFileIn(subFolder);
+        jdbc.update("UPDATE tb_resource SET is_delete = 'Y' WHERE user_seq = ? AND resource_seq = ?", ADMIN, trashed);
         try {
-            jdbc.update(
-                    "UPDATE tb_resource SET full_path_seq = ? WHERE user_seq = ? AND resource_seq = ?",
-                    "/987654321/" + inside + "/",
-                    ADMIN,
-                    inside);
-            jdbc.update(
-                    "UPDATE tb_resource SET full_path_seq = ? WHERE user_seq = ? AND resource_seq = ?",
-                    "/987654322/" + outside + "/",
-                    ADMIN,
-                    outside);
             transactionTemplate.executeWithoutResult(s -> {
-                assertThat(resourceRepository.lockSubtree(ADMIN, "/987654321/")).containsExactly(inside);
+                assertThat(resourceRepository.lockDescendants(ADMIN, "/987654321/"))
+                        .containsExactly(inside, subFolder, grandchild);
                 CompletableFuture<List<?>> lockedRow =
                         CompletableFuture.supplyAsync(() -> jdbc.queryForList(NOWAIT, ADMIN, inside));
                 assertThatThrownBy(() -> lockedRow.get(10, TimeUnit.SECONDS))
@@ -121,7 +117,40 @@ class ResourceRowLockTest {
             });
             assertThat(jdbc.queryForList(NOWAIT, ADMIN, inside)).as("커밋 뒤 해제").hasSize(1);
         } finally {
-            jdbc.update("DELETE FROM tb_resource WHERE user_seq = ? AND resource_seq = ?", ADMIN, inside);
+            jdbc.update(
+                    "DELETE FROM tb_resource WHERE user_seq = ? AND resource_seq IN (?, ?, ?, ?, ?, ?)",
+                    ADMIN,
+                    inside,
+                    insideFolder,
+                    outsideFolder,
+                    outside,
+                    subFolder,
+                    grandchild);
         }
+    }
+
+    /** 실제 업로드처럼 파일의 full_path_seq 는 NULL */
+    private long commitFileIn(long folderSeq) {
+        commitFile();
+        moveTo(folderSeq, resourceSeq);
+        return resourceSeq;
+    }
+
+    private void moveTo(long folderSeq, long childSeq) {
+        jdbc.update(
+                "UPDATE tb_resource SET parent_folder_seq = ? WHERE user_seq = ? AND resource_seq = ?",
+                folderSeq,
+                ADMIN,
+                childSeq);
+    }
+
+    private long commitFolder(String fullPathSeq) {
+        commitFile();
+        jdbc.update(
+                "UPDATE tb_resource SET resource_type = 'FOLDER', full_path_seq = ? WHERE user_seq = ? AND resource_seq = ?",
+                fullPathSeq,
+                ADMIN,
+                resourceSeq);
+        return resourceSeq;
     }
 }

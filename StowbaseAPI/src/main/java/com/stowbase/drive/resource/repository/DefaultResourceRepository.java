@@ -149,10 +149,10 @@ public class DefaultResourceRepository implements ResourceRepository {
                 .orElse(null);
     }
 
-    /** 폴더 하위 트리 잠금 — {@code @Lock} 스칼라 JPQL(엔티티를 컨텍스트에 올리지 않음). 구 TrashUseCase 직접 JdbcTemplate FOR UPDATE 대체 */
+    /** 폴더 하위(파일 포함) 잠금 — {@code @Lock} 스칼라 JPQL(엔티티를 컨텍스트에 올리지 않음). 구 TrashUseCase 직접 JdbcTemplate FOR UPDATE 대체 */
     @Override
-    public List<Long> lockSubtree(int userSeq, String fullPathSeq) {
-        return jpaRepository.lockSubtreeResourceSeqs(userSeq, fullPathSeq + "%");
+    public List<Long> lockDescendants(int userSeq, String fullPathSeq) {
+        return jpaRepository.lockDescendantResourceSeqs(userSeq, fullPathSeq + "%");
     }
 
     /** 행 잠금만 — {@code @Lock} 스칼라 JPQL(엔티티를 컨텍스트에 올리지 않음) */

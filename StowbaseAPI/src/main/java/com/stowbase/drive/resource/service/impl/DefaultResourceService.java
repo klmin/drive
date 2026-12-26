@@ -91,7 +91,7 @@ public class DefaultResourceService implements ResourceService {
         var matched = resource != null && (type == null || type == resource.getResourceType()) ? resource : null;
         StowbaseAssert.throwIfNull(matched, ResourceErrorCode.NOT_FOUND, Map.of("resourceSeq", resourceSeq));
         if (ResourceType.FOLDER == matched.getResourceType()) {
-            resourcerepository.lockSubtree(ownerSeq, matched.getFullPathSeq());
+            resourcerepository.lockDescendants(ownerSeq, matched.getFullPathSeq());
         }
         resourceLockUnlockService.checkLockedResource(resourceSeq, ownerSeq);
         return matched;
@@ -255,7 +255,7 @@ public class DefaultResourceService implements ResourceService {
     private Resource lockForChangeUnlocked(long resourceSeq, int userSeq, ResourceType resourceType, Boolean isDelete) {
         var entity = lockForChange(resourceSeq, userSeq, resourceType, isDelete);
         if (entity.getResourceType() == ResourceType.FOLDER) {
-            resourcerepository.lockSubtree(userSeq, entity.getFullPathSeq());
+            resourcerepository.lockDescendants(userSeq, entity.getFullPathSeq());
         }
         resourceLockUnlockService.checkLockedResource(resourceSeq, userSeq);
         return entity;
