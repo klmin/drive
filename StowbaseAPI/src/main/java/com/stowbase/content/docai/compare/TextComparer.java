@@ -105,7 +105,7 @@ public final class TextComparer {
         return texts.stream().map(TextComparer::key).toList();
     }
 
-    private static String key(String text) {
+    static String key(String text) {
         return SPACES.matcher(text).replaceAll("");
     }
 

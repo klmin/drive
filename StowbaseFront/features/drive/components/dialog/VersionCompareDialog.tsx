@@ -11,6 +11,8 @@ import {
 } from '@mui/material';
 import { useEffect, useState } from 'react';
 import { useTranslations } from 'use-intl';
+import ChangeText from '@/features/drive/components/dialog/ChangeText';
+import SheetChanges from '@/features/drive/components/dialog/SheetChanges';
 import VersionChangeSummary from '@/features/drive/components/dialog/VersionChangeSummary';
 import Image from '@/shared/components/Image';
 import useClientConfig from '@/shared/hooks/useClientConfig';
@@ -23,18 +25,12 @@ import { inOrder } from '@/features/drive/utils/versionCompare';
 import type { Schemas } from '@/types/api';
 
 type Comparison = Schemas['VersionCompareResponse'];
-type Segment = Schemas['VersionTextSegment'];
 
 const UNAVAILABLE_MESSAGE = {
     UNSUPPORTED: 'versionCompare.unsupported',
     TOO_LARGE: 'versionCompare.tooLarge',
     NO_TEXT: 'versionCompare.noText',
     EXTRACTION_FAILED: 'versionCompare.extractionFailed',
-} as const;
-
-const SEGMENT_STYLE = {
-    DELETED: { background: palette.status_error_bg, textDecoration: 'line-through' },
-    INSERTED: { background: palette.tone_green_bg, textDecoration: 'none' },
 } as const;
 
 type State =
@@ -50,12 +46,6 @@ type VersionCompareDialogProps = {
     from: Version;
     to: Version;
     ss?: number;
-};
-
-const Text = ({ segment }: { segment: Segment }) => {
-    if (segment.type === 'EQUAL') return <>{segment.text}</>;
-    const Tag = segment.type === 'DELETED' ? 'del' : 'ins';
-    return <Tag style={SEGMENT_STYLE[segment.type]}>{segment.text}</Tag>;
 };
 
 /** 두 버전의 글자 비교 — 더해진 글은 초록, 지워진 글은 빨강 취소선 */
@@ -125,12 +115,13 @@ export default function VersionCompareDialog({
         if (data.fromVersion !== before.versionNumber || data.toVersion !== after.versionNumber)
             return notice(t('versionCompare.outdated'));
         if (data.status !== 'COMPARED') return notice(t(UNAVAILABLE_MESSAGE[data.status]));
-        if (data.changes.length === 0) return notice(t('versionCompare.same'));
+        if (data.changes.length + data.sheets.length === 0) return notice(t('versionCompare.same'));
         return (
             <Stack gap={1.5}>
                 {documentAiEnabled && (
                     <VersionChangeSummary before={before} after={after} ss={ss} />
                 )}
+                <SheetChanges sheets={data.sheets} />
                 {data.changes.map((change, index) => (
                     <Box
                         key={index}
@@ -144,7 +135,7 @@ export default function VersionCompareDialog({
                     >
                         <Typography variant="body8" color="text_80" component="div">
                             {change.segments.map((segment, i) => (
-                                <Text key={i} segment={segment} />
+                                <ChangeText key={i} segment={segment} />
                             ))}
                         </Typography>
                     </Box>
@@ -155,7 +146,11 @@ export default function VersionCompareDialog({
                     </Typography>
                 )}
                 <Typography variant="body9" color="text_60">
-                    {t('versionCompare.notice')}
+                    {t(
+                        data.sheets.length > 0
+                            ? 'versionCompare.sheetNotice'
+                            : 'versionCompare.notice'
+                    )}
                 </Typography>
             </Stack>
         );

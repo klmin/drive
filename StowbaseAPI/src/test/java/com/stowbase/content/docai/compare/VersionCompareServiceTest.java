@@ -16,6 +16,7 @@ import com.stowbase.common.exception.ApiRuntimeException;
 import com.stowbase.common.file.model.FileData;
 import com.stowbase.content.docai.config.DocumentAiProperty;
 import com.stowbase.content.docai.exception.VersionCompareErrorCode;
+import com.stowbase.content.docai.extract.BoundedParser;
 import com.stowbase.content.docai.extract.ExtractedText;
 import com.stowbase.content.docai.extract.ExtractionException;
 import com.stowbase.content.docai.extract.TextExtractor;
@@ -28,6 +29,7 @@ import com.stowbase.drive.resource.version.data.ResourceVersionKeyData;
 import com.stowbase.drive.resource.version.service.ResourceVersionFindService;
 import com.stowbase.drive.storage.service.StorageService;
 import java.io.ByteArrayInputStream;
+import java.io.ByteArrayOutputStream;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.Path;
@@ -39,6 +41,8 @@ import java.util.Optional;
 import java.util.Set;
 import java.util.concurrent.CompletableFuture;
 import java.util.concurrent.CountDownLatch;
+import org.apache.poi.xssf.usermodel.XSSFWorkbook;
+import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.Test;
 import org.springframework.util.unit.DataSize;
 
@@ -55,6 +59,8 @@ class VersionCompareServiceTest {
     private final DeliveryGuard deliveryGuard = mock(DeliveryGuard.class);
     private final StorageService storage = mock(StorageService.class);
     private final List<Path> extracted = new ArrayList<>();
+
+    private final BoundedParser parser = BoundedParser.fixedThreads("test-", 1, Duration.ofSeconds(5));
 
     private int slots = 1;
     private TextExtractor extractor = (file, ext) -> {
@@ -124,6 +130,48 @@ class VersionCompareServiceTest {
 
         assertThat(result.status()).isEqualTo(CompareStatus.COMPARED);
         assertThat(result.changes()).isEmpty();
+    }
+
+    @AfterEach
+    void closeParser() {
+        parser.close();
+    }
+
+    @Test
+    void 엑셀은_칸으로_비교하고_글자가_상한을_넘으면_비교하지_않는다() throws Exception {
+        current("xlsx", "", 20);
+        version("", 20);
+        stored("old", workbook("100"));
+        stored("current", workbook("200"));
+
+        var result = compare();
+        assertThat(result.changes()).isEmpty();
+        assertThat(result.sheets()).hasSize(1);
+        assertThat(result.toText().toString()).contains("매출!A1: ");
+        assertThat(extracted).isEmpty();
+
+        stored("current", workbook("가".repeat(WRITE_LIMIT + 1)));
+        assertThat(compare().status()).isEqualTo(CompareStatus.TOO_LARGE);
+    }
+
+    @Test
+    void 이름만_엑셀인_파일은_글자로_비교한다() {
+        current("xlsx", "금액 200", 20);
+        version("금액 100", 20);
+
+        var result = compare();
+
+        assertThat(result.sheets()).isEmpty();
+        assertThat(result.changes()).hasSize(1);
+    }
+
+    private static byte[] workbook(String value) throws java.io.IOException {
+        try (var book = new XSSFWorkbook();
+                var out = new ByteArrayOutputStream()) {
+            book.createSheet("매출").createRow(0).createCell(0).setCellValue(value);
+            book.write(out);
+            return out.toByteArray();
+        }
     }
 
     @Test
@@ -223,8 +271,12 @@ class VersionCompareServiceTest {
                 deliveryGuard,
                 storage,
                 extractor,
+                new WorkbookReader(parser, WRITE_LIMIT),
                 new DocumentAiProperty.Extract(
-                        DataSize.ofMegabytes(1), WRITE_LIMIT, Duration.ofSeconds(5), Set.of("txt", "pdf", "docx")),
+                        DataSize.ofMegabytes(1),
+                        WRITE_LIMIT,
+                        Duration.ofSeconds(5),
+                        Set.of("txt", "pdf", "docx", "xlsx")),
                 new DocumentAiProperty.Compare(slots, Duration.ofMillis(50), 500, 200_000));
     }
 
@@ -240,7 +292,10 @@ class VersionCompareServiceTest {
     }
 
     private void stored(String key, String text) {
-        byte[] bytes = text.getBytes(StandardCharsets.UTF_8);
+        stored(key, text.getBytes(StandardCharsets.UTF_8));
+    }
+
+    private void stored(String key, byte[] bytes) {
         given(storage.getFileData(key))
                 .willAnswer(
                         i -> new FileData("application/octet-stream", new ByteArrayInputStream(bytes), bytes.length));

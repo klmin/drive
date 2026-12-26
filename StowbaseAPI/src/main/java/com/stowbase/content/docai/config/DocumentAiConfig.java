@@ -2,6 +2,8 @@ package com.stowbase.content.docai.config;
 
 import com.stowbase.common.outbox.service.OutboxAppender;
 import com.stowbase.content.docai.compare.VersionCompareService;
+import com.stowbase.content.docai.compare.WorkbookReader;
+import com.stowbase.content.docai.extract.BoundedParser;
 import com.stowbase.content.docai.extract.Chunker;
 import com.stowbase.content.docai.extract.DocumentExtractionService;
 import com.stowbase.content.docai.extract.TikaTextExtractor;
@@ -35,7 +37,6 @@ import java.net.http.HttpClient;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.ai.embedding.EmbeddingModel;
 import org.springframework.beans.factory.ObjectProvider;
-import org.springframework.beans.factory.annotation.Qualifier;
 import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
@@ -173,11 +174,13 @@ public class DocumentAiConfig {
         return new LiveFileFinder(sourceReader, tenantPolicy);
     }
 
-    @Bean(destroyMethod = "close", defaultCandidate = false)
-    @Qualifier("compareTextExtractor")
-    TikaTextExtractor compareTextExtractor(DocumentAiProperty property, FileContentProperty fileContentProperty) {
-        return TikaTextExtractor.forCompare(
-                property.extract(), fileContentProperty, property.compare().concurrency());
+    /** 버전 비교가 원본을 푸는 자리 — 사용자가 같은 파일로 되풀이해 부를 수 있어 스레드 수를 묶는다 */
+    @Bean
+    BoundedParser compareParser(DocumentAiProperty property) {
+        return BoundedParser.fixedThreads(
+                "compare-parse-",
+                property.compare().concurrency(),
+                property.extract().timeout());
     }
 
     @Bean
@@ -186,14 +189,16 @@ public class DocumentAiConfig {
             ResourceVersionFindService versionFindService,
             DeliveryGuard deliveryGuard,
             StorageService storageService,
-            @Qualifier("compareTextExtractor") TikaTextExtractor textExtractor,
+            FileContentProperty fileContentProperty,
+            BoundedParser compareParser,
             DocumentAiProperty property) {
         return new VersionCompareService(
                 sourceReader,
                 versionFindService,
                 deliveryGuard,
                 storageService,
-                textExtractor,
+                TikaTextExtractor.forCompare(property.extract(), fileContentProperty, compareParser),
+                new WorkbookReader(compareParser, property.extract().writeLimit()),
                 property.extract(),
                 property.compare());
     }

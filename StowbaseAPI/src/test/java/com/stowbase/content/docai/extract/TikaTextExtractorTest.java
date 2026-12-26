@@ -19,6 +19,8 @@ import java.util.Set;
 import org.apache.pdfbox.pdmodel.PDDocument;
 import org.apache.pdfbox.pdmodel.PDPage;
 import org.apache.pdfbox.pdmodel.PDPageContentStream;
+import org.apache.pdfbox.pdmodel.encryption.AccessPermission;
+import org.apache.pdfbox.pdmodel.encryption.StandardProtectionPolicy;
 import org.apache.pdfbox.pdmodel.font.PDType1Font;
 import org.apache.pdfbox.pdmodel.font.Standard14Fonts;
 import org.apache.pdfbox.pdmodel.interactive.documentnavigation.outline.PDDocumentOutline;
@@ -312,10 +314,26 @@ class TikaTextExtractorTest {
             doc.save(file.toFile());
         }
 
-        try (var comparing = TikaTextExtractor.forCompare(LIMITS, FILE_CONTENT, 1)) {
+        try (var parser = BoundedParser.fixedThreads("test-", 1, LIMITS.timeout())) {
+            var comparing = TikaTextExtractor.forCompare(LIMITS, FILE_CONTENT, parser);
             assertThat(comparing.extract(file, "pdf").text().strip()).isEqualTo("Item 1 548\nItem 2 685");
         }
         assertThat(extractor.extract(file, "pdf").text()).contains("Bookmark");
+    }
+
+    @Test
+    void 암호가_걸린_문서는_ENCRYPTED_로_알린다() throws Exception {
+        var file = dir.resolve("locked.pdf");
+        try (var doc = new PDDocument()) {
+            doc.addPage(new PDPage());
+            doc.protect(new StandardProtectionPolicy("owner", "user", new AccessPermission()));
+            doc.save(file.toFile());
+        }
+
+        assertThatThrownBy(() -> extractor.extract(file, "pdf"))
+                .isInstanceOfSatisfying(
+                        ExtractionException.class,
+                        e -> assertThat(e.getReason()).isEqualTo(ExtractionException.Reason.ENCRYPTED));
     }
 
     private static TikaTextExtractor extractor(int writeLimit, Duration timeout) {

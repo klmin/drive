@@ -31,7 +31,7 @@ public class VersionCompareUseCase {
         int userSeq = MapStructUtil.resolveUserSeq(sharedByUserSeq, requestUserSeq);
         var comparison = versionCompareService.compare(userSeq, resourceSeq, fromSeq, toSeq, requestUserSeq);
         // 본문이 실제로 드러나는 경우만 미리보기와 같게 남긴다
-        if (!comparison.changes().isEmpty()) {
+        if (comparison.hasChanges()) {
             resourceAuditService.record(EventName.FILE_PREVIEW, resourceSeq, userSeq);
         }
         return comparison;

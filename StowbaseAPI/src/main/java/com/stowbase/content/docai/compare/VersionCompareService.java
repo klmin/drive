@@ -19,8 +19,11 @@ import java.io.IOException;
 import java.io.InputStream;
 import java.io.UncheckedIOException;
 import java.nio.file.Files;
+import java.nio.file.Path;
 import java.util.List;
 import java.util.Locale;
+import java.util.Optional;
+import java.util.Set;
 import lombok.extern.slf4j.Slf4j;
 
 /**
@@ -30,12 +33,16 @@ import lombok.extern.slf4j.Slf4j;
 @Slf4j
 public class VersionCompareService {
 
+    private static final Set<String> SPREADSHEETS = Set.of("xlsx", "xls");
+
     private final DocumentSourceReader sourceReader;
     private final ResourceVersionFindService versionFindService;
     private final DeliveryGuard deliveryGuard;
     private final StorageService storageService;
     private final TextExtractor extractor;
+    private final WorkbookReader workbookReader;
     private final TextComparer comparer;
+    private final SheetComparer sheetComparer;
     private final DocumentAiProperty.Extract limits;
     /** 요청 스레드에서 원본을 풀므로 동시에 하는 수를 묶는다 */
     private final CompareSlots slots;
@@ -46,6 +53,7 @@ public class VersionCompareService {
             DeliveryGuard deliveryGuard,
             StorageService storageService,
             TextExtractor extractor,
+            WorkbookReader workbookReader,
             DocumentAiProperty.Extract limits,
             DocumentAiProperty.Compare property) {
         this.sourceReader = sourceReader;
@@ -53,8 +61,10 @@ public class VersionCompareService {
         this.deliveryGuard = deliveryGuard;
         this.storageService = storageService;
         this.extractor = extractor;
+        this.workbookReader = workbookReader;
         this.limits = limits;
         this.comparer = new TextComparer(property.maxChanges(), property.maxChars());
+        this.sheetComparer = new SheetComparer(property.maxChanges(), property.maxChars());
         this.slots = new CompareSlots(property.concurrency(), property.queueTimeout());
     }
 
@@ -119,11 +129,41 @@ public class VersionCompareService {
     }
 
     private VersionComparison compare(Content from, Content to, String ext) throws ExtractionException {
-        ExtractedText before = extract(from, ext);
+        if (SPREADSHEETS.contains(ext)) {
+            var comparison = compareSheets(from, to);
+            if (comparison.isPresent()) {
+                return comparison.get();
+            }
+        }
+        return compareText(from, to, ext);
+    }
+
+    /** @return 한 버전이라도 칸으로 읽지 못하면 비어 있다 — 글자만 비교한다 */
+    private Optional<VersionComparison> compareSheets(Content from, Content to) throws ExtractionException {
+        var before = read(from, workbookReader::read);
+        if (before.isEmpty()) {
+            return Optional.empty();
+        }
+        if (before.get().truncated()) {
+            return Optional.of(unavailable(CompareStatus.TOO_LARGE, from, to));
+        }
+        var after = read(to, workbookReader::read);
+        if (after.isEmpty()) {
+            return Optional.empty();
+        }
+        return Optional.of(
+                after.get().truncated()
+                        ? unavailable(CompareStatus.TOO_LARGE, from, to)
+                        : VersionComparison.of(
+                                sheetComparer.compare(before.get(), after.get()), from.version(), to.version()));
+    }
+
+    private VersionComparison compareText(Content from, Content to, String ext) throws ExtractionException {
+        ExtractedText before = read(from, file -> extractor.extract(file, ext));
         if (before.truncated()) {
             return unavailable(CompareStatus.TOO_LARGE, from, to);
         }
-        ExtractedText after = extract(to, ext);
+        ExtractedText after = read(to, file -> extractor.extract(file, ext));
         if (after.truncated()) {
             return unavailable(CompareStatus.TOO_LARGE, from, to);
         }
@@ -136,14 +176,18 @@ public class VersionCompareService {
         return VersionComparison.of(comparer.compare(texts.before(), texts.after()), from.version(), to.version());
     }
 
-    private ExtractedText extract(Content content, String ext) throws ExtractionException {
+    private interface FileParser<T> {
+        T parse(Path file) throws ExtractionException;
+    }
+
+    private <T> T read(Content content, FileParser<T> parser) throws ExtractionException {
         try (var work = WorkDirectory.create("compare-")) {
             var file = work.path().resolve("source");
             try (InputStream in =
                     storageService.getFileData(content.storageKey()).content()) {
                 Files.copy(in, file);
             }
-            return extractor.extract(file, ext);
+            return parser.parse(file);
         } catch (IOException e) {
             throw new UncheckedIOException("version content not readable", e);
         }

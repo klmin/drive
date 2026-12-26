@@ -84,7 +84,7 @@ class VersionSummaryServiceTest {
 
     private void compared(CompareStatus status, List<TextChange> changes, boolean more) {
         given(compare.compare(OWNER, FILE, OLD, null, VIEWER))
-                .willReturn(new VersionComparison(status, 1, 2, changes, more));
+                .willReturn(new VersionComparison(status, 1, 2, changes, List.of(), more));
     }
 
     private VersionSummary summarize() {

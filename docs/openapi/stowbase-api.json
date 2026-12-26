@@ -8537,7 +8537,7 @@
           "Versions"
         ],
         "summary": "Compare two file versions",
-        "description": "Extracts the text of both versions and returns the parts that differ. Images and formatting are not compared.",
+        "description": "Extracts the text of both versions and returns the parts that differ. Excel files are compared by cell. Images and formatting are not compared.",
         "operationId": "compare",
         "parameters": [
           {
@@ -22181,11 +22181,19 @@
           },
           "changes": {
             "type": "array",
-            "description": "Changed parts in document order. Spacing and line breaks are ignored.",
+            "description": "Changed parts in document order. Spacing and line breaks are ignored. Empty for a spreadsheet compared by cell.",
             "items": {
               "$ref": "#/components/schemas/VersionTextChange"
             },
             "title": "Changes"
+          },
+          "sheets": {
+            "type": "array",
+            "description": "Changed cells of an Excel file, grouped by sheet. Displayed values are compared; formulas, formatting, comments and shapes are not. Empty for other file types.",
+            "items": {
+              "$ref": "#/components/schemas/VersionSheetChange"
+            },
+            "title": "Changed sheets"
           },
           "more": {
             "type": "boolean",
@@ -22197,8 +22205,144 @@
           "changes",
           "fromVersion",
           "more",
+          "sheets",
           "status",
           "toVersion"
+        ]
+      },
+      "VersionSheetCell": {
+        "type": "object",
+        "properties": {
+          "column": {
+            "type": "string"
+          },
+          "segments": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/VersionTextSegment"
+            }
+          }
+        },
+        "required": [
+          "column",
+          "segments"
+        ]
+      },
+      "VersionSheetChange": {
+        "type": "object",
+        "properties": {
+          "name": {
+            "type": "string"
+          },
+          "previousName": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "Set when the sheet was renamed.",
+            "title": "Previous sheet name"
+          },
+          "type": {
+            "type": "string",
+            "description": "INSERTED: a new sheet. DELETED: a removed sheet. EQUAL: the sheet is in both versions and some of its contents differ.",
+            "enum": [
+              "EQUAL",
+              "DELETED",
+              "INSERTED"
+            ],
+            "title": "Type"
+          },
+          "columns": {
+            "type": "array",
+            "description": "Columns that were inserted or deleted as a whole.",
+            "items": {
+              "$ref": "#/components/schemas/VersionSheetColumn"
+            },
+            "title": "Columns"
+          },
+          "rows": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/VersionSheetRow"
+            }
+          }
+        },
+        "required": [
+          "columns",
+          "name",
+          "previousName",
+          "rows",
+          "type"
+        ]
+      },
+      "VersionSheetColumn": {
+        "type": "object",
+        "properties": {
+          "type": {
+            "type": "string",
+            "enum": [
+              "EQUAL",
+              "DELETED",
+              "INSERTED"
+            ]
+          },
+          "column": {
+            "type": "string",
+            "description": "Such as A or AB. For a deleted column, its name in the earlier version.",
+            "title": "Column name"
+          },
+          "header": {
+            "type": "string",
+            "title": "First value"
+          },
+          "cells": {
+            "type": "integer",
+            "format": "int32",
+            "description": "Number of cells with a value.",
+            "title": "Cells"
+          }
+        },
+        "required": [
+          "cells",
+          "column",
+          "header",
+          "type"
+        ]
+      },
+      "VersionSheetRow": {
+        "type": "object",
+        "properties": {
+          "beforeRow": {
+            "type": [
+              "integer",
+              "null"
+            ],
+            "format": "int32",
+            "description": "Unset for an inserted row.",
+            "title": "Earlier row number"
+          },
+          "afterRow": {
+            "type": [
+              "integer",
+              "null"
+            ],
+            "format": "int32",
+            "description": "Unset for a deleted row.",
+            "title": "Later row number"
+          },
+          "cells": {
+            "type": "array",
+            "description": "Changed cells, with a few unchanged cells that show which row it is.",
+            "items": {
+              "$ref": "#/components/schemas/VersionSheetCell"
+            },
+            "title": "Cells"
+          }
+        },
+        "required": [
+          "afterRow",
+          "beforeRow",
+          "cells"
         ]
       },
       "VersionTextChange": {

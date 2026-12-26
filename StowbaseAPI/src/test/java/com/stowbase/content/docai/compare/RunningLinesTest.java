@@ -5,6 +5,7 @@ import static org.assertj.core.api.Assertions.assertThat;
 import com.stowbase.content.docai.compare.TextChange.Segment;
 import com.stowbase.content.docai.compare.TextChange.Type;
 import com.stowbase.content.docai.config.DocumentAiProperty;
+import com.stowbase.content.docai.extract.BoundedParser;
 import com.stowbase.content.docai.extract.ExtractedText;
 import com.stowbase.content.docai.extract.TikaTextExtractor;
 import com.stowbase.drive.application.file.properties.FileContentProperty;
@@ -227,7 +228,8 @@ class RunningLinesTest {
         var fileContent = new FileContentProperty(
                 DataSize.ofMegabytes(10), 50_000, DataSize.ofMegabytes(10), DataSize.ofKilobytes(512), 80);
 
-        try (var extractor = TikaTextExtractor.forCompare(limits, fileContent, 1)) {
+        try (var parser = BoundedParser.fixedThreads("test-", 1, limits.timeout())) {
+            var extractor = TikaTextExtractor.forCompare(limits, fileContent, parser);
             var before = extractor.extract(pdf("before.pdf", lines), "pdf");
             var after = extractor.extract(pdf("after.pdf", inserted), "pdf");
 
