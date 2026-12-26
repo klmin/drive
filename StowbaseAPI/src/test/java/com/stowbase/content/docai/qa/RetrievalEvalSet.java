@@ -13,12 +13,15 @@ import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.ArrayList;
 import java.util.Arrays;
+import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Objects;
 import java.util.Random;
 import java.util.TreeMap;
+import java.util.stream.Collectors;
 import java.util.stream.IntStream;
+import java.util.stream.Stream;
 import java.util.stream.StreamSupport;
 import tools.jackson.databind.json.JsonMapper;
 
@@ -39,12 +42,20 @@ record RetrievalEvalSet(List<Doc> docs, List<Question> questions) {
     /** 답이 있는 쪽에서 글자가 거의 뽑히지 않는 질문 — 스캔본, 글꼴 정보가 깨진 PDF */
     static final String NO_TEXT = "no-text";
 
+    /** 서로 다른 문서의 질문 둘을 이은 질문 */
+    static final String PAIR = "pair";
+
     private static final int MIN_HANGUL = 50;
 
     /** 원본의 정답 쪽 번호가 실제 쪽과 어긋난 문서 — 첫 장이 빠져 있다 */
     private static final Map<String, Integer> PAGE_SHIFT = Map.of("0002", -1);
 
-    record Doc(String id, String name, ExtractedText content) {
+    /** @param domain 공개 PDF 의 분야. 지어낸 문서는 없다 */
+    record Doc(String id, String name, String domain, ExtractedText content) {
+
+        Doc(String id, String name, ExtractedText content) {
+            this(id, name, null, content);
+        }
 
         String text() {
             return content.text();
@@ -59,8 +70,20 @@ record RetrievalEvalSet(List<Doc> docs, List<Question> questions) {
      */
     record Answer(String doc, String text, Integer page) {}
 
-    /** @param answers 모두 찾아야 하는 정답. 비면 답이 없는 질문 */
-    record Question(String id, String kind, String q, List<Answer> answers) {}
+    /**
+     * @param answers 모두 찾아야 하는 정답. 비면 답이 없는 질문
+     * @param parts   이은 질문이면 잇기 전의 질문들
+     */
+    record Question(String id, String kind, String q, List<Answer> answers, List<String> parts) {
+
+        Question {
+            parts = parts == null ? List.of(q) : parts;
+        }
+
+        Question(String id, String kind, String q, List<Answer> answers) {
+            this(id, kind, q, answers, null);
+        }
+    }
 
     static RetrievalEvalSet load() {
         var docs = Arrays.stream(read("docs.txt").split("(?m)^=== "))
@@ -87,7 +110,7 @@ record RetrievalEvalSet(List<Doc> docs, List<Question> questions) {
                     .map(file -> extract(extractor, file))
                     .toList();
             String id = dir.getFileName().toString();
-            docs.add(new Doc(id, pages.getFirst().fileName(), join(texts)));
+            docs.add(new Doc(id, pages.getFirst().fileName(), pages.getFirst().domain(), join(texts)));
             pages.stream().flatMap(page -> page.testCases().stream()).forEach(c -> {
                 if (c.page().isBlank()) { // 정답 쪽이 적히지 않은 질문
                     return;
@@ -100,8 +123,57 @@ record RetrievalEvalSet(List<Doc> docs, List<Question> questions) {
         return new RetrievalEvalSet(docs, List.copyOf(questions.values()));
     }
 
+    /**
+     * 여러 문서를 함께 봐야 하는 질문 — 같은 분야의 다른 문서에 답이 있는 질문을 둘씩 잇는다. 질문마다 앞에 한 번, 뒤에 한 번쯤 나온다.
+     * 글자가 안 뽑히는 쪽의 질문은 무엇을 가져와도 틀리므로 뺀다.
+     */
+    RetrievalEvalSet paired() {
+        var domains = docs.stream().collect(Collectors.toMap(Doc::id, Doc::domain));
+        var byDomain = questions.stream()
+                .filter(q -> !NO_TEXT.equals(q.kind()))
+                .collect(Collectors.groupingBy(
+                        q -> domains.get(docOf(q)),
+                        TreeMap::new,
+                        Collectors.collectingAndThen(Collectors.toList(), RetrievalEvalSet::spread)));
+        return new RetrievalEvalSet(
+                docs,
+                byDomain.values().stream().flatMap(RetrievalEvalSet::pairs).toList());
+    }
+
+    /** 이웃한 질문의 문서가 되도록 다르게 — 문서마다 하나씩 돌아가며 놓는다 */
+    private static List<Question> spread(List<Question> questions) {
+        var turns = new TreeMap<Integer, List<Question>>();
+        var seen = new HashMap<String, Integer>();
+        questions.forEach(q -> turns.computeIfAbsent(seen.merge(docOf(q), 1, Integer::sum), t -> new ArrayList<>())
+                .add(q));
+        return turns.values().stream().flatMap(List::stream).toList();
+    }
+
+    private static Stream<Question> pairs(List<Question> questions) {
+        int size = questions.size();
+        return IntStream.range(0, size).boxed().flatMap(i -> {
+            var first = questions.get(i);
+            return IntStream.range(1, size)
+                    .mapToObj(step -> questions.get((i + step) % size))
+                    .filter(q -> !docOf(q).equals(docOf(first)))
+                    .limit(1)
+                    .map(second -> new Question(
+                            first.id() + "+" + second.id(),
+                            PAIR,
+                            first.q() + " 그리고 " + second.q(),
+                            Stream.concat(first.answers().stream(), second.answers().stream())
+                                    .toList(),
+                            List.of(first.q(), second.q())));
+        });
+    }
+
+    private static String docOf(Question question) {
+        return question.answers().getFirst().doc();
+    }
+
     @JsonIgnoreProperties(ignoreUnknown = true)
     private record PageMeta(
+            String domain,
             @JsonProperty("file_name") String fileName,
             @JsonProperty("test_cases") List<TestCase> testCases) {}
 

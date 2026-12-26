@@ -246,7 +246,7 @@ tasks.register<Test>("retrievalEval") {
     classpath = sourceSets.test.get().runtimeClasspath
     filter { includeTestsMatching("*.RetrievalEvalTest") }
     systemProperty("retrieval.eval", "true")
-    listOf("retrieval.eval.models", "retrieval.eval.noise", "retrieval.eval.pages", "stowbase.test.opensearch.image").forEach { key ->
+    listOf("retrieval.eval.models", "retrieval.eval.noise", "retrieval.eval.pages", "retrieval.eval.pairs", "stowbase.test.opensearch.image").forEach { key ->
         providers.systemProperty(key).orNull?.let { systemProperty(key, it) }
     }
     providers.systemPropertiesPrefixedBy("stowbase.document.").get().forEach { (key, value) -> systemProperty(key, value) }
