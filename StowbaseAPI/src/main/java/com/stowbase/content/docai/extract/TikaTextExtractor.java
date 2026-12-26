@@ -10,16 +10,7 @@ import java.nio.file.Path;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Set;
-import java.util.concurrent.ExecutionException;
-import java.util.concurrent.ExecutorService;
-import java.util.concurrent.Executors;
-import java.util.concurrent.Future;
-import java.util.concurrent.ThreadFactory;
-import java.util.concurrent.TimeUnit;
-import java.util.concurrent.TimeoutException;
 import java.util.stream.IntStream;
-import lombok.extern.slf4j.Slf4j;
-import org.apache.tika.exception.EncryptedDocumentException;
 import org.apache.tika.io.TikaInputStream;
 import org.apache.tika.metadata.Metadata;
 import org.apache.tika.metadata.PDF;
@@ -42,7 +33,6 @@ import org.xml.sax.helpers.DefaultHandler;
  * </ul>
  * AutoDetectParser 는 스레드 안전하다(호출마다 ParseContext·핸들러를 새로 만든다).
  */
-@Slf4j
 public class TikaTextExtractor implements TextExtractor, AutoCloseable {
 
     private static final Set<String> PLAIN_TEXT = Set.of("txt", "md", "csv", "tsv", "log");
@@ -61,56 +51,37 @@ public class TikaTextExtractor implements TextExtractor, AutoCloseable {
     private static final int MIN_PAGE_LETTERS = 50;
 
     private final Parser parser = new AutoDetectParser();
-    private final ExecutorService executor;
+    private final BoundedParser bounded;
     private final DocumentAiProperty.Extract limits;
     private final int charsetConfidenceThreshold;
     private final boolean forCompare;
 
     public TikaTextExtractor(DocumentAiProperty.Extract limits, FileContentProperty fileContentProperty) {
-        this(limits, fileContentProperty, Executors.newThreadPerTaskExecutor(threads("docai-tika-")), false);
+        this(limits, fileContentProperty, BoundedParser.unlimitedThreads("docai-tika-", limits.timeout()), false);
     }
 
     /**
-     * 버전 비교용. 사용자가 같은 파일로 되풀이해 부를 수 있어, 시간 초과 뒤에도 멈추지 않는 파서까지 세어 스레드 수를 묶는다.
-     * PDF 는 줄바꿈을 살리고(쪽마다 되풀이되는 줄을 가려낸다) 책갈피를 뺀다(본문의 제목이 문서 끝에 한 번 더 붙어 같은 변경이 두 번 나온다).
+     * 버전 비교용. PDF 는 줄바꿈을 살리고(쪽마다 되풀이되는 줄을 가려낸다) 책갈피를 뺀다(본문의 제목이 문서 끝에 한 번 더 붙어 같은 변경이 두 번 나온다).
      */
     public static TikaTextExtractor forCompare(
-            DocumentAiProperty.Extract limits, FileContentProperty fileContentProperty, int maxThreads) {
-        return new TikaTextExtractor(
-                limits, fileContentProperty, Executors.newFixedThreadPool(maxThreads, threads("compare-tika-")), true);
+            DocumentAiProperty.Extract limits, FileContentProperty fileContentProperty, BoundedParser bounded) {
+        return new TikaTextExtractor(limits, fileContentProperty, bounded, true);
     }
 
     private TikaTextExtractor(
             DocumentAiProperty.Extract limits,
             FileContentProperty fileContentProperty,
-            ExecutorService executor,
+            BoundedParser bounded,
             boolean forCompare) {
-        this.executor = executor;
+        this.bounded = bounded;
         this.forCompare = forCompare;
         this.limits = limits;
         this.charsetConfidenceThreshold = fileContentProperty.charsetConfidenceThreshold();
     }
 
-    private static ThreadFactory threads(String prefix) {
-        return Thread.ofPlatform().name(prefix, 0).daemon(true).factory();
-    }
-
     @Override
     public ExtractedText extract(Path file, String ext) throws ExtractionException {
-        Future<ExtractedText> parsing =
-                executor.submit(() -> PLAIN_TEXT.contains(ext) ? decode(file) : parse(file, ext));
-        try {
-            return parsing.get(limits.timeout().toMillis(), TimeUnit.MILLISECONDS);
-        } catch (TimeoutException e) {
-            parsing.cancel(true);
-            throw new ExtractionException(ExtractionException.Reason.TIMEOUT, "exceeded " + limits.timeout(), e);
-        } catch (InterruptedException e) {
-            parsing.cancel(true);
-            Thread.currentThread().interrupt();
-            throw new IllegalStateException("extraction interrupted", e);
-        } catch (ExecutionException e) {
-            throw translate(e.getCause());
-        }
+        return bounded.parse(() -> PLAIN_TEXT.contains(ext) ? decode(file) : parse(file, ext));
     }
 
     private ExtractedText decode(Path file) throws IOException {
@@ -171,26 +142,9 @@ public class TikaTextExtractor implements TextExtractor, AutoCloseable {
         return context;
     }
 
-    /** 입력이 로컬 파일이라 여기서 나는 예외는 모두 파일 자체 문제다(손상 zip 의 ZipException 같은 IOException 포함) */
-    private static ExtractionException translate(Throwable cause) {
-        if (cause instanceof EncryptedDocumentException) {
-            return new ExtractionException(ExtractionException.Reason.ENCRYPTED, null, cause);
-        }
-        // TikaException·SAXException·IOException·파서 내부 RuntimeException(손상 파일에서 흔하다)·Error(StackOverflow 등)
-        String message = cause.getMessage();
-        return new ExtractionException(
-                ExtractionException.Reason.PARSE_ERROR,
-                message == null ? cause.getClass().getSimpleName() : abbreviate(message),
-                cause);
-    }
-
-    private static String abbreviate(String message) {
-        return message.length() > 300 ? message.substring(0, 300) : message;
-    }
-
     @Override
     public void close() {
-        executor.shutdownNow();
+        bounded.close();
     }
 
     /** XHTML 이벤트 → 평문. 블록 끝 줄바꿈, 셀 끝 탭, page·slide 시작 위치 기록, 상한에서 중단 */

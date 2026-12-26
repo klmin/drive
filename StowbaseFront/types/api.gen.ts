@@ -2857,7 +2857,7 @@ export interface paths {
         };
         /**
          * Compare two file versions
-         * @description Extracts the text of both versions and returns the parts that differ. Images and formatting are not compared.
+         * @description Extracts the text of both versions and returns the parts that differ. Excel files are compared by cell. Images and formatting are not compared.
          */
         get: operations["compare"];
         put?: never;
@@ -7542,14 +7542,79 @@ export interface components {
             toVersion: number;
             /**
              * Changes
-             * @description Changed parts in document order. Spacing and line breaks are ignored.
+             * @description Changed parts in document order. Spacing and line breaks are ignored. Empty for a spreadsheet compared by cell.
              */
             changes: components["schemas"]["VersionTextChange"][];
+            /**
+             * Changed sheets
+             * @description Changed cells of an Excel file, grouped by sheet. Displayed values are compared; formulas, formatting, comments and shapes are not. Empty for other file types.
+             */
+            sheets: components["schemas"]["VersionSheetChange"][];
             /**
              * More
              * @description True when later changes were left out because there are too many.
              */
             more: boolean;
+        };
+        VersionSheetCell: {
+            column: string;
+            segments: components["schemas"]["VersionTextSegment"][];
+        };
+        VersionSheetChange: {
+            name: string;
+            /**
+             * Previous sheet name
+             * @description Set when the sheet was renamed.
+             */
+            previousName: string | null;
+            /**
+             * Type
+             * @description INSERTED: a new sheet. DELETED: a removed sheet. EQUAL: the sheet is in both versions and some of its contents differ.
+             * @enum {string}
+             */
+            type: "EQUAL" | "DELETED" | "INSERTED";
+            /**
+             * Columns
+             * @description Columns that were inserted or deleted as a whole.
+             */
+            columns: components["schemas"]["VersionSheetColumn"][];
+            rows: components["schemas"]["VersionSheetRow"][];
+        };
+        VersionSheetColumn: {
+            /** @enum {string} */
+            type: "EQUAL" | "DELETED" | "INSERTED";
+            /**
+             * Column name
+             * @description Such as A or AB. For a deleted column, its name in the earlier version.
+             */
+            column: string;
+            /** First value */
+            header: string;
+            /**
+             * Cells
+             * Format: int32
+             * @description Number of cells with a value.
+             */
+            cells: number;
+        };
+        VersionSheetRow: {
+            /**
+             * Earlier row number
+             * Format: int32
+             * @description Unset for an inserted row.
+             */
+            beforeRow: number | null;
+            /**
+             * Later row number
+             * Format: int32
+             * @description Unset for a deleted row.
+             */
+            afterRow: number | null;
+            /**
+             * Cells
+             * @description Changed cells, with a few unchanged cells that show which row it is.
+             */
+            cells: components["schemas"]["VersionSheetCell"][];
         };
         VersionTextChange: {
             segments: components["schemas"]["VersionTextSegment"][];

@@ -31,7 +31,7 @@ public class VersionCompareController {
     @Operation(
             summary = "Compare two file versions",
             description =
-                    "Extracts the text of both versions and returns the parts that differ. Images and formatting are not compared.")
+                    "Extracts the text of both versions and returns the parts that differ. Excel files are compared by cell. Images and formatting are not compared.")
     @GetMapping
     @CheckResourcePermission(SharePermissionType.VIEW)
     @CheckResourcePermission(SharePermissionType.DOWNLOAD)

@@ -22,11 +22,11 @@ public class VersionSummaryService {
     public VersionSummary summarize(int userSeq, long resourceSeq, long fromSeq, Long toSeq, int requestUserSeq) {
         DocumentSource file = liveFileFinder.require(userSeq, resourceSeq);
         var comparison = compareService.compare(userSeq, resourceSeq, fromSeq, toSeq, requestUserSeq);
-        if (comparison.changes().isEmpty()) {
+        if (!comparison.hasChanges()) {
             return summary(comparison, null, false);
         }
         try {
-            var result = summarizer.summarize(file.name(), comparison.changes());
+            var result = summarizer.summarize(file.name(), comparison.toText());
             return summary(comparison, result.summary(), comparison.more() || result.partial());
         } catch (RuntimeException e) {
             log.warn("[VersionSummary] summarize failed userSeq={} resourceSeq={}", userSeq, resourceSeq, e);

@@ -18,6 +18,8 @@ public class ChatModelChangeSummarizer implements ChangeSummarizer {
             A removal next to an addition is a replacement.
             Text outside these marks is the same in both versions. It only shows where a change is: \
             never report it as changed, added, clarified or kept.
+            In a spreadsheet each cell starts with its address, like Sales!B12. Name the item from the unchanged cells \
+            of the row and give the address only when it helps.
             Write in the same language as the document (Korean documents get a Korean summary).
             Format: one overview sentence, then up to 7 bullet points starting with "- ", most important first.
             Every bullet must describe text inside the marks. Write fewer bullets when there are few changes.

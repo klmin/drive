@@ -49,6 +49,7 @@ class VersionCompareUseCaseTest {
                         1,
                         2,
                         List.of(new TextChange(List.of(new TextChange.Segment(TextChange.Type.INSERTED, "새 글")))),
+                        List.of(),
                         false));
 
         useCase.compare(10, OWNER, 100, null, VIEWER);
@@ -60,7 +61,7 @@ class VersionCompareUseCaseTest {
     @Test
     void 보여_준_글이_없으면_남기지_않는다() {
         given(service.compare(OWNER, 10, 100, null, VIEWER))
-                .willReturn(new VersionComparison(CompareStatus.TOO_LARGE, 1, 2, List.of(), false));
+                .willReturn(new VersionComparison(CompareStatus.TOO_LARGE, 1, 2, List.of(), List.of(), false));
 
         useCase.compare(10, OWNER, 100, null, VIEWER);
 

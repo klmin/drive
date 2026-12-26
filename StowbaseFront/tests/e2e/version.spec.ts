@@ -12,6 +12,7 @@ import {
 } from './support/app';
 import type { Page } from '@playwright/test';
 import { stateOf } from './support/accounts';
+import { xlsxFile } from './support/xlsx';
 
 test.use({ storageState: stateOf('alice') });
 
@@ -51,6 +52,36 @@ test('버전 비교 — 바뀐 글만 색으로 보이고, 고른 버전에 따�
     await dialog.getByLabel('앞 버전').click();
     await page.getByRole('option', { name: '버전 2' }).click();
     await expect(dialog.getByText(/글자는 바뀌지 않았습니다/)).toBeVisible();
+});
+
+test('엑셀 버전 비교 — 바뀐 칸을 시트와 행·열로 보인다', async ({ page }) => {
+    await openWorkspace(page);
+    const name = `${unique('sales')}.xlsx`;
+    const rows = [
+        ['이름', '금액'],
+        ['김하나', '100'],
+        ['이두리', '200'],
+    ];
+    await upload(page, xlsxFile(name, '매출', rows));
+    await replaceFile(
+        page,
+        xlsxFile(name, '매출', [rows[0], ['정다섯', '50'], rows[1], ['이두리', '250']])
+    );
+
+    await rowMenu(page, name, '버전 기록');
+    await row(page, '버전 1').hover();
+    await page.getByRole('button', { name: '현재 버전과 비교' }).click();
+
+    const sheet = page.getByRole('dialog').getByRole('region', { name: '매출' });
+    await expect(sheet.getByRole('row')).toHaveCount(2);
+    await expect(sheet.getByRole('row', { name: '2행 추가' }).locator('ins')).toHaveText([
+        '정다섯',
+        '50',
+    ]);
+    const edited = sheet.getByRole('row', { name: '3행 → 4행' });
+    await expect(edited).toContainText('이두리');
+    await expect(edited.locator('del')).toHaveText('200');
+    await expect(edited.locator('ins')).toHaveText('250');
 });
 
 // 스택에는 AI 제공자가 없다 — 설정과 요약 응답만 바꿔 화면을 본다
