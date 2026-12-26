@@ -3,6 +3,7 @@ package com.stowbase.content.adapter.in.web.compare.controller;
 import com.stowbase.common.response.ApiResponse;
 import com.stowbase.content.adapter.in.web.compare.request.VersionCompareRequest;
 import com.stowbase.content.adapter.in.web.compare.response.VersionCompareResponse;
+import com.stowbase.content.adapter.in.web.compare.response.VersionSummaryResponse;
 import com.stowbase.content.adapter.in.web.compare.usecase.VersionCompareUseCase;
 import com.stowbase.drive.permission.aspect.annotation.CheckResourcePermission;
 import com.stowbase.drive.permission.enums.SharePermissionType;
@@ -14,6 +15,7 @@ import lombok.RequiredArgsConstructor;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.core.annotation.AuthenticationPrincipal;
 import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 
@@ -36,6 +38,19 @@ public class VersionCompareController {
     public ResponseEntity<ApiResponse<VersionCompareResponse>> compare(
             @Valid VersionCompareRequest request, @AuthenticationPrincipal CustomUserDetails details) {
         return ApiResponse.success(VersionCompareResponse.from(versionCompareUseCase.compare(
+                request.resourceSeq(), request.ss(), request.from(), request.to(), details.getUserSeq())));
+    }
+
+    @Operation(
+            summary = "Summarize changes between two file versions",
+            description =
+                    "Compares the text of both versions and summarizes the parts that differ with the configured AI model. Only the changed parts are sent to the model. The summary is not stored.")
+    @PostMapping("/summary")
+    @CheckResourcePermission(SharePermissionType.VIEW)
+    @CheckResourcePermission(SharePermissionType.DOWNLOAD)
+    public ResponseEntity<ApiResponse<VersionSummaryResponse>> summarize(
+            @Valid VersionCompareRequest request, @AuthenticationPrincipal CustomUserDetails details) {
+        return ApiResponse.success(VersionSummaryResponse.from(versionCompareUseCase.summarize(
                 request.resourceSeq(), request.ss(), request.from(), request.to(), details.getUserSeq())));
     }
 }

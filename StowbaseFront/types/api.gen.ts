@@ -776,6 +776,26 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/resources/{resourceSeq}/versions/compare/summary": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Summarize changes between two file versions
+         * @description Compares the text of both versions and summarizes the parts that differ with the configured AI model. Only the changed parts are sent to the model. The summary is not stored.
+         */
+        post: operations["summarize"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/resources/{resourceSeq}/summary": {
         parameters: {
             query?: never;
@@ -4625,6 +4645,53 @@ export interface components {
              * @description User ID of the Drive that holds the item: sharedByUserSeq from the shared, starred, recent or pinned-folder list, or userSeq from the file and folder list or detail (not ownerSeq). Leave unset for items in your own Drive.
              */
             ss?: number | null;
+        };
+        ApiResponseVersionSummaryResponse: {
+            result?: boolean;
+            /** Format: int32 */
+            code?: number;
+            message?: string;
+            data?: components["schemas"]["VersionSummaryResponse"];
+            /** Format: int64 */
+            totalCount?: number;
+            /** Format: int32 */
+            pageIndex?: number;
+            /** Format: int32 */
+            pageSize?: number;
+            nextCursor?: number;
+            nextCursorValue?: unknown;
+            /** @enum {string} */
+            nextCursorType?: "FILE" | "FOLDER";
+            hasNext?: boolean;
+        };
+        VersionSummaryResponse: {
+            /**
+             * Status
+             * @description Same values as the comparison of the two versions.
+             * @enum {string}
+             */
+            status: "COMPARED" | "UNSUPPORTED" | "TOO_LARGE" | "NO_TEXT" | "EXTRACTION_FAILED";
+            /**
+             * Earlier version number
+             * Format: int32
+             */
+            fromVersion: number;
+            /**
+             * Later version number
+             * Format: int32
+             * @description Version that was compared. For the current version, it can be newer than the one in a version list fetched earlier.
+             */
+            toVersion: number;
+            /**
+             * Summary
+             * @description What changed, as plain text with '- ' bullet lines. Null when the text could not be compared or is the same.
+             */
+            summary: string | null;
+            /**
+             * Partial
+             * @description True when only the earlier part was summarized because there are too many changes.
+             */
+            partial: boolean;
         };
         ApiResponseResourceSummaryResponse: {
             result?: boolean;
@@ -10162,6 +10229,36 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["ApiResponseVoid"];
+                };
+            };
+        };
+    };
+    summarize: {
+        parameters: {
+            query: {
+                /** @description User ID of the Drive that holds the item: sharedByUserSeq from the shared, starred, recent or pinned-folder list, or userSeq from the file and folder list or detail (not ownerSeq). Leave unset for items in your own Drive. */
+                ss?: number | null;
+                /** @description resourceVersionSeq of the earlier version. Copy it from the version list for this file. */
+                from: number;
+                /** @description resourceVersionSeq of the later version. Leave unset for the current version. */
+                to?: number | null;
+            };
+            header?: never;
+            path: {
+                /** @description Numeric resourceSeq of the file. Copy it from the file and folder list. */
+                resourceSeq: number | null;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiResponseVersionSummaryResponse"];
                 };
             };
         };

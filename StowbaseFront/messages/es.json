@@ -196,6 +196,15 @@
         "busy": "Hay demasiadas solicitudes de comparación. Inténtelo de nuevo más tarde.",
         "failed": "No se pudieron comparar las versiones."
     },
+    "versionSummary": {
+        "generate": "Resumir los cambios con IA",
+        "retry": "Reintentar",
+        "generating": "Resumiendo los cambios.",
+        "notice": "El texto modificado y el que lo rodea se envían al servicio de IA configurado por su organización.",
+        "failed": "No se pudieron resumir los cambios.",
+        "partial": "Hay muchos cambios, por lo que solo se resumió la primera parte.",
+        "disclaimer": "Este resumen lo generó una IA y puede contener errores. Compruébelo con los cambios de abajo."
+    },
     "deleteVersionConfirmDialog": {
         "title": "¿Eliminar todas las versiones anteriores?",
         "description": "Se conservará la versión actual. Todas las versiones anteriores se eliminarán. Esta acción no se puede deshacer. ¿Estás seguro de que deseas eliminar todas las versiones anteriores?"

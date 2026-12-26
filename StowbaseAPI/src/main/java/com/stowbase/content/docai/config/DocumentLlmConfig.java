@@ -7,6 +7,11 @@ import com.stowbase.content.docai.assistant.route.ChatModelAssistantRouter;
 import com.stowbase.content.docai.assistant.search.AssistantUserDirectory;
 import com.stowbase.content.docai.assistant.search.CriteriaResolver;
 import com.stowbase.content.docai.assistant.search.FileSearchPort;
+import com.stowbase.content.docai.compare.ChangeSummarizer;
+import com.stowbase.content.docai.compare.ChatModelChangeSummarizer;
+import com.stowbase.content.docai.compare.ExtractiveChangeSummarizer;
+import com.stowbase.content.docai.compare.VersionCompareService;
+import com.stowbase.content.docai.compare.VersionSummaryService;
 import com.stowbase.content.docai.extract.DocumentExtractionService;
 import com.stowbase.content.docai.index.Embedder;
 import com.stowbase.content.docai.index.SearchIndex;
@@ -72,6 +77,27 @@ public class DocumentLlmConfig {
             TransactionTemplate tx) {
         return new DocumentSummaryService(
                 sourceReader, liveFileFinder, documentRepository, extractionService, summarizer, tx);
+    }
+
+    /** 요약기와 같은 규칙 — hash 면 바뀐 글을 그대로 보여 준다(외부 호출 없음), openai 면 ChatModel */
+    @Bean
+    ChangeSummarizer changeSummarizer(
+            DocumentAiProperty property, ObjectProvider<ChatModel> chatModel, DocumentAiMetrics metrics) {
+        if (property.embedding().isHash()) {
+            return new ExtractiveChangeSummarizer();
+        }
+        var model = chatModel.getIfAvailable();
+        if (model == null) {
+            throw new IllegalStateException(
+                    "document AI version summary needs a chat model: set STOWBASE_DOCUMENT_AI_PROVIDER=openai (with OPENAI_API_KEY)");
+        }
+        return new ChatModelChangeSummarizer(model, property.summary(), metrics);
+    }
+
+    @Bean
+    VersionSummaryService versionSummaryService(
+            LiveFileFinder liveFileFinder, VersionCompareService compareService, ChangeSummarizer summarizer) {
+        return new VersionSummaryService(liveFileFinder, compareService, summarizer);
     }
 
     /** 요약기와 같은 규칙 — hash 면 분류하지 않는다(외부 호출 없음), openai 면 ChatModel */

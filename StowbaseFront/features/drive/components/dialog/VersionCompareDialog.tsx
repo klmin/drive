@@ -11,7 +11,9 @@ import {
 } from '@mui/material';
 import { useEffect, useState } from 'react';
 import { useTranslations } from 'use-intl';
+import VersionChangeSummary from '@/features/drive/components/dialog/VersionChangeSummary';
 import Image from '@/shared/components/Image';
+import useClientConfig from '@/shared/hooks/useClientConfig';
 import palette from '@/shared/theme/palette';
 import { errorCodeOf, isApiError } from '@/shared/utils/apiResponse';
 import { compareVersions } from '@/features/drive/apis/versionApi';
@@ -66,6 +68,7 @@ export default function VersionCompareDialog({
     ss,
 }: VersionCompareDialogProps) {
     const t = useTranslations();
+    const { documentAiEnabled } = useClientConfig();
     const [[before, after], setPair] = useState(() => inOrder(from, to));
     const [state, setState] = useState<State>({ phase: 'loading' });
 
@@ -125,6 +128,9 @@ export default function VersionCompareDialog({
         if (data.changes.length === 0) return notice(t('versionCompare.same'));
         return (
             <Stack gap={1.5}>
+                {documentAiEnabled && (
+                    <VersionChangeSummary before={before} after={after} ss={ss} />
+                )}
                 {data.changes.map((change, index) => (
                     <Box
                         key={index}

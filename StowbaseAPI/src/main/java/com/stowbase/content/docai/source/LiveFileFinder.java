@@ -7,7 +7,7 @@ import com.stowbase.drive.resource.exception.ResourceErrorCode;
 import lombok.RequiredArgsConstructor;
 
 /**
- * 화면 요청(요약·유사 문서)의 대상 파일 — 휴지통 밖의 파일이고 테넌트가 문서 AI 를 켰어야 한다.
+ * 화면 요청(요약·바뀐 점 요약·유사 문서)의 대상 파일 — 휴지통 밖의 파일이고 테넌트가 문서 AI 를 켰어야 한다.
  * 권한(보기)은 컨트롤러가 이미 확인했다. userSeq 는 파일이 있는 드라이브 소유자(공유받은 파일이면 공유한 사람).
  */
 @RequiredArgsConstructor
