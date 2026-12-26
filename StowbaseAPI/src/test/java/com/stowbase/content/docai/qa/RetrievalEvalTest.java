@@ -203,6 +203,12 @@ class RetrievalEvalTest {
                     current ? "**" + label + "(설정값)**" : label, run(index, embedder, similarity, limit[0], limit[1]));
         }
 
+        if (PAIRS) { // 질문을 완벽하게 나눴을 때의 상한 — 근거 자리는 질문마다 똑같이 나눈다
+            for (int evidences : new int[] {6, 8, 10, 12}) {
+                byLimit.put("나눠 검색, %d개".formatted(evidences), runSplit(index, embedder, similarity, evidences));
+            }
+        }
+
         String report = report(
                 model,
                 corpus.size(),
@@ -280,8 +286,35 @@ class RetrievalEvalTest {
 
     private List<Score> run(
             SearchIndex index, Embedder embedder, double minSimilarity, int evidences, int maxChunksPerFile) {
+        var service = service(index, embedder, minSimilarity, evidences, maxChunksPerFile);
+        return set.questions().stream()
+                .map(q -> score(q, service.evidences(ME, TENANT, q.q())))
+                .toList();
+    }
+
+    private List<Score> runSplit(SearchIndex index, Embedder embedder, double minSimilarity, int evidences) {
+        return set.questions().stream()
+                .map(q -> {
+                    int each = evidences / q.parts().size();
+                    var service = service(
+                            index,
+                            embedder,
+                            minSimilarity,
+                            each,
+                            Math.min(each, SETTINGS.qa().maxChunksPerFile()));
+                    var hits = new LinkedHashMap<String, ChunkHit>();
+                    q.parts().stream()
+                            .flatMap(part -> service.evidences(ME, TENANT, part).stream())
+                            .forEach(hit -> hits.putIfAbsent(hit.key(), hit));
+                    return score(q, List.copyOf(hits.values()));
+                })
+                .toList();
+    }
+
+    private DocumentQaService service(
+            SearchIndex index, Embedder embedder, double minSimilarity, int evidences, int maxChunksPerFile) {
         var qa = SETTINGS.qa();
-        var service = new DocumentQaService(
+        return new DocumentQaService(
                 mock(DocumentRepository.class), // 공유 없음(빈 집합)
                 embedder,
                 index,
@@ -300,9 +333,6 @@ class RetrievalEvalTest {
                         qa.historyTurns(),
                         qa.historyAnswerChars(),
                         qa.condenseMaxOutputTokens()));
-        return set.questions().stream()
-                .map(q -> score(q, service.evidences(ME, TENANT, q.q())))
-                .toList();
     }
 
     private Score score(Question question, List<ChunkHit> evidences) {

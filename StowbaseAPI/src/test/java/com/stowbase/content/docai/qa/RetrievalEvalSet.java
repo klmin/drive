@@ -70,8 +70,20 @@ record RetrievalEvalSet(List<Doc> docs, List<Question> questions) {
      */
     record Answer(String doc, String text, Integer page) {}
 
-    /** @param answers 모두 찾아야 하는 정답. 비면 답이 없는 질문 */
-    record Question(String id, String kind, String q, List<Answer> answers) {}
+    /**
+     * @param answers 모두 찾아야 하는 정답. 비면 답이 없는 질문
+     * @param parts   이은 질문이면 잇기 전의 질문들
+     */
+    record Question(String id, String kind, String q, List<Answer> answers, List<String> parts) {
+
+        Question {
+            parts = parts == null ? List.of(q) : parts;
+        }
+
+        Question(String id, String kind, String q, List<Answer> answers) {
+            this(id, kind, q, answers, null);
+        }
+    }
 
     static RetrievalEvalSet load() {
         var docs = Arrays.stream(read("docs.txt").split("(?m)^=== "))
@@ -150,7 +162,8 @@ record RetrievalEvalSet(List<Doc> docs, List<Question> questions) {
                             PAIR,
                             first.q() + " 그리고 " + second.q(),
                             Stream.concat(first.answers().stream(), second.answers().stream())
-                                    .toList()));
+                                    .toList(),
+                            List.of(first.q(), second.q())));
         });
     }
 
