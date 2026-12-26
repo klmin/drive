@@ -109,6 +109,14 @@ public final class TextComparer {
         return SPACES.matcher(text).replaceAll("");
     }
 
+    /** 두 자리로 적는 글자(이모지 등)를 반으로 자르지 않는다 */
+    static String cut(String text, int max) {
+        if (text.length() <= max) {
+            return text;
+        }
+        return text.substring(0, max > 0 && Character.isHighSurrogate(text.charAt(max - 1)) ? max - 1 : max);
+    }
+
     /** 조각을 이어 받아 바뀐 곳마다 묶는다. 두 변경 사이의 같은 글이 짧으면 한 묶음으로 둔다 */
     private final class Changes {
 
@@ -185,14 +193,6 @@ public final class TextComparer {
                 start++;
             }
             return text.subSequence(start, text.length()).toString();
-        }
-
-        /** 두 자리로 적는 글자(이모지 등)를 반으로 자르지 않는다 */
-        private static String cut(String text, int max) {
-            if (text.length() <= max) {
-                return text;
-            }
-            return text.substring(0, max > 0 && Character.isHighSurrogate(text.charAt(max - 1)) ? max - 1 : max);
         }
     }
 }

@@ -65,6 +65,29 @@ class VersionCompareControllerTest extends AbstractMvcTest {
         compare(file, version(owner, file), owner).andExpect(status().isForbidden());
     }
 
+    /** 권한을 통과하면 테스트 서버에 AI 가 없어 503 으로 끝난다 */
+    @Test
+    void 요약도_다운로드_권한이_있어야_한다() throws Exception {
+        int owner = fixtures.user(StowbaseFixtures.DEFAULT_TENANT, RoleType.USER, "owner");
+        var download = new StowbaseFixtures.Perm(true, false, true, false, false, false);
+        long viewable = file(owner, "view.png");
+        fixtures.shareWith(owner, viewable, StowbaseFixtures.ADMIN, StowbaseFixtures.Perm.VIEW);
+        long downloadable = file(owner, "download.png");
+        fixtures.shareWith(owner, downloadable, StowbaseFixtures.ADMIN, download);
+        long hidden = file(owner, "private.png");
+
+        summarize(viewable, version(owner, viewable), owner).andExpect(status().isForbidden());
+        summarize(hidden, version(owner, hidden), owner).andExpect(status().isForbidden());
+        summarize(downloadable, version(owner, downloadable), owner).andExpect(status().isServiceUnavailable());
+    }
+
+    private ResultActions summarize(long file, long from, int owner) throws Exception {
+        return mockMvcPerform(
+                withHost(MockMvcRequestBuilders.post("/api/v1/resources/{seq}/versions/compare/summary", file)
+                        .param("from", String.valueOf(from))
+                        .param("ss", String.valueOf(owner))));
+    }
+
     @Test
     void 공유받지_않은_남의_파일은_거부한다() throws Exception {
         int owner = fixtures.user(StowbaseFixtures.DEFAULT_TENANT, RoleType.USER, "owner");

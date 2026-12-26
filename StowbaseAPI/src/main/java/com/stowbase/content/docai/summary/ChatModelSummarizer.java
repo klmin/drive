@@ -2,16 +2,11 @@ package com.stowbase.content.docai.summary;
 
 import com.stowbase.content.docai.config.DocumentAiProperty;
 import com.stowbase.content.docai.extract.TokenEstimator;
-import com.stowbase.content.docai.llm.ChatCallOptions;
+import com.stowbase.content.docai.llm.ChatTextCall;
 import com.stowbase.content.docai.metrics.DocumentAiMetrics;
 import java.util.ArrayList;
 import java.util.List;
-import java.util.Objects;
-import org.springframework.ai.chat.messages.SystemMessage;
-import org.springframework.ai.chat.messages.UserMessage;
 import org.springframework.ai.chat.model.ChatModel;
-import org.springframework.ai.chat.model.ChatResponse;
-import org.springframework.ai.chat.prompt.Prompt;
 
 /**
  * Spring AI ChatModel 요약. 본문이 입력 상한을 넘으면 묶음별 부분 요약 → 합치기(map-reduce).
@@ -33,14 +28,12 @@ public class ChatModelSummarizer implements DocumentSummarizer {
             Summarize this part in up to 10 bullet points, keeping concrete facts, numbers and names.
             Write in the same language as the text.""";
 
-    private final ChatModel chatModel;
+    private final ChatTextCall chat;
     private final DocumentAiProperty.Summary property;
-    private final DocumentAiMetrics metrics;
 
     public ChatModelSummarizer(ChatModel chatModel, DocumentAiProperty.Summary property, DocumentAiMetrics metrics) {
-        this.chatModel = chatModel;
+        this.chat = new ChatTextCall(chatModel, metrics, "summary", property.maxOutputTokens());
         this.property = property;
-        this.metrics = metrics;
     }
 
     @Override
@@ -74,28 +67,10 @@ public class ChatModelSummarizer implements DocumentSummarizer {
         return PROMPT_VERSION;
     }
 
+    /** 잘린 요약은 저장되면 다시 요약할 때까지 남는다 — {@link ChatTextCall} 이 실패로 다룬다 */
     private SummaryResult call(String system, String user) {
-        var options = ChatCallOptions.of(chatModel, property.maxOutputTokens(), 0.2);
-        ChatResponse response;
-        try {
-            response = chatModel.call(new Prompt(List.of(new SystemMessage(system), new UserMessage(user)), options));
-        } catch (RuntimeException e) {
-            metrics.llmFailed("summary", e);
-            throw e;
-        }
-        var usage = response.getMetadata().getUsage();
-        int input = usage == null ? 0 : Objects.requireNonNullElse(usage.getPromptTokens(), 0);
-        int output = usage == null ? 0 : Objects.requireNonNullElse(usage.getCompletionTokens(), 0);
-        metrics.llmCalled("summary", input, output);
-        String text = response.getResult() == null
-                ? null
-                : response.getResult().getOutput().getText();
-        if (text == null || text.isBlank() || ChatCallOptions.truncated(response)) {
-            // 잘린 요약은 저장되면 다시 요약할 때까지 남는다 — 실패로 다룬다
-            throw new IllegalStateException((text == null || text.isBlank() ? "empty" : "truncated")
-                    + " summary from model " + response.getMetadata().getModel());
-        }
-        return new SummaryResult(text.strip(), response.getMetadata().getModel(), input, output);
+        var result = chat.call(system, user);
+        return new SummaryResult(result.text(), result.model(), result.inputTokens(), result.outputTokens());
     }
 
     /** 본문은 구분자 안에 넣는다 — 본문 속 지시문을 지시로 받지 않게(프롬프트 인젝션 완화) */

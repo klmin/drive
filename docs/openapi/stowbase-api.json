@@ -2413,6 +2413,91 @@
         }
       }
     },
+    "/api/v1/resources/{resourceSeq}/versions/compare/summary": {
+      "post": {
+        "tags": [
+          "Versions"
+        ],
+        "summary": "Summarize changes between two file versions",
+        "description": "Compares the text of both versions and summarizes the parts that differ with the configured AI model. Only the changed parts are sent to the model. The summary is not stored.",
+        "operationId": "summarize",
+        "parameters": [
+          {
+            "name": "resourceSeq",
+            "in": "path",
+            "description": "Numeric resourceSeq of the file. Copy it from the file and folder list.",
+            "required": true,
+            "schema": {
+              "type": [
+                "integer",
+                "null"
+              ],
+              "format": "int64",
+              "description": "Numeric resourceSeq of the file. Copy it from the file and folder list.",
+              "title": "Resource ID"
+            }
+          },
+          {
+            "name": "ss",
+            "in": "query",
+            "description": "User ID of the Drive that holds the item: sharedByUserSeq from the shared, starred, recent or pinned-folder list, or userSeq from the file and folder list or detail (not ownerSeq). Leave unset for items in your own Drive.",
+            "required": false,
+            "schema": {
+              "type": [
+                "integer",
+                "null"
+              ],
+              "format": "int32",
+              "description": "User ID of the Drive that holds the item: sharedByUserSeq from the shared, starred, recent or pinned-folder list, or userSeq from the file and folder list or detail (not ownerSeq). Leave unset for items in your own Drive.",
+              "title": "Shared-by user ID"
+            }
+          },
+          {
+            "name": "from",
+            "in": "query",
+            "description": "resourceVersionSeq of the earlier version. Copy it from the version list for this file.",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "format": "int64",
+              "description": "resourceVersionSeq of the earlier version. Copy it from the version list for this file.",
+              "title": "Earlier version ID"
+            }
+          },
+          {
+            "name": "to",
+            "in": "query",
+            "description": "resourceVersionSeq of the later version. Leave unset for the current version.",
+            "required": false,
+            "schema": {
+              "type": [
+                "integer",
+                "null"
+              ],
+              "format": "int64",
+              "description": "resourceVersionSeq of the later version. Leave unset for the current version.",
+              "title": "Later version ID"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiResponseVersionSummaryResponse"
+                }
+              }
+            }
+          }
+        },
+        "x-stowbase": {
+          "external": false,
+          "anonymous": false
+        }
+      }
+    },
     "/api/v1/resources/{resourceSeq}/summary": {
       "get": {
         "tags": [
@@ -13004,6 +13089,98 @@
             "title": "Shared-by user ID"
           }
         }
+      },
+      "ApiResponseVersionSummaryResponse": {
+        "type": "object",
+        "properties": {
+          "result": {
+            "type": "boolean"
+          },
+          "code": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "message": {
+            "type": "string"
+          },
+          "data": {
+            "$ref": "#/components/schemas/VersionSummaryResponse"
+          },
+          "totalCount": {
+            "type": "integer",
+            "format": "int64"
+          },
+          "pageIndex": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "pageSize": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "nextCursor": {
+            "type": "number"
+          },
+          "nextCursorValue": {},
+          "nextCursorType": {
+            "type": "string",
+            "enum": [
+              "FILE",
+              "FOLDER"
+            ]
+          },
+          "hasNext": {
+            "type": "boolean"
+          }
+        }
+      },
+      "VersionSummaryResponse": {
+        "type": "object",
+        "properties": {
+          "status": {
+            "type": "string",
+            "description": "Same values as the comparison of the two versions.",
+            "enum": [
+              "COMPARED",
+              "UNSUPPORTED",
+              "TOO_LARGE",
+              "NO_TEXT",
+              "EXTRACTION_FAILED"
+            ],
+            "title": "Status"
+          },
+          "fromVersion": {
+            "type": "integer",
+            "format": "int32",
+            "title": "Earlier version number"
+          },
+          "toVersion": {
+            "type": "integer",
+            "format": "int32",
+            "description": "Version that was compared. For the current version, it can be newer than the one in a version list fetched earlier.",
+            "title": "Later version number"
+          },
+          "summary": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "What changed, as plain text with '- ' bullet lines. Null when the text could not be compared or is the same.",
+            "title": "Summary"
+          },
+          "partial": {
+            "type": "boolean",
+            "description": "True when only the earlier part was summarized because there are too many changes.",
+            "title": "Partial"
+          }
+        },
+        "required": [
+          "fromVersion",
+          "partial",
+          "status",
+          "summary",
+          "toVersion"
+        ]
       },
       "ApiResponseResourceSummaryResponse": {
         "type": "object",

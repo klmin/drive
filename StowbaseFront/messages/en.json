@@ -196,6 +196,15 @@
         "busy": "Too many comparison requests. Please try again later.",
         "failed": "The versions could not be compared."
     },
+    "versionSummary": {
+        "generate": "Summarize changes with AI",
+        "retry": "Try again",
+        "generating": "Summarizing the changes.",
+        "notice": "The changed text and the text around it are sent to the AI service set by your organization.",
+        "failed": "Couldn't summarize the changes.",
+        "partial": "There are many changes, so only the first part was summarized.",
+        "disclaimer": "This summary was made by AI and may contain mistakes. Check it against the changes below."
+    },
     "deleteVersionConfirmDialog": {
         "title": "Delete all previous versions?",
         "description": "The current version will be kept. All previous versions will be deleted. This action can't be undone. Are you sure you want to delete all previous versions?"
