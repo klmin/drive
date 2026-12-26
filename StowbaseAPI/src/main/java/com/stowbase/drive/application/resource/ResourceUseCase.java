@@ -246,7 +246,7 @@ public class ResourceUseCase {
 
         int userSeq = MapStructUtil.resolveUserSeq(command.sharedByUserSeq(), requestUserSeq);
         int targetUserSeq = MapStructUtil.resolveUserSeq(command.targetUserSeq(), requestUserSeq);
-        lockOwnersIfTransfer(userSeq, targetUserSeq);
+        lockOwners(userSeq, targetUserSeq);
         var destinationResourceSeq = command.parentFolderSeq();
         var dto = resourceCommandConverter.toFileMoveDto(resourceSeq, destinationResourceSeq, userSeq, targetUserSeq);
 
@@ -276,13 +276,12 @@ public class ResourceUseCase {
     }
 
     /**
-     * 소유자가 바뀌는 이동은 두 사용자 행을 리소스보다 먼저(user_seq 오름차순) 잠근다 — 업로드·버전 저장·버전 삭제와 같은 사용자 → 리소스 순서(10-14).
+     * 이동은 소유자 사용자 행(소유자가 바뀌면 두 행)을 리소스보다 먼저(user_seq 오름차순) 잠근다 — 업로드·버전 저장·버전 삭제와 같은 사용자 → 리소스 순서(10-14).
+     * 공유 정리 판단({@code evaluateMoveShareImpact})보다도 먼저라, 동시에 등록된 공유를 놓치지 않는다.
      * 구는 리소스 행(첫 로드 잠금) → 사용자 행(후처리 moveQuota) 순이라 같은 파일의 버전 저장과 교착할 수 있었다. 뒤의 사용량 이전은 같은 tx 라 대기 없음.
      */
-    private void lockOwnersIfTransfer(int userSeq, int targetUserSeq) {
-        if (userSeq != targetUserSeq) {
-            userService.lockUsersInSeqOrder(List.of(userSeq, targetUserSeq));
-        }
+    private void lockOwners(int userSeq, int targetUserSeq) {
+        userService.lockUsersInSeqOrder(List.of(userSeq, targetUserSeq));
     }
 
     private void moveFolderInternal(
@@ -290,7 +289,7 @@ public class ResourceUseCase {
 
         int userSeq = MapStructUtil.resolveUserSeq(command.sharedByUserSeq(), requestUserSeq);
         int targetUserSeq = MapStructUtil.resolveUserSeq(command.targetUserSeq(), requestUserSeq);
-        lockOwnersIfTransfer(userSeq, targetUserSeq);
+        lockOwners(userSeq, targetUserSeq);
         var destinationResourceSeq = command.parentFolderSeq();
 
         var dto = resourceCommandConverter.toFolderMoveDto(resourceSeq, destinationResourceSeq, userSeq, targetUserSeq);

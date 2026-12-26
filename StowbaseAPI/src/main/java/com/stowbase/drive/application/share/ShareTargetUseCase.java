@@ -16,6 +16,8 @@ import com.stowbase.drive.application.share.validation.ShareTargetValidationItem
 import com.stowbase.drive.application.share.validation.ShareWriteValidator;
 import com.stowbase.drive.cleanup.share.dto.ShareCleanUpDto;
 import com.stowbase.drive.cleanup.share.service.ShareCleanUpService;
+import com.stowbase.drive.permission.enums.SharePermissionType;
+import com.stowbase.drive.permission.service.SharePermissionService;
 import com.stowbase.drive.postprocess.orchestrator.PostProcessingOrchestratorRetry;
 import com.stowbase.drive.postprocess.orchestrator.dto.PostProcessShareTargetChangeDto;
 import com.stowbase.drive.share.audit.ShareAuditLookupService;
@@ -35,6 +37,7 @@ import com.stowbase.identity.tenant.policy.TenantFeature;
 import com.stowbase.identity.tenant.policy.TenantFeatureRequired;
 import com.stowbase.identity.user.data.UserData;
 import com.stowbase.identity.user.service.UserFindService;
+import com.stowbase.identity.user.service.UserService;
 import com.stowbase.identity.user.util.UserUtil;
 import com.stowbase.notification.email.event.ShareTargetReplacedEvent;
 import java.util.ArrayList;
@@ -72,6 +75,8 @@ public class ShareTargetUseCase {
     private final ShareAuditLookupService shareAuditLookupService;
     private final ShareAuditService shareAuditService;
     private final UserFindService userFindService;
+    private final UserService userService;
+    private final SharePermissionService sharePermissionService;
 
     @TenantFeatureRequired(TenantFeature.SHARE)
     public CursorPageInfo<SharedListInfo> findAllPaginated(SharedListCommand command, int requestUserSeq) {
@@ -99,6 +104,12 @@ public class ShareTargetUseCase {
         List<ShareTargetItemCommand> ts = command.targets() == null ? List.of() : command.targets();
 
         int userSeq = MapStructUtil.resolveUserSeq(command.sharedByUserSeq(), requestUserSeq);
+        // 공유·대상을 읽기 전에 소유자 사용자 행부터 — 동시 교체·해제가 옛 대상 목록으로 판단하지 않게(ShareUseCase 와 같은 순서)
+        userService.lockUserBySeq(userSeq);
+        // 어댑터의 권한 검사는 잠금 전이라, 기다리는 사이 소유자가 요청자의 공유 권한을 회수했을 수 있다 — 회수된 사람이 자기를 되살리지 못하게 다시 본다
+        if (userSeq != requestUserSeq) {
+            sharePermissionService.authorize(SharePermissionType.SHARE, shareSeq, userSeq, requestUserSeq);
+        }
         var sharedResource = shareFindService.findSharedResourceByShare(shareSeq, userSeq, false);
         int shareUserSeq = sharedResource.getUserSeq();
         var resourceSeq = sharedResource.getResourceSeq();
