@@ -55,7 +55,7 @@ record RetrievalEvalSet(List<Doc> docs, List<Question> questions) {
      * 답이 있는 자리 — 문장이나 쪽 가운데 하나.
      *
      * @param text 답이 적힌 문장의 일부. 그 문장이 든 청크를 가져와야 맞힌 것이다
-     * @param page 답이 있는 쪽(1부터). 그 쪽을 담은 청크를 가져와야 맞힌 것이다
+     * @param page 답이 있는 쪽(1부터). 가져온 근거를 합쳐 그 쪽의 절반 이상을 담아야 맞힌 것이다
      */
     record Answer(String doc, String text, Integer page) {}
 
