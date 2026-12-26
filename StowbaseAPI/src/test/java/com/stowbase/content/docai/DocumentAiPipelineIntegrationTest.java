@@ -365,7 +365,7 @@ class DocumentAiPipelineIntegrationTest {
 
     @Test
     void 지원하지_않는_형식과_빈_본문은_상태로_남는다() {
-        long image = commit(f -> f.file(user, null, "archive.zip"));
+        long image = commit(f -> f.file(user, null, "unsupported.zip"));
         attachContent(image, "not a document");
         long empty = commit(f -> f.file(user, null, "empty.txt"));
         attachContent(empty, "   ");

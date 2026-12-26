@@ -11,6 +11,7 @@ import com.stowbase.common.time.StowbaseTime;
 import com.stowbase.drive.resource.dto.ResourceMoveDto;
 import com.stowbase.drive.resource.dto.ResourceRenameDto;
 import com.stowbase.drive.resource.dto.ResourceRestoreDto;
+import com.stowbase.drive.resource.dto.file.FileUploadDto;
 import com.stowbase.drive.resource.dto.folder.FolderUploadDto;
 import com.stowbase.drive.resource.entity.Resource;
 import com.stowbase.drive.resource.enums.NameConflictPolicy;
@@ -21,16 +22,21 @@ import com.stowbase.drive.resource.repository.ResourceRepository;
 import com.stowbase.drive.resource.service.ResourceLockUnlockService;
 import com.stowbase.drive.resource.service.ResourceService;
 import com.stowbase.drive.resource.share.service.ResourceShareLinkService;
+import com.stowbase.drive.resource.util.ResourceUtil;
 import com.stowbase.drive.share.service.ShareDomainService;
 import com.stowbase.identity.security.CustomUserDetails;
 import jakarta.persistence.EntityManager;
 import java.time.Instant;
 import java.time.LocalDateTime;
 import java.util.List;
+import java.util.UUID;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.CsvSource;
+import org.junit.jupiter.params.provider.EnumSource;
 import org.mockito.Mockito;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.jdbc.core.JdbcTemplate;
@@ -151,6 +157,104 @@ class DefaultResourceServiceChangeDetectionTest extends RepositoryTest {
         assertThatThrownBy(r::run)
                 .isInstanceOfSatisfying(
                         ApiRuntimeException.class, e -> assertThat(e.getCode()).isEqualTo(code));
+    }
+
+    // ------------------------------------------------------------------ 이름(uniq_resource_name)
+
+    @ParameterizedTest(name = "{0} 이 있을 때 {1} 두 번 → {2}")
+    @CsvSource({
+        "a (2147483647).txt, a.txt, a (1).txt",
+        "a (20261227123456).txt, a.txt, a (1).txt",
+        "v1 (1).2 (3), v1.2 (3), v1 (2).2 (3)",
+        "a (1), a., a (2)"
+    })
+    @DisplayName("업로드 번호 매기기 — 만든 이름을 이미 다른 파일이 쓰면 다음 빈 번호로")
+    void upload_skipsTakenNumber(String taken, String name, String expected) {
+        upload(taken);
+        upload(name);
+
+        assertThat(upload(name)).isEqualTo(expected);
+    }
+
+    @Test
+    @DisplayName("예전에 int 최댓값 번호로 저장된 행이 있어도 넘치지 않고 빈 번호를 고른다")
+    void upload_afterMaxCopyNumber() {
+        upload("a.txt");
+        Resource legacy = file(ADMIN, "a (2147483647).txt", null);
+        jdbc.update(
+                "UPDATE tb_resource SET original_file_name = 'a.txt', copy_number = 2147483647 WHERE resource_seq = ?",
+                legacy.getResourceSeq());
+
+        assertThat(List.of(upload("a.txt"), upload("a.txt"))).containsExactly("a (1).txt", "a (2).txt");
+    }
+
+    private String upload(String name) {
+        var extracted = ResourceUtil.extract(name);
+        return resourceService
+                .saveUploadedFile(
+                        FileUploadDto.builder()
+                                .userSeq(ADMIN)
+                                .ownerSeq(ADMIN)
+                                .baseFileName(extracted.baseFileName())
+                                .originalFileName(extracted.originalFileName())
+                                .originalFileNameWithoutExt(extracted.originalFileNameWithoutExt())
+                                .ext(extracted.ext())
+                                .copyNumber(extracted.copyNumber())
+                                .copyFile(extracted.copyFile())
+                                .contentType("text/plain")
+                                .fileSize(1L)
+                                .build(),
+                        "name-test/" + UUID.randomUUID(),
+                        null)
+                .resourceName();
+    }
+
+    @ParameterizedTest
+    @EnumSource(NameConflictPolicy.class)
+    @DisplayName("resolveName(파일 이름 변경)에 폴더 seq 를 주면 NOT_FOUND — 폴더 이름·경로는 그대로")
+    void resolveName_folder_isNotFound(NameConflictPolicy policy) {
+        Resource folder = folder(ADMIN, "folder", null);
+        newRequest();
+
+        assertThatThrownBy(() -> resourceService.resolveName(ResourceRenameDto.builder()
+                        .resourceSeq(folder.getResourceSeq())
+                        .userSeq(ADMIN)
+                        .resourceType(ResourceType.FILE)
+                        .resourceName("renamed")
+                        .originalFileName("renamed")
+                        .nameConflictPolicy(policy)
+                        .isDelete(false)
+                        .build()))
+                .isInstanceOfSatisfying(
+                        ApiRuntimeException.class, e -> assertThat(e.getCode()).isEqualTo(ResourceErrorCode.NOT_FOUND));
+        assertThat(col(folder.getResourceSeq(), "resource_name", String.class)).isEqualTo("folder");
+    }
+
+    @Test
+    @DisplayName("다른 소유자의 루트로 이동 — 옛 소유자의 루트에 같은 이름이 있어도 걸리지 않는다(소유자와 부모가 한 UPDATE 로 나간다)")
+    void moveToOtherOwnerRoot_ignoresNamesakeInOldRoot() {
+        Resource parent = folder(ADMIN, "parent", null);
+        file(ADMIN, "same.txt", null);
+        folder(ADMIN, "same", null);
+        Resource movedFile = file(ADMIN, "same.txt", parent);
+        Resource movedFolder = folder(ADMIN, "same", parent);
+        newRequest();
+
+        resourceService.fileMove(toSuperAdminRoot(movedFile, ResourceType.FILE));
+        resourceService.folderMove(toSuperAdminRoot(movedFolder, ResourceType.FOLDER));
+
+        assertThat(col(movedFile.getResourceSeq(), "user_seq", Integer.class)).isEqualTo(SUPER_ADMIN);
+        assertThat(col(movedFolder.getResourceSeq(), "user_seq", Integer.class)).isEqualTo(SUPER_ADMIN);
+    }
+
+    private static ResourceMoveDto toSuperAdminRoot(Resource resource, ResourceType type) {
+        return ResourceMoveDto.builder()
+                .resourceSeq(resource.getResourceSeq())
+                .userSeq(ADMIN)
+                .targetUserSeq(SUPER_ADMIN)
+                .resourceType(type)
+                .isDelete(false)
+                .build();
     }
 
     // ------------------------------------------------------------------ flush 를 남긴 경로(R3)

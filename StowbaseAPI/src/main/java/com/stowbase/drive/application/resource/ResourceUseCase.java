@@ -348,8 +348,8 @@ public class ResourceUseCase {
         // ncp도 요청 값 그대로(NONE/AUTO 분기 포함). @Transactional 부재도 구 FileUseCase.rename 동형
         int userSeq = MapStructUtil.resolveUserSeq(command.sharedByUserSeq(), requestUserSeq);
         // 기존 확장자 조회 — 확장자는 생성 뒤 바뀌지 않아 잠금 전에 읽어도 된다. 스코프는 resolveName 의 잠금 조회와 같다
-        var resource =
-                resourceFindService.findDetail(resourceCommandConverter.toFindQuery(resourceSeq, userSeq, null, false));
+        var resource = resourceFindService.findDetail(
+                resourceCommandConverter.toFindQuery(resourceSeq, userSeq, ResourceType.FILE, false));
         return renameFileInternal(resourceSeq, command, requestUserSeq, originalExtension(resource));
     }
 
