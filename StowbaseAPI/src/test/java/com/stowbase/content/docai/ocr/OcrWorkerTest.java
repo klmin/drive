@@ -74,17 +74,25 @@ class OcrWorkerTest {
     }
 
     @Test
-    void AI_를_꺼서_읽지_않는_파일은_쓰던_본문이_있으면_대기만_풀고_휴지통에_가면_뺀다() {
+    void AI_를_꺼서_읽지_않는_파일은_쓰던_본문이_있으면_대기만_푼다() {
+        OcrClaim claim = claimed(Duration.ZERO);
+        when(extraction.recognize(claim)).thenReturn(Outcome.SKIPPED);
+        when(extraction.isLive(claim)).thenReturn(true);
+        when(queue.stopWaiting(claim)).thenReturn(true);
+
+        assertThat(worker.processNext()).isTrue();
+        verify(queue).stopWaiting(claim);
+        verify(queue, never()).drop(any());
+    }
+
+    @Test
+    void 휴지통에_간_파일은_쓰던_본문이_있어도_뺀다() {
         OcrClaim claim = claimed(Duration.ZERO);
         when(extraction.recognize(claim)).thenReturn(Outcome.SKIPPED);
         when(queue.stopWaiting(claim)).thenReturn(true);
 
-        when(extraction.isLive(claim)).thenReturn(true);
-        worker.processNext();
-        verify(queue, never()).drop(any());
-
-        when(extraction.isLive(claim)).thenReturn(false);
-        worker.processNext();
+        assertThat(worker.processNext()).isTrue();
+        verify(queue, never()).stopWaiting(any());
         verify(queue).drop(claim);
     }
 
