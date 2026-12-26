@@ -475,7 +475,7 @@ stowbase:
       max-chunks-per-file: ${STOWBASE_DOCUMENT_QA_MAX_CHUNKS_PER_FILE:4}
       min-similarity: ${STOWBASE_DOCUMENT_QA_MIN_SIMILARITY:0.2}
       # 키워드 후보가 포함해야 하는 질문 낱말 비율(%) — 낱말 2개 이하는 모두
-      min-term-match-percent: ${STOWBASE_DOCUMENT_QA_MIN_TERM_MATCH_PERCENT:60}
+      min-term-match-percent: ${STOWBASE_DOCUMENT_QA_MIN_TERM_MATCH_PERCENT:40}
       max-question-length: ${STOWBASE_DOCUMENT_QA_MAX_QUESTION_LENGTH:1000}
       max-output-tokens: ${STOWBASE_DOCUMENT_QA_MAX_OUTPUT_TOKENS:1000}
     similar:
