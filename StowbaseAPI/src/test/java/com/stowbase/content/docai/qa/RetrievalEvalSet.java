@@ -1,30 +1,63 @@
 package com.stowbase.content.docai.qa;
 
+import com.fasterxml.jackson.annotation.JsonIgnoreProperties;
+import com.fasterxml.jackson.annotation.JsonProperty;
+import com.stowbase.content.docai.extract.ExtractedText;
+import com.stowbase.content.docai.extract.ExtractionException;
+import com.stowbase.content.docai.extract.TextExtractor;
 import java.io.IOException;
 import java.io.InputStream;
 import java.io.UncheckedIOException;
 import java.nio.charset.StandardCharsets;
+import java.nio.file.Files;
+import java.nio.file.Path;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.List;
+import java.util.Map;
 import java.util.Objects;
 import java.util.Random;
+import java.util.TreeMap;
 import java.util.stream.IntStream;
+import java.util.stream.StreamSupport;
 import tools.jackson.databind.json.JsonMapper;
 
 /**
- * AI 묻기 적중률 시험 세트 — 가상 회사의 업무 문서(docs.txt)와 질문·정답(questions.jsonl), 그리고 정답을 가리는 잡음 문서.
- * 문서와 질문은 모두 지어낸 것이다.
+ * AI 묻기 적중률 시험 세트. 둘 중 하나로 잰다.
+ * <ul>
+ *   <li>{@link #load()} — 가상 회사의 업무 문서(docs.txt)와 질문·정답(questions.jsonl), 그리고 정답을 가리는 잡음 문서. 모두 지어낸 것이다</li>
+ *   <li>{@link #loadPages} — 공개된 한국어 PDF 와 사람이 만든 질문(저장소에 두지 않고 내려받는다)</li>
+ * </ul>
  */
 record RetrievalEvalSet(List<Doc> docs, List<Question> questions) {
+
+    private static final JsonMapper JSON = JsonMapper.builder().build();
 
     /** 답이 없는 질문 */
     static final String NONE = "none";
 
-    record Doc(String id, String name, String text) {}
+    /** 답이 있는 쪽에서 글자가 거의 뽑히지 않는 질문 — 스캔본, 글꼴 정보가 깨진 PDF */
+    static final String NO_TEXT = "no-text";
 
-    /** @param text 답이 적힌 문장의 일부 — 그 문장이 든 청크를 가져와야 맞힌 것이다 */
-    record Answer(String doc, String text) {}
+    private static final int MIN_HANGUL = 50;
+
+    /** 원본의 정답 쪽 번호가 실제 쪽과 어긋난 문서 — 첫 장이 빠져 있다 */
+    private static final Map<String, Integer> PAGE_SHIFT = Map.of("0002", -1);
+
+    record Doc(String id, String name, ExtractedText content) {
+
+        String text() {
+            return content.text();
+        }
+    }
+
+    /**
+     * 답이 있는 자리 — 문장이나 쪽 가운데 하나.
+     *
+     * @param text 답이 적힌 문장의 일부. 그 문장이 든 청크를 가져와야 맞힌 것이다
+     * @param page 답이 있는 쪽(1부터). 가져온 근거를 합쳐 그 쪽의 절반 이상을 담아야 맞힌 것이다
+     */
+    record Answer(String doc, String text, Integer page) {}
 
     /** @param answers 모두 찾아야 하는 정답. 비면 답이 없는 질문 */
     record Question(String id, String kind, String q, List<Answer> answers) {}
@@ -34,13 +67,79 @@ record RetrievalEvalSet(List<Doc> docs, List<Question> questions) {
                 .filter(block -> !block.isBlank())
                 .map(RetrievalEvalSet::doc)
                 .toList();
-        var json = JsonMapper.builder().build();
         var questions = read("questions.jsonl")
                 .lines()
                 .filter(line -> !line.isBlank())
-                .map(line -> json.readValue(line, Question.class))
+                .map(line -> JSON.readValue(line, Question.class))
                 .toList();
         return new RetrievalEvalSet(docs, questions);
+    }
+
+    /** 쪽마다 0001.pdf·0001.json 이 든 문서 폴더(0001, 0002 …)들. 글자는 운영 추출기로 뽑는다 */
+    static RetrievalEvalSet loadPages(Path root, TextExtractor extractor) {
+        var docs = new ArrayList<Doc>();
+        var questions = new TreeMap<String, Question>();
+        for (Path dir : sorted(root, "*")) {
+            List<PageMeta> pages = sorted(dir, "*.json").stream()
+                    .map(file -> JSON.readValue(file.toFile(), PageMeta.class))
+                    .toList();
+            List<String> texts = sorted(dir, "*.pdf").parallelStream()
+                    .map(file -> extract(extractor, file))
+                    .toList();
+            String id = dir.getFileName().toString();
+            docs.add(new Doc(id, pages.getFirst().fileName(), join(texts)));
+            pages.stream().flatMap(page -> page.testCases().stream()).forEach(c -> {
+                if (c.page().isBlank()) { // 정답 쪽이 적히지 않은 질문
+                    return;
+                }
+                int page = Integer.parseInt(c.page().strip()) + PAGE_SHIFT.getOrDefault(id, 0);
+                String kind = hangul(texts.get(page - 1)) < MIN_HANGUL ? NO_TEXT : c.kind();
+                questions.put(c.id(), new Question(c.id(), kind, c.question(), List.of(new Answer(id, null, page))));
+            });
+        }
+        return new RetrievalEvalSet(docs, List.copyOf(questions.values()));
+    }
+
+    @JsonIgnoreProperties(ignoreUnknown = true)
+    private record PageMeta(
+            @JsonProperty("file_name") String fileName,
+            @JsonProperty("test_cases") List<TestCase> testCases) {}
+
+    @JsonIgnoreProperties(ignoreUnknown = true)
+    private record TestCase(
+            @JsonProperty("qid") String id,
+            String question,
+            @JsonProperty("target_page_no") String page,
+            @JsonProperty("context_type") String kind) {}
+
+    private static ExtractedText join(List<String> pages) {
+        var text = new StringBuilder();
+        var starts = new ArrayList<Integer>();
+        for (String page : pages) {
+            starts.add(text.length());
+            text.append(page).append('\n');
+        }
+        return new ExtractedText(text.toString(), starts, false);
+    }
+
+    private static String extract(TextExtractor extractor, Path pdf) {
+        try {
+            return extractor.extract(pdf, "pdf").text().strip();
+        } catch (ExtractionException e) {
+            throw new IllegalStateException(pdf.toString(), e);
+        }
+    }
+
+    private static long hangul(String text) {
+        return text.chars().filter(c -> c >= '가' && c <= '힣').count();
+    }
+
+    private static List<Path> sorted(Path dir, String glob) {
+        try (var files = Files.newDirectoryStream(dir, glob)) {
+            return StreamSupport.stream(files.spliterator(), false).sorted().toList();
+        } catch (IOException e) {
+            throw new UncheckedIOException(e);
+        }
     }
 
     /** 질문과 같은 낱말(출장, 배포, 휴가, 장애 …)을 쓰지만 답은 없는 문서 — 문서가 적으면 무엇이든 상위에 들어 적중률이 부풀려진다 */
@@ -66,7 +165,7 @@ record RetrievalEvalSet(List<Doc> docs, List<Question> questions) {
                                 + issues[random.nextInt(issues.length)] + ".");
                     }
                     lines.add("다음 주에는 " + work[random.nextInt(work.length)].replaceAll("다$", "던 일") + "을 이어서 한다.");
-                    return new Doc("noise-" + i, lines.getFirst() + ".docx", String.join("\n", lines));
+                    return new Doc("noise-" + i, lines.getFirst() + ".docx", plain(String.join("\n", lines)));
                 })
                 .toList();
     }
@@ -74,7 +173,11 @@ record RetrievalEvalSet(List<Doc> docs, List<Question> questions) {
     private static Doc doc(String block) {
         String[] parts = block.split("\n", 2);
         String[] head = parts[0].split(" \\| ", 2);
-        return new Doc(head[0].strip(), head[1].strip(), parts[1].strip());
+        return new Doc(head[0].strip(), head[1].strip(), plain(parts[1].strip()));
+    }
+
+    private static ExtractedText plain(String text) {
+        return ExtractedText.plain(text, false);
     }
 
     private static String read(String name) {

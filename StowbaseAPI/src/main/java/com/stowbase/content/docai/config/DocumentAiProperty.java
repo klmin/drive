@@ -191,7 +191,7 @@ public record DocumentAiProperty(
     public record Qa(
             @DefaultValue("30") int candidates,
             @DefaultValue("6") int evidences,
-            @DefaultValue("2") int maxChunksPerFile,
+            @DefaultValue("4") int maxChunksPerFile,
             @DefaultValue("0.2") double minSimilarity,
             @DefaultValue("60") int minTermMatchPercent,
             @DefaultValue("1000") int maxQuestionLength,
