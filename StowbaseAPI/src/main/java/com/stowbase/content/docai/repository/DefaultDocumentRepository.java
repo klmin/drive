@@ -68,6 +68,47 @@ public class DefaultDocumentRepository implements DocumentRepository {
 
     @Override
     public void saveExtracted(DocumentSource source, List<DocumentChunk> chunks, ExtractedText text, int attempt) {
+        replaceChunks(source, chunks);
+        upsertIndex(
+                source,
+                DocumentIndexStatus.EXTRACTED,
+                text.text().length(),
+                chunks.size(),
+                text.truncated(),
+                null,
+                attempt,
+                DocumentIndexState.TEXT_FORMAT);
+    }
+
+    @Override
+    public void savePartial(DocumentSource source, List<DocumentChunk> chunks, ExtractedText text) {
+        replaceChunks(source, chunks);
+        deleteSummary(source);
+        upsertIndex(
+                source,
+                DocumentIndexStatus.PENDING,
+                text.text().length(),
+                chunks.size(),
+                true,
+                null,
+                0,
+                DocumentIndexState.TEXT_FORMAT - 1);
+    }
+
+    @Override
+    public void settlePartial(int userSeq, long resourceSeq) {
+        var i = TB_DOCUMENT_INDEX;
+        dsl.update(i)
+                .set(i.STATUS, DocumentIndexStatus.EXTRACTED)
+                .set(i.TEXT_FORMAT, DocumentIndexState.TEXT_FORMAT)
+                .setNull(i.CLAIMED_UNTIL)
+                .set(i.UPDATE_DATE, Instant.now())
+                .where(i.USER_SEQ.eq(userSeq).and(i.RESOURCE_SEQ.eq(resourceSeq)))
+                .and(i.STATUS.eq(DocumentIndexStatus.PENDING))
+                .execute();
+    }
+
+    private void replaceChunks(DocumentSource source, List<DocumentChunk> chunks) {
         deleteChunks(source.userSeq(), List.of(source.resourceSeq()));
         JooqBatches.insert(dsl, chunks, c -> {
             var record = dsl.newRecord(TB_DOCUMENT_CHUNK);
@@ -82,14 +123,16 @@ public class DefaultDocumentRepository implements DocumentRepository {
             record.setTokenCount(c.tokenCount());
             return record;
         });
-        upsertIndex(
-                source,
-                DocumentIndexStatus.EXTRACTED,
-                text.text().length(),
-                chunks.size(),
-                text.truncated(),
-                null,
-                attempt);
+    }
+
+    private void deleteSummary(DocumentSource source) {
+        var s = TB_DOCUMENT_SUMMARY;
+        dsl.deleteFrom(s)
+                .where(s.USER_SEQ
+                        .eq(source.userSeq())
+                        .and(s.RESOURCE_SEQ.eq(source.resourceSeq()))
+                        .and(s.VERSION_NUMBER.eq(source.versionNumber())))
+                .execute();
     }
 
     @Override
@@ -104,7 +147,7 @@ public class DefaultDocumentRepository implements DocumentRepository {
     @Override
     public void saveUnavailable(DocumentSource source, DocumentIndexStatus status, String failReason, int attempt) {
         deleteChunks(source.userSeq(), List.of(source.resourceSeq()));
-        upsertIndex(source, status, 0, 0, false, failReason, attempt);
+        upsertIndex(source, status, 0, 0, false, failReason, attempt, DocumentIndexState.TEXT_FORMAT);
     }
 
     private void upsertIndex(
@@ -114,7 +157,8 @@ public class DefaultDocumentRepository implements DocumentRepository {
             int chunkCount,
             boolean truncated,
             String failReason,
-            int attempt) {
+            int attempt,
+            int textFormat) {
         var i = TB_DOCUMENT_INDEX;
         Instant now = Instant.now();
         dsl.insertInto(i)
@@ -124,7 +168,7 @@ public class DefaultDocumentRepository implements DocumentRepository {
                 .set(i.CONTENT_KEY, source.storageKey())
                 .set(i.STATUS, status)
                 .set(i.TEXT_LENGTH, textLength)
-                .set(i.TEXT_FORMAT, DocumentIndexState.TEXT_FORMAT)
+                .set(i.TEXT_FORMAT, textFormat)
                 .set(i.CHUNK_COUNT, chunkCount)
                 .set(i.TRUNCATED, truncated)
                 .setNull(i.EMBEDDING_MODEL)
@@ -138,7 +182,7 @@ public class DefaultDocumentRepository implements DocumentRepository {
                 .set(i.CONTENT_KEY, source.storageKey())
                 .set(i.STATUS, status)
                 .set(i.TEXT_LENGTH, textLength)
-                .set(i.TEXT_FORMAT, DocumentIndexState.TEXT_FORMAT)
+                .set(i.TEXT_FORMAT, textFormat)
                 .set(i.CHUNK_COUNT, chunkCount)
                 .set(i.TRUNCATED, truncated)
                 .setNull(i.EMBEDDING_MODEL)

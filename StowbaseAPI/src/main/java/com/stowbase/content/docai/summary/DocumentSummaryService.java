@@ -87,11 +87,22 @@ public class DocumentSummaryService {
         // 요약하는 동안 내용이 바뀌었으면 저장하지 않는다(옛 내용 요약이 새 버전 캐시로 남지 않게) — 이번 응답으로만 돌려준다
         tx.executeWithoutResult(s -> {
             var current = sourceReader.find(userSeq, resourceSeq).orElse(null);
-            if (current != null && current.isLiveFile() && Objects.equals(current.storageKey(), state.contentKey())) {
+            if (current != null
+                    && current.isLiveFile()
+                    && Objects.equals(current.storageKey(), state.contentKey())
+                    && sameText(state)) {
                 documentRepository.saveSummary(summary);
             }
         });
         return SummaryView.ready(summary, state.truncated());
+    }
+
+    /** 요약하는 동안 같은 내용의 본문을 다시 추출했는지(백필) — 옛 본문의 요약이 캐시로 남지 않게 행을 잠그고 본다 */
+    private boolean sameText(DocumentIndexState read) {
+        return documentRepository
+                .lockIndex(read.userSeq(), read.resourceSeq())
+                .filter(s -> s.status().hasChunks() && s.textFormat() == read.textFormat())
+                .isPresent();
     }
 
     private Optional<DocumentSummary> cached(DocumentSource source) {

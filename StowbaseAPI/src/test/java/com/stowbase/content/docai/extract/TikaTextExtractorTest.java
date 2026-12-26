@@ -68,6 +68,21 @@ class TikaTextExtractorTest {
     }
 
     @Test
+    void 글자를_대부분_유니코드로_바꾸지_못한_PDF_만_읽지_못한_것으로_본다() throws Exception {
+        Path broken = Files.write(dir.resolve("broken-font.pdf"), OcrFixtures.unmappedPdf("Quarterly budget", "- 1 -"));
+        Path header =
+                Files.write(dir.resolve("broken-header.pdf"), OcrFixtures.unmappedPdf("Header", "Quarterly budget"));
+
+        ExtractedText lost = extractor.extract(broken, "pdf");
+        assertThat(lost.text().strip()).isEqualTo("- 1 -");
+        assertThat(lost.unreadable()).isTrue();
+
+        ExtractedText readable = extractor.extract(header, "pdf");
+        assertThat(readable.text().strip()).isEqualTo("Quarterly budget");
+        assertThat(readable.unreadable()).isFalse();
+    }
+
+    @Test
     void 문서에_든_그림을_스스로_OCR_하지_않는다() throws Exception {
         OcrFixtures.assumeEngine();
         Path file = dir.resolve("a.docx");
@@ -199,7 +214,7 @@ class TikaTextExtractorTest {
         handler.characters(next.toCharArray(), 0, next.length());
         handler.ignorableWhitespace(new char[] {'\n'}, 0, 1);
         handler.endElement("", "p", "p");
-        return handler.result().text().replace(ExtractedText.LINE_END, ' ').stripTrailing();
+        return handler.result(false).text().replace(ExtractedText.LINE_END, ' ').stripTrailing();
     }
 
     private Path linedPdf(String... lines) throws IOException {

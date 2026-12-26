@@ -4,6 +4,7 @@ import static org.assertj.core.api.Assertions.assertThat;
 import static org.mockito.BDDMockito.given;
 
 import com.stowbase.common.RepositoryTest;
+import com.stowbase.content.docai.model.DocumentIndexState;
 import com.stowbase.content.pii.detect.PiiDetector;
 import com.stowbase.content.pii.query.PiiQueryRepository.Cursor;
 import com.stowbase.content.pii.query.PiiQueryRepository.HighFile;
@@ -203,6 +204,26 @@ class PiiQueryRepositoryTest extends RepositoryTest {
         assertThat(repository.findUnscannedFilesOfTenant(TENANT, null, 10_000).stream()
                         .filter(k -> k.sharedByUserSeq() == owner))
                 .containsExactly(key(oldPdf), key(reextracted));
+    }
+
+    @Test
+    void 백필은_글꼴이_깨져_OCR_을_기다리는_PDF_의_저장해_둔_본문을_검사하게_한다() {
+        String at = "2026-12-01 00:00:00";
+        long waiting = file("broken.pdf", "p-1", false);
+        long scanned = file("scanned.pdf", "p-2", false); // 저장해 둔 본문까지는 검사했다
+        long dropped = file("dropped.pdf", "p-3", false); // 거기까지 검사한 뒤 탐지를 꺼 대기열에서 빠졌다
+        index(waiting, "p-1", "PENDING");
+        index(scanned, "p-2", "PENDING");
+        jdbc.update("UPDATE tb_document_index SET chunk_count = 1, text_format = 2 WHERE user_seq = ?", owner);
+        scan("p-2", scanned, "NONE", "{}", null, true, at);
+        scan("p-3", dropped, "NONE", "{}", null, true, at);
+        jdbc.update(
+                "UPDATE tb_pii_scan SET detector_version = ? WHERE content_key IN ('p-2', 'p-3')",
+                PiiDetector.versionFor(DocumentIndexState.TEXT_FORMAT - 1));
+
+        assertThat(repository.findUnscannedFilesOfTenant(TENANT, null, 10_000).stream()
+                        .filter(k -> k.sharedByUserSeq() == owner))
+                .containsExactly(key(waiting), key(dropped));
     }
 
     private long file(String name, String storageKey, boolean trashed) {

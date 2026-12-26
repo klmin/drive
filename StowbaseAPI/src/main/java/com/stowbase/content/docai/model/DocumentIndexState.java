@@ -19,9 +19,9 @@ public record DocumentIndexState(
 
     /**
      * 본문 추출 형식 판 — 추출 방식이 바뀌면 올리고 {@link #outdatedText} 에 다시 추출할 형식을 적는다.
-     * 2 = PDF 줄 끝 낱말을 다음 줄과 띄운다
+     * 2 = PDF 줄 끝 낱말을 다음 줄과 띄운다, 3 = 글꼴이 깨진 PDF 를 OCR 로 읽는다
      */
-    public static final int TEXT_FORMAT = 2;
+    public static final int TEXT_FORMAT = 3;
 
     /** 낮은 판이면 다시 추출할 형식(소문자) */
     public static final String REFORMATTED_EXT = "pdf";
@@ -49,6 +49,11 @@ public record DocumentIndexState(
         return contentKey.equals(currentKey) && status != DocumentIndexStatus.PENDING;
     }
 
+    /** 저장된 본문이 있는지 — 글꼴이 깨진 PDF 는 OCR 을 기다리는 동안에도 읽은 만큼 있다. 검색·요약은 끝난 본문(status.hasChunks)만 쓴다 */
+    public boolean hasText() {
+        return status.hasChunks() || status == DocumentIndexStatus.PENDING && chunkCount > 0;
+    }
+
     /** 지금 내용(key)의 그림 속 글자를 읽을 차례를 기다리는지 */
     public boolean awaitingOcr(String currentKey) {
         return contentKey.equals(currentKey) && status == DocumentIndexStatus.PENDING;
@@ -66,10 +71,10 @@ public record DocumentIndexState(
     }
 
     /**
-     * 지금 내용(key)의 청크가 있다(EXTRACTED·INDEXED) — 추출은 끝났고 색인 여부는 색인기가 판단한다.
+     * 지금 내용(key)의 청크가 있다(EXTRACTED·INDEXED, 글꼴이 깨져 OCR 을 기다리는 PDF) — 추출은 끝났고 색인 여부는 색인기가 판단한다.
      * 색인 단계가 DLQ 로 빠진 문서(EXTRACTED)와 색인 형식이 바뀐 문서(INDEXED)를 백필로 다시 색인하는 경로다
      */
     public boolean hasChunksOf(String currentKey) {
-        return contentKey.equals(currentKey) && status.hasChunks();
+        return contentKey.equals(currentKey) && hasText();
     }
 }

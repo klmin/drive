@@ -9,6 +9,11 @@ package com.stowbase.content.docai.extract;
  */
 public record DocumentChunk(int chunkNo, String content, int charStart, int charEnd, Integer pageNo, int tokenCount) {
 
+    /** 다른 본문 뒤에 이어 붙인다 */
+    public DocumentChunk after(int chunks, int chars) {
+        return new DocumentChunk(chunkNo + chunks, content, charStart + chars, charEnd + chars, pageNo, tokenCount);
+    }
+
     /** 글자 수가 같아 위치는 그대로다 */
     public DocumentChunk withoutLineEnds() {
         return new DocumentChunk(
