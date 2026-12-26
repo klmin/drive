@@ -63,7 +63,8 @@ public class DefaultDocumentRepository implements DocumentRepository {
                 r.getEmbeddingModel(),
                 r.getFailReason(),
                 r.getAttempt(),
-                r.getTextFormat());
+                r.getTextFormat(),
+                r.getOcrPages() == null ? List.of() : List.of(r.getOcrPages()));
     }
 
     @Override
@@ -77,7 +78,8 @@ public class DefaultDocumentRepository implements DocumentRepository {
                 text.truncated(),
                 null,
                 attempt,
-                DocumentIndexState.TEXT_FORMAT);
+                DocumentIndexState.TEXT_FORMAT,
+                List.of());
     }
 
     @Override
@@ -86,25 +88,32 @@ public class DefaultDocumentRepository implements DocumentRepository {
         deleteSummary(source);
         upsertIndex(
                 source,
-                DocumentIndexStatus.PENDING,
+                text.unreadable() ? DocumentIndexStatus.PENDING : DocumentIndexStatus.EXTRACTED,
                 text.text().length(),
                 chunks.size(),
                 true,
                 null,
                 0,
-                DocumentIndexState.TEXT_FORMAT - 1);
+                DocumentIndexState.TEXT_FORMAT - 1,
+                text.unreadablePages());
     }
 
     @Override
-    public void settlePartial(int userSeq, long resourceSeq) {
+    public void settlePartial(int userSeq, long resourceSeq, boolean truncated) {
         var i = TB_DOCUMENT_INDEX;
         dsl.update(i)
-                .set(i.STATUS, DocumentIndexStatus.EXTRACTED)
+                .set( // 기다리는 동안 색인된 본문은 그대로 둔다
+                        i.STATUS,
+                        DSL.when(
+                                        i.STATUS.eq(DocumentIndexStatus.PENDING),
+                                        DSL.val(DocumentIndexStatus.EXTRACTED, i.STATUS))
+                                .otherwise(i.STATUS))
+                .set(i.TRUNCATED, truncated)
+                .setNull(i.OCR_PAGES)
                 .set(i.TEXT_FORMAT, DocumentIndexState.TEXT_FORMAT)
                 .setNull(i.CLAIMED_UNTIL)
                 .set(i.UPDATE_DATE, Instant.now())
                 .where(i.USER_SEQ.eq(userSeq).and(i.RESOURCE_SEQ.eq(resourceSeq)))
-                .and(i.STATUS.eq(DocumentIndexStatus.PENDING))
                 .execute();
     }
 
@@ -125,7 +134,8 @@ public class DefaultDocumentRepository implements DocumentRepository {
         });
     }
 
-    private void deleteSummary(DocumentSource source) {
+    @Override
+    public void deleteSummary(DocumentSource source) {
         var s = TB_DOCUMENT_SUMMARY;
         dsl.deleteFrom(s)
                 .where(s.USER_SEQ
@@ -147,7 +157,7 @@ public class DefaultDocumentRepository implements DocumentRepository {
     @Override
     public void saveUnavailable(DocumentSource source, DocumentIndexStatus status, String failReason, int attempt) {
         deleteChunks(source.userSeq(), List.of(source.resourceSeq()));
-        upsertIndex(source, status, 0, 0, false, failReason, attempt, DocumentIndexState.TEXT_FORMAT);
+        upsertIndex(source, status, 0, 0, false, failReason, attempt, DocumentIndexState.TEXT_FORMAT, List.of());
     }
 
     private void upsertIndex(
@@ -158,9 +168,11 @@ public class DefaultDocumentRepository implements DocumentRepository {
             boolean truncated,
             String failReason,
             int attempt,
-            int textFormat) {
+            int textFormat,
+            List<Integer> ocrPages) {
         var i = TB_DOCUMENT_INDEX;
         Instant now = Instant.now();
+        Integer[] pages = ocrPages.isEmpty() ? null : ocrPages.toArray(Integer[]::new);
         dsl.insertInto(i)
                 .set(i.USER_SEQ, source.userSeq())
                 .set(i.RESOURCE_SEQ, source.resourceSeq())
@@ -170,6 +182,7 @@ public class DefaultDocumentRepository implements DocumentRepository {
                 .set(i.TEXT_LENGTH, textLength)
                 .set(i.TEXT_FORMAT, textFormat)
                 .set(i.CHUNK_COUNT, chunkCount)
+                .set(i.OCR_PAGES, pages)
                 .set(i.TRUNCATED, truncated)
                 .setNull(i.EMBEDDING_MODEL)
                 .set(i.FAIL_REASON, failReason)
@@ -184,6 +197,7 @@ public class DefaultDocumentRepository implements DocumentRepository {
                 .set(i.TEXT_LENGTH, textLength)
                 .set(i.TEXT_FORMAT, textFormat)
                 .set(i.CHUNK_COUNT, chunkCount)
+                .set(i.OCR_PAGES, pages)
                 .set(i.TRUNCATED, truncated)
                 .setNull(i.EMBEDDING_MODEL)
                 .set(i.FAIL_REASON, failReason)

@@ -130,7 +130,7 @@ public class OcrWorker implements SmartLifecycle {
         queue.lock(claim);
         if (extractionService.isWanted(claim)) {
             queue.release(claim, Instant.now());
-        } else {
+        } else if (!extractionService.isLive(claim) || !queue.stopWaiting(claim)) {
             queue.drop(claim);
         }
     }

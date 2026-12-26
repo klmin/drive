@@ -64,9 +64,17 @@ public class OcrTextExtractor implements TextExtractor {
 
     @Override
     public ExtractedText extract(Path file, String ext) throws ExtractionException {
+        return extract(file, ext, List.of());
+    }
+
+    /** @param pages 이 쪽들만(1부터, PDF 만). 비어 있으면 모든 쪽 — 쪽 수 상한은 읽는 쪽만 센다 */
+    public ExtractedText extract(Path file, String ext, List<Integer> pages) throws ExtractionException {
         long deadline = System.nanoTime() + property.timeout().toNanos();
+        boolean morePages = pages.size() > property.maxPages();
+        List<Integer> numbers = morePages ? pages.subList(0, property.maxPages()) : pages;
         try (var work = WorkDirectory.create("ocr-")) {
-            return read(renderer.render(file, ext, spec, work.path()), deadline);
+            var rendered = renderer.render(file, ext, spec.only(numbers), work.path());
+            return read(rendered, numbers, morePages, deadline);
         } catch (RenderException e) {
             throw unreadable(e);
         } catch (IOException e) {
@@ -74,13 +82,18 @@ public class OcrTextExtractor implements TextExtractor {
         }
     }
 
-    private ExtractedText read(RenderedPages pages, long deadline) throws IOException, ExtractionException {
+    private ExtractedText read(RenderedPages pages, List<Integer> numbers, boolean morePages, long deadline)
+            throws IOException, ExtractionException {
         var text = new StringBuilder();
         List<Integer> pageStarts = new ArrayList<>();
-        boolean truncated = pages.truncated();
+        boolean truncated = pages.truncated() || morePages;
         RenderProcessException crash = null;
         ExtractionException timeout = null;
-        for (Path page : pages.files()) {
+        for (int i = 0; i < pages.files().size(); i++) {
+            Path page = pages.files().get(i);
+            while (!numbers.isEmpty() && pageStarts.size() < numbers.get(i) - 1) {
+                pageStarts.add(text.length()); // 읽지 않는 쪽 — 뒤 쪽의 번호를 맞춘다
+            }
             Optional<String> recognized;
             try {
                 recognized = recognize(page, deadline);

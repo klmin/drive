@@ -42,7 +42,7 @@ class PageCodec {
 
     DecodedSource write(Path file, String ext, RenderSpec spec, Path directory) throws Exception {
         var pages = new AtomicInteger();
-        return decoders.get(ext.toLowerCase(Locale.ROOT)).decode(file, spec.edge(), spec.maxPages(), page -> {
+        return decoders.get(ext.toLowerCase(Locale.ROOT)).decode(file, spec, page -> {
             byte[] image = encode(shrink(page, spec), spec.format());
             Path target = directory.resolve(fileName(pages.getAndIncrement()));
             try { // 도중에 죽어도 덜 쓴 파일이 완성된 쪽으로 보이지 않게

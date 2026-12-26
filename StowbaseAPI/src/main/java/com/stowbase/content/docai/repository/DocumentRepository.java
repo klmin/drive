@@ -24,13 +24,21 @@ public interface DocumentRepository {
     void saveExtracted(DocumentSource source, List<DocumentChunk> chunks, ExtractedText text, int attempt);
 
     /**
-     * 글꼴이 깨진 PDF 에서 읽은 만큼 저장하고 OCR 대기열에 넣는다. 깨진 본문으로 만든 요약은 지운다.
+     * 일부만 읽힌 PDF 를 읽은 만큼 저장하고 OCR 대기열에 넣는다. 본문이라 할 것이 없으면(unreadable) PENDING 으로 두어
+     * 검색·요약에 쓰지 않고, 있으면 읽을 쪽만 적어 두고 일반 문서처럼 쓴다. 있던 요약은 지운다.
      * 한 판 낮게 적어, OCR 이 끝나 지금 판이 되면 민감정보를 다시 검사하게 한다
      */
     void savePartial(DocumentSource source, List<DocumentChunk> chunks, ExtractedText text);
 
-    /** OCR 로 읽지 못해 {@link #savePartial} 로 저장해 둔 본문으로 끝낸다 */
-    void settlePartial(int userSeq, long resourceSeq);
+    /**
+     * OCR 로 더 얻은 글자가 없어 {@link #savePartial} 로 저장해 둔 본문으로 끝낸다
+     *
+     * @param truncated 읽지 못한 글자가 남아 있을 수 있는지
+     */
+    void settlePartial(int userSeq, long resourceSeq, boolean truncated);
+
+    /** 이 버전의 요약을 지운다 — 같은 내용에서 글자를 더 읽었을 때 */
+    void deleteSummary(DocumentSource source);
 
     /** 다시 추출하지 못해 옛 본문을 그대로 쓴다 — 백필마다 되풀이하지 않게 지금 판으로 표시한다 */
     void keepText(int userSeq, long resourceSeq);

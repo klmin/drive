@@ -8,6 +8,7 @@ import com.stowbase.content.docai.extract.ExtractionException;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.time.Duration;
+import java.util.List;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
@@ -57,6 +58,22 @@ class OcrTextExtractorTest {
         assertThat(text.text()).contains("First Page", "Second Page").doesNotContain("Third");
         assertThat(text.pageAt(text.text().indexOf("Second"))).isEqualTo(2);
         assertThat(text.truncated()).isTrue();
+    }
+
+    @Test
+    void 고른_쪽만_읽고_원래_쪽_번호를_남긴다() throws Exception {
+        byte[] pdf = OcrFixtures.scannedPdf("First Page", "Second Page", "Third Page", "Fourth Page");
+        var extractor = extractor(OcrFixtures.property(2, Duration.ofMinutes(2)), 1_000);
+
+        var text = extractor.extract(file(pdf), "pdf", List.of(2, 4));
+        assertThat(text.text().lines()).containsExactly("Second Page", "Fourth Page");
+        assertThat(text.pageAt(0)).isEqualTo(2);
+        assertThat(text.pageAt(text.text().indexOf("Fourth"))).isEqualTo(4);
+        assertThat(text.truncated()).isFalse(); // 상한은 고른 쪽만 센다
+
+        var capped = extractor.extract(file(pdf), "pdf", List.of(2, 3, 4));
+        assertThat(capped.text()).contains("Third").doesNotContain("Fourth");
+        assertThat(capped.truncated()).isTrue();
     }
 
     @Test

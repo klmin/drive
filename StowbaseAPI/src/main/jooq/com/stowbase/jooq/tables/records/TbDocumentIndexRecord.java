@@ -200,7 +200,7 @@ public class TbDocumentIndexRecord extends UpdatableRecordImpl<TbDocumentIndexRe
     }
 
     /**
-     * Setter for <code>tb_document_index.claimed_until</code>. PENDING 일 때 이
+     * Setter for <code>tb_document_index.claimed_until</code>. OCR 을 기다릴 때 이
      * 시각까지 다른 워커가 집지 않는다 — 읽는 중이거나, 스토리지 장애로 쉬는 중
      */
     public void setClaimedUntil(Instant value) {
@@ -208,7 +208,7 @@ public class TbDocumentIndexRecord extends UpdatableRecordImpl<TbDocumentIndexRe
     }
 
     /**
-     * Getter for <code>tb_document_index.claimed_until</code>. PENDING 일 때 이
+     * Getter for <code>tb_document_index.claimed_until</code>. OCR 을 기다릴 때 이
      * 시각까지 다른 워커가 집지 않는다 — 읽는 중이거나, 스토리지 장애로 쉬는 중
      */
     public Instant getClaimedUntil() {
@@ -293,6 +293,22 @@ public class TbDocumentIndexRecord extends UpdatableRecordImpl<TbDocumentIndexRe
         return (Integer) get(17);
     }
 
+    /**
+     * Setter for <code>tb_document_index.ocr_pages</code>. OCR 로 읽을 쪽 번호(1부터) —
+     * NULL 이고 PENDING 이면 앞에서부터 모든 쪽
+     */
+    public void setOcrPages(Integer[] value) {
+        set(18, value);
+    }
+
+    /**
+     * Getter for <code>tb_document_index.ocr_pages</code>. OCR 로 읽을 쪽 번호(1부터) —
+     * NULL 이고 PENDING 이면 앞에서부터 모든 쪽
+     */
+    public Integer[] getOcrPages() {
+        return (Integer[]) get(18);
+    }
+
     // -------------------------------------------------------------------------
     // Primary key information
     // -------------------------------------------------------------------------
@@ -316,7 +332,7 @@ public class TbDocumentIndexRecord extends UpdatableRecordImpl<TbDocumentIndexRe
     /**
      * Create a detached, initialised TbDocumentIndexRecord
      */
-    public TbDocumentIndexRecord(Integer userSeq, Long resourceSeq, Integer versionNumber, String contentKey, DocumentIndexStatus status, Integer textLength, Integer chunkCount, Boolean truncated, String embeddingModel, String failReason, Integer attempt, Instant updateDate, Instant claimedUntil, String documentType, String[] tags, String labelContentKey, String labelVersion, Integer textFormat) {
+    public TbDocumentIndexRecord(Integer userSeq, Long resourceSeq, Integer versionNumber, String contentKey, DocumentIndexStatus status, Integer textLength, Integer chunkCount, Boolean truncated, String embeddingModel, String failReason, Integer attempt, Instant updateDate, Instant claimedUntil, String documentType, String[] tags, String labelContentKey, String labelVersion, Integer textFormat, Integer[] ocrPages) {
         super(TbDocumentIndex.TB_DOCUMENT_INDEX);
 
         setUserSeq(userSeq);
@@ -337,6 +353,7 @@ public class TbDocumentIndexRecord extends UpdatableRecordImpl<TbDocumentIndexRe
         setLabelContentKey(labelContentKey);
         setLabelVersion(labelVersion);
         setTextFormat(textFormat);
+        setOcrPages(ocrPages);
         resetTouchedOnNotNull();
     }
 }

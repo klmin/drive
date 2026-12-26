@@ -6,6 +6,9 @@ import com.stowbase.content.docai.config.DocumentAiProperty;
 import java.awt.Color;
 import java.awt.Font;
 import java.awt.RenderingHints;
+import java.awt.font.FontRenderContext;
+import java.awt.geom.AffineTransform;
+import java.awt.geom.PathIterator;
 import java.awt.image.BufferedImage;
 import java.io.ByteArrayOutputStream;
 import java.io.IOException;
@@ -79,6 +82,69 @@ public final class OcrFixtures {
             var out = new ByteArrayOutputStream();
             document.save(out);
             return out.toByteArray();
+        }
+    }
+
+    /** 쪽마다 글자로 쓴 PDF. {@link #SCANNED} 로 시작하면 그 뒤를 그림으로, {@link #OUTLINED} 면 도형으로 넣는다 */
+    public static byte[] mixedPdf(String... pages) throws IOException {
+        try (var document = new PDDocument()) {
+            for (String text : pages) {
+                var page = new PDPage(PDRectangle.A4);
+                document.addPage(page);
+                try (var content = new PDPageContentStream(document, page)) {
+                    if (text.startsWith(SCANNED)) {
+                        var image = LosslessFactory.createFromImage(document, draw(text.substring(SCANNED.length())));
+                        content.drawImage(image, 0, 400, 595, 300); // 쪽의 36%
+                    } else if (text.startsWith(OUTLINED)) {
+                        fillOutline(content, text.substring(OUTLINED.length()));
+                    } else {
+                        content.beginText();
+                        content.setFont(new PDType1Font(Standard14Fonts.FontName.HELVETICA), 12);
+                        content.newLineAtOffset(40, 700);
+                        content.showText(text);
+                        content.endText();
+                    }
+                }
+            }
+            var out = new ByteArrayOutputStream();
+            document.save(out);
+            return out.toByteArray();
+        }
+    }
+
+    public static final String SCANNED = "scanned:";
+    public static final String OUTLINED = "outlined:";
+
+    private static void fillOutline(PDPageContentStream content, String line) throws IOException {
+        var context = new FontRenderContext(null, true, true);
+        for (int row = 0; row < 12; row++) {
+            var outline = new Font(Font.SANS_SERIF, Font.PLAIN, 24)
+                    .createGlyphVector(context, line)
+                    .getOutline();
+            var place = new AffineTransform(1, 0, 0, -1, 40, 750 - 40 * row);
+            float[] p = new float[6];
+            float x = 0;
+            float y = 0;
+            for (var path = outline.getPathIterator(place); !path.isDone(); path.next()) {
+                switch (path.currentSegment(p)) {
+                    case PathIterator.SEG_MOVETO -> content.moveTo(x = p[0], y = p[1]);
+                    case PathIterator.SEG_LINETO -> content.lineTo(x = p[0], y = p[1]);
+                    case PathIterator.SEG_QUADTO -> {
+                        content.curveTo(
+                                x + (p[0] - x) * 2 / 3,
+                                y + (p[1] - y) * 2 / 3,
+                                p[2] + (p[0] - p[2]) * 2 / 3,
+                                p[3] + (p[1] - p[3]) * 2 / 3,
+                                p[2],
+                                p[3]);
+                        x = p[2];
+                        y = p[3];
+                    }
+                    case PathIterator.SEG_CUBICTO -> content.curveTo(p[0], p[1], p[2], p[3], x = p[4], y = p[5]);
+                    default -> content.closePath();
+                }
+            }
+            content.fill();
         }
     }
 

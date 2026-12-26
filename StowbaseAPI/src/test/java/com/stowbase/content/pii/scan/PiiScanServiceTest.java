@@ -166,7 +166,19 @@ class PiiScanServiceTest {
 
     private static DocumentIndexState state(DocumentIndexStatus status, boolean truncated) {
         return new DocumentIndexState(
-                USER, FILE, 2, KEY, status, 100, 2, truncated, null, null, 1, DocumentIndexState.TEXT_FORMAT);
+                USER,
+                FILE,
+                2,
+                KEY,
+                status,
+                100,
+                2,
+                truncated,
+                null,
+                null,
+                1,
+                DocumentIndexState.TEXT_FORMAT,
+                List.of());
     }
 
     private static DocumentSource source(String key) {

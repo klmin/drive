@@ -18,6 +18,7 @@ import com.stowbase.content.docai.extract.DocumentExtractionService.Outcome;
 import com.stowbase.content.docai.extract.ExtractedText;
 import com.stowbase.content.docai.extract.TextExtractor;
 import com.stowbase.content.docai.metrics.DocumentAiMetrics;
+import com.stowbase.content.docai.model.DocumentIndexState;
 import com.stowbase.content.docai.repository.DocumentRepository;
 import com.stowbase.content.docai.source.DocumentSourceReader;
 import com.stowbase.content.docai.tenant.DocumentAiTenantPolicy;
@@ -183,7 +184,7 @@ class OcrQueueTest {
         when(ocr.supports("png")).thenReturn(true);
         var service = extractionService(ocr);
         // 느린 워커가 읽는 동안 빠른 워커가 끝낸다
-        when(ocr.extract(any(), eq("png")))
+        when(ocr.extract(any(), eq("png"), any()))
                 .thenAnswer(i -> {
                     assertThat(service.recognize(fast)).isEqualTo(Outcome.EXTRACTED);
                     return ExtractedText.plain("늦은 결과", false);
@@ -265,6 +266,42 @@ class OcrQueueTest {
         tx.executeWithoutResult(s -> queue.drop(lost));
 
         assertThat(row(1)).containsEntry("attempt", 2).containsEntry("status", "PENDING");
+    }
+
+    @Test
+    void 일부_쪽을_기다리는_파일은_색인된_뒤에도_집고_끝내면_대기열에서_빠진다() {
+        pending(heavy, 1, NOW);
+        pending(heavy, 2, NOW);
+        jdbc.update(
+                "UPDATE tb_document_index SET status = CASE resource_seq WHEN 1 THEN 'INDEXED' ELSE 'PENDING' END, ocr_pages = '{3,5}' WHERE user_seq = ?",
+                heavy);
+        assertThat(documentRepository.findIndex(heavy, 1).orElseThrow().ocrPages())
+                .containsExactly(3, 5);
+
+        assertThat(claim(NOW).resourceSeq()).isEqualTo(1);
+        tx.executeWithoutResult(s -> documentRepository.settlePartial(heavy, 1, false));
+        assertThat(claim(NOW).resourceSeq()).isEqualTo(2);
+        tx.executeWithoutResult(s -> documentRepository.settlePartial(heavy, 2, true));
+
+        assertThat(claim(NOW.plus(LEASE).plusSeconds(1))).isNull();
+        assertThat(row(1)).containsEntry("status", "INDEXED"); // 다시 색인할 것이 없다
+        assertThat(row(2)).containsEntry("status", "EXTRACTED");
+    }
+
+    @Test
+    void AI_를_끄면_쓰던_본문은_두고_대기만_풀어_백필이_다시_추출하게_한다() {
+        pending(heavy, 1, NOW);
+        OcrClaim unread = claim(NOW);
+        pending(heavy, 2, NOW);
+        jdbc.update(
+                "UPDATE tb_document_index SET status = 'INDEXED', ocr_pages = '{3}', text_format = ? WHERE user_seq = ? AND resource_seq = 2",
+                DocumentIndexState.TEXT_FORMAT - 1, heavy);
+        OcrClaim indexed = claim(NOW);
+
+        assertThat(tx.<Boolean>execute(s -> queue.stopWaiting(unread))).isFalse();
+        assertThat(tx.<Boolean>execute(s -> queue.stopWaiting(indexed))).isTrue();
+        assertThat(documentRepository.findIndex(heavy, 2).orElseThrow().outdatedText("pdf"))
+                .isTrue();
     }
 
     @Test

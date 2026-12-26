@@ -91,7 +91,8 @@ public class PageRenderer {
                 String.valueOf(spec.edge()),
                 String.valueOf(spec.maxPages()),
                 String.valueOf(limits.maxPixels()),
-                String.valueOf(limits.timeout().plus(SELF_EXIT_GRACE).toMillis())));
+                String.valueOf(limits.timeout().plus(SELF_EXIT_GRACE).toMillis()),
+                RenderMain.format(spec.pages())));
         var builder = new ProcessBuilder(command)
                 .directory(directory.toFile())
                 .redirectErrorStream(true)

@@ -2,7 +2,9 @@ package com.stowbase.content.render;
 
 import java.io.IOException;
 import java.nio.file.Path;
+import java.util.Arrays;
 import java.util.Set;
+import java.util.stream.IntStream;
 import lombok.RequiredArgsConstructor;
 import org.apache.pdfbox.Loader;
 import org.apache.pdfbox.pdmodel.PDDocument;
@@ -25,7 +27,7 @@ class PdfDecoder implements SourceDecoder {
     }
 
     @Override
-    public DecodedSource decode(Path file, int edge, int maxPages, PageSink sink) throws Exception {
+    public DecodedSource decode(Path file, RenderSpec spec, PageSink sink) throws Exception {
         try (PDDocument document = Loader.loadPDF(file.toFile())) {
             int total = document.getNumberOfPages();
             if (total == 0) {
@@ -33,15 +35,19 @@ class PdfDecoder implements SourceDecoder {
             }
             var renderer = new BoundedRenderer(document);
             renderer.setSubsamplingAllowed(true);
-            for (int page = 0; page < Math.min(total, maxPages); page++) {
+            var pages = spec.pages().isEmpty()
+                    ? IntStream.range(0, total).toArray()
+                    : spec.pages().stream().mapToInt(page -> page - 1).toArray();
+            for (int page : Arrays.copyOf(pages, Math.min(pages.length, spec.maxPages()))) {
                 var box = document.getPage(page).getCropBox();
                 float longest = Math.max(box.getWidth(), box.getHeight());
                 if (!(longest > 0)) {
                     throw new RenderException("EMPTY");
                 }
-                sink.accept(renderer.renderImage(page, edge / longest, ImageType.RGB));
+                sink.accept(renderer.renderImage(page, spec.edge() / longest, ImageType.RGB));
             }
-            return new DecodedSource(total > maxPages, renderer.skipped ? RenderException.TOO_MANY_PIXELS : null);
+            return new DecodedSource(
+                    pages.length > spec.maxPages(), renderer.skipped ? RenderException.TOO_MANY_PIXELS : null);
         } catch (InvalidPasswordException e) {
             throw new RenderException("ENCRYPTED", e);
         }
